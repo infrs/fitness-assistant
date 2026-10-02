@@ -1,0 +1,231 @@
+// Builds src/data/foods.json from USDA SR Legacy and the curated food list.
+// Usage: npm run data:foods [-- --report]
+
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { NUTRIENTS, type NutrientDef } from '../src/data/nutrients.ts';
+import type { FoodRow, FoodsFile } from '../src/data/types.ts';
+import { CURATED_FOODS, DEFAULT_DIET, SERVING_TARGET_G, type CuratedFood } from './curated-foods.ts';
+import { readCsv } from './lib/csv.ts';
+import { OUT_DIR, SR_LEGACY } from './lib/paths.ts';
+
+const ENERGY_KCAL_ID = 1008;
+const showReport = process.argv.includes('--report');
+
+// ---------------------------------------------------------------------------
+// 1. Resolve curated descriptions to FoodData Central ids
+
+// Many descriptions carry this suffix; matching ignores it so the curated list stays readable.
+const FDP_SUFFIX = " (Includes foods for USDA's Food Distribution Program)";
+
+const descriptionToId = new Map<string, number>();
+for await (const row of readCsv(join(SR_LEGACY.dir, 'food.csv'))) {
+  const description = row.description.replace(FDP_SUFFIX, '');
+  if (descriptionToId.has(description)) throw new Error(`Ambiguous description: ${description}`);
+  descriptionToId.set(description, Number(row.fdc_id));
+}
+
+function suggestions(wanted: string, limit = 3): string[] {
+  const tokens = (s: string) => new Set(s.toLowerCase().split(/[^a-z0-9%]+/).filter(Boolean));
+  const want = tokens(wanted);
+  return [...descriptionToId.keys()]
+    .map((d) => {
+      const have = tokens(d);
+      const shared = [...want].filter((t) => have.has(t)).length;
+      return { d, score: shared / (want.size + have.size - shared) };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((s) => s.d);
+}
+
+const resolved: { food: CuratedFood; id: number }[] = [];
+const missing: CuratedFood[] = [];
+const seenIds = new Set<number>();
+for (const food of CURATED_FOODS) {
+  const id = descriptionToId.get(food.sr);
+  if (id === undefined) {
+    missing.push(food);
+    continue;
+  }
+  if (seenIds.has(id)) throw new Error(`Duplicate curated food: ${food.sr}`);
+  seenIds.add(id);
+  resolved.push({ food, id });
+}
+
+if (missing.length > 0) {
+  console.error(`\n${missing.length} curated descriptions not found in SR Legacy:\n`);
+  for (const food of missing) {
+    console.error(`  ✗ ${food.sr}`);
+    for (const s of suggestions(food.sr)) console.error(`      ? ${s}`);
+  }
+  process.exit(1);
+}
+
+// ---------------------------------------------------------------------------
+// 2. Load nutrient amounts and portions for the selected foods
+
+const wantedNutrientIds = new Set([ENERGY_KCAL_ID, ...NUTRIENTS.flatMap((n) => n.fdcIds)]);
+const amounts = new Map<number, Map<number, number>>(); // fdcId -> nutrientId -> amount per 100 g
+for await (const row of readCsv(join(SR_LEGACY.dir, 'food_nutrient.csv'))) {
+  const fdcId = Number(row.fdc_id);
+  const nutrientId = Number(row.nutrient_id);
+  if (!seenIds.has(fdcId) || !wantedNutrientIds.has(nutrientId)) continue;
+  let perFood = amounts.get(fdcId);
+  if (!perFood) amounts.set(fdcId, (perFood = new Map()));
+  perFood.set(nutrientId, Number(row.amount));
+}
+
+interface Portion {
+  amount: number;
+  label: string;
+  grams: number;
+}
+const portions = new Map<number, Portion[]>();
+for await (const row of readCsv(join(SR_LEGACY.dir, 'food_portion.csv'))) {
+  const fdcId = Number(row.fdc_id);
+  if (!seenIds.has(fdcId)) continue;
+  const grams = Number(row.gram_weight);
+  const amount = Number(row.amount) || 1;
+  const label = (row.modifier || row.portion_description).trim();
+  if (!label || !(grams > 0)) continue;
+  const list = portions.get(fdcId) ?? [];
+  list.push({ amount, label, grams });
+  portions.set(fdcId, list);
+}
+
+// ---------------------------------------------------------------------------
+// 3. Pick a household serving close to the target weight
+
+const CONTINUOUS_UNIT = /^(cups?|tbsp|tsp|oz|fl oz)\b/i;
+const CONTINUOUS_MULTIPLIERS = [1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1, 1.5, 2, 3, 4];
+const DISCRETE_MULTIPLIERS = [1 / 2, 1, 2, 3];
+// Portions whose labels make no sense out of context.
+const UNUSABLE_LABEL = /\b(unit|with hulls|yields?)\b/i;
+const NO_PLURAL = new Set(['oz', 'fl', 'tbsp', 'tsp', 'lb', 'medium', 'large', 'small', 'extra', 'jumbo']);
+const FRACTIONS: Record<string, string> = {
+  '0.13': '1/8',
+  '0.25': '1/4',
+  '0.33': '1/3',
+  '0.5': '1/2',
+  '0.67': '2/3',
+  '0.75': '3/4',
+  '1.5': '1 1/2',
+};
+
+function formatAmount(n: number): string {
+  const key = String(Math.round(n * 100) / 100);
+  return FRACTIONS[key] ?? key;
+}
+
+function normalizeLabel(label: string): string {
+  return label
+    .replace(/\s*\([^)]*\)/g, '') // drop parentheticals like (3" dia)
+    .replace(/\btablespoons?\b/gi, 'tbsp')
+    .replace(/\bteaspoons?\b/gi, 'tsp')
+    .replace(/^NLEA serving$/i, 'serving')
+    .trim();
+}
+
+function formatServing(label: string, quantity: number): string {
+  // "serving 1 tbsp" already says how much.
+  const nested = /^serving,?\s+(\d.*)$/i.exec(label);
+  if (nested && quantity === 1) return nested[1];
+  let text = label;
+  if (quantity > 1) {
+    // Pluralize the unit only when it stands alone ("date, pitted" -> "dates, pitted"),
+    // so phrases like "cantaloupe balls" are left alone.
+    text = text.replace(/^([a-z]+)(?=$|,)|^cup\b/i, (word) =>
+      NO_PLURAL.has(word.toLowerCase()) || word.endsWith('s') ? word : `${word}s`,
+    );
+  }
+  return `${formatAmount(quantity)} ${text}`;
+}
+
+function pickServing(fdcId: number, target: number): [string, number] {
+  let best: { score: number; label: string; grams: number } | undefined;
+  for (const p of portions.get(fdcId) ?? []) {
+    if (UNUSABLE_LABEL.test(p.label)) continue;
+    const label = normalizeLabel(p.label);
+    const gramsPerUnit = p.grams / p.amount;
+    const continuous = CONTINUOUS_UNIT.test(label);
+    // Nudge toward the measures people actually picture: "1 medium", "1 slice".
+    const natural = /^(medium|slice)\b/i.test(label);
+    const vague = /^serving\b/i.test(label);
+    for (const m of continuous ? CONTINUOUS_MULTIPLIERS : DISCRETE_MULTIPLIERS) {
+      const quantity = p.amount * m;
+      const grams = gramsPerUnit * quantity;
+      const bias =
+        (m === 1 ? (natural ? -0.25 : 0) : 0.08) +
+        (vague ? 0.2 : 0) +
+        (quantity < 0.25 ? 0.3 : 0); // e.g. "1/8 cup"
+      const score = Math.abs(Math.log(grams / target)) + bias;
+      if (!best || score < best.score) best = { score, label: formatServing(label, quantity), grams };
+    }
+  }
+  if (best && Math.abs(Math.log(best.grams / target)) <= Math.log(2)) {
+    return [best.label, round(best.grams)];
+  }
+  return [`${target} g`, target];
+}
+
+// ---------------------------------------------------------------------------
+// 4. Assemble and write
+
+function round(n: number): number {
+  if (n === 0) return 0;
+  const digits = Math.max(0, 2 - Math.floor(Math.log10(Math.abs(n))));
+  return Number(n.toFixed(Math.min(digits, 4)));
+}
+
+function nutrientValue(perFood: Map<number, number> | undefined, def: NutrientDef): number | null {
+  const parts = def.fdcIds.map((id) => perFood?.get(id)).filter((v): v is number => v !== undefined);
+  return parts.length === 0 ? null : round(parts.reduce((a, b) => a + b, 0));
+}
+
+const foods: FoodRow[] = resolved.map(({ food, id }) => {
+  const perFood = amounts.get(id);
+  const kcal = perFood?.get(ENERGY_KCAL_ID);
+  const row: FoodRow = {
+    id,
+    name: food.name,
+    group: food.group,
+    diet: food.diet ?? DEFAULT_DIET[food.group],
+    serving: food.serving ?? pickServing(id, food.target ?? SERVING_TARGET_G[food.group]),
+    kcal: kcal === undefined ? null : Math.round(kcal),
+    v: NUTRIENTS.map((def) => nutrientValue(perFood, def)),
+  };
+  if (food.fortified?.length) row.fortified = food.fortified;
+  return row;
+});
+
+const file: FoodsFile = {
+  version: 1,
+  source: 'USDA FoodData Central, SR Legacy (April 2018)',
+  nutrients: NUTRIENTS.map((n) => n.key),
+  foods,
+};
+
+const outPath = join(OUT_DIR, 'foods.json');
+await writeFile(outPath, JSON.stringify(file) + '\n');
+console.log(`Wrote ${foods.length} foods to ${outPath}`);
+
+const missingCounts = NUTRIENTS.map((n, i) => [n.name, foods.filter((f) => f.v[i] === null).length] as const)
+  .filter(([, count]) => count > 0)
+  .map(([name, count]) => `${name}: ${count}`);
+if (missingCounts.length) console.log(`Foods without data — ${missingCounts.join(', ')}`);
+
+if (showReport) {
+  console.log('\nServings:');
+  for (const f of foods) console.log(`  ${f.name.padEnd(42)} ${f.serving[0]} (${f.serving[1]} g)`);
+  console.log('\nTop 6 foods per serving:');
+  NUTRIENTS.forEach((def, i) => {
+    const top = foods
+      .filter((f) => f.v[i] !== null)
+      .map((f) => ({ f, amount: (f.v[i]! * f.serving[1]) / 100 }))
+      .sort((a, b) => b.amount - a.amount)
+      .slice(0, 6)
+      .map(({ f, amount }) => `${f.name} ${round(amount)}${def.unit}${def.dv ? ` (${Math.round((amount / def.dv) * 100)}%)` : ''}`);
+    console.log(`  ${def.name}: ${top.join(' | ')}`);
+  });
+}

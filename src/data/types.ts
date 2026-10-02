@@ -1,0 +1,110 @@
+import type { NutrientKey } from './nutrients';
+
+export type FoodGroup =
+  | 'vegetables'
+  | 'fruits'
+  | 'legumes'
+  | 'nutsSeeds'
+  | 'grains'
+  | 'dairyEggs'
+  | 'meat'
+  | 'poultry'
+  | 'seafood'
+  | 'herbsSpices'
+  | 'fatsOils'
+  | 'other';
+
+/**
+ * The strictest diet a food fits. Diets are ordered: a vegan food also suits
+ * vegetarians, pescatarians and omnivores.
+ */
+export type Diet = 'vegan' | 'vegetarian' | 'pescatarian' | 'omnivore';
+
+export const DIET_ORDER: readonly Diet[] = ['vegan', 'vegetarian', 'pescatarian', 'omnivore'];
+
+/** Compact on-disk shape of src/data/foods.json, written by scripts/build-foods.ts. */
+export interface FoodsFile {
+  version: number;
+  source: string;
+  /** Order of the values in each food's `v` array. */
+  nutrients: NutrientKey[];
+  foods: FoodRow[];
+}
+
+export interface FoodRow {
+  /** FoodData Central id, so any number can be traced back to the source. */
+  id: number;
+  name: string;
+  group: FoodGroup;
+  diet: Diet;
+  /** Household serving: [label, grams]. */
+  serving: [string, number];
+  kcal: number | null;
+  /** Amount per 100 g for each entry in `FoodsFile.nutrients`; null when USDA has no data. */
+  v: (number | null)[];
+  /** Nutrients that are added to this food rather than naturally present. */
+  fortified?: NutrientKey[];
+}
+
+export type Muscle =
+  | 'abdominals'
+  | 'abductors'
+  | 'adductors'
+  | 'biceps'
+  | 'calves'
+  | 'chest'
+  | 'forearms'
+  | 'glutes'
+  | 'hamstrings'
+  | 'lats'
+  | 'lower back'
+  | 'middle back'
+  | 'neck'
+  | 'quadriceps'
+  | 'shoulders'
+  | 'traps'
+  | 'triceps';
+
+export type Equipment =
+  | 'none'
+  | 'dumbbell'
+  | 'barbell'
+  | 'kettlebells'
+  | 'cable'
+  | 'machine'
+  | 'bands'
+  | 'medicine ball'
+  | 'exercise ball'
+  | 'foam roll'
+  | 'e-z curl bar'
+  | 'other';
+
+export type Level = 'beginner' | 'intermediate' | 'expert';
+
+export type ExerciseCategory =
+  | 'strength'
+  | 'stretching'
+  | 'cardio'
+  | 'plyometrics'
+  | 'powerlifting'
+  | 'olympic weightlifting';
+
+/** On-disk shape of src/data/exercises.json, written by scripts/build-exercises.ts. */
+export interface ExercisesFile {
+  version: number;
+  source: string;
+  exercises: ExerciseRow[];
+}
+
+export interface ExerciseRow {
+  id: string;
+  name: string;
+  level: Level;
+  category: ExerciseCategory;
+  equipment: Equipment;
+  primary: Muscle[];
+  secondary: Muscle[];
+  force: 'push' | 'pull' | 'static' | null;
+  mechanic: 'compound' | 'isolation' | null;
+  steps: string[];
+}
