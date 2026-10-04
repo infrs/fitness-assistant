@@ -18,3 +18,23 @@ export const EXERCISE_DB = {
   url: `https://raw.githubusercontent.com/yuhonas/free-exercise-db/${EXERCISE_DB_COMMIT}/dist/exercises.json`,
   file: join(RAW_DIR, 'exercises.json'),
 };
+
+// Z-Anatomy's FBX exports, from the Unity app repository (CC BY-SA 4.0).
+const Z_ANATOMY_COMMIT = '6c7f9016bd5899ac8edafd31b9900c151df42ed6';
+const Z_ANATOMY_DIR = join(RAW_DIR, 'z-anatomy');
+const zAnatomyFile = (name: string) => ({
+  url: `https://raw.githubusercontent.com/LluisV/Z-Anatomy/${Z_ANATOMY_COMMIT}/Resources/Models/FBX/${encodeURIComponent(name)}`,
+  file: join(Z_ANATOMY_DIR, name),
+});
+
+export const Z_ANATOMY = {
+  commit: Z_ANATOMY_COMMIT,
+  muscles: zAnatomyFile('MuscularSystem100.fbx'),
+  skeleton: zAnatomyFile('SkeletalSystem100.fbx'),
+  organs: zAnatomyFile('VisceralSystem100.fbx'),
+  heart: zAnatomyFile('CardioVascular41.fbx'),
+  nervous: zAnatomyFile('NervousSystem100.fbx'),
+  skin: zAnatomyFile('Regions of human body100.fbx'),
+};
+
+export const ANATOMY_MODEL_OUT = join(ROOT, 'src', 'components', 'anatomy', 'model.generated.ts');

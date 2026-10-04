@@ -1,11 +1,11 @@
 // Downloads the raw source datasets into data/raw (git-ignored).
-// Usage: npm run data:fetch [-- --force]
+// Usage: npm run data:fetch [-- --force] [-- --anatomy]
 
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { unzipSync } from 'fflate';
-import { EXERCISE_DB, RAW_DIR, SR_LEGACY } from './lib/paths.ts';
+import { EXERCISE_DB, RAW_DIR, SR_LEGACY, Z_ANATOMY } from './lib/paths.ts';
 
 const force = process.argv.includes('--force');
 
@@ -44,6 +44,17 @@ async function fetchExercises() {
   await download(EXERCISE_DB.url, EXERCISE_DB.file);
 }
 
+// ~200 MB in total, so only needed when rebuilding the 3D body model.
+async function fetchZAnatomy() {
+  const { commit, ...files } = Z_ANATOMY;
+  for (const { url, file } of Object.values(files)) {
+    if (existsSync(file) && !force) continue;
+    await download(url, file);
+  }
+  console.log(`Z-Anatomy models present (commit ${commit.slice(0, 7)}).`);
+}
+
 await mkdir(RAW_DIR, { recursive: true });
 await fetchSrLegacy();
 await fetchExercises();
+if (process.argv.includes('--anatomy')) await fetchZAnatomy();

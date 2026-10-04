@@ -36,6 +36,12 @@ export const FOODS: readonly Food[] = data.foods.map((row) => {
   };
 });
 
+const FOOD_BY_ID = new Map(FOODS.map((f) => [f.id, f]));
+
+export function getFood(id: number): Food | undefined {
+  return FOOD_BY_ID.get(id);
+}
+
 /** True when a food is suitable for someone following `diet`. */
 export function fitsDiet(food: Food, diet: Diet): boolean {
   return DIET_ORDER.indexOf(food.diet) <= DIET_ORDER.indexOf(diet);
