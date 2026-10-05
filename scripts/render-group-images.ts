@@ -1,25 +1,26 @@
-// Renders a picture of the 3D body for each muscle group, with the group's muscles in red and
-// the rest of the body grey, for the Exercises menu's cards.
+// Renders a picture of the 3D body for each training area and each muscle group, with its
+// muscles in red and the rest of the body grey, for the Exercises menu's cards.
 //
 // Rendering needs WebGL, which Node doesn't have, so this serves a small page that does the
 // rendering in a browser: run it, open the printed address in any browser, and the page draws
-// every group, sends the pictures back, and the script writes them and exits.
+// every picture, sends them back, and the script writes them and exits.
 //
 //   npm run data:group-images
 //
-// Writes assets/muscle-groups/<group>.webp (transparent background) and
-// src/components/exercises/groupImages.generated.ts. Rerun after rebuilding the 3D model or
-// changing the muscle groups. Like the model, the pictures are CC BY-SA 4.0.
+// Writes assets/muscle-regions/<area>.webp and assets/muscle-groups/<group>.webp (transparent
+// background) and src/components/exercises/groupImages.generated.ts. Rerun after rebuilding the
+// 3D model or changing the areas or groups. Like the model, the pictures are CC BY-SA 4.0.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join, normalize } from 'node:path';
-import { MUSCLE_GROUP_INFO, subMusclesOf } from '../src/data/muscles.ts';
+import { MUSCLE_GROUP_INFO, subMusclesOf, type MuscleGroupId } from '../src/data/muscles.ts';
 import { ORGAN_PARTS } from '../src/data/organs.ts';
+import { REGIONS } from '../src/data/regions.ts';
 import { ANATOMY_MODEL_OUT, ROOT } from './lib/paths.ts';
 
 const PORT = 8790;
-const OUT_DIR = join(ROOT, 'assets', 'muscle-groups');
+const DIRS = { groups: 'muscle-groups', regions: 'muscle-regions' } as const;
 const MAP_OUT = join(ROOT, 'src', 'components', 'exercises', 'groupImages.generated.ts');
 const THREE_DIR = join(ROOT, 'node_modules', 'three');
 
@@ -27,12 +28,15 @@ const base64 = readFileSync(ANATOMY_MODEL_OUT, 'utf8').match(/'([A-Za-z0-9+/=]+)
 if (!base64) throw new Error(`No model found in ${ANATOMY_MODEL_OUT}; run npm run data:anatomy first.`);
 const glb = Buffer.from(base64, 'base64');
 
+const nodesOf = (groups: readonly MuscleGroupId[]) =>
+  groups.flatMap((group) => subMusclesOf(group).map((m) => `muscle-${m.id}`));
+
 const setup = {
-  groups: MUSCLE_GROUP_INFO.map((g) => ({
-    id: g.id,
-    camera: g.camera,
-    nodes: subMusclesOf(g.id).map((m) => `muscle-${m.id}`),
-  })),
+  // One picture per shot, saved as assets/<dir>/<name>.webp.
+  shots: [
+    ...REGIONS.map((r) => ({ dir: DIRS.regions, name: r.id, camera: r.camera, nodes: nodesOf(r.groups) })),
+    ...MUSCLE_GROUP_INFO.map((g) => ({ dir: DIRS.groups, name: g.id, camera: g.camera, nodes: nodesOf([g.id]) })),
+  ],
   bones: ORGAN_PARTS.filter((p) => p.kind === 'bone').map((p) => `organ-${p.id}`),
   // Wider than tall, like the right part of a card.
   width: 720,
@@ -43,7 +47,7 @@ const setup = {
 // The page: three.js straight from node_modules, the same lights and materials as the viewer.
 const PAGE = /* html */ `<!doctype html>
 <html>
-<head><title>Rendering muscle groups…</title></head>
+<head><title>Rendering muscle pictures…</title></head>
 <body style="margin:0;background:#111;color:#eee;font:14px system-ui">
 <p id="status">Rendering…</p>
 <script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
@@ -54,7 +58,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const status = document.getElementById('status');
-const { groups, bones, width, height, colors } = await (await fetch('/setup.json')).json();
+const { shots, bones, width, height, colors } = await (await fetch('/setup.json')).json();
 const boneNodes = new Set(bones);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -98,24 +102,24 @@ gltf.scene.traverse((object) => {
   bounds.set(object.name, { all, right: right.isEmpty() ? all : right });
 });
 
-for (const group of groups) {
-  const highlighted = new Set(group.nodes);
+for (const shot of shots) {
+  const highlighted = new Set(shot.nodes);
   for (const mesh of meshes) {
     const isMuscle = mesh.name.startsWith('muscle-');
     mesh.visible = isMuscle || boneNodes.has(mesh.name);
     mesh.material.color.set(highlighted.has(mesh.name) ? colors.highlight : isMuscle ? colors.muscle : colors.bone);
   }
 
-  // Frame the group with some of the body around it, from the group's usual angle.
+  // Frame the muscles with some of the body around them, from their usual angle.
   const box = new THREE.Box3();
-  for (const node of group.nodes) {
+  for (const node of shot.nodes) {
     const b = bounds.get(node);
-    if (b) box.union(group.camera.frame === 'right' ? b.right : b.all);
+    if (b) box.union(shot.camera.frame === 'right' ? b.right : b.all);
   }
   const size = box.getSize(new THREE.Vector3());
   box.expandByVector(new THREE.Vector3().setScalar(0.45).sub(size).max(new THREE.Vector3()).multiplyScalar(0.5));
   const center = box.getCenter(new THREE.Vector3());
-  const azimuth = THREE.MathUtils.degToRad(group.camera.azimuth);
+  const azimuth = THREE.MathUtils.degToRad(shot.camera.azimuth);
   const elevation = 0.12;
   const toCamera = new THREE.Vector3(Math.sin(azimuth) * Math.cos(elevation), Math.sin(elevation), Math.cos(azimuth) * Math.cos(elevation));
   const forward = toCamera.clone().negate();
@@ -143,8 +147,8 @@ for (const group of groups) {
 
   renderer.render(scene, camera);
   const image = await new Promise((resolve) => renderer.domElement.toBlob(resolve, 'image/webp', 0.9));
-  await fetch('/save/' + group.id, { method: 'POST', body: image });
-  status.textContent = 'Rendered ' + group.id;
+  await fetch('/save/' + shot.dir + '/' + shot.name, { method: 'POST', body: image });
+  status.textContent = 'Rendered ' + shot.dir + '/' + shot.name;
 }
 status.textContent = 'Done. You can close this page.';
 document.title = 'Done';
@@ -152,7 +156,7 @@ document.title = 'Done';
 </body>
 </html>`;
 
-mkdirSync(OUT_DIR, { recursive: true });
+for (const dir of Object.values(DIRS)) mkdirSync(join(ROOT, 'assets', dir), { recursive: true });
 mkdirSync(dirname(MAP_OUT), { recursive: true });
 const saved = new Set<string>();
 
@@ -175,16 +179,18 @@ const server = createServer((req, res) => {
       return res.writeHead(404).end();
     }
   }
-  const save = url.pathname.match(/^\/save\/([a-z_]+)$/);
-  if (req.method === 'POST' && save && setup.groups.some((g) => g.id === save[1])) {
+  const save = url.pathname.match(/^\/save\/([a-z-]+)\/([a-z_]+)$/);
+  const shot = save && setup.shots.find((s) => s.dir === save[1] && s.name === save[2]);
+  if (req.method === 'POST' && shot) {
     const chunks: Buffer[] = [];
     req.on('data', (chunk: Buffer) => chunks.push(chunk));
     req.on('end', () => {
-      writeFileSync(join(OUT_DIR, `${save[1]}.webp`), Buffer.concat(chunks));
-      saved.add(save[1]);
-      console.log(`  ${save[1]}.webp`);
+      const path = `${shot.dir}/${shot.name}.webp`;
+      writeFileSync(join(ROOT, 'assets', path), Buffer.concat(chunks));
+      saved.add(path);
+      console.log(`  ${path}`);
       res.writeHead(200).end();
-      if (saved.size === setup.groups.length) finish();
+      if (saved.size === setup.shots.length) finish();
     });
     return;
   }
@@ -192,26 +198,36 @@ const server = createServer((req, res) => {
 });
 
 function finish() {
-  const lines = setup.groups.map((g) => `  ${g.id}: require('../../../assets/muscle-groups/${g.id}.webp'),`);
+  const lines = (dir: string) =>
+    setup.shots
+      .filter((s) => s.dir === dir)
+      .map((s) => `  ${s.name}: require('../../../assets/${s.dir}/${s.name}.webp'),`)
+      .join('\n');
   writeFileSync(
     MAP_OUT,
     `// Generated by scripts/render-group-images.ts — do not edit.
-// Pictures of the 3D body with each muscle group highlighted. Like the model they're rendered
-// from, they're licensed under CC BY-SA 4.0 (adapted from Z-Anatomy, based on BodyParts3D).
+// Pictures of the 3D body with each training area and muscle group highlighted. Like the model
+// they're rendered from, they're licensed under CC BY-SA 4.0 (adapted from Z-Anatomy, based on
+// BodyParts3D).
 
 import type { ImageSourcePropType } from 'react-native';
 import type { MuscleGroupId } from '../../data/muscles';
+import type { RegionId } from '../../data/regions';
+
+export const REGION_IMAGES: Record<RegionId, ImageSourcePropType> = {
+${lines(DIRS.regions)}
+};
 
 export const GROUP_IMAGES: Record<MuscleGroupId, ImageSourcePropType> = {
-${lines.join('\n')}
+${lines(DIRS.groups)}
 };
 `,
   );
-  console.log(`Wrote ${saved.size} pictures to assets/muscle-groups and ${MAP_OUT}`);
+  console.log(`Wrote ${saved.size} pictures to assets/${DIRS.regions}, assets/${DIRS.groups} and ${MAP_OUT}`);
   server.close();
   process.exit(0);
 }
 
 server.listen(PORT, () => {
-  console.log(`Open http://localhost:${PORT} in a browser to render the muscle group pictures…`);
+  console.log(`Open http://localhost:${PORT} in a browser to render the muscle pictures…`);
 });

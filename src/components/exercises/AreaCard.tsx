@@ -1,24 +1,23 @@
-import { Image, Pressable, StyleSheet, View } from 'react-native';
-import { subMusclesOf, type MuscleGroupInfo } from '../../data/muscles';
+import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import { DISPLAY } from '../../fonts';
 import { usePalette } from '../../theme';
 import { Sheen } from '../ui/Sheen';
 import { Text } from '../ui/Text';
-import { GROUP_IMAGES } from './groupImages.generated';
 
-interface GroupCardProps {
-  group: MuscleGroupInfo;
-  /** Exercises for the whole group. */
-  count: number;
-  /** Opens the group; leave out for the large card at the top of the group's page. */
+interface AreaCardProps {
+  title: string;
+  /** The body with this area highlighted (groupImages.generated.ts). */
+  image: ImageSourcePropType;
+  /** Small lines under the title, like "130 exercises". */
+  stats: string[];
+  /** Opens the area; leave out for the large card at the top of its page. */
   onPress?: () => void;
 }
 
-/** A muscle group: its name on a dark card, with the body on the right and the group highlighted. */
-export function GroupCard({ group, count, onPress }: GroupCardProps) {
+/** A training area or muscle group: its name on a dark card, with the body on the right and the area highlighted. */
+export function AreaCard({ title, image, stats, onPress }: AreaCardProps) {
   const palette = usePalette();
   const hero = !onPress;
-  const muscles = subMusclesOf(group.id).length;
 
   return (
     <Pressable
@@ -32,14 +31,15 @@ export function GroupCard({ group, count, onPress }: GroupCardProps) {
       ]}
     >
       <Sheen />
-      <Image source={GROUP_IMAGES[group.id]} resizeMode="cover" style={styles.image} accessibilityIgnoresInvertColors />
+      <Image source={image} resizeMode="cover" style={styles.image} accessibilityIgnoresInvertColors />
       <View style={[styles.text, hero && styles.heroText]}>
-        <Text style={[styles.name, hero && styles.heroName, { color: palette.onAccent }]}>{group.label}</Text>
+        <Text style={[styles.name, hero && styles.heroName, { color: palette.onAccent }]}>{title}</Text>
         <View>
-          <Text style={[styles.meta, { color: palette.onAccent }]}>{count} exercises</Text>
-          <Text style={[styles.meta, { color: palette.onAccent }]}>
-            {muscles} {muscles === 1 ? 'muscle' : 'muscles'}
-          </Text>
+          {stats.map((stat) => (
+            <Text key={stat} style={[styles.meta, { color: palette.onAccent }]}>
+              {stat}
+            </Text>
+          ))}
         </View>
       </View>
     </Pressable>
@@ -53,9 +53,9 @@ const styles = StyleSheet.create({
   // explicit height overrides the size a bundled image otherwise takes from its file.
   image: { position: 'absolute', top: 0, right: 0, width: '58%', height: '100%' },
   text: { paddingHorizontal: 22, gap: 6, maxWidth: '55%' },
-  name: { fontFamily: DISPLAY, fontSize: 24 },
-  // Wide enough for the longest one-word names ("Hamstrings") without breaking them.
+  // Wide enough for the longest one-word names without breaking them.
   heroText: { maxWidth: '62%' },
+  name: { fontFamily: DISPLAY, fontSize: 24 },
   heroName: { fontSize: 28 },
   meta: { fontSize: 11, lineHeight: 17, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.4, opacity: 0.7 },
 });

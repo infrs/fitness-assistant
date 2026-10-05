@@ -53,7 +53,7 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="body" options={{ title: 'Body Anatomy' }} />
         <Stack.Screen name="exercises/index" options={{ title: 'Exercises' }} />
-        <Stack.Screen name="exercises/group/[group]" options={{ title: '' }} />
+        <Stack.Screen name="exercises/area/[area]" options={{ title: '' }} />
         <Stack.Screen name="exercises/list" options={{ title: 'Exercises' }} />
         <Stack.Screen name="exercises/[id]" options={{ title: '' }} />
         <Stack.Screen name="foods/nutrients" options={{ title: 'Nutrients & Foods' }} />

@@ -1,37 +1,49 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
-import { GroupCard } from '../../components/exercises/GroupCard';
+import { AreaCard } from '../../components/exercises/AreaCard';
+import { REGION_IMAGES } from '../../components/exercises/groupImages.generated';
 import { Text } from '../../components/ui/Text';
 import { countExercises } from '../../data/exercises';
-import { MUSCLE_GROUP_INFO, subMusclesOf } from '../../data/muscles';
+import { subMusclesOf } from '../../data/muscles';
+import { REGIONS } from '../../data/regions';
 import { usePalette } from '../../theme';
 
-/** Every muscle group as a card; each opens the group's muscles and exercises. */
-export default function ExerciseGroups() {
+/** The training areas as cards; each opens its best exercises, then its groups and muscles. */
+export default function TrainingAreas() {
   const palette = usePalette();
   const counts = useMemo(
-    () => Object.fromEntries(MUSCLE_GROUP_INFO.map((g) => [g.id, countExercises(subMusclesOf(g.id).map((m) => m.id))])),
+    () =>
+      Object.fromEntries(
+        REGIONS.map((r) => [r.id, countExercises(r.groups.flatMap((g) => subMusclesOf(g).map((m) => m.id)))]),
+      ),
     [],
   );
 
   return (
     <FlatList
-      data={MUSCLE_GROUP_INFO}
-      keyExtractor={(g) => g.id}
+      data={REGIONS}
+      keyExtractor={(r) => r.id}
       contentContainerStyle={styles.content}
       ListHeaderComponent={
         <Text style={[styles.intro, { color: palette.textMuted }]}>
-          Pick a muscle group, then the exact muscle you want to train.
+          Pick an area to see its best exercises, then narrow it down to a muscle group or a single muscle.
         </Text>
       }
-      renderItem={({ item }) => (
-        <GroupCard
-          group={item}
-          count={counts[item.id]}
-          onPress={() => router.push({ pathname: '/exercises/group/[group]', params: { group: item.id } })}
-        />
-      )}
+      renderItem={({ item }) => {
+        const muscles = item.groups.reduce((n, g) => n + subMusclesOf(g).length, 0);
+        return (
+          <AreaCard
+            title={item.label}
+            image={REGION_IMAGES[item.id]}
+            stats={[
+              `${counts[item.id]} exercises`,
+              item.groups.length > 1 ? `${item.groups.length} muscle groups` : `${muscles} muscles`,
+            ]}
+            onPress={() => router.push({ pathname: '/exercises/area/[area]', params: { area: item.id } })}
+          />
+        );
+      }}
       ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
     />
   );

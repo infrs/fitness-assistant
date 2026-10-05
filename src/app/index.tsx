@@ -63,7 +63,7 @@ export default function Home() {
         />
         <MenuCard
           href="/foods/nutrients"
-          icon="list"
+          icon="nutrition"
           color={palette.food}
           title="Nutrients & Foods"
           description="Pick a nutrient your body needs and see the foods richest in it."
@@ -130,33 +130,33 @@ interface MenuCardProps {
   stat: string;
 }
 
+/** A centered menu card: icon, title, the description across the full width, then a stat. */
 function MenuCard({ href, icon, color, title, description, stat }: MenuCardProps) {
   const palette = usePalette();
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={`${title}. ${description}`}
       onPress={() => router.push(href)}
       style={({ pressed }) => [
         styles.card,
         { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
+        pressed && styles.cardPressed,
       ]}
     >
       <View style={[styles.iconBubble, { backgroundColor: color }]}>
         <Sheen />
         <Ionicons name={icon} size={30} color={palette.onAccent} />
       </View>
-      <View style={styles.cardText}>
-        <Text style={[styles.cardTitle, { color: palette.text }]}>{title}</Text>
-        <Text style={[styles.cardDescription, { color: palette.textMuted }]}>{description}</Text>
-        <Text style={[styles.cardStat, { color }]}>{stat}</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={22} color={palette.textMuted} />
+      <Text style={[styles.cardTitle, { color: palette.text }]}>{title}</Text>
+      <Text style={[styles.cardDescription, { color: palette.textMuted }]}>{description}</Text>
+      <Text style={[styles.cardStat, { color }]}>{stat}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 20, paddingTop: 16, gap: 16 },
+  content: { padding: 20, paddingTop: 16, gap: 18 },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   topButton: {
     width: 44,
@@ -178,29 +178,43 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   countLabel: { fontSize: 10, fontWeight: '700' },
-  title: { fontFamily: DISPLAY, fontSize: 34, lineHeight: 42 },
-  subtitle: { fontSize: 16, lineHeight: 22, marginBottom: 8 },
+  title: { fontFamily: DISPLAY, fontSize: 34, lineHeight: 42, textAlign: 'center', marginTop: 8 },
+  subtitle: { fontSize: 16, lineHeight: 23, textAlign: 'center', marginBottom: 12, paddingHorizontal: 12 },
+  // A rounded rectangle inset from the screen edges. Nothing inside may draw past it.
   card: {
-    flexDirection: 'row',
+    alignSelf: 'stretch',
     alignItems: 'center',
-    gap: 16,
-    padding: 18,
-    borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.04), 0 10px 28px rgba(0, 0, 0, 0.07)',
+    gap: 10,
+    paddingVertical: 28,
+    paddingHorizontal: 22,
+    borderRadius: 24,
+    borderWidth: 1,
+    overflow: 'hidden',
+    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.07)',
   },
+  cardPressed: { transform: [{ scale: 0.985 }] },
   iconBubble: {
-    width: 60,
-    height: 60,
-    borderRadius: 16,
+    width: 64,
+    height: 64,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+    marginBottom: 6,
   },
-  cardText: { flex: 1, gap: 4 },
-  cardTitle: { fontFamily: DISPLAY, fontSize: 22 },
-  cardDescription: { fontSize: 14, lineHeight: 20 },
-  cardStat: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.4, marginTop: 4 },
+  // The texts take the card's full inner width, so they wrap inside it instead of being
+  // measured at their natural width (which can overflow centered layouts on Android).
+  cardTitle: { fontFamily: DISPLAY, fontSize: 26, textAlign: 'center', alignSelf: 'stretch' },
+  cardDescription: { fontSize: 15, lineHeight: 23, textAlign: 'center', alignSelf: 'stretch' },
+  cardStat: {
+    fontSize: 11,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 1.6,
+    textAlign: 'center',
+    alignSelf: 'stretch',
+    marginTop: 4,
+  },
   about: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 16 },
   aboutLabel: { fontSize: 14, fontWeight: '500' },
 });

@@ -53,7 +53,7 @@ Camera angles live with the data: per muscle group (`MUSCLE_GROUP_INFO`) and per
 
 ## Data
 
-The app ships with generated files: `src/data/foods.json`, `src/data/exercises.json`, `src/components/anatomy/model.generated.ts`, and the muscle group pictures in `assets/muscle-groups/` (rendered from the 3D model, so CC BY-SA 4.0 like it). To rebuild them:
+The app ships with generated files: `src/data/foods.json`, `src/data/exercises.json`, `src/components/anatomy/model.generated.ts`, and the training area and muscle group pictures in `assets/muscle-regions/` and `assets/muscle-groups/` (rendered from the 3D model, so CC BY-SA 4.0 like it). To rebuild them:
 
 ```bash
 npm run data                       # fetch + build foods and exercises
@@ -62,7 +62,7 @@ npm run data:fetch -- --force      # re-download the raw sources in data/raw
 npm run data:fetch -- --update-wger  # replace the pinned wger snapshot with today's data (review the diff, then commit)
 npm run data:fetch -- --anatomy    # download the 3D anatomy sources (~200 MB)
 npm run data:anatomy               # rebuild the 3D body model
-npm run data:group-images          # re-render the Exercises menu's muscle group pictures (open the printed address in a browser)
+npm run data:group-images          # re-render the Exercises menu's area and group pictures (open the printed address in a browser)
 ```
 
 | Dataset | Used for | License |

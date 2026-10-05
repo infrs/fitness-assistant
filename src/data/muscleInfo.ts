@@ -2,6 +2,16 @@
 // pick a muscle. Kept apart from muscles.ts so the 3D viewer and build scripts don't load it.
 
 import type { MuscleGroupId, SubMuscleId } from './muscles';
+import type { RegionId } from './regions';
+
+/** Training areas with several groups; one-group areas use that group's description. */
+export const REGION_ABOUT: Partial<Record<RegionId, string>> = {
+  back: 'Several layers of muscle: the trapezius from the neck to the middle of the back, the rhomboids between the shoulder blades, the broad lats down the sides, and the erector spinae along the spine. Rows and pull-ups train most of it; deadlifts and back extensions add the lower back.',
+  arms: 'The biceps and brachialis on the front bend the elbow, the triceps on the back straighten it, and the forearm muscles move the wrist and fingers. The triceps are the bigger share of the upper arm, so pushing moves matter as much as curls.',
+  glutes:
+    'The gluteus maximus extends the hip, driving you up from squats and forward in sprints and jumps, while the gluteus medius and tensor fasciae latae on the side hold the pelvis level on every step. Strong glutes also help protect the knees and lower back.',
+  legs: 'The quadriceps on the front straighten the knee, the hamstrings on the back bend it and extend the hip, the adductors pull the legs together, and the calves point the foot. Squats, lunges and deadlifts train most of them at once.',
+};
 
 export const GROUP_ABOUT: Record<MuscleGroupId, string> = {
   chest:
