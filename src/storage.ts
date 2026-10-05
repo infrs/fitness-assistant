@@ -1,0 +1,49 @@
+// A small piece of state saved on the device with AsyncStorage, readable from any component.
+// There are no accounts: it stays on this phone, and uninstalling the app clears it.
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useSyncExternalStore } from 'react';
+
+/** Read once at startup with `load`; every `update` is written back straight away. */
+export function createStore<T extends object>(key: string, defaults: T) {
+  let state = defaults;
+  let loaded = false;
+  let loading: Promise<void> | null = null;
+  const listeners = new Set<() => void>();
+
+  const emit = () => {
+    for (const listener of listeners) listener();
+  };
+  const subscribe = (listener: () => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  };
+  const get = () => state;
+  const isLoaded = () => loaded;
+
+  return {
+    /** Reads the saved state once; the app waits for this before its first screen. */
+    load(): Promise<void> {
+      loading ??= AsyncStorage.getItem(key)
+        .then((json) => {
+          if (json) state = { ...defaults, ...(JSON.parse(json) as Partial<T>) };
+        })
+        .catch(() => {}) // unreadable: start fresh
+        .finally(() => {
+          loaded = true;
+          emit();
+        });
+      return loading;
+    },
+    get,
+    update(change: (current: T) => Partial<T>) {
+      state = { ...state, ...change(state) };
+      emit();
+      AsyncStorage.setItem(key, JSON.stringify(state)).catch(() => {});
+    },
+    useValue: () => useSyncExternalStore(subscribe, get, get),
+    useLoaded: () => useSyncExternalStore(subscribe, isLoaded, isLoaded),
+  };
+}

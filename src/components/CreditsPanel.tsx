@@ -1,5 +1,12 @@
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { SUPPORTERS } from '../data/supporters';
+import { DISPLAY } from '../fonts';
+import { perksOf, useSupport } from '../support/store';
 import { usePalette } from '../theme';
+import { SidePanel } from './ui/SidePanel';
+import { BADGES } from './ui/SupporterBadge';
+import { Text } from './ui/Text';
 
 interface Credit {
   name: string;
@@ -29,7 +36,7 @@ const CREDITS: Credit[] = [
   },
   {
     name: 'Z-Anatomy',
-    use: 'The 3D body. We selected, merged and simplified its meshes; our adapted model is shared under the same license.',
+    use: 'The 3D body and the muscle group pictures rendered from it. We selected, merged and simplified its meshes; our adapted model and pictures are shared under the same license.',
     license: 'CC BY-SA 4.0',
     url: 'https://github.com/LluisV/Z-Anatomy',
   },
@@ -47,14 +54,21 @@ const CREDITS: Credit[] = [
   },
 ];
 
-export default function About() {
+/** About the app, the disclaimer, and the sources and credits, in a panel from the side. */
+export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const palette = usePalette();
+  const support = useSupport();
+  // Your own name shows straight away; everyone else's arrives with app updates.
+  const ownName = perksOf(support).credits ? support.creditName : null;
+  const supporters = ownName && !SUPPORTERS.includes(ownName) ? [...SUPPORTERS, ownName] : SUPPORTERS;
+
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <SidePanel open={open} onClose={onClose} title="About & credits">
       <Text style={[styles.heading, { color: palette.text }]}>Free, offline, no account</Text>
       <Text style={[styles.body, { color: palette.textMuted }]}>
-        Everything in this app works without an internet connection or sign-up. It&apos;s kept free by optional ads
-        that you can choose to watch to support it.
+        Everything in this app works without an internet connection or sign-up, and what you save stays on this
+        phone. Color themes unlock when you watch short videos, or all at once with a supporter badge. Nothing else
+        is locked.
       </Text>
 
       <Text style={[styles.heading, { color: palette.text }]}>Not medical advice</Text>
@@ -84,17 +98,27 @@ export default function About() {
           </View>
         </Pressable>
       ))}
-    </ScrollView>
+
+      {supporters.length > 0 && (
+        <>
+          <View style={styles.supportersHeading}>
+            <MaterialCommunityIcons name={BADGES.diamond.icon} size={20} color={BADGES.diamond.color} />
+            <Text style={[styles.heading, { color: palette.text, marginTop: 0 }]}>Diamond supporters</Text>
+          </View>
+          <Text style={[styles.body, { color: palette.text }]}>{supporters.join(' · ')}</Text>
+        </>
+      )}
+    </SidePanel>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 20, gap: 12, paddingBottom: 48 },
-  heading: { fontSize: 18, fontWeight: '700', marginTop: 8 },
+  heading: { fontFamily: DISPLAY, fontSize: 22, marginTop: 8 },
   body: { fontSize: 14, lineHeight: 21 },
   credit: { borderRadius: 14, borderWidth: 1, padding: 14, gap: 4 },
   creditName: { fontSize: 15, fontWeight: '700' },
   creditFooter: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 4 },
   license: { fontSize: 13, fontWeight: '700' },
   link: { fontSize: 12, flexShrink: 1, textAlign: 'right' },
+  supportersHeading: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
 });

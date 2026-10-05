@@ -1,12 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SaveButton } from '../../../components/SaveButton';
+import { SharePrompt } from '../../../components/SharePrompt';
 import { Segmented } from '../../../components/ui/Segmented';
+import { Text } from '../../../components/ui/Text';
 import { getFood, servingText, type Food } from '../../../data/foods';
 import { DIET_LABELS, FOOD_GROUP_LABELS, formatAmount, formatPercent } from '../../../data/format';
 import { NUTRIENTS, NUTRIENTS_BY_KEY, type NutrientCategory, type NutrientDef, type NutrientKey } from '../../../data/nutrients';
 import { proteinQuality } from '../../../data/proteinQuality';
+import { DISPLAY } from '../../../fonts';
+import { toggleSavedFood, useSaved } from '../../../saved';
 import { usePalette } from '../../../theme';
 
 const BASIS_OPTIONS = [
@@ -35,6 +40,7 @@ export default function FoodDetail() {
   const palette = usePalette();
   const { id } = useLocalSearchParams<{ id: string }>();
   const food = getFood(Number(id));
+  const saved = useSaved();
   const [basis, setBasis] = useState<'serving' | '100g'>('serving');
 
   if (!food) {
@@ -57,51 +63,61 @@ export default function FoodDetail() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: '' }} />
-      <Text style={[styles.title, { color: palette.text }]}>{food.name}</Text>
-      <Text style={[styles.meta, { color: palette.textMuted }]}>
-        {FOOD_GROUP_LABELS[food.group]} · {DIET_LABELS[food.diet]}
-      </Text>
-
-      <View style={[styles.servingCard, { backgroundColor: palette.foodSoft }]}>
-        <Text style={[styles.servingLabel, { color: palette.text }]}>
-          One serving: {servingText(food)}
+    <View style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Stack.Screen
+          options={{
+            title: '',
+            headerRight: () => (
+              <SaveButton saved={saved.foods.includes(food.id)} onToggle={() => toggleSavedFood(food.id)} />
+            ),
+          }}
+        />
+        <Text style={[styles.title, { color: palette.text }]}>{food.name}</Text>
+        <Text style={[styles.meta, { color: palette.textMuted }]}>
+          {FOOD_GROUP_LABELS[food.group]} · {DIET_LABELS[food.diet]}
         </Text>
-        {food.kcal !== null && (
-          <Text style={[styles.kcal, { color: palette.textMuted }]}>
-            {Math.round(food.kcal * scale)} kcal {basis === 'serving' ? 'per serving' : 'per 100 g'}
+
+        <View style={[styles.servingCard, { backgroundColor: palette.foodSoft }]}>
+          <Text style={[styles.servingLabel, { color: palette.text }]}>
+            One serving: {servingText(food)}
           </Text>
-        )}
-      </View>
+          {food.kcal !== null && (
+            <Text style={[styles.kcal, { color: palette.textMuted }]}>
+              {Math.round(food.kcal * scale)} kcal {basis === 'serving' ? 'per serving' : 'per 100 g'}
+            </Text>
+          )}
+        </View>
 
-      <Segmented options={BASIS_OPTIONS} value={basis} color={palette.food} onChange={setBasis} />
+        <Segmented options={BASIS_OPTIONS} value={basis} color={palette.food} onChange={setBasis} />
 
-      {SECTIONS.map(({ category, title, byDailyValue }) => {
-        const rows = rowsFor(category, byDailyValue);
-        if (rows.length === 0) return null;
-        return (
-          <View key={category} style={{ gap: 8 }}>
-            <Text style={[styles.sectionTitle, { color: palette.text }]}>{title}</Text>
-            {category === 'aminoAcid' && <ProteinQualityNote food={food} />}
-            <View style={[styles.table, { backgroundColor: palette.card, borderColor: palette.border }]}>
-              {rows.map((row, i) => (
-                <NutrientRow key={row.def.key} row={row} food={food} first={i === 0} />
-              ))}
+        {SECTIONS.map(({ category, title, byDailyValue }) => {
+          const rows = rowsFor(category, byDailyValue);
+          if (rows.length === 0) return null;
+          return (
+            <View key={category} style={{ gap: 8 }}>
+              <Text style={[styles.sectionTitle, { color: palette.text }]}>{title}</Text>
+              {category === 'aminoAcid' && <ProteinQualityNote food={food} />}
+              <View style={[styles.table, { backgroundColor: palette.card, borderColor: palette.border }]}>
+                {rows.map((row, i) => (
+                  <NutrientRow key={row.def.key} row={row} first={i === 0} />
+                ))}
+              </View>
             </View>
-          </View>
-        );
-      })}
+          );
+        })}
 
-      <Text style={[styles.footer, { color: palette.textMuted }]}>
-        % = share of the Daily Value. Grey percentages are of a daily limit, for nutrients to keep low. Nutrients
-        USDA has no data for aren&apos;t shown. Source: USDA FoodData Central (food #{food.id}).
-      </Text>
-    </ScrollView>
+        <Text style={[styles.footer, { color: palette.textMuted }]}>
+          % = share of the Daily Value. Grey percentages are of a daily limit, for nutrients to keep low. Nutrients
+          USDA has no data for aren&apos;t shown. Source: USDA FoodData Central (food #{food.id}).
+        </Text>
+      </ScrollView>
+      <SharePrompt />
+    </View>
   );
 }
 
-function NutrientRow({ row, food, first }: { row: Row; food: Food; first: boolean }) {
+function NutrientRow({ row, first }: { row: Row; first: boolean }) {
   const palette = usePalette();
   const { def, amount, dvFraction } = row;
   const accent = def.limit ? palette.textMuted : palette.food;
@@ -116,10 +132,7 @@ function NutrientRow({ row, food, first }: { row: Row; food: Food; first: boolea
       ]}
     >
       <View style={styles.rowTop}>
-        <Text style={[styles.nutrient, { color: palette.text }]}>
-          {def.name}
-          {food.fortified.has(def.key) ? <Text style={{ color: palette.textMuted }}> (added)</Text> : null}
-        </Text>
+        <Text style={[styles.nutrient, { color: palette.text }]}>{def.name}</Text>
         <Text style={[styles.amount, { color: palette.text }]}>{formatAmount(amount, def.unit)}</Text>
         <Text style={[styles.percent, { color: accent }]}>
           {dvFraction !== undefined ? formatPercent(dvFraction) : ''}
@@ -176,12 +189,12 @@ function ProteinQualityNote({ food }: { food: Food }) {
 const styles = StyleSheet.create({
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 20, gap: 14, paddingBottom: 48 },
-  title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.3 },
+  title: { fontFamily: DISPLAY, fontSize: 30, lineHeight: 38 },
   meta: { fontSize: 14, marginTop: -8 },
   servingCard: { borderRadius: 14, padding: 14, gap: 4 },
   servingLabel: { fontSize: 15, fontWeight: '600' },
   kcal: { fontSize: 14 },
-  sectionTitle: { fontSize: 17, fontWeight: '800', marginTop: 6 },
+  sectionTitle: { fontFamily: DISPLAY, fontSize: 20, marginTop: 6 },
   table: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
   row: { paddingHorizontal: 14, paddingVertical: 10, gap: 6 },
   indented: { paddingLeft: 30 },

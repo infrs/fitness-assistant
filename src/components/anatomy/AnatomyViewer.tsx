@@ -30,7 +30,7 @@ export interface ViewerColors {
 
 export interface AnatomyViewerProps {
   mode: ViewerMode;
-  /** Ids of selected parts: muscle ids in muscle mode, organ part ids in organ mode. */
+  /** Ids of selected parts: muscle ids in muscle mode, organ part ids in organ and bone mode. */
   selected: string[];
   /** Ids kept at full strength while everything else fades back; null keeps everything as is. */
   bright: string[] | null;
@@ -142,7 +142,10 @@ function organPart(node: ModelNodeName): OrganPart | null {
 
 /** Part id the app uses for a model node in a given mode, or null if it can't be tapped. */
 function partId(node: ModelNodeName, mode: ViewerMode): string | null {
-  return mode === 'muscles' ? muscleId(node) : (organPart(node)?.id ?? null);
+  if (mode === 'muscles') return muscleId(node);
+  const part = organPart(node);
+  if (mode === 'bones') return part?.kind === 'bone' ? part.id : null;
+  return part?.id ?? null;
 }
 
 function isGlowing(node: ModelNodeName, glow: GlowLayer | null): boolean {
@@ -449,9 +452,10 @@ function createScene(
         color.set(colors.bone);
         if (mode === 'muscles') {
           if (bright) color.lerp(background, 0.35); // the skeleton fades with the muscles around an open group
-        } else {
+        } else if (mode === 'organs') {
           opacity = isSelected ? 0.95 : dimmed ? 0.12 : bright ? 0.95 : 0.4;
         }
+        // Bone mode: the skeleton alone, solid.
       } else if (part) {
         visible = mode === 'organs';
         color.set(PART_COLORS[part.id] ?? KIND_COLORS[part.kind as keyof typeof KIND_COLORS]);
@@ -527,9 +531,9 @@ function createScene(
     camera.updateMatrixWorld();
     raycaster.setFromCamera(pointer, camera);
 
-    if (mode === 'muscles') {
+    if (mode === 'muscles' || mode === 'bones') {
       // Everything solid blocks the tap, so tapping a bone or a gap between muscles
-      // never selects a muscle on the far side of the body.
+      // never selects a muscle on the far side of the body. In bone mode only bones are shown.
       const solid = [...meshes.values()].filter((mesh) => mesh.visible);
       const first = raycaster.intersectObjects(solid, false)[0];
       const id = first ? partId(first.object.name as ModelNodeName, mode) : null;

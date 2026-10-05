@@ -8,8 +8,11 @@
 // row to the right section (leave off the "(Includes foods for USDA's Food
 // Distribution Program)" suffix). `npm run data:foods` fails with suggestions
 // if a description doesn't match.
+//
+// Foods with added vitamins or minerals (enriched grains, fortified milks, cereals and
+// juices) say "fortified" in their name, so their numbers are never mistaken for
+// natural amounts.
 
-import type { NutrientKey } from '../src/data/nutrients.ts';
 import type { Diet, FoodGroup } from '../src/data/types.ts';
 
 export interface CuratedFood {
@@ -24,8 +27,6 @@ export interface CuratedFood {
   target?: number;
   /** Explicit [label, grams] for the rare foods where USDA's portions read badly. */
   serving?: [string, number];
-  /** Nutrients added by fortification/enrichment. */
-  fortified?: NutrientKey[];
 }
 
 export const DEFAULT_DIET: Record<FoodGroup, Diet> = {
@@ -64,8 +65,6 @@ export const SERVING_TARGET_G: Record<FoodGroup, number> = {
   condiments: 15,
   other: 30,
 };
-
-const ENRICHED: NutrientKey[] = ['thiamin', 'riboflavin', 'niacin', 'folate', 'iron'];
 
 type Row = [sr: string, name: string, opts?: Omit<CuratedFood, 'sr' | 'name' | 'group'>];
 
@@ -221,7 +220,7 @@ export const CURATED_FOODS: CuratedFood[] = [
     [
       'Soymilk, original and vanilla, with added calcium, vitamins A and D',
       'Soy milk (fortified)',
-      { target: 240, fortified: ['calcium', 'vitaminA', 'vitaminD'] },
+      { target: 240 },
     ],
     ['Beans, adzuki, mature seeds, cooked, boiled, without salt', 'Adzuki beans (cooked)'],
     ['Natto', 'Natto', { target: 50 }],
@@ -259,7 +258,7 @@ export const CURATED_FOODS: CuratedFood[] = [
   ...section('grains', [
     ['Cereals, oats, regular and quick, not fortified, dry', 'Oats (dry)', { target: 40 }],
     ['Rice, brown, long-grain, cooked', 'Brown rice (cooked)'],
-    ['Rice, white, long-grain, regular, enriched, cooked', 'White rice (enriched, cooked)', { fortified: ENRICHED }],
+    ['Rice, white, long-grain, regular, enriched, cooked', 'White rice (cooked, fortified)'],
     ['Wild rice, cooked', 'Wild rice (cooked)'],
     ['Quinoa, cooked', 'Quinoa (cooked)'],
     ['Bulgur, cooked', 'Bulgur (cooked)'],
@@ -270,9 +269,9 @@ export const CURATED_FOODS: CuratedFood[] = [
     ['Teff, cooked', 'Teff (cooked)'],
     ['Couscous, cooked', 'Couscous (cooked)'],
     ['Pasta, whole-wheat, cooked', 'Whole-wheat pasta (cooked)'],
-    ['Pasta, cooked, enriched, without added salt', 'Pasta (enriched, cooked)', { fortified: ENRICHED }],
+    ['Pasta, cooked, enriched, without added salt', 'Pasta (cooked, fortified)'],
     ['Bread, whole-wheat, commercially prepared', 'Whole-wheat bread', { target: 32 }],
-    ['Bread, white, commercially prepared (includes soft bread crumbs)', 'White bread', { target: 27, fortified: ENRICHED }],
+    ['Bread, white, commercially prepared (includes soft bread crumbs)', 'White bread (fortified)', { target: 27 }],
     ['Tortillas, ready-to-bake or -fry, corn', 'Corn tortilla', { target: 26 }],
     ['Wheat germ, crude', 'Wheat germ', { target: 14 }],
     ['Wheat bran, crude', 'Wheat bran', { target: 14 }],
@@ -285,21 +284,18 @@ export const CURATED_FOODS: CuratedFood[] = [
     ['Oat bran, cooked', 'Oat bran (cooked)', { target: 219 }],
     [
       'Cereals ready-to-eat, GENERAL MILLS, CHEERIOS',
-      'Toasted oat cereal (Cheerios)',
-      {
-        target: 28,
-        fortified: ['calcium', 'iron', 'zinc', 'vitaminA', 'vitaminC', 'vitaminD', 'thiamin', 'riboflavin', 'niacin', 'vitaminB6', 'folate', 'vitaminB12'],
-      },
+      'Toasted oat cereal (Cheerios, fortified)',
+      { target: 28 },
     ],
     ['Cereals ready-to-eat, granola, homemade', 'Granola', { target: 50 }],
     [
       'Cereals, corn grits, white, regular and quick, enriched, cooked with water, without salt',
-      'Grits (cooked)',
-      { target: 240, fortified: ENRICHED },
+      'Grits (cooked, fortified)',
+      { target: 240 },
     ],
     ['Spelt, cooked', 'Spelt (cooked)'],
-    ['Rice, white, short-grain, enriched, cooked', 'Sushi rice (short-grain, cooked)', { fortified: ENRICHED }],
-    ['Noodles, egg, cooked, enriched, with added salt', 'Egg noodles (cooked)', { diet: 'vegetarian', fortified: ENRICHED }],
+    ['Rice, white, short-grain, enriched, cooked', 'Short-grain rice (cooked, fortified)'],
+    ['Noodles, egg, cooked, enriched, with added salt', 'Egg noodles (cooked, fortified)', { diet: 'vegetarian' }],
     ['Noodles, japanese, soba, cooked', 'Soba noodles (cooked)'],
     ['Rice noodles, cooked', 'Rice noodles (cooked)'],
     ['Bread, rye', 'Rye bread', { target: 32 }],
@@ -307,26 +303,24 @@ export const CURATED_FOODS: CuratedFood[] = [
     ['Bread, pita, whole-wheat', 'Whole-wheat pita', { target: 64 }],
     [
       'Bagels, plain, enriched, with calcium propionate (includes onion, poppy, sesame)',
-      'Bagel',
-      { target: 105, fortified: ENRICHED },
+      'Bagel (fortified)',
+      { target: 105 },
     ],
-    ['English muffins, plain, enriched, without calcium propionate(includes sourdough)', 'English muffin', { target: 57, fortified: ENRICHED }],
+    ['English muffins, plain, enriched, without calcium propionate(includes sourdough)', 'English muffin (fortified)', { target: 57 }],
     ['Tortillas, ready-to-bake or -fry, flour, refrigerated', 'Flour tortilla', { target: 49 }],
     ['Crackers, whole-wheat', 'Whole-wheat crackers', { target: 30 }],
     ['Snacks, rice cakes, brown rice, plain, unsalted', 'Rice cakes', { target: 18 }],
   ]),
 
   ...section('dairyEggs', [
-    ['Milk, whole, 3.25% milkfat, with added vitamin D', 'Whole milk', { fortified: ['vitaminD'] }],
+    ['Milk, whole, 3.25% milkfat, with added vitamin D', 'Whole milk (fortified)'],
     [
       'Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D',
-      'Milk (2%)',
-      { fortified: ['vitaminA', 'vitaminD'] },
+      'Milk (2%, fortified)',
     ],
     [
       'Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)',
-      'Skim milk',
-      { fortified: ['vitaminA', 'vitaminD'] },
+      'Skim milk (fortified)',
     ],
     ['Yogurt, plain, whole milk', 'Plain yogurt (whole milk)', { target: 170 }],
     ['Yogurt, plain, low fat', 'Plain yogurt (low fat)', { target: 170 }],
@@ -348,15 +342,14 @@ export const CURATED_FOODS: CuratedFood[] = [
     ['Milk, buttermilk, fluid, cultured, lowfat', 'Buttermilk (low fat)'],
     [
       'Milk, chocolate, fluid, commercial, reduced fat, with added vitamin A and vitamin D',
-      'Chocolate milk (2%)',
-      { fortified: ['vitaminA', 'vitaminD'] },
+      'Chocolate milk (2%, fortified)',
     ],
     ['Cheese, gouda', 'Gouda', { target: 30 }],
     ['Cheese, brie', 'Brie', { target: 30 }],
     ['Cheese, blue', 'Blue cheese', { target: 30 }],
     ['Cheese, provolone', 'Provolone', { target: 30 }],
     ['Cheese, goat, soft type', 'Goat cheese (soft)', { target: 30 }],
-    ['Cheese, pasteurized process, American, fortified with vitamin D', 'American cheese', { target: 21, fortified: ['vitaminD'] }],
+    ['Cheese, pasteurized process, American, fortified with vitamin D', 'American cheese (fortified)', { target: 21 }],
     ['Cheese, cream', 'Cream cheese', { target: 30 }],
     ['Cream, sour, cultured', 'Sour cream', { target: 30 }],
     ['Cream, fluid, heavy whipping', 'Heavy cream', { target: 15 }],
@@ -491,8 +484,7 @@ export const CURATED_FOODS: CuratedFood[] = [
     ['Butter oil, anhydrous', 'Ghee (clarified butter)', { diet: 'vegetarian' }],
     [
       'Margarine, regular, 80% fat, composite, stick, without salt, with added vitamin D',
-      'Margarine (stick)',
-      { fortified: ['vitaminA', 'vitaminD'] },
+      'Margarine (stick, fortified)',
     ],
     ['Lard', 'Lard', { diet: 'omnivore' }],
     ['Fish oil, cod liver', 'Cod liver oil', { diet: 'pescatarian', target: 4.5 }],
@@ -502,8 +494,8 @@ export const CURATED_FOODS: CuratedFood[] = [
     ['Chocolate, dark, 70-85% cacao solids', 'Dark chocolate (70–85%)', { target: 28 }],
     ['Candies, milk chocolate', 'Milk chocolate', { target: 28 }],
     ['Ice creams, vanilla', 'Vanilla ice cream', { target: 66 }],
-    ['Cookies, chocolate chip, commercially prepared, regular, higher fat, enriched', 'Chocolate chip cookies', { fortified: ENRICHED }],
-    ['Doughnuts, yeast-leavened, glazed, enriched (includes honey buns)', 'Glazed doughnut', { target: 60, fortified: ENRICHED }],
+    ['Cookies, chocolate chip, commercially prepared, regular, higher fat, unenriched', 'Chocolate chip cookies'],
+    ['Doughnuts, yeast-leavened, glazed, unenriched (includes honey buns)', 'Glazed doughnut', { target: 60 }],
     ['Snacks, granola bars, hard, plain', 'Granola bar', { target: 25 }],
     ['Snacks, potato chips, plain, salted', 'Potato chips', { diet: 'vegan', target: 28 }],
     ['Snacks, tortilla chips, plain, white corn, salted', 'Tortilla chips', { diet: 'vegan', target: 28 }],
@@ -529,20 +521,17 @@ export const CURATED_FOODS: CuratedFood[] = [
     [
       'Orange juice, chilled, includes from concentrate, with added calcium and vitamin D',
       'Orange juice (fortified)',
-      { fortified: ['calcium', 'vitaminD'] },
     ],
     ['Apple juice, canned or bottled, unsweetened, without added ascorbic acid', 'Apple juice'],
     ['Tomato juice, canned, with salt added', 'Tomato juice (canned)'],
     ['Beverages, Coconut water, ready-to-drink, unsweetened', 'Coconut water'],
     [
       'Beverages, almond milk, unsweetened, shelf stable',
-      'Almond milk (unsweetened)',
-      { fortified: ['calcium', 'vitaminD', 'vitaminE'] },
+      'Almond milk (unsweetened, fortified)',
     ],
     [
       'Beverages, rice milk, unsweetened',
-      'Rice milk (unsweetened)',
-      { fortified: ['calcium', 'vitaminD', 'vitaminA', 'vitaminB12'] },
+      'Rice milk (unsweetened, fortified)',
     ],
     ['Beverages, carbonated, cola, regular', 'Cola', { target: 370 }],
   ]),

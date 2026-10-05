@@ -4,7 +4,7 @@ A free Android app that answers three questions without googling:
 
 - **Which exercise should I do?** Pick a muscle group on a 3D body, then the exact muscles you want to train, by their anatomical names (upper pectoralis major, lateral deltoid, biceps brachii long head, …), then filter by equipment, type and level. The best exercises for those muscles come first, and each exercise shows how to make it harder.
 - **What should I eat for this part of my body?** Tap an organ on a 3D body, then its named parts (left ventricle, insula, caudate lobe, femur, spleen, …), or pick a system like blood or skin, to see the nutrients it relies on, then the foods richest in each one, ranked by a realistic serving.
-- **Which foods have this nutrient?** Pick from a list of every nutrient the body needs (macronutrients, fiber, vitamins, minerals, essential fats, the 9 essential amino acids, plus the ones to keep low) to see what it does, practical tips, and the foods richest in it.
+- **Which foods have this nutrient?** Pick from a list of every nutrient the body needs (macronutrients including fiber, vitamins, minerals, essential fats, the 9 essential amino acids, plus the ones to keep low) to see what it does, practical tips, and the foods richest in it.
 
 Everything works offline. There are no accounts and no server. The app is funded only by ads that people choose to watch.
 
@@ -21,21 +21,27 @@ Checks: `npm run typecheck` and `npm run lint`.
 
 ## How the 3D body works
 
-The body is rendered with three.js inside an [Expo DOM component](https://docs.expo.dev/guides/dom-components/) ([src/components/anatomy/AnatomyViewer.tsx](src/components/anatomy/AnatomyViewer.tsx)): a WebView on phones, plain DOM on web. The native screens pass in the mode (muscles or organs), the selection, which parts stay bright while the rest fades back, and camera commands, and get tap events back. The model is embedded in the bundle as a base64 GLB, so it works offline with no file access.
+The body is rendered with three.js inside an [Expo DOM component](https://docs.expo.dev/guides/dom-components/) ([src/components/anatomy/AnatomyViewer.tsx](src/components/anatomy/AnatomyViewer.tsx)): a WebView on phones, plain DOM on web. The native screen passes in the mode (muscles, organs or bones), the selection, which parts stay bright while the rest fades back, and camera commands, and get tap events back. The model is embedded in the bundle as a base64 GLB, so it works offline with no file access.
 
 The model has one node per tappable part: 72 named muscles, 82 named organ parts (organs, bones, blood vessels, nerves and immune organs), the lungs and the skin. Node names are defined in [src/components/anatomy/parts.ts](src/components/anatomy/parts.ts).
 
-**Picking parts.** Both screens work in two steps, and the camera follows each pick:
+**Layers.** The 3D Body screen ([src/app/body.tsx](src/app/body.tsx)) has three layers, switched with the icons on the left of the 3D view. Each layer's state and panel live in [src/components/body/](src/components/body/), and one viewer stays mounted for all three, so switching never reloads the model and each layer keeps its picks:
+
+- **Muscles** shows the muscles over the skeleton. The picked muscles lead to the exercises for them.
+- **Organs** shows the organs inside a see-through skin, with the bones faint. The picked area leads to the nutrients it relies on.
+- **Bones** shows the skeleton alone. Picking a bone flies to it and says what it is.
+
+**Picking parts.** The muscles and organs layers work in two steps, and the camera follows each pick:
 
 - On the whole body you open a muscle group or a body area (tap it, or pick its chip). The camera flies in to frame it, the rest of the body fades back, and only its parts are listed.
 - Picking a part flies closer to it. Tapping it again unpicks it and flies back to the group or area.
-- The group's or area's chip goes back to the whole body; on the exercise screen it keeps your picks. "Clear" resets everything.
+- The group's or area's chip goes back to the whole body; in the muscles layer it keeps your picks. "Clear" resets everything.
 - Between moves the camera is free: drag to turn, pinch or scroll to zoom, two fingers to pan. Touching the screen during a flight stops it.
 - Picked parts that lie under others (the rhomboids under the trapezius, the retina inside the eye, the insula inside the brain) show through as a see-through highlight.
 
-Camera angles live with the data: per muscle group (`MUSCLE_GROUP_INFO`) and per muscle (`MUSCLE_CAMERAS`) in [src/data/muscles.ts](src/data/muscles.ts), per body area in [src/data/bodyMap.ts](src/data/bodyMap.ts), and per organ part (`ORGAN_PART_CAMERAS`) in [src/data/organs.ts](src/data/organs.ts). [src/components/anatomy/cameraCommands.ts](src/components/anatomy/cameraCommands.ts) turns them into camera commands, so both screens fly the same way.
+Camera angles live with the data: per muscle group (`MUSCLE_GROUP_INFO`) and per muscle (`MUSCLE_CAMERAS`) in [src/data/muscles.ts](src/data/muscles.ts), per body area in [src/data/bodyMap.ts](src/data/bodyMap.ts), and per organ part (`ORGAN_PART_CAMERAS`) in [src/data/organs.ts](src/data/organs.ts). [src/components/anatomy/cameraCommands.ts](src/components/anatomy/cameraCommands.ts) turns them into camera commands, so every layer flies the same way.
 
-**Body areas and organ parts.** [src/data/organs.ts](src/data/organs.ts) lists the named parts of each area by their anatomical names: the bones and teeth, the brain's lobes plus the cerebellum, brainstem, spinal cord and two major nerves, the parts of the eye, the heart's chambers and the main arteries and veins, the liver's lobes and the gallbladder, the sections of the gut, and the immune organs (thymus, spleen, tonsils, and lymph nodes by region). Area → nutrient links live in [src/data/bodyMap.ts](src/data/bodyMap.ts). Skin, muscles and blood are whole-body systems: opening one lights up that layer (every blood vessel, for blood) instead of flying somewhere.
+**Body areas and organ parts.** [src/data/organs.ts](src/data/organs.ts) lists the named parts of each area by their anatomical names: the bones and teeth, the brain's lobes plus the cerebellum, brainstem, spinal cord and two major nerves, the parts of the eye, the heart's chambers and the main arteries and veins, the liver's lobes and the gallbladder, the sections of the gut, and the immune organs (thymus, spleen, tonsils, and lymph nodes by region). Area → nutrient links live in [src/data/bodyMap.ts](src/data/bodyMap.ts). What each part does, and the nutrients it relies on most (plus any to keep low), are in [src/data/organInfo.ts](src/data/organInfo.ts); parts without their own list use their area's. Skin, muscles and blood are whole-body systems: opening one lights up that layer (every blood vessel, for blood) instead of flying somewhere.
 
 **Muscle groups and muscles.** [src/data/muscles.ts](src/data/muscles.ts) defines the 17 groups used by the exercise data (chest, shoulders, …) and the named muscles inside each: the three parts of the pectoralis major, the anterior / lateral / posterior deltoid and rotator cuff, the heads of the biceps and triceps, the individual forearm muscles, the three trapezius parts, the erector spinae columns, the hamstring and calf muscles, and so on. Each muscle can have a *focus rule*: a pattern on exercise names that especially train it, such as incline presses for the upper pectoralis major or seated calf raises for the soleus. The exercise build stores the matches per exercise. Run `npm run data:exercises -- --report` to see every match.
 
@@ -47,7 +53,7 @@ Camera angles live with the data: per muscle group (`MUSCLE_GROUP_INFO`) and per
 
 ## Data
 
-The app ships with generated files: `src/data/foods.json`, `src/data/exercises.json` and `src/components/anatomy/model.generated.ts`. To rebuild them:
+The app ships with generated files: `src/data/foods.json`, `src/data/exercises.json`, `src/components/anatomy/model.generated.ts`, and the muscle group pictures in `assets/muscle-groups/` (rendered from the 3D model, so CC BY-SA 4.0 like it). To rebuild them:
 
 ```bash
 npm run data                       # fetch + build foods and exercises
@@ -56,6 +62,7 @@ npm run data:fetch -- --force      # re-download the raw sources in data/raw
 npm run data:fetch -- --update-wger  # replace the pinned wger snapshot with today's data (review the diff, then commit)
 npm run data:fetch -- --anatomy    # download the 3D anatomy sources (~200 MB)
 npm run data:anatomy               # rebuild the 3D body model
+npm run data:group-images          # re-render the Exercises menu's muscle group pictures (open the printed address in a browser)
 ```
 
 | Dataset | Used for | License |
@@ -73,9 +80,9 @@ npm run data:anatomy               # rebuild the 3D body model
 
 **wger license.** The wger exercises in `exercises.json` (ids starting with `wger-`) are adapted from wger and stay under their own license (CC BY-SA 3.0, CC BY-SA 4.0 or CC0); each shows its author and license on its page, and wger is credited on the About screen. The build drops wger entries that duplicate an existing exercise, have no English text, no main muscle (when wger's category doesn't name one either) or a description too short to follow, or are swimming and breathing drills.
 
-**Nutrients.** [src/data/nutrients.ts](src/data/nutrients.ts) defines every nutrient: its name (vitamins read "Vitamin B1 (Thiamin)"), FDA Daily Value, where it appears in the Nutrients menu, and what each nutrient page explains: what it does, practical tips (what helps or blocks absorption, cooking and storage) and facts worth knowing (who needs more, safe upper limits). The menu lists macronutrients, fiber, vitamins, minerals, essential fats, essential amino acids, and then the ones to keep low. Amino acids are stored in mg. When USDA lacks the specific omega-3 ALA or omega-6 linoleic acid value, the less specific 18:3 or 18:2 total is used, which in food is almost all ALA or linoleic acid. Food pages also rate protein quality with the WHO/FAO/UNU (2007) amino acid scoring pattern ([src/data/proteinQuality.ts](src/data/proteinQuality.ts)).
+**Nutrients.** [src/data/nutrients.ts](src/data/nutrients.ts) defines every nutrient: its name (vitamins read "Vitamin B1 (Thiamin)"), FDA Daily Value, where it appears in the Nutrients menu, and what each nutrient page explains: what it does, practical tips (what helps or blocks absorption, cooking and storage) and facts worth knowing (who needs more, safe upper limits). The menu lists macronutrients (protein, carbohydrates, fiber, fat), vitamins, minerals, essential fats, essential amino acids, and then the ones to keep low. Amino acids are stored in mg. When USDA lacks the specific omega-3 ALA or omega-6 linoleic acid value, the less specific 18:3 or 18:2 total is used, which in food is almost all ALA or linoleic acid. Food pages also rate protein quality with the WHO/FAO/UNU (2007) amino acid scoring pattern ([src/data/proteinQuality.ts](src/data/proteinQuality.ts)).
 
-**How the foods are chosen.** SR Legacy has about 7,800 foods, mostly brand products and near-duplicate cuts of meat. We use a hand-picked list of about 380 everyday foods with friendly names instead: [scripts/curated-foods.ts](scripts/curated-foods.ts). It includes common processed foods too (bacon, chips, soy sauce, cola, …), in the Snacks & sweets, Drinks, and Sauces & condiments groups, so the "Keep low" lists show where sodium, saturated fat and sugar really come from. To add a food, add one row there and rerun `npm run data:foods`.
+**How the foods are chosen.** SR Legacy has about 7,800 foods, mostly brand products and near-duplicate cuts of meat. We use a hand-picked list of about 380 everyday foods with friendly names instead: [scripts/curated-foods.ts](scripts/curated-foods.ts). It includes common processed foods too (bacon, chips, soy sauce, cola, …), in the Snacks & sweets, Drinks, and Sauces & condiments groups, so the "Keep low" lists show where sodium, saturated fat and sugar really come from. Foods with added vitamins or minerals (enriched grains, fortified milks, cereals and juices) say "fortified" in their name. To add a food, add one row there and rerun `npm run data:foods`.
 
 **How servings are picked.** Foods are ranked per serving by default, not per 100 g, because per-100 g lists are topped by things nobody eats 100 g of, like dried spices. For each food the build picks the USDA household portion ("1 medium", "1/2 cup", "3 oz") closest to a typical serving size for its group (roughly the FDA reference amounts). A few foods override this by hand.
 

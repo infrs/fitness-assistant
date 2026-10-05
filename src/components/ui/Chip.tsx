@@ -1,6 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { usePalette } from '../../theme';
+import { Sheen } from './Sheen';
+import { Text } from './Text';
 
 interface ChipProps {
   label: string;
@@ -38,6 +40,7 @@ export function Chip({ label, selected = false, active = false, color, icon, acc
         },
       ]}
     >
+      {selected && <Sheen />}
       {icon && <Ionicons name={icon} size={16} color={textColor} />}
       <Text style={[styles.label, { color: textColor }]}>{label}</Text>
     </Pressable>
@@ -45,6 +48,6 @@ export function Chip({ label, selected = false, active = false, color, icon, acc
 }
 
 const styles = StyleSheet.create({
-  chip: { borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  label: { fontSize: 14, fontWeight: '600' },
+  chip: { borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 4, overflow: 'hidden' },
+  label: { fontSize: 14, fontWeight: '500', letterSpacing: 0.2 },
 });

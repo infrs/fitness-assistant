@@ -1,11 +1,27 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { usePalette } from '../../theme';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { usePalette, type Palette } from '../../theme';
+import { Sheen } from '../ui/Sheen';
+import { Text } from '../ui/Text';
 import AnatomyViewer from './AnatomyViewer';
 import type { CameraCommand, CameraShot, GlowLayer, ViewerMode } from './parts';
 
+/** The layers you can switch between, top to bottom, each with its side of the app's accent. */
+const LAYERS: {
+  mode: ViewerMode;
+  label: string;
+  icon: keyof typeof MaterialCommunityIcons.glyphMap;
+  accent: (palette: Palette) => string;
+}[] = [
+  { mode: 'muscles', label: 'Muscles', icon: 'arm-flex', accent: (p) => p.exercise },
+  { mode: 'organs', label: 'Organs', icon: 'lungs', accent: (p) => p.food },
+  { mode: 'bones', label: 'Bones', icon: 'bone', accent: (p) => p.anatomy },
+];
+
 interface BodyViewerProps {
   mode: ViewerMode;
+  onModeChange: (mode: ViewerMode) => void;
   selected: string[];
   /** Parts kept at full strength while the rest fades back; null for none. */
   bright?: string[] | null;
@@ -18,7 +34,17 @@ interface BodyViewerProps {
 }
 
 /** The 3D body plus native controls layered on top of it. */
-export function BodyViewer({ mode, selected, bright = null, glow = null, camera, onCamera, onSelect, hint }: BodyViewerProps) {
+export function BodyViewer({
+  mode,
+  onModeChange,
+  selected,
+  bright = null,
+  glow = null,
+  camera,
+  onCamera,
+  onSelect,
+  hint,
+}: BodyViewerProps) {
   const palette = usePalette();
 
   return (
@@ -46,6 +72,30 @@ export function BodyViewer({ mode, selected, bright = null, glow = null, camera,
         <Text style={[styles.hint, { color: palette.textMuted, backgroundColor: palette.background + 'cc' }]}>
           {hint}
         </Text>
+      </View>
+      <View style={styles.layers}>
+        {LAYERS.map((layer) => {
+          const active = layer.mode === mode;
+          const accent = layer.accent(palette);
+          return (
+            <Pressable
+              key={layer.mode}
+              onPress={() => onModeChange(layer.mode)}
+              accessibilityRole="button"
+              accessibilityLabel={layer.label}
+              accessibilityState={{ selected: active }}
+              style={({ pressed }) => [
+                styles.layer,
+                active
+                  ? { backgroundColor: accent, borderColor: accent }
+                  : { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
+              ]}
+            >
+              {active && <Sheen />}
+              <MaterialCommunityIcons name={layer.icon} size={24} color={active ? palette.onAccent : palette.text} />
+            </Pressable>
+          );
+        })}
       </View>
       <View style={styles.toolbar}>
         {(['front', 'back'] as const).map((side) => (
@@ -78,6 +128,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
+    overflow: 'hidden',
+  },
+  // Below the hint, so a long hint never runs under it.
+  layers: { position: 'absolute', left: 12, top: 44, gap: 8, pointerEvents: 'box-none' },
+  layer: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     overflow: 'hidden',
   },
   toolbar: { position: 'absolute', right: 12, bottom: 12, gap: 8, pointerEvents: 'box-none' },

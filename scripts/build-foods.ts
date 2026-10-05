@@ -200,12 +200,11 @@ const foods: FoodRow[] = resolved.map(({ food, id }) => {
     kcal: kcal === undefined ? null : Math.round(kcal),
     v: NUTRIENTS.map((def) => nutrientValue(perFood, def)),
   };
-  if (food.fortified?.length) row.fortified = food.fortified;
   return row;
 });
 
 const file: FoodsFile = {
-  version: 2,
+  version: 3,
   source: 'USDA FoodData Central, SR Legacy (April 2018)',
   nutrients: NUTRIENTS.map((n) => n.key),
   foods,

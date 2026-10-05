@@ -68,11 +68,6 @@ export type NutrientCategory = 'macro' | 'fat' | 'vitamin' | 'mineral' | 'aminoA
 /** Sections of the Nutrients menu, in order. */
 export const NUTRIENT_SECTIONS = [
   { id: 'macro', title: 'Macronutrients', note: 'The nutrients you need in grams: your energy and building blocks.' },
-  {
-    id: 'fiber',
-    title: 'Fiber',
-    note: 'Over 90% of women and 97% of men in the US don’t get enough.',
-  },
   { id: 'vitamin', title: 'Vitamins', note: 'Needed in small amounts. Your body can’t make most of them.' },
   { id: 'mineral', title: 'Minerals', note: 'Build bones and blood, and keep nerves, muscles and fluids in balance.' },
   {
@@ -130,7 +125,7 @@ export interface NutrientDef {
 
 export const NUTRIENTS: readonly NutrientDef[] = [
   // ---------------------------------------------------------------------------
-  // Macronutrients. Fiber and sugars sit with carbohydrates on food pages.
+  // Macronutrients. Fiber and sugars follow carbohydrates, since they are part of them.
 
   {
     key: 'protein',
@@ -178,7 +173,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     key: 'fiber',
     name: 'Fiber',
     category: 'macro',
-    listed: 'fiber',
+    listed: 'macro',
     unit: 'g',
     dv: 28,
     fdcIds: [1079],
@@ -599,7 +594,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
   {
     key: 'sodium',
     name: 'Sodium',
-    subtitle: 'Mostly from salt',
+  
     category: 'mineral',
     listed: 'mineral',
     unit: 'mg',

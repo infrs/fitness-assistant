@@ -46,8 +46,6 @@ export interface FoodRow {
   kcal: number | null;
   /** Amount per 100 g for each entry in `FoodsFile.nutrients`; null when USDA has no data. */
   v: (number | null)[];
-  /** Nutrients that are added to this food rather than naturally present. */
-  fortified?: NutrientKey[];
 }
 
 export type Muscle =

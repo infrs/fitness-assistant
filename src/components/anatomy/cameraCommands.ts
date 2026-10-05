@@ -1,5 +1,5 @@
-// Camera moves for the 3D body, built from the camera angles in the data files, so both
-// pickers fly the same way: open a group or area → frame it; pick a part → frame that part;
+// Camera moves for the 3D body, built from the camera angles in the data files, so every
+// layer flies the same way: open a group or area → frame it; pick a part → frame that part;
 // tap it again → back to the group or area; close → back to the whole body.
 
 import { useCallback, useState } from 'react';

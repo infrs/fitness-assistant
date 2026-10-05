@@ -1,5 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { usePalette } from '../../theme';
+import { Sheen } from './Sheen';
+import { Text } from './Text';
 
 interface SegmentedProps<T extends string> {
   options: readonly { value: T; label: string }[];
@@ -20,9 +22,10 @@ export function Segmented<T extends string>({ options, value, color, onChange }:
             onPress={() => onChange(option.value)}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
-            style={[styles.segment, active && { backgroundColor: palette.card, borderColor: palette.border }]}
+            style={[styles.segment, active && { backgroundColor: color, borderColor: color }]}
           >
-            <Text style={[styles.label, { color: active ? color : palette.textMuted }]}>{option.label}</Text>
+            {active && <Sheen />}
+            <Text style={[styles.label, { color: active ? palette.onAccent : palette.textMuted }]}>{option.label}</Text>
           </Pressable>
         );
       })}
@@ -31,14 +34,15 @@ export function Segmented<T extends string>({ options, value, color, onChange }:
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', borderRadius: 10, padding: 3, gap: 3 },
+  track: { flexDirection: 'row', borderRadius: 12, padding: 3, gap: 3 },
   segment: {
     flex: 1,
-    paddingVertical: 7,
-    borderRadius: 8,
+    paddingVertical: 8,
+    borderRadius: 9,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: 'transparent',
+    overflow: 'hidden',
   },
-  label: { fontSize: 13, fontWeight: '600' },
+  label: { fontSize: 13, fontWeight: '500', letterSpacing: 0.3 },
 });

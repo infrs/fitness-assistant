@@ -29,4 +29,5 @@ export type GlowLayer = 'skin' | 'muscles' | 'vessels';
  */
 export type ModelNodeName = `muscle-${SubMuscleId}` | 'muscle-other' | `organ-${OrganPartId}` | 'organ-lungs' | 'skin';
 
-export type ViewerMode = 'muscles' | 'organs';
+/** Which layer of the body is shown and can be tapped. */
+export type ViewerMode = 'muscles' | 'organs' | 'bones';

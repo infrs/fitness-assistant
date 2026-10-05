@@ -1,12 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SaveButton } from '../../components/SaveButton';
+import { SharePrompt } from '../../components/SharePrompt';
 import { Segmented } from '../../components/ui/Segmented';
+import { Text } from '../../components/ui/Text';
 import { EQUIPMENT_NAMES, getExercise, LEVEL_LABELS, TYPE_NAMES, type Exercise } from '../../data/exercises';
 import { MUSCLE_GROUP_BY_MUSCLE, SUB_MUSCLE_BY_ID } from '../../data/muscles';
 import { harderTips, laddersFor, type Ladder } from '../../data/progressions';
 import type { ExerciseVariation, Muscle } from '../../data/types';
+import { DISPLAY } from '../../fonts';
+import { toggleSavedExercise, useSaved } from '../../saved';
 import { usePalette } from '../../theme';
 
 const TABS = [
@@ -18,6 +23,7 @@ export default function ExerciseDetail() {
   const palette = usePalette();
   const params = useLocalSearchParams<{ id: string; tab?: string }>();
   const exercise = getExercise(params.id);
+  const saved = useSaved();
   // Ladder steps open on their Progress tab, so you can keep climbing.
   const [tab, setTab] = useState<'how' | 'progress'>(params.tab === 'progress' ? 'progress' : 'how');
 
@@ -39,33 +45,46 @@ export default function ExerciseDetail() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: '' }} />
-      <Text style={[styles.title, { color: palette.text }]}>{exercise.name}</Text>
+    <View style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Stack.Screen
+          options={{
+            title: '',
+            headerRight: () => (
+              <SaveButton
+                saved={saved.exercises.includes(exercise.id)}
+                onToggle={() => toggleSavedExercise(exercise.id)}
+              />
+            ),
+          }}
+        />
+        <Text style={[styles.title, { color: palette.text }]}>{exercise.name}</Text>
 
-      <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border }]}>
-        {facts.map(([label, value]) => (
-          <View key={label} style={styles.fact}>
-            <Text style={[styles.factLabel, { color: palette.textMuted }]}>{label}</Text>
-            <Text style={[styles.factValue, { color: palette.text }]}>{value}</Text>
-          </View>
-        ))}
-      </View>
+        <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          {facts.map(([label, value]) => (
+            <View key={label} style={styles.fact}>
+              <Text style={[styles.factLabel, { color: palette.textMuted }]}>{label}</Text>
+              <Text style={[styles.factValue, { color: palette.text }]}>{value}</Text>
+            </View>
+          ))}
+        </View>
 
-      <Segmented options={TABS} value={tab} color={palette.exercise} onChange={setTab} />
+        <Segmented options={TABS} value={tab} color={palette.exercise} onChange={setTab} />
 
-      {tab === 'how' ? <HowTo exercise={exercise} /> : <Progress exercise={exercise} />}
+        {tab === 'how' ? <HowTo exercise={exercise} /> : <Progress exercise={exercise} />}
 
-      <Text style={[styles.note, { color: palette.textMuted }]}>
-        Start light and focus on good form. Stop if you feel sharp pain, and check with a doctor or physiotherapist if
-        you have an injury or health condition.
-      </Text>
-      {exercise.source === 'wger' && (
         <Text style={[styles.note, { color: palette.textMuted }]}>
-          From wger.de · by {exercise.author} · {exercise.license}
+          Start light and focus on good form. Stop if you feel sharp pain, and check with a doctor or physiotherapist if
+          you have an injury or health condition.
         </Text>
-      )}
-    </ScrollView>
+        {exercise.source === 'wger' && (
+          <Text style={[styles.note, { color: palette.textMuted }]}>
+            From wger.de · by {exercise.author} · {exercise.license}
+          </Text>
+        )}
+      </ScrollView>
+      <SharePrompt />
+    </View>
   );
 }
 
@@ -280,12 +299,12 @@ function MuscleTags({ muscles, strong = false }: { muscles: Muscle[]; strong?: b
 const styles = StyleSheet.create({
   content: { padding: 20, gap: 22, paddingBottom: 48 },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.3 },
+  title: { fontFamily: DISPLAY, fontSize: 30, lineHeight: 38 },
   card: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 6 },
   fact: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, gap: 12 },
   factLabel: { fontSize: 14 },
   factValue: { fontSize: 14, fontWeight: '600', flexShrink: 1, textAlign: 'right' },
-  sectionTitle: { fontSize: 18, fontWeight: '700' },
+  sectionTitle: { fontFamily: DISPLAY, fontSize: 20 },
   sectionNote: { fontSize: 13, lineHeight: 19, marginTop: -4 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   focus: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },

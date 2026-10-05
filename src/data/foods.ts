@@ -12,7 +12,6 @@ export interface Food {
   kcal: number | null;
   /** Amount per 100 g; a missing key means USDA has no data (not zero). */
   per100g: Partial<Record<NutrientKey, number>>;
-  fortified: ReadonlySet<NutrientKey>;
 }
 
 const data = raw as unknown as FoodsFile;
@@ -33,7 +32,6 @@ export const FOODS: readonly Food[] = data.foods.map((row) => {
     serving: { label: row.serving[0], grams: row.serving[1] },
     kcal: row.kcal,
     per100g,
-    fortified: new Set(row.fortified ?? []),
   };
 });
 
@@ -56,8 +54,6 @@ export function fitsDiet(food: Food, diet: Diet): boolean {
 
 export interface RankOptions {
   diet?: Diet;
-  /** Include foods where this nutrient is added by fortification. Default true. */
-  includeFortified?: boolean;
   /** Rank by a typical serving (default) or per 100 g. */
   basis?: 'serving' | '100g';
 }
@@ -71,14 +67,13 @@ export interface RankedFood {
 }
 
 export function rankFoods(nutrient: NutrientKey, options: RankOptions = {}): RankedFood[] {
-  const { diet = 'omnivore', includeFortified = true, basis = 'serving' } = options;
+  const { diet = 'omnivore', basis = 'serving' } = options;
   const dv = NUTRIENTS_BY_KEY[nutrient].dv;
   const ranked: RankedFood[] = [];
   for (const food of FOODS) {
     const per100g = food.per100g[nutrient];
     if (per100g === undefined || per100g <= 0) continue;
     if (!fitsDiet(food, diet)) continue;
-    if (!includeFortified && food.fortified.has(nutrient)) continue;
     const amount = basis === 'serving' ? (per100g * food.serving.grams) / 100 : per100g;
     ranked.push({ food, amount, dvFraction: dv ? amount / dv : undefined });
   }
