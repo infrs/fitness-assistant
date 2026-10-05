@@ -34,7 +34,7 @@ const light: Palette = {
   onAccent: '#ffffff',
   viewer: {
     background: '#e9edf1',
-    muscle: '#c2564e',
+    muscle: '#ad3a31',
     muscleMuted: '#b9a19c',
     bone: '#efe7d8',
     skin: '#8fa9c2',
@@ -57,7 +57,7 @@ const dark: Palette = {
   onAccent: '#ffffff',
   viewer: {
     background: '#14191e',
-    muscle: '#b44d45',
+    muscle: '#a8372f',
     muscleMuted: '#76625e',
     bone: '#d8cfbf',
     skin: '#7fa6cf',

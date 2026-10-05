@@ -1,16 +1,35 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Segmented } from '../../../components/ui/Segmented';
-import { getFood } from '../../../data/foods';
-import { DIET_LABELS, FOOD_GROUP_LABELS, formatAmount, formatNumber, formatPercent } from '../../../data/format';
-import { NUTRIENTS } from '../../../data/nutrients';
+import { getFood, servingText, type Food } from '../../../data/foods';
+import { DIET_LABELS, FOOD_GROUP_LABELS, formatAmount, formatPercent } from '../../../data/format';
+import { NUTRIENTS, NUTRIENTS_BY_KEY, type NutrientCategory, type NutrientDef, type NutrientKey } from '../../../data/nutrients';
+import { proteinQuality } from '../../../data/proteinQuality';
 import { usePalette } from '../../../theme';
 
 const BASIS_OPTIONS = [
   { value: 'serving', label: 'Per serving' },
   { value: '100g', label: 'Per 100 g' },
 ] as const;
+
+const SECTIONS: { category: NutrientCategory; title: string; byDailyValue?: boolean }[] = [
+  { category: 'macro', title: 'Macronutrients' },
+  { category: 'vitamin', title: 'Vitamins', byDailyValue: true },
+  { category: 'mineral', title: 'Minerals', byDailyValue: true },
+  { category: 'fat', title: 'Types of fat' },
+  { category: 'aminoAcid', title: 'Protein quality & amino acids' },
+];
+
+/** Shown indented under carbohydrates, since they are part of it. */
+const PART_OF_CARBS = new Set<NutrientKey>(['fiber', 'sugars']);
+
+interface Row {
+  def: NutrientDef;
+  amount: number;
+  dvFraction?: number;
+}
 
 export default function FoodDetail() {
   const palette = usePalette();
@@ -27,12 +46,15 @@ export default function FoodDetail() {
   }
 
   const scale = basis === 'serving' ? food.serving.grams / 100 : 1;
-  const rows = NUTRIENTS.flatMap((def) => {
-    const per100g = food.per100g[def.key];
-    if (per100g === undefined) return [];
-    const amount = per100g * scale;
-    return [{ def, amount, dvFraction: def.dv ? amount / def.dv : undefined }];
-  }).sort((a, b) => (b.dvFraction ?? -1) - (a.dvFraction ?? -1));
+  const rowsFor = (category: NutrientCategory, byDailyValue = false): Row[] => {
+    const rows = NUTRIENTS.filter((def) => def.category === category).flatMap((def) => {
+      const per100g = food.per100g[def.key];
+      if (per100g === undefined) return [];
+      const amount = per100g * scale;
+      return [{ def, amount, dvFraction: def.dv ? amount / def.dv : undefined }];
+    });
+    return byDailyValue ? rows.sort((a, b) => (b.dvFraction ?? -1) - (a.dvFraction ?? -1)) : rows;
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.content}>
@@ -44,7 +66,7 @@ export default function FoodDetail() {
 
       <View style={[styles.servingCard, { backgroundColor: palette.foodSoft }]}>
         <Text style={[styles.servingLabel, { color: palette.text }]}>
-          One serving: {food.serving.label} ({formatNumber(food.serving.grams)} g)
+          One serving: {servingText(food)}
         </Text>
         {food.kcal !== null && (
           <Text style={[styles.kcal, { color: palette.textMuted }]}>
@@ -55,46 +77,99 @@ export default function FoodDetail() {
 
       <Segmented options={BASIS_OPTIONS} value={basis} color={palette.food} onChange={setBasis} />
 
-      <View style={[styles.table, { backgroundColor: palette.card, borderColor: palette.border }]}>
-        {rows.map(({ def, amount, dvFraction }, i) => (
-          <Pressable
-            key={def.key}
-            onPress={() => router.push({ pathname: '/foods/nutrient/[key]', params: { key: def.key } })}
-            style={({ pressed }) => [
-              styles.row,
-              i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border },
-              pressed && { backgroundColor: palette.cardPressed },
-            ]}
-          >
-            <View style={styles.rowTop}>
-              <Text style={[styles.nutrient, { color: palette.text }]}>
-                {def.name}
-                {food.fortified.has(def.key) ? <Text style={{ color: palette.textMuted }}> (added)</Text> : null}
-              </Text>
-              <Text style={[styles.amount, { color: palette.text }]}>{formatAmount(amount, def.unit)}</Text>
-              <Text style={[styles.percent, { color: palette.food }]}>
-                {dvFraction !== undefined ? formatPercent(dvFraction) : ''}
-              </Text>
+      {SECTIONS.map(({ category, title, byDailyValue }) => {
+        const rows = rowsFor(category, byDailyValue);
+        if (rows.length === 0) return null;
+        return (
+          <View key={category} style={{ gap: 8 }}>
+            <Text style={[styles.sectionTitle, { color: palette.text }]}>{title}</Text>
+            {category === 'aminoAcid' && <ProteinQualityNote food={food} />}
+            <View style={[styles.table, { backgroundColor: palette.card, borderColor: palette.border }]}>
+              {rows.map((row, i) => (
+                <NutrientRow key={row.def.key} row={row} food={food} first={i === 0} />
+              ))}
             </View>
-            {dvFraction !== undefined && (
-              <View style={[styles.barTrack, { backgroundColor: palette.cardPressed }]}>
-                <View
-                  style={[
-                    styles.barFill,
-                    { width: `${Math.min(100, Math.max(1, dvFraction * 100))}%`, backgroundColor: palette.food },
-                  ]}
-                />
-              </View>
-            )}
-          </Pressable>
-        ))}
-      </View>
+          </View>
+        );
+      })}
 
       <Text style={[styles.footer, { color: palette.textMuted }]}>
-        % = share of the Daily Value. Nutrients USDA has no data for aren&apos;t shown. Source: USDA FoodData Central
-        (food #{food.id}).
+        % = share of the Daily Value. Grey percentages are of a daily limit, for nutrients to keep low. Nutrients
+        USDA has no data for aren&apos;t shown. Source: USDA FoodData Central (food #{food.id}).
       </Text>
     </ScrollView>
+  );
+}
+
+function NutrientRow({ row, food, first }: { row: Row; food: Food; first: boolean }) {
+  const palette = usePalette();
+  const { def, amount, dvFraction } = row;
+  const accent = def.limit ? palette.textMuted : palette.food;
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/foods/nutrient/[key]', params: { key: def.key } })}
+      style={({ pressed }) => [
+        styles.row,
+        PART_OF_CARBS.has(def.key) && styles.indented,
+        !first && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border },
+        pressed && { backgroundColor: palette.cardPressed },
+      ]}
+    >
+      <View style={styles.rowTop}>
+        <Text style={[styles.nutrient, { color: palette.text }]}>
+          {def.name}
+          {food.fortified.has(def.key) ? <Text style={{ color: palette.textMuted }}> (added)</Text> : null}
+        </Text>
+        <Text style={[styles.amount, { color: palette.text }]}>{formatAmount(amount, def.unit)}</Text>
+        <Text style={[styles.percent, { color: accent }]}>
+          {dvFraction !== undefined ? formatPercent(dvFraction) : ''}
+        </Text>
+      </View>
+      {dvFraction !== undefined && (
+        <View style={[styles.barTrack, { backgroundColor: palette.cardPressed }]}>
+          <View
+            style={[styles.barFill, { width: `${Math.min(100, Math.max(1, dvFraction * 100))}%`, backgroundColor: accent }]}
+          />
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+function ProteinQualityNote({ food }: { food: Food }) {
+  const palette = usePalette();
+  const quality = proteinQuality(food);
+  if (!quality) return null;
+
+  if (quality.complete) {
+    return (
+      <View style={[styles.quality, { backgroundColor: palette.foodSoft }]}>
+        <Ionicons name="checkmark-circle" size={20} color={palette.food} />
+        <Text style={[styles.qualityText, { color: palette.text }]}>
+          <Text style={{ fontWeight: '700' }}>Complete protein. </Text>
+          Its protein has every essential amino acid in the amounts your body needs.
+        </Text>
+      </View>
+    );
+  }
+
+  const { label, key, fraction } = quality.limiting;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push({ pathname: '/foods/nutrient/[key]', params: { key } })}
+      style={({ pressed }) => [styles.quality, { backgroundColor: pressed ? palette.cardPressed : palette.foodSoft }]}
+    >
+      <Ionicons name="information-circle" size={20} color={palette.food} />
+      <Text style={[styles.qualityText, { color: palette.text }]}>
+        <Text style={{ fontWeight: '700' }}>
+          {fraction >= 0.9 ? 'Nearly complete protein. ' : ''}Lowest in {label}:{' '}
+        </Text>
+        {formatPercent(fraction)} of what you need per gram of protein.
+        {fraction < 0.9 ? ` Pair it with foods rich in ${NUTRIENTS_BY_KEY[key].name.toLowerCase()}.` : ''}
+      </Text>
+      <Ionicons name="chevron-forward" size={18} color={palette.food} />
+    </Pressable>
   );
 }
 
@@ -106,13 +181,17 @@ const styles = StyleSheet.create({
   servingCard: { borderRadius: 14, padding: 14, gap: 4 },
   servingLabel: { fontSize: 15, fontWeight: '600' },
   kcal: { fontSize: 14 },
+  sectionTitle: { fontSize: 17, fontWeight: '800', marginTop: 6 },
   table: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
   row: { paddingHorizontal: 14, paddingVertical: 10, gap: 6 },
+  indented: { paddingLeft: 30 },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   nutrient: { flex: 1, fontSize: 15, fontWeight: '600' },
   amount: { fontSize: 14, fontWeight: '600' },
   percent: { width: 52, textAlign: 'right', fontSize: 14, fontWeight: '700' },
   barTrack: { height: 4, borderRadius: 2, overflow: 'hidden' },
   barFill: { height: 4, borderRadius: 2 },
+  quality: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, padding: 12 },
+  qualityText: { flex: 1, fontSize: 14, lineHeight: 20 },
   footer: { fontSize: 12, lineHeight: 18 },
 });

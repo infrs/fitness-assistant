@@ -1,3 +1,4 @@
+import { formatNumber } from './format';
 import raw from './foods.json';
 import { NUTRIENTS_BY_KEY, type NutrientKey } from './nutrients';
 import { DIET_ORDER, type Diet, type FoodGroup, type FoodsFile } from './types';
@@ -40,6 +41,12 @@ const FOOD_BY_ID = new Map(FOODS.map((f) => [f.id, f]));
 
 export function getFood(id: number): Food | undefined {
   return FOOD_BY_ID.get(id);
+}
+
+/** "1 cup (243 g)", or just "170 g" when the serving is already given in grams. */
+export function servingText(food: Food): string {
+  const { label, grams } = food.serving;
+  return /^[\d.]+ g$/.test(label) ? label : `${label} (${formatNumber(grams)} g)`;
 }
 
 /** True when a food is suitable for someone following `diet`. */

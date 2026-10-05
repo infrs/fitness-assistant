@@ -1,15 +1,25 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { MUSCLE_GROUP_BY_MUSCLE } from '../../data/bodyMap';
-import { EQUIPMENT_NAMES, getExercise, LEVEL_LABELS, TYPE_NAMES } from '../../data/exercises';
-import type { Muscle } from '../../data/types';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Segmented } from '../../components/ui/Segmented';
+import { EQUIPMENT_NAMES, getExercise, LEVEL_LABELS, TYPE_NAMES, type Exercise } from '../../data/exercises';
+import { MUSCLE_GROUP_BY_MUSCLE, SUB_MUSCLE_BY_ID } from '../../data/muscles';
+import { harderTips, laddersFor, type Ladder } from '../../data/progressions';
+import type { ExerciseVariation, Muscle } from '../../data/types';
 import { usePalette } from '../../theme';
+
+const TABS = [
+  { value: 'how', label: 'How to' },
+  { value: 'progress', label: 'Progress' },
+] as const;
 
 export default function ExerciseDetail() {
   const palette = usePalette();
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const exercise = getExercise(id);
+  const params = useLocalSearchParams<{ id: string; tab?: string }>();
+  const exercise = getExercise(params.id);
+  // Ladder steps open on their Progress tab, so you can keep climbing.
+  const [tab, setTab] = useState<'how' | 'progress'>(params.tab === 'progress' ? 'progress' : 'how');
 
   if (!exercise) {
     return (
@@ -42,6 +52,41 @@ export default function ExerciseDetail() {
         ))}
       </View>
 
+      <Segmented options={TABS} value={tab} color={palette.exercise} onChange={setTab} />
+
+      {tab === 'how' ? <HowTo exercise={exercise} /> : <Progress exercise={exercise} />}
+
+      <Text style={[styles.note, { color: palette.textMuted }]}>
+        Start light and focus on good form. Stop if you feel sharp pain, and check with a doctor or physiotherapist if
+        you have an injury or health condition.
+      </Text>
+      {exercise.source === 'wger' && (
+        <Text style={[styles.note, { color: palette.textMuted }]}>
+          From wger.de · by {exercise.author} · {exercise.license}
+        </Text>
+      )}
+    </ScrollView>
+  );
+}
+
+function HowTo({ exercise }: { exercise: Exercise }) {
+  const palette = usePalette();
+  const variations = exercise.variations ?? [];
+  return (
+    <>
+      {exercise.focus.length > 0 && (
+        <Section title="Especially targets">
+          <View style={styles.tags}>
+            {exercise.focus.map((sub) => (
+              <View key={sub} style={[styles.focus, { backgroundColor: palette.exerciseSoft }]}>
+                <Text style={[styles.focusLabel, { color: palette.exercise }]}>{SUB_MUSCLE_BY_ID[sub].label}</Text>
+                <Text style={[styles.focusDetail, { color: palette.textMuted }]}>{SUB_MUSCLE_BY_ID[sub].detail}</Text>
+              </View>
+            ))}
+          </View>
+        </Section>
+      )}
+
       <Section title="Main muscles">
         <MuscleTags muscles={exercise.primary} strong />
       </Section>
@@ -52,21 +97,152 @@ export default function ExerciseDetail() {
       )}
 
       <Section title="How to do it">
-        {exercise.steps.map((step, i) => (
-          <View key={i} style={styles.step}>
-            <Text style={[styles.stepNumber, { backgroundColor: palette.exerciseSoft, color: palette.exercise }]}>
-              {i + 1}
-            </Text>
-            <Text style={[styles.stepText, { color: palette.text }]}>{step}</Text>
+        <Steps steps={exercise.steps} />
+        {exercise.tips?.map((tip) => (
+          <View key={tip} style={styles.tip}>
+            <Ionicons name="bulb-outline" size={16} color={palette.exercise} style={{ marginTop: 2 }} />
+            <Text style={[styles.tipText, { color: palette.textMuted }]}>{tip}</Text>
           </View>
         ))}
       </Section>
 
-      <Text style={[styles.note, { color: palette.textMuted }]}>
-        Start light and focus on good form. Stop if you feel sharp pain, and check with a doctor or physiotherapist if
-        you have an injury or health condition.
-      </Text>
-    </ScrollView>
+      {variations.length > 0 && (
+        <Section title="Variations">
+          <VariationList variations={variations} />
+        </Section>
+      )}
+    </>
+  );
+}
+
+function Progress({ exercise }: { exercise: Exercise }) {
+  const palette = usePalette();
+  const ladders = laddersFor(exercise.id);
+  const explosive = (exercise.variations ?? []).filter((v) => v.kind === 'explosive');
+  return (
+    <>
+      {ladders.map((ladder) => (
+        <LadderView key={ladder.id} ladder={ladder} current={exercise.id} />
+      ))}
+      {explosive.length > 0 && (
+        <Section title="Explosive versions">
+          <Text style={[styles.sectionNote, { color: palette.textMuted }]}>
+            Once the regular version is easy, these build power. Land softly.
+          </Text>
+          <VariationList variations={explosive} />
+        </Section>
+      )}
+      <Section title="Ways to make it harder">
+        {harderTips(exercise).map((tip) => (
+          <View key={tip} style={styles.tip}>
+            <Ionicons name="trending-up" size={16} color={palette.exercise} style={{ marginTop: 2 }} />
+            <Text style={[styles.tipText, { color: palette.text }]}>{tip}</Text>
+          </View>
+        ))}
+      </Section>
+    </>
+  );
+}
+
+function LadderView({ ladder, current }: { ladder: Ladder; current: string }) {
+  const palette = usePalette();
+  return (
+    <Section title={`Progression: ${ladder.title}`}>
+      <Text style={[styles.sectionNote, { color: palette.textMuted }]}>{ladder.moveOn}</Text>
+      <Text style={[styles.end, { color: palette.textMuted }]}>Easier</Text>
+      <View style={[styles.ladder, { backgroundColor: palette.card, borderColor: palette.border }]}>
+        {ladder.steps.map((stepId, i) => {
+          const step = getExercise(stepId);
+          if (!step) return null;
+          const here = stepId === current;
+          return (
+            <Pressable
+              key={stepId}
+              disabled={here}
+              accessibilityRole={here ? undefined : 'link'}
+              onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: stepId, tab: 'progress' } })}
+              style={({ pressed }) => [
+                styles.rung,
+                i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border },
+                here && { backgroundColor: palette.exerciseSoft },
+                pressed && { backgroundColor: palette.cardPressed },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.rungNumber,
+                  here
+                    ? { backgroundColor: palette.exercise, color: palette.onAccent }
+                    : { backgroundColor: palette.cardPressed, color: palette.textMuted },
+                ]}
+              >
+                {i + 1}
+              </Text>
+              <Text style={[styles.rungName, { color: here ? palette.exercise : palette.text }]}>{step.name}</Text>
+              {here ? (
+                <Text style={[styles.here, { color: palette.exercise }]}>You are here</Text>
+              ) : (
+                <Ionicons name="chevron-forward" size={18} color={palette.textMuted} />
+              )}
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text style={[styles.end, { color: palette.textMuted }]}>Harder</Text>
+    </Section>
+  );
+}
+
+function VariationList({ variations }: { variations: ExerciseVariation[] }) {
+  const palette = usePalette();
+  return (
+    <View style={[styles.ladder, { backgroundColor: palette.card, borderColor: palette.border }]}>
+      {variations.map((variation, i) => (
+        <VariationRow key={variation.name} variation={variation} first={i === 0} />
+      ))}
+    </View>
+  );
+}
+
+function VariationRow({ variation, first }: { variation: ExerciseVariation; first: boolean }) {
+  const palette = usePalette();
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={!first && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((o) => !o)}
+        style={({ pressed }) => [styles.variation, pressed && { backgroundColor: palette.cardPressed }]}
+      >
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[styles.variationName, { color: palette.text }]}>{variation.name}</Text>
+          <Text style={[styles.variationTip, { color: palette.textMuted }]}>{variation.tip}</Text>
+        </View>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={palette.textMuted} />
+      </Pressable>
+      {open && (
+        <View style={styles.variationSteps}>
+          <Steps steps={variation.steps} small />
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Steps({ steps, small = false }: { steps: string[]; small?: boolean }) {
+  const palette = usePalette();
+  return (
+    <View style={{ gap: small ? 8 : 10 }}>
+      {steps.map((step, i) => (
+        <View key={i} style={styles.step}>
+          <Text style={[styles.stepNumber, { backgroundColor: palette.exerciseSoft, color: palette.exercise }]}>
+            {i + 1}
+          </Text>
+          <Text style={[small ? styles.stepTextSmall : styles.stepText, { color: palette.text }]}>{step}</Text>
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -110,7 +286,11 @@ const styles = StyleSheet.create({
   factLabel: { fontSize: 14 },
   factValue: { fontSize: 14, fontWeight: '600', flexShrink: 1, textAlign: 'right' },
   sectionTitle: { fontSize: 18, fontWeight: '700' },
+  sectionNote: { fontSize: 13, lineHeight: 19, marginTop: -4 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  focus: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
+  focusLabel: { fontSize: 15, fontWeight: '700' },
+  focusDetail: { fontSize: 12 },
   tag: { fontSize: 14, fontWeight: '600', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, overflow: 'hidden' },
   step: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   stepNumber: {
@@ -124,5 +304,27 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   stepText: { flex: 1, fontSize: 15, lineHeight: 22 },
+  stepTextSmall: { flex: 1, fontSize: 14, lineHeight: 20 },
+  tip: { flexDirection: 'row', gap: 8 },
+  tipText: { flex: 1, fontSize: 14, lineHeight: 20 },
+  ladder: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
+  end: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginVertical: -4 },
+  rung: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  rungNumber: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    textAlign: 'center',
+    lineHeight: 24,
+    fontSize: 12,
+    fontWeight: '700',
+    overflow: 'hidden',
+  },
+  rungName: { flex: 1, fontSize: 15, fontWeight: '600' },
+  here: { fontSize: 12, fontWeight: '700' },
+  variation: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
+  variationName: { fontSize: 15, fontWeight: '700' },
+  variationTip: { fontSize: 13, lineHeight: 18 },
+  variationSteps: { paddingHorizontal: 14, paddingBottom: 14 },
   note: { fontSize: 13, lineHeight: 19 },
 });

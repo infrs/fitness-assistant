@@ -65,7 +65,7 @@ if (missing.length > 0) {
 // ---------------------------------------------------------------------------
 // 2. Load nutrient amounts and portions for the selected foods
 
-const wantedNutrientIds = new Set([ENERGY_KCAL_ID, ...NUTRIENTS.flatMap((n) => n.fdcIds)]);
+const wantedNutrientIds = new Set([ENERGY_KCAL_ID, ...NUTRIENTS.flatMap((n) => [...n.fdcIds, ...(n.fallbackIds ?? [])])]);
 const amounts = new Map<number, Map<number, number>>(); // fdcId -> nutrientId -> amount per 100 g
 for await (const row of readCsv(join(SR_LEGACY.dir, 'food_nutrient.csv'))) {
   const fdcId = Number(row.fdc_id);
@@ -135,9 +135,10 @@ function formatServing(label: string, quantity: number): string {
   if (quantity > 1) {
     // Pluralize the unit only when it stands alone ("date, pitted" -> "dates, pitted"),
     // so phrases like "cantaloupe balls" are left alone.
-    text = text.replace(/^([a-z]+)(?=$|,)|^cup\b/i, (word) =>
-      NO_PLURAL.has(word.toLowerCase()) || word.endsWith('s') ? word : `${word}s`,
-    );
+    text = text.replace(/^([a-z]+)(?=$|,)|^cup\b/i, (word) => {
+      if (NO_PLURAL.has(word.toLowerCase()) || word.endsWith('s')) return word;
+      return /[^aeiou]y$/i.test(word) ? `${word.slice(0, -1)}ies` : `${word}s`; // patty -> patties
+    });
   }
   return `${formatAmount(quantity)} ${text}`;
 }
@@ -179,8 +180,12 @@ function round(n: number): number {
 }
 
 function nutrientValue(perFood: Map<number, number> | undefined, def: NutrientDef): number | null {
-  const parts = def.fdcIds.map((id) => perFood?.get(id)).filter((v): v is number => v !== undefined);
-  return parts.length === 0 ? null : round(parts.reduce((a, b) => a + b, 0));
+  const sum = (ids: number[]) => {
+    const parts = ids.map((id) => perFood?.get(id)).filter((v): v is number => v !== undefined);
+    return parts.length === 0 ? null : parts.reduce((a, b) => a + b, 0);
+  };
+  const value = sum(def.fdcIds) ?? (def.fallbackIds ? sum(def.fallbackIds) : null);
+  return value === null ? null : round(value * (def.factor ?? 1));
 }
 
 const foods: FoodRow[] = resolved.map(({ food, id }) => {
@@ -200,7 +205,7 @@ const foods: FoodRow[] = resolved.map(({ food, id }) => {
 });
 
 const file: FoodsFile = {
-  version: 1,
+  version: 2,
   source: 'USDA FoodData Central, SR Legacy (April 2018)',
   nutrients: NUTRIENTS.map((n) => n.key),
   foods,

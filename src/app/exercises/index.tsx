@@ -1,66 +1,185 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BodyViewer, type ViewCommand } from '../../components/anatomy/BodyViewer';
-import type { MuscleGroupId } from '../../components/anatomy/parts';
+import { BodyViewer } from '../../components/anatomy/BodyViewer';
+import { frameGroup, frameMuscle, home, useCamera } from '../../components/anatomy/cameraCommands';
 import { Chip } from '../../components/ui/Chip';
-import { MUSCLE_GROUP_BY_ID, MUSCLE_GROUP_INFO } from '../../data/bodyMap';
 import { countExercises } from '../../data/exercises';
+import { describeMuscles } from '../../data/muscleSelection';
+import {
+  isSubMuscleId,
+  MUSCLE_GROUP_BY_ID,
+  MUSCLE_GROUP_INFO,
+  SUB_MUSCLE_BY_ID,
+  subMusclesOf,
+  type MuscleGroupId,
+  type SubMuscleId,
+} from '../../data/muscles';
 import { usePalette } from '../../theme';
 
+/**
+ * Two steps: pick a muscle group on the whole body (the camera flies in to frame it),
+ * then pick that group's muscles (the camera flies to each one; tapping it again unpicks it
+ * and goes back to the group). The group's chip goes back to the whole body, keeping the picks;
+ * "Clear" also resets them. Between moves, the camera is free to drag, pinch and pan.
+ */
 export default function PickMuscles() {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
-  const [selected, setSelected] = useState<MuscleGroupId[]>([]);
-  const [view, setView] = useState<ViewCommand>({ side: 'front', key: 0 });
+  const { height } = useWindowDimensions();
+  const [selected, setSelected] = useState<SubMuscleId[]>([]);
+  const [focusGroup, setFocusGroup] = useState<MuscleGroupId | null>(null);
+  const [lastPicked, setLastPicked] = useState<SubMuscleId | null>(null);
+  const [camera, go] = useCamera();
 
-  // Functional updates: the 3D view calls back asynchronously and may hold an older closure.
-  const toggle = (id: MuscleGroupId, turnToIt = false) => {
-    if (turnToIt && !selected.includes(id)) {
-      setView((v) => ({ side: MUSCLE_GROUP_BY_ID[id].side, key: v.key + 1 }));
+  const toggleMuscle = (id: SubMuscleId) => {
+    if (selected.includes(id)) {
+      setSelected((current) => current.filter((s) => s !== id));
+      setLastPicked(null);
+      go(frameGroup(SUB_MUSCLE_BY_ID[id].group));
+    } else {
+      setSelected((current) => (current.includes(id) ? current : [...current, id]));
+      setLastPicked(id);
+      go(frameMuscle(id));
     }
-    setSelected((current) => (current.includes(id) ? current.filter((s) => s !== id) : [...current, id]));
+  };
+
+  const openGroup = (group: MuscleGroupId) => {
+    setLastPicked(null);
+    setFocusGroup(group);
+    go(frameGroup(group));
+  };
+
+  const closeGroup = () => {
+    setLastPicked(null);
+    setFocusGroup(null);
+    go(home());
+  };
+
+  const clearAll = () => {
+    setSelected([]);
+    closeGroup();
+  };
+
+  const onBodyTap = (id: string) => {
+    if (!isSubMuscleId(id)) return;
+    const group = SUB_MUSCLE_BY_ID[id].group;
+    if (focusGroup === null) openGroup(group); // whole body: zoom in on the group
+    else if (group === focusGroup) toggleMuscle(id); // inside a group: pick its muscles
+    // Taps on the dimmed muscles of other groups are ignored.
+  };
+
+  const groupMuscles = focusGroup ? subMusclesOf(focusGroup) : [];
+  const allInGroup = groupMuscles.length > 0 && groupMuscles.every((m) => selected.includes(m.id));
+  const toggleWholeGroup = () => {
+    if (!focusGroup) return;
+    const ids = groupMuscles.map((m) => m.id);
+    setLastPicked(null);
+    setSelected((current) =>
+      allInGroup ? current.filter((id) => !ids.includes(id)) : [...new Set([...current, ...ids])],
+    );
+    go(frameGroup(focusGroup));
   };
 
   const count = useMemo(() => countExercises(selected), [selected]);
-  const names = selected.map((id) => MUSCLE_GROUP_BY_ID[id].label).join(', ');
+  const info = lastPicked ? SUB_MUSCLE_BY_ID[lastPicked] : null;
+  const bright = useMemo(() => (focusGroup ? subMusclesOf(focusGroup).map((m) => m.id) : null), [focusGroup]);
 
   return (
     <View style={{ flex: 1 }}>
       <BodyViewer
         mode="muscles"
         selected={selected}
-        view={view}
-        onViewChange={setView}
-        onSelect={(id) => toggle(id as MuscleGroupId)}
-        hint="Drag to turn · Pinch to zoom · Tap muscles to pick them"
+        bright={bright}
+        camera={camera}
+        onCamera={go}
+        onSelect={onBodyTap}
+        hint={
+          focusGroup
+            ? 'Tap a muscle to zoom in · Tap it again to go back'
+            : 'Tap a muscle group to zoom in · Drag to turn'
+        }
       />
 
-      <View style={[styles.panel, { backgroundColor: palette.background, borderColor: palette.border, paddingBottom: insets.bottom + 12 }]}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {MUSCLE_GROUP_INFO.map((group) => (
+      {/* Fixed height, so the 3D view keeps its size (and framing) when switching steps. */}
+      <View
+        style={[
+          styles.panel,
+          {
+            height: Math.round(height * 0.4) + insets.bottom,
+            paddingBottom: insets.bottom + 12,
+            backgroundColor: palette.background,
+            borderColor: palette.border,
+          },
+        ]}
+      >
+        {focusGroup ? (
+          <View style={styles.header}>
             <Chip
-              key={group.id}
-              label={group.label}
+              label={MUSCLE_GROUP_BY_ID[focusGroup].label}
+              icon="chevron-back"
+              accessibilityLabel={`${MUSCLE_GROUP_BY_ID[focusGroup].label}: back to all muscle groups`}
               color={palette.exercise}
-              selected={selected.includes(group.id)}
-              onPress={() => toggle(group.id, true)}
+              selected
+              onPress={closeGroup}
             />
-          ))}
+            <View style={{ flex: 1 }} />
+            <Pressable onPress={toggleWholeGroup} hitSlop={8} accessibilityRole="button">
+              <Text style={[styles.action, { color: palette.exercise }]}>
+                {allInGroup ? 'Deselect all' : 'Select all'}
+              </Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.header}>
+            <Text style={[styles.title, { color: palette.text }]}>Muscle groups</Text>
+          </View>
+        )}
+
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.chips}>
+          {focusGroup
+            ? groupMuscles.map((muscle) => (
+                <Chip
+                  key={muscle.id}
+                  label={muscle.label}
+                  color={palette.exercise}
+                  selected={selected.includes(muscle.id)}
+                  onPress={() => toggleMuscle(muscle.id)}
+                />
+              ))
+            : MUSCLE_GROUP_INFO.map((group) => {
+                const picked = subMusclesOf(group.id).filter((m) => selected.includes(m.id)).length;
+                return (
+                  <Chip
+                    key={group.id}
+                    label={picked ? `${group.label} · ${picked}` : group.label}
+                    color={palette.exercise}
+                    selected={picked > 0}
+                    onPress={() => openGroup(group.id)}
+                  />
+                );
+              })}
         </ScrollView>
 
-        <View style={styles.footer}>
+        {info && (
+          <Text style={[styles.info, { color: palette.textMuted }]} numberOfLines={2}>
+            <Text style={{ fontWeight: '700', color: palette.text }}>{info.label}: </Text>
+            {info.detail}
+          </Text>
+        )}
+
+        <View style={[styles.footer, { borderColor: palette.border }]}>
           <View style={{ flex: 1 }}>
             <Text style={[styles.picked, { color: palette.text }]} numberOfLines={2}>
-              {selected.length ? names : 'No muscles picked yet'}
+              {selected.length ? describeMuscles(selected) : 'No muscles picked yet'}
             </Text>
             <Text style={[styles.pickedHint, { color: palette.textMuted }]}>
-              {selected.length ? `${count} exercises` : 'Tap the body or the buttons above'}
+              {selected.length ? `${count} exercises` : 'Pick a group, then its muscles'}
             </Text>
           </View>
-          {selected.length > 0 && (
-            <Pressable onPress={() => setSelected([])} hitSlop={8} accessibilityRole="button">
+          {(selected.length > 0 || focusGroup) && (
+            <Pressable onPress={clearAll} hitSlop={8} accessibilityRole="button">
               <Text style={[styles.clear, { color: palette.textMuted }]}>Clear</Text>
             </Pressable>
           )}
@@ -82,10 +201,21 @@ export default function PickMuscles() {
 }
 
 const styles = StyleSheet.create({
-  panel: { borderTopWidth: 1, paddingTop: 12, gap: 12 },
-  chips: { paddingHorizontal: 16, gap: 8 },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16 },
-  picked: { fontSize: 16, fontWeight: '700' },
+  panel: { borderTopWidth: 1, paddingTop: 12, gap: 10 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 36 },
+  action: { fontSize: 14, fontWeight: '700' },
+  title: { flex: 1, fontSize: 17, fontWeight: '800' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 16, paddingBottom: 4 },
+  info: { fontSize: 13, lineHeight: 18, paddingHorizontal: 16 },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  picked: { fontSize: 15, fontWeight: '700' },
   pickedHint: { fontSize: 13, marginTop: 2 },
   clear: { fontSize: 14, fontWeight: '600' },
   go: { paddingHorizontal: 18, paddingVertical: 12, borderRadius: 12 },

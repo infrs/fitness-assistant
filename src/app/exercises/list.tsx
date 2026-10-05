@@ -2,9 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { MUSCLE_GROUPS, type MuscleGroupId } from '../../components/anatomy/parts';
 import { Chip } from '../../components/ui/Chip';
-import { MUSCLE_GROUP_BY_ID, MUSCLE_GROUP_BY_MUSCLE } from '../../data/bodyMap';
 import {
   EQUIPMENT_FILTERS,
   EQUIPMENT_NAMES,
@@ -13,9 +11,11 @@ import {
   TYPE_FILTERS,
   TYPE_NAMES,
   type EquipmentFilter,
-  type Exercise,
+  type ExerciseMatch,
   type TypeFilter,
 } from '../../data/exercises';
+import { describeMuscles, parseMuscles } from '../../data/muscleSelection';
+import { MUSCLE_GROUP_BY_MUSCLE, SUB_MUSCLE_BY_ID, type SubMuscleId } from '../../data/muscles';
 import type { Level } from '../../data/types';
 import { usePalette } from '../../theme';
 
@@ -28,21 +28,18 @@ function toggled<T>(list: T[], value: T): T[] {
 export default function ExerciseList() {
   const palette = usePalette();
   const params = useLocalSearchParams<{ muscles?: string }>();
-  const groups = useMemo(
-    () => (params.muscles ?? '').split(',').filter((m): m is MuscleGroupId => (MUSCLE_GROUPS as readonly string[]).includes(m)),
-    [params.muscles],
-  );
+  const muscles = useMemo(() => parseMuscles(params.muscles), [params.muscles]);
 
   const [equipment, setEquipment] = useState<EquipmentFilter[]>([]);
   const [types, setTypes] = useState<TypeFilter[]>([]);
   const [levels, setLevels] = useState<Level[]>([]);
 
   const results = useMemo(
-    () => findExercises({ groups, equipment, types, levels }),
-    [groups, equipment, types, levels],
+    () => findExercises({ muscles, equipment, types, levels }),
+    [muscles, equipment, types, levels],
   );
   const filtered = equipment.length + types.length + levels.length > 0;
-  const title = groups.map((g) => MUSCLE_GROUP_BY_ID[g].label).join(', ');
+  const topPicks = results.filter((r) => r.topPick).length;
 
   const header = (
     <View style={styles.filters}>
@@ -96,17 +93,21 @@ export default function ExerciseList() {
           </Pressable>
         )}
       </View>
+      <Text style={[styles.explain, { color: palette.textMuted }]}>
+        {topPicks > 0 ? 'Top picks, the most effective exercises for what you chose, come first. Then ' : 'First come '}
+        exercises that especially target your muscles, then the rest of the group, with stretches last.
+      </Text>
     </View>
   );
 
   return (
     <>
-      <Stack.Screen options={{ title: title || 'Exercises' }} />
+      <Stack.Screen options={{ title: describeMuscles(muscles) || 'Exercises' }} />
       <FlatList
         data={results}
-        keyExtractor={(e) => e.id}
+        keyExtractor={(r) => r.exercise.id}
         ListHeaderComponent={header}
-        renderItem={({ item }) => <ExerciseRow exercise={item} chosen={groups} />}
+        renderItem={({ item }) => <ExerciseRow match={item} />}
         ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
@@ -131,9 +132,10 @@ function FilterRow({ label, children }: { label: string; children: ReactNode }) 
   );
 }
 
-function ExerciseRow({ exercise, chosen }: { exercise: Exercise; chosen: MuscleGroupId[] }) {
+function ExerciseRow({ match }: { match: ExerciseMatch }) {
   const palette = usePalette();
-  const muscles = exercise.primary.map((m) => MUSCLE_GROUP_BY_MUSCLE[m]);
+  const { exercise, focus, topPick } = match;
+  const groups = exercise.primary.map((m) => MUSCLE_GROUP_BY_MUSCLE[m]);
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: exercise.id } })}
@@ -148,22 +150,23 @@ function ExerciseRow({ exercise, chosen }: { exercise: Exercise; chosen: MuscleG
           {EQUIPMENT_NAMES[exercise.equipment]} · {LEVEL_LABELS[exercise.level]} · {TYPE_NAMES[exercise.category]}
         </Text>
         <View style={styles.tags}>
-          {muscles.map((group) => {
-            const hit = chosen.includes(group.id);
-            return (
-              <Text
-                key={group.id}
-                style={[
-                  styles.tag,
-                  hit
-                    ? { backgroundColor: palette.exerciseSoft, color: palette.exercise }
-                    : { backgroundColor: palette.cardPressed, color: palette.textMuted },
-                ]}
-              >
-                {group.label}
-              </Text>
-            );
-          })}
+          {topPick && (
+            <View style={[styles.focusTag, { backgroundColor: palette.exerciseSoft }]}>
+              <Ionicons name="star" size={12} color={palette.exercise} />
+              <Text style={[styles.focusLabel, { color: palette.exercise }]}>Top pick</Text>
+            </View>
+          )}
+          {focus.map((id: SubMuscleId) => (
+            <View key={id} style={[styles.focusTag, { backgroundColor: palette.exercise }]}>
+              <Ionicons name="locate" size={12} color={palette.onAccent} />
+              <Text style={[styles.focusLabel, { color: palette.onAccent }]}>{SUB_MUSCLE_BY_ID[id].label}</Text>
+            </View>
+          ))}
+          {groups.map((group) => (
+            <Text key={group.id} style={[styles.tag, { backgroundColor: palette.cardPressed, color: palette.textMuted }]}>
+              {group.label}
+            </Text>
+          ))}
         </View>
       </View>
       <Ionicons name="chevron-forward" size={20} color={palette.textMuted} />
@@ -179,10 +182,13 @@ const styles = StyleSheet.create({
   countRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 },
   count: { fontSize: 14, fontWeight: '600' },
   reset: { fontSize: 14, fontWeight: '600' },
+  explain: { fontSize: 13, lineHeight: 18, marginTop: -6 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1 },
   name: { fontSize: 16, fontWeight: '700' },
   meta: { fontSize: 13 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
   tag: { fontSize: 12, fontWeight: '600', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' },
+  focusTag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  focusLabel: { fontSize: 12, fontWeight: '700' },
   empty: { textAlign: 'center', marginTop: 40, fontSize: 15 },
 });

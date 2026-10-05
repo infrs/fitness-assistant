@@ -4,15 +4,20 @@
 // WebView (an Expo DOM component); on web it renders inline.
 //
 // Drag to rotate, pinch or scroll to zoom, two-finger drag to pan, tap to select.
+// The screens steer the camera with commands (fly to these parts, back home, turn around);
+// between commands the camera is entirely the user's.
 
 import { IS_DOM, type DOMProps } from 'expo/dom';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { SUB_MUSCLES, type MuscleGroupId, type SubMuscleId } from '../../data/muscles';
+import { ORGAN_PART_BY_ID, type OrganPart, type OrganPartId } from '../../data/organs';
 import { ANATOMY_MODEL_GLB_BASE64 } from './model.generated';
-import { PICKABLE_ORGANS, type ModelNodeName, type ViewerMode, type ViewSide } from './parts';
+import type { CameraCommand, CameraShot, GlowLayer, ModelNodeName, ViewerMode, ViewSide } from './parts';
 
 export interface ViewerColors {
   background: string;
@@ -25,57 +30,129 @@ export interface ViewerColors {
 
 export interface AnatomyViewerProps {
   mode: ViewerMode;
-  /** Ids of selected parts: muscle groups in muscle mode, organ ids or "bones" in organ mode. */
+  /** Ids of selected parts: muscle ids in muscle mode, organ part ids in organ mode. */
   selected: string[];
-  /** Turns the body to face a side. Bump `key` to repeat the same side. */
-  view: { side: ViewSide; key: number };
+  /** Ids kept at full strength while everything else fades back; null keeps everything as is. */
+  bright: string[] | null;
+  /** A whole layer to light up (organ mode). */
+  glow: GlowLayer | null;
+  /** Runs each time its `key` changes. */
+  camera: CameraCommand;
   colors: ViewerColors;
   onSelect: (id: string) => Promise<void>;
   onReady: () => Promise<void>;
   dom?: DOMProps;
 }
 
-const ORGAN_COLORS: Record<string, string> = {
-  brain: '#e7b3b0',
-  eyes: '#f2efe8',
-  thyroid: '#c8565f',
-  heart: '#b52f3a',
-  lungs: '#e8a3a0',
-  liver: '#8e3b2f',
-  digestion: '#dfa27f',
+const KIND_COLORS = {
+  organ: '#cc8888',
+  artery: '#c3313c',
+  vein: '#3d5fb4',
+  nerve: '#e8cf6e',
+  lymph: '#94c36f',
+} as const;
+
+/** Organ colors; vessels, nerves and lymph nodes use their kind's color, bones the theme's. */
+const PART_COLORS: Partial<Record<OrganPartId, string>> = {
+  frontal_lobe: '#e9b9b5',
+  parietal_lobe: '#e2a9a5',
+  temporal_lobe: '#edc4bf',
+  occipital_lobe: '#dc9f9b',
+  limbic_lobe: '#d6918c',
+  insula: '#d38a86',
+  cerebellum: '#d8958f',
+  brainstem: '#e2b8a6',
+  spinal_cord: '#efe0b0',
+  sclera: '#f2efe8',
+  cornea: '#d5e8ee',
+  iris: '#7a5a43',
+  lens: '#ebe5c8',
+  retina: '#c8644f',
+  thyroid_gland: '#c8565f',
+  right_atrium: '#c13b46',
+  right_ventricle: '#aa2d38',
+  left_atrium: '#c6444e',
+  left_ventricle: '#9c2531',
+  liver_right_lobe: '#8e3b2f',
+  liver_left_lobe: '#9b4638',
+  caudate_lobe: '#82352a',
+  gallbladder: '#6f9a4f',
+  esophagus: '#d48f7e',
+  stomach: '#dfa27f',
+  duodenum: '#e6b38d',
+  small_intestine: '#e9b896',
+  appendix: '#d39a80',
+  ascending_colon: '#cf9d7c',
+  transverse_colon: '#d7a686',
+  descending_colon: '#c99475',
+  sigmoid_colon: '#c28b6c',
+  pancreas: '#e6c37d',
+  thymus: '#d8aaa0',
+  spleen: '#7d3045',
+  palatine_tonsils: '#d4848b',
 };
 
-/** Small lightness shifts so neighbouring muscle groups read as separate areas. */
-const MUSCLE_SHADES: Partial<Record<ModelNodeName, number>> = {
-  'muscle-shoulders': 0.06,
-  'muscle-biceps': -0.04,
-  'muscle-triceps': 0.03,
-  'muscle-forearms': 0.05,
-  'muscle-abdominals': 0.05,
-  'muscle-neck': -0.03,
-  'muscle-traps': 0.05,
-  'muscle-middle_back': -0.04,
-  'muscle-lats': 0.02,
-  'muscle-lower_back': -0.05,
-  'muscle-glutes': 0.04,
-  'muscle-abductors': -0.04,
-  'muscle-adductors': -0.04,
-  'muscle-quadriceps': 0.04,
-  'muscle-hamstrings': -0.02,
-  'muscle-calves': 0.05,
+const LUNG_COLOR = '#e8a3a0';
+
+/** Lightness shift per muscle group, so neighbouring groups read as separate areas. */
+const GROUP_SHADES: Record<MuscleGroupId, number> = {
+  chest: 0,
+  shoulders: 0.05,
+  biceps: -0.03,
+  triceps: 0.02,
+  forearms: 0.04,
+  abdominals: 0.04,
+  neck: -0.03,
+  traps: 0.05,
+  middle_back: -0.03,
+  lats: 0.02,
+  lower_back: -0.05,
+  glutes: 0.03,
+  abductors: -0.04,
+  adductors: -0.04,
+  quadriceps: 0.03,
+  hamstrings: -0.02,
+  calves: 0.04,
 };
+
+/** Within a group, alternate slightly so each muscle stands out from its neighbours. */
+const SUB_STEPS = [0, 0.05, -0.04, 0.025, -0.02, 0.035];
+
+const MUSCLE_SHADES = new Map<string, number>(
+  SUB_MUSCLES.map((sub) => {
+    const index = SUB_MUSCLES.filter((s) => s.group === sub.group).findIndex((s) => s.id === sub.id);
+    return [`muscle-${sub.id}`, GROUP_SHADES[sub.group] + SUB_STEPS[index % SUB_STEPS.length]];
+  }),
+);
+
+const HOME_TARGET = new THREE.Vector3(0, 0.9, 0);
+const HOME_POSITION = new THREE.Vector3(0, 0.95, 3.7);
+
+/** Muscle id of a model node, or null for anything that isn't a selectable muscle. */
+function muscleId(node: ModelNodeName): SubMuscleId | null {
+  if (!node.startsWith('muscle-') || node === 'muscle-other') return null;
+  return node.slice('muscle-'.length) as SubMuscleId;
+}
+
+/** The organ part a model node shows, or null (muscles, skin, lungs). */
+function organPart(node: ModelNodeName): OrganPart | null {
+  if (!node.startsWith('organ-')) return null;
+  return ORGAN_PART_BY_ID[node.slice('organ-'.length) as OrganPartId] ?? null;
+}
 
 /** Part id the app uses for a model node in a given mode, or null if it can't be tapped. */
 function partId(node: ModelNodeName, mode: ViewerMode): string | null {
-  if (mode === 'muscles') {
-    return node.startsWith('muscle-') && node !== 'muscle-other' ? node.slice('muscle-'.length) : null;
+  return mode === 'muscles' ? muscleId(node) : (organPart(node)?.id ?? null);
+}
+
+function isGlowing(node: ModelNodeName, glow: GlowLayer | null): boolean {
+  if (glow === 'skin') return node === 'skin';
+  if (glow === 'muscles') return node.startsWith('muscle-');
+  if (glow === 'vessels') {
+    const part = organPart(node);
+    return part !== null && (part.kind === 'artery' || part.kind === 'vein' || part.area === 'heart');
   }
-  if (node === 'bones') return 'bones';
-  if (node.startsWith('organ-')) {
-    const organ = node.slice('organ-'.length);
-    return (PICKABLE_ORGANS as readonly string[]).includes(organ) ? organ : null;
-  }
-  return null;
+  return false;
 }
 
 // Note: GLTFLoader strips "." and ":" from node names, which is why model nodes use "-".
@@ -86,9 +163,19 @@ function decodeModel(): ArrayBuffer {
   return bytes.buffer;
 }
 
+const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+
+interface Look {
+  mode: ViewerMode;
+  selected: string[];
+  bright: string[] | null;
+  glow: GlowLayer | null;
+  colors: ViewerColors;
+}
+
 interface SceneApi {
-  update(mode: ViewerMode, selected: string[], colors: ViewerColors): void;
-  turnTo(side: ViewSide): void;
+  update(look: Look): void;
+  move(shot: CameraShot): void;
   dispose(): void;
 }
 
@@ -100,59 +187,85 @@ function createScene(
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 0.8;
   const canvas = renderer.domElement;
   canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;outline:none;';
   container.appendChild(canvas);
 
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
-  const key = new THREE.DirectionalLight(0xffffff, 2.2);
+  // Soft studio reflections bring out the shape of each muscle; lights add direction.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+  scene.environment = environment;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 0.8));
+  const key = new THREE.DirectionalLight(0xffffff, 2.0);
   key.position.set(1.5, 2.5, 3);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0xffffff, 1.1);
+  const rim = new THREE.DirectionalLight(0xffffff, 1.0);
   rim.position.set(-1.5, 1.5, -3);
   scene.add(rim);
 
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
-  const target = new THREE.Vector3(0, 0.9, 0);
-  const homeDistance = 3.7;
-  camera.position.set(0, 0.95, homeDistance);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.02, 50);
+  camera.position.copy(HOME_POSITION);
 
   const controls = new OrbitControls(camera, canvas);
-  controls.target.copy(target);
+  controls.target.copy(HOME_TARGET);
   controls.enableDamping = true;
   controls.dampingFactor = 0.12;
   controls.rotateSpeed = 0.9;
   controls.screenSpacePanning = true;
   controls.zoomToCursor = true;
-  controls.minDistance = 0.5;
+  controls.minDistance = 0.12;
   controls.maxDistance = 5;
   controls.minPolarAngle = 0.25;
   controls.maxPolarAngle = Math.PI - 0.25;
   controls.update();
 
   const meshes = new Map<ModelNodeName, THREE.Mesh>();
-  let mode: ViewerMode = 'muscles';
-  let selected = new Set<string>();
-  let colors: ViewerColors | null = null;
+  /** Each part's bounds in world space: all of it, and just the body's right side. */
+  const bounds = new Map<ModelNodeName, { all: THREE.Box3; right: THREE.Box3 }>();
+  /** See-through highlight drawn on top of everything, so a selected part is visible even inside others. */
+  const xrays = new Map<ModelNodeName, THREE.Mesh>();
+  const xrayMaterial = new THREE.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0.3,
+    depthTest: false,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+
+  let look: Look | null = null;
 
   // --- Rendering only when something changes, to save battery -----------------
   let frame = 0;
   let dirty = true;
   let idleFrames = 0;
-  let turn: { from: number; to: number; start: number } | null = null;
+
+  /** Camera move that orbits around the body (instead of cutting through it). */
+  let flight: {
+    fromTarget: THREE.Vector3;
+    toTarget: THREE.Vector3;
+    from: THREE.Spherical;
+    to: THREE.Spherical;
+    start: number;
+    duration: number;
+  } | null = null;
 
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
-    if (turn) {
-      const t = Math.min(1, (now - turn.start) / 450);
-      const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-      const offset = camera.position.clone().sub(controls.target);
-      const spherical = new THREE.Spherical().setFromVector3(offset);
-      spherical.theta = turn.from + (turn.to - turn.from) * eased;
+    if (flight) {
+      const t = Math.min(1, (now - flight.start) / flight.duration);
+      const e = easeInOut(t);
+      controls.target.lerpVectors(flight.fromTarget, flight.toTarget, e);
+      const spherical = new THREE.Spherical(
+        THREE.MathUtils.lerp(flight.from.radius, flight.to.radius, e),
+        THREE.MathUtils.lerp(flight.from.phi, flight.to.phi, e),
+        THREE.MathUtils.lerp(flight.from.theta, flight.to.theta, e),
+      );
       camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(spherical));
-      camera.lookAt(controls.target);
-      if (t === 1) turn = null;
+      if (t === 1) flight = null;
       dirty = true;
     }
     if (controls.update()) dirty = true;
@@ -170,12 +283,40 @@ function createScene(
     if (!frame) frame = requestAnimationFrame(tick);
   };
   controls.addEventListener('change', wake);
-  canvas.addEventListener('wheel', wake, { passive: true });
+  // Any touch or scroll hands the camera back to the user, even mid-flight.
+  canvas.addEventListener(
+    'wheel',
+    () => {
+      flight = null;
+      wake();
+    },
+    { passive: true },
+  );
+
+  const flyTo = (toPosition: THREE.Vector3, toTarget: THREE.Vector3, duration = 750) => {
+    // Animation frames don't run while the page is hidden (e.g. the app is in the background),
+    // so jump straight there instead of leaving the camera stuck halfway.
+    if (document.visibilityState !== 'visible') {
+      flight = null;
+      controls.target.copy(toTarget);
+      camera.position.copy(toPosition);
+      controls.update();
+      wake();
+      return;
+    }
+    const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    const to = new THREE.Spherical().setFromVector3(toPosition.clone().sub(toTarget));
+    // Take the short way round.
+    while (to.theta - from.theta > Math.PI) to.theta -= 2 * Math.PI;
+    while (to.theta - from.theta < -Math.PI) to.theta += 2 * Math.PI;
+    flight = { fromTarget: controls.target.clone(), toTarget: toTarget.clone(), from, to, start: performance.now(), duration };
+    wake();
+  };
 
   // Keep panning from losing the body off-screen.
-  const bounds = new THREE.Box3(new THREE.Vector3(-0.5, 0, -0.3), new THREE.Vector3(0.5, 1.8, 0.3));
+  const panBounds = new THREE.Box3(new THREE.Vector3(-0.5, 0, -0.3), new THREE.Vector3(0.5, 1.8, 0.3));
   controls.addEventListener('change', () => {
-    const clamped = controls.target.clone().clamp(bounds.min, bounds.max);
+    const clamped = controls.target.clone().clamp(panBounds.min, panBounds.max);
     if (!clamped.equals(controls.target)) {
       camera.position.add(clamped.clone().sub(controls.target));
       controls.target.copy(clamped);
@@ -196,41 +337,138 @@ function createScene(
   observer.observe(container);
   resize();
 
+  // --- Camera framing ------------------------------------------------------------
+  /** Camera position that fits a box on screen when looking from `azimuthDeg` around the body. */
+  const frameBox = (box: THREE.Box3, azimuthDeg: number) => {
+    const center = box.getCenter(new THREE.Vector3());
+    const azimuth = THREE.MathUtils.degToRad(azimuthDeg);
+    const elevation = 0.12;
+    const toCamera = new THREE.Vector3(
+      Math.sin(azimuth) * Math.cos(elevation),
+      Math.sin(elevation),
+      Math.cos(azimuth) * Math.cos(elevation),
+    );
+    const forward = toCamera.clone().negate();
+    const right = forward.clone().cross(new THREE.Vector3(0, 1, 0)).normalize();
+    const up = right.clone().cross(forward).normalize();
+    let halfWidth = 0;
+    let halfHeight = 0;
+    let nearest = 0;
+    for (const x of [box.min.x, box.max.x]) {
+      for (const y of [box.min.y, box.max.y]) {
+        for (const z of [box.min.z, box.max.z]) {
+          const corner = new THREE.Vector3(x, y, z).sub(center);
+          halfWidth = Math.max(halfWidth, Math.abs(corner.dot(right)));
+          halfHeight = Math.max(halfHeight, Math.abs(corner.dot(up)));
+          nearest = Math.max(nearest, corner.dot(toCamera));
+        }
+      }
+    }
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const fit = Math.max(halfHeight / tan, halfWidth / (tan * camera.aspect)) * 1.2 + nearest;
+    const distance = THREE.MathUtils.clamp(fit, controls.minDistance, controls.maxDistance);
+    return { target: center, position: center.clone().add(toCamera.multiplyScalar(distance)) };
+  };
+
+  const turnTo = (side: ViewSide) => {
+    const radius = camera.position.distanceTo(controls.target);
+    const offset = new THREE.Vector3().setFromSpherical(
+      new THREE.Spherical(radius, Math.PI / 2 - 0.12, side === 'front' ? 0 : Math.PI),
+    );
+    flyTo(controls.target.clone().add(offset), controls.target.clone(), 500);
+  };
+
+  const move = (shot: CameraShot) => {
+    if (shot.to === 'home') return flyTo(HOME_POSITION, HOME_TARGET);
+    if (shot.to === 'side') return turnTo(shot.side);
+    const box = new THREE.Box3();
+    for (const id of shot.ids) {
+      const b = bounds.get(`muscle-${id}` as ModelNodeName) ?? bounds.get(`organ-${id}` as ModelNodeName);
+      if (b) box.union(shot.frame === 'right' ? b.right : b.all);
+    }
+    if (box.isEmpty()) return;
+    if (shot.minSize) {
+      // Grow small parts' boxes around their center, so they're seen in context.
+      const missing = new THREE.Vector3().setScalar(shot.minSize).sub(box.getSize(new THREE.Vector3()));
+      box.expandByVector(missing.max(new THREE.Vector3()).multiplyScalar(0.5));
+    }
+    const { position, target } = frameBox(box, shot.azimuth);
+    flyTo(position, target);
+  };
+
   // --- Materials ------------------------------------------------------------------
   const applyLook = () => {
-    if (!colors) return;
+    if (!look) return;
+    const { mode, colors, glow } = look;
+    const selected = new Set(look.selected);
+    const bright = look.bright ? new Set(look.bright) : null;
     const accent = new THREE.Color(colors.accent);
+    const background = new THREE.Color(colors.background);
+    const black = new THREE.Color(0x000000);
+    xrayMaterial.color.copy(accent);
+
     for (const [node, mesh] of meshes) {
       const material = mesh.material as THREE.MeshStandardMaterial;
+      const part = organPart(node);
       const id = partId(node, mode);
       const isSelected = id !== null && selected.has(id);
-      let color: string;
+      const glowing = mode === 'organs' && isGlowing(node, glow);
+      // Faded back: outside the open group or area, or not part of a glowing system.
+      const dimmed =
+        (bright !== null && (id === null || !bright.has(id)) && !(mode === 'muscles' && part?.kind === 'bone')) ||
+        (mode === 'organs' && glow === 'vessels' && part !== null && !glowing);
+      let color = new THREE.Color();
+      let emissive = black;
+      let emissiveIntensity = 0;
       let opacity = 1;
       let visible = true;
 
-      let lightness = 0;
       if (node.startsWith('muscle-')) {
-        visible = mode === 'muscles';
-        color = node === 'muscle-other' ? colors.muscleMuted : colors.muscle;
-        lightness = MUSCLE_SHADES[node] ?? 0;
-      } else if (node === 'bones') {
-        color = colors.bone;
-        if (mode === 'organs') opacity = isSelected ? 0.95 : 0.4;
+        visible = mode === 'muscles' || glowing;
+        color.set(node === 'muscle-other' ? colors.muscleMuted : colors.muscle).offsetHSL(0, 0, MUSCLE_SHADES.get(node) ?? 0);
+        if (mode === 'muscles' && dimmed) color = color.offsetHSL(0, -0.35, 0).lerp(background, 0.55);
+        if (glowing) {
+          emissive = accent;
+          emissiveIntensity = 0.08;
+        }
       } else if (node === 'skin') {
         visible = mode === 'organs';
-        color = colors.skin;
+        color.set(colors.skin);
         opacity = 0.14;
-      } else {
+        if (glowing) {
+          color.lerp(accent, 0.3);
+          emissive = accent;
+          emissiveIntensity = 0.15;
+          opacity = 0.4;
+        }
+      } else if (node === 'organ-lungs') {
         visible = mode === 'organs';
-        const organ = node.slice('organ-'.length);
-        color = ORGAN_COLORS[organ] ?? '#cc8888';
-        if (organ === 'lungs') opacity = 0.35;
+        color.set(LUNG_COLOR);
+        opacity = bright || glow === 'vessels' ? 0.12 : 0.35;
+      } else if (part?.kind === 'bone') {
+        color.set(colors.bone);
+        if (mode === 'muscles') {
+          if (bright) color.lerp(background, 0.35); // the skeleton fades with the muscles around an open group
+        } else {
+          opacity = isSelected ? 0.95 : dimmed ? 0.12 : bright ? 0.95 : 0.4;
+        }
+      } else if (part) {
+        visible = mode === 'organs';
+        color.set(PART_COLORS[part.id] ?? KIND_COLORS[part.kind as keyof typeof KIND_COLORS]);
+        if (dimmed) {
+          color = color.offsetHSL(0, -0.3, 0).lerp(background, 0.45);
+          opacity = 0.22;
+        } else if (glowing || part.kind === 'lymph') {
+          // Lymph nodes are 4 mm beads; a little glow keeps them findable.
+          emissive = color.clone();
+          emissiveIntensity = glowing ? 0.45 : 0.3;
+        }
       }
 
       mesh.visible = visible;
-      material.color.set(isSelected ? accent : new THREE.Color(color).offsetHSL(0, 0, lightness));
-      material.emissive.copy(isSelected ? accent : new THREE.Color(0x000000));
-      material.emissiveIntensity = isSelected ? 0.35 : 0;
+      material.color.copy(isSelected ? accent : color);
+      material.emissive.copy(isSelected ? accent : emissive);
+      material.emissiveIntensity = isSelected ? 0.35 : emissiveIntensity;
       material.transparent = opacity < 1;
       material.opacity = opacity;
       material.depthWrite = opacity >= 0.9;
@@ -239,8 +477,11 @@ function createScene(
       material.needsUpdate = true;
       // Draw see-through layers after solid ones, outermost last.
       mesh.renderOrder = node === 'skin' ? 3 : opacity < 1 ? 2 : 0;
+
+      const xray = xrays.get(node);
+      if (xray) xray.visible = isSelected && visible;
     }
-    if (colors) renderer.setClearColor(new THREE.Color(colors.background), 1);
+    renderer.setClearColor(background, 1);
     wake();
   };
 
@@ -252,7 +493,7 @@ function createScene(
   canvas.addEventListener('pointerdown', (e) => {
     activePointers++;
     down = activePointers === 1 ? { x: e.clientX, y: e.clientY, time: performance.now(), id: e.pointerId } : null;
-    turn = null;
+    flight = null;
     wake();
   });
   const release = (e: PointerEvent) => {
@@ -268,22 +509,48 @@ function createScene(
   canvas.addEventListener('pointercancel', release);
 
   const pick = (clientX: number, clientY: number) => {
+    if (!look) return;
+    const { mode } = look;
     const rect = canvas.getBoundingClientRect();
     const pointer = new THREE.Vector2(
       ((clientX - rect.left) / rect.width) * 2 - 1,
       -((clientY - rect.top) / rect.height) * 2 + 1,
     );
+    // The compressed model keeps each part's real size in its node transform, so make sure
+    // world matrices (and the camera's shape) are current even if nothing has been drawn yet.
+    const aspect = rect.width / rect.height;
+    if (Math.abs(camera.aspect - aspect) > 1e-3) {
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+    }
+    scene.updateMatrixWorld();
+    camera.updateMatrixWorld();
     raycaster.setFromCamera(pointer, camera);
-    const candidates = [...meshes].filter(([node, mesh]) => mesh.visible && partId(node, mode) !== null);
+
+    if (mode === 'muscles') {
+      // Everything solid blocks the tap, so tapping a bone or a gap between muscles
+      // never selects a muscle on the far side of the body.
+      const solid = [...meshes.values()].filter((mesh) => mesh.visible);
+      const first = raycaster.intersectObjects(solid, false)[0];
+      const id = first ? partId(first.object.name as ModelNodeName, mode) : null;
+      if (id) onPick(id);
+      return;
+    }
+
+    // Organ mode: the skin and lungs are see-through to taps. A tap that passes through faded
+    // parts (or bone) onto a part of the open area means that part. The muscle layer, when lit
+    // up, covers everything inside.
+    const visible = [...meshes].filter(([node, mesh]) => mesh.visible && node !== 'skin' && node !== 'organ-lungs');
     const hits = raycaster.intersectObjects(
-      candidates.map(([, mesh]) => mesh),
+      visible.map(([, mesh]) => mesh),
       false,
     );
-    if (hits.length === 0) return;
-    // Organs sit inside the see-through skeleton, so a tap that passes through bone onto an organ means the organ.
-    const hit = mode === 'organs' ? (hits.find((h) => h.object.name !== 'bones') ?? hits[0]) : hits[0];
-    const id = partId(hit.object.name as ModelNodeName, mode);
-    if (id) onPick(id);
+    if (hits.length === 0 || hits[0].object.name.startsWith('muscle-')) return;
+    const parts = hits.flatMap((h) => organPart(h.object.name as ModelNodeName) ?? []);
+    const bright = look.bright ? new Set(look.bright) : null;
+    const part =
+      (bright && parts.find((p) => bright.has(p.id))) ?? parts.find((p) => p.kind !== 'bone') ?? parts[0];
+    if (part) onPick(part.id);
   };
 
   // --- Model ---------------------------------------------------------------------
@@ -293,13 +560,42 @@ function createScene(
     decodeModel(),
     '',
     (gltf) => {
-      gltf.scene.traverse((object) => {
-        const mesh = object as THREE.Mesh;
-        if (!mesh.isMesh) return;
-        mesh.material = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0, side: THREE.DoubleSide });
-        meshes.set(mesh.name as ModelNodeName, mesh);
-      });
       scene.add(gltf.scene);
+      scene.updateMatrixWorld(true);
+      // Collect first: the x-ray overlays added below are meshes too and must not be visited.
+      const loaded: THREE.Mesh[] = [];
+      gltf.scene.traverse((object) => {
+        if ((object as THREE.Mesh).isMesh) loaded.push(object as THREE.Mesh);
+      });
+      const point = new THREE.Vector3();
+      for (const mesh of loaded) {
+        const node = mesh.name as ModelNodeName;
+        mesh.material = new THREE.MeshStandardMaterial({
+          roughness: 0.5,
+          metalness: 0,
+          envMapIntensity: 0.3,
+          side: THREE.DoubleSide,
+        });
+        meshes.set(node, mesh);
+
+        const all = new THREE.Box3();
+        const right = new THREE.Box3();
+        const position = mesh.geometry.getAttribute('position');
+        for (let i = 0; i < position.count; i++) {
+          point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+          all.expandByPoint(point);
+          if (point.x < 0) right.expandByPoint(point); // the body's right side is -x
+        }
+        bounds.set(node, { all, right: right.isEmpty() ? all : right });
+
+        if (!muscleId(node) && !organPart(node)) continue;
+        const xray = new THREE.Mesh(mesh.geometry, xrayMaterial);
+        xray.visible = false;
+        xray.renderOrder = 10;
+        xray.raycast = () => {};
+        mesh.add(xray);
+        xrays.set(node, xray);
+      }
       applyLook();
       onLoaded();
     },
@@ -307,26 +603,19 @@ function createScene(
   );
 
   return {
-    update(nextMode, nextSelected, nextColors) {
-      mode = nextMode;
-      selected = new Set(nextSelected);
-      colors = nextColors;
+    update(next) {
+      look = next;
       applyLook();
     },
-    turnTo(side) {
-      const offset = camera.position.clone().sub(controls.target);
-      const from = new THREE.Spherical().setFromVector3(offset).theta;
-      let to = side === 'front' ? 0 : Math.PI;
-      // Take the short way round.
-      while (to - from > Math.PI) to -= 2 * Math.PI;
-      while (to - from < -Math.PI) to += 2 * Math.PI;
-      turn = { from, to, start: performance.now() };
-      wake();
+    move(shot) {
+      if (meshes.size) move(shot);
     },
     dispose() {
       cancelAnimationFrame(frame);
       observer.disconnect();
       controls.dispose();
+      environment.dispose();
+      xrayMaterial.dispose();
       renderer.dispose();
       for (const mesh of meshes.values()) {
         mesh.geometry.dispose();
@@ -337,7 +626,16 @@ function createScene(
   };
 }
 
-export default function AnatomyViewer({ mode, selected, view, colors, onSelect, onReady }: AnatomyViewerProps) {
+export default function AnatomyViewer({
+  mode,
+  selected,
+  bright,
+  glow,
+  camera,
+  colors,
+  onSelect,
+  onReady,
+}: AnatomyViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<SceneApi | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -348,6 +646,7 @@ export default function AnatomyViewer({ mode, selected, view, colors, onSelect, 
     setLoaded(true);
     void onReady();
   });
+  const runCamera = useEffectEvent(() => sceneRef.current?.move(camera));
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -360,12 +659,13 @@ export default function AnatomyViewer({ mode, selected, view, colors, onSelect, 
   }, []);
 
   useEffect(() => {
-    sceneRef.current?.update(mode, selected, colors);
-  }, [mode, selected, colors, loaded]);
+    sceneRef.current?.update({ mode, selected, bright, glow, colors });
+  }, [mode, selected, bright, glow, colors, loaded]);
 
+  // Only a new command moves the camera; re-renders with the same key leave it alone.
   useEffect(() => {
-    if (view.key > 0) sceneRef.current?.turnTo(view.side);
-  }, [view.key, view.side]);
+    if (loaded && camera.key > 0) runCamera();
+  }, [camera.key, loaded]);
 
   return (
     <>

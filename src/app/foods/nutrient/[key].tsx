@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Chip } from '../../../components/ui/Chip';
 import { Segmented } from '../../../components/ui/Segmented';
 import { BODY_AREA_BY_ID, type BodyAreaId } from '../../../data/bodyMap';
-import { rankFoods, type RankedFood } from '../../../data/foods';
+import { rankFoods, servingText, type RankedFood } from '../../../data/foods';
 import { formatAmount, formatPercent } from '../../../data/format';
 import { NUTRIENTS_BY_KEY, type NutrientDef, type NutrientKey } from '../../../data/nutrients';
 import type { Diet } from '../../../data/types';
@@ -52,7 +52,7 @@ export default function NutrientFoods() {
   const header = (
     <View style={styles.header}>
       <Text style={[styles.title, { color: palette.text }]}>{nutrient.name}</Text>
-      {nutrient.aka && <Text style={[styles.aka, { color: palette.textMuted }]}>Also called {nutrient.aka}</Text>}
+      {nutrient.subtitle && <Text style={[styles.subtitle, { color: palette.textMuted }]}>{nutrient.subtitle}</Text>}
 
       {area && reason && (
         <View style={[styles.reason, { backgroundColor: palette.foodSoft }]}>
@@ -64,16 +64,33 @@ export default function NutrientFoods() {
       )}
 
       <Text style={[styles.summary, { color: palette.text }]}>{nutrient.summary}</Text>
-      {nutrient.tips.map((tip) => (
-        <View key={tip} style={styles.tip}>
-          <Ionicons name="bulb-outline" size={16} color={palette.food} style={{ marginTop: 2 }} />
-          <Text style={[styles.tipText, { color: palette.textMuted }]}>{tip}</Text>
-        </View>
-      ))}
+
+      <View style={[styles.about, { backgroundColor: palette.card, borderColor: palette.border }]}>
+        <AboutSection title="What it does">
+          <Text style={[styles.aboutText, { color: palette.text }]}>{nutrient.about}</Text>
+        </AboutSection>
+        <AboutSection title="Tips">
+          {nutrient.tips.map((tip) => (
+            <Bullet key={tip} icon="bulb-outline" text={tip} />
+          ))}
+        </AboutSection>
+        {nutrient.facts.length > 0 && (
+          <AboutSection title="Good to know">
+            {nutrient.facts.map((fact) => (
+              <Bullet key={fact} icon="information-circle-outline" text={fact} />
+            ))}
+          </AboutSection>
+        )}
+      </View>
+
       <Text style={[styles.dv, { color: palette.textMuted }]}>
-        {nutrient.dv
-          ? `Daily Value: ${formatAmount(nutrient.dv, nutrient.unit)}. Percentages below are of this amount.`
-          : 'There is no official Daily Value for this nutrient.'}
+        {nutrient.limit
+          ? nutrient.dv
+            ? `Daily limit: ${formatAmount(nutrient.dv, nutrient.unit)}. These are the foods highest in it; percentages are of the limit.`
+            : 'Keep it as low as you can. These are the foods highest in it.'
+          : nutrient.dv
+            ? `Daily Value: ${formatAmount(nutrient.dv, nutrient.unit)}. Percentages below are of this amount.`
+            : 'There is no official Daily Value for this nutrient.'}
       </Text>
 
       <View style={styles.controls}>
@@ -88,7 +105,7 @@ export default function NutrientFoods() {
           />
         </View>
       </View>
-      <Text style={[styles.count, { color: palette.textMuted }]}>{ranked.length} foods, richest first</Text>
+      <Text style={[styles.count, { color: palette.textMuted }]}>{ranked.length} foods, {nutrient.limit ? 'highest' : 'richest'} first</Text>
     </View>
   );
 
@@ -114,6 +131,26 @@ export default function NutrientFoods() {
   );
 }
 
+function AboutSection({ title, children }: { title: string; children: ReactNode }) {
+  const palette = usePalette();
+  return (
+    <View style={{ gap: 8 }}>
+      <Text style={[styles.aboutTitle, { color: palette.food }]}>{title}</Text>
+      {children}
+    </View>
+  );
+}
+
+function Bullet({ icon, text }: { icon: ComponentProps<typeof Ionicons>['name']; text: string }) {
+  const palette = usePalette();
+  return (
+    <View style={styles.tip}>
+      <Ionicons name={icon} size={16} color={palette.food} style={{ marginTop: 2 }} />
+      <Text style={[styles.tipText, { color: palette.text }]}>{text}</Text>
+    </View>
+  );
+}
+
 function FoodRow({
   item,
   rank,
@@ -130,6 +167,7 @@ function FoodRow({
   const palette = usePalette();
   const { food, amount, dvFraction } = item;
   const fill = Math.min(1, dvFraction ?? amount / top);
+  const accent = nutrient.limit ? palette.textMuted : palette.food;
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/foods/item/[id]', params: { id: String(food.id) } })}
@@ -144,19 +182,21 @@ function FoodRow({
           <View style={{ flex: 1 }}>
             <Text style={[styles.foodName, { color: palette.text }]}>{food.name}</Text>
             <Text style={[styles.serving, { color: palette.textMuted }]}>
-              {basis === 'serving' ? `${food.serving.label} (${Math.round(food.serving.grams)} g)` : 'per 100 g'}
+              {basis === 'serving' ? servingText(food) : 'per 100 g'}
               {food.fortified.has(nutrient.key) ? ' · fortified' : ''}
             </Text>
           </View>
           <View style={{ alignItems: 'flex-end' }}>
             <Text style={[styles.amount, { color: palette.text }]}>{formatAmount(amount, nutrient.unit)}</Text>
             {dvFraction !== undefined && (
-              <Text style={[styles.percent, { color: palette.food }]}>{formatPercent(dvFraction)} DV</Text>
+              <Text style={[styles.percent, { color: accent }]}>
+                {formatPercent(dvFraction)} {nutrient.limit ? 'of limit' : 'DV'}
+              </Text>
             )}
           </View>
         </View>
         <View style={[styles.barTrack, { backgroundColor: palette.cardPressed }]}>
-          <View style={[styles.barFill, { width: `${Math.max(2, fill * 100)}%`, backgroundColor: palette.food }]} />
+          <View style={[styles.barFill, { width: `${Math.max(2, fill * 100)}%`, backgroundColor: accent }]} />
         </View>
       </View>
     </Pressable>
@@ -168,10 +208,13 @@ const styles = StyleSheet.create({
   list: { padding: 16, paddingBottom: 40 },
   header: { gap: 10, marginBottom: 14 },
   title: { fontSize: 28, fontWeight: '800', letterSpacing: -0.3 },
-  aka: { fontSize: 14, marginTop: -6 },
+  subtitle: { fontSize: 14, marginTop: -6 },
   reason: { borderRadius: 12, padding: 12 },
   reasonText: { fontSize: 14, lineHeight: 20 },
-  summary: { fontSize: 15, lineHeight: 22 },
+  summary: { fontSize: 16, lineHeight: 23, fontWeight: '600' },
+  about: { borderRadius: 14, borderWidth: 1, padding: 14, gap: 16 },
+  aboutTitle: { fontSize: 12, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.6 },
+  aboutText: { fontSize: 14, lineHeight: 21 },
   tip: { flexDirection: 'row', gap: 8 },
   tipText: { flex: 1, fontSize: 14, lineHeight: 20 },
   dv: { fontSize: 13, lineHeight: 18 },

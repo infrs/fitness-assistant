@@ -1,11 +1,15 @@
 // Downloads the raw source datasets into data/raw (git-ignored).
-// Usage: npm run data:fetch [-- --force] [-- --anatomy]
+// Usage: npm run data:fetch [-- --force] [-- --anatomy] [-- --update-wger]
+//
+// wger is the exception: it is pinned as a trimmed copy in the repo (data/wger-exercises.json),
+// so it is only downloaded with --update-wger. Commit the new copy after reviewing the diff.
 
 import { existsSync } from 'node:fs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { unzipSync } from 'fflate';
-import { EXERCISE_DB, RAW_DIR, SR_LEGACY, Z_ANATOMY } from './lib/paths.ts';
+import { EXERCISE_DB, RAW_DIR, SR_LEGACY, WGER, Z_ANATOMY } from './lib/paths.ts';
+import { formatSnapshot, trimWger, type WgerApiExercise, type WgerSnapshot } from './lib/wger.ts';
 
 const force = process.argv.includes('--force');
 
@@ -44,6 +48,36 @@ async function fetchExercises() {
   await download(EXERCISE_DB.url, EXERCISE_DB.file);
 }
 
+/** Every page of wger's exercise list, trimmed and written over the pinned snapshot. */
+async function updateWger() {
+  const results: WgerApiExercise[] = [];
+  let url: string | null = WGER.url;
+  while (url) {
+    console.log(`Downloading ${url}`);
+    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(`GET ${url} failed: ${res.status} ${res.statusText}`);
+    const page = (await res.json()) as { next: string | null; results: WgerApiExercise[] };
+    results.push(...page.results);
+    url = page.next;
+  }
+  const snapshot: WgerSnapshot = {
+    fetchedAt: new Date().toISOString().slice(0, 10),
+    source: WGER.url,
+    exercises: trimWger(results),
+  };
+  await writeFile(WGER.snapshot, formatSnapshot(snapshot));
+  console.log(`Saved ${results.length} wger exercises to ${WGER.snapshot}. Review the diff and commit it.`);
+}
+
+async function reportWger() {
+  if (!existsSync(WGER.snapshot)) {
+    console.log('The wger snapshot is missing. Run with --update-wger to download it.');
+    return;
+  }
+  const { fetchedAt } = JSON.parse(await readFile(WGER.snapshot, 'utf8')) as WgerSnapshot;
+  console.log(`wger is pinned to the copy downloaded on ${fetchedAt} (use --update-wger to replace it).`);
+}
+
 // ~200 MB in total, so only needed when rebuilding the 3D body model.
 async function fetchZAnatomy() {
   const { commit, ...files } = Z_ANATOMY;
@@ -57,4 +91,6 @@ async function fetchZAnatomy() {
 await mkdir(RAW_DIR, { recursive: true });
 await fetchSrLegacy();
 await fetchExercises();
+if (process.argv.includes('--update-wger')) await updateWger();
+else await reportWger();
 if (process.argv.includes('--anatomy')) await fetchZAnatomy();

@@ -19,6 +19,13 @@ export const EXERCISE_DB = {
   file: join(RAW_DIR, 'exercises.json'),
 };
 
+// wger's open exercise database. Its API has no versions, so the data is pinned by keeping
+// a trimmed copy in the repo; `npm run data:fetch -- --update-wger` replaces it on purpose.
+export const WGER = {
+  url: 'https://wger.de/api/v2/exerciseinfo/?limit=100',
+  snapshot: join(ROOT, 'data', 'wger-exercises.json'),
+};
+
 // Z-Anatomy's FBX exports, from the Unity app repository (CC BY-SA 4.0).
 const Z_ANATOMY_COMMIT = '6c7f9016bd5899ac8edafd31b9900c151df42ed6';
 const Z_ANATOMY_DIR = join(RAW_DIR, 'z-anatomy');
@@ -34,6 +41,7 @@ export const Z_ANATOMY = {
   organs: zAnatomyFile('VisceralSystem100.fbx'),
   heart: zAnatomyFile('CardioVascular41.fbx'),
   nervous: zAnatomyFile('NervousSystem100.fbx'),
+  lymphoid: zAnatomyFile('LymphoidOrgans100.fbx'),
   skin: zAnatomyFile('Regions of human body100.fbx'),
 };
 

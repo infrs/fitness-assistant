@@ -1,50 +1,32 @@
 // Names shared by the 3D model build script, the WebGL viewer and the screens.
-// Plain TypeScript only: this file is imported by Node, the DOM component and React Native.
+// Plain TypeScript with type-only imports: this file is imported by Node, the DOM component and React Native.
 
-/** Muscle groups, named after the muscles in the exercise data (spaces become underscores). */
-export const MUSCLE_GROUPS = [
-  'chest',
-  'shoulders',
-  'biceps',
-  'triceps',
-  'forearms',
-  'abdominals',
-  'neck',
-  'traps',
-  'middle_back',
-  'lats',
-  'lower_back',
-  'glutes',
-  'abductors',
-  'adductors',
-  'quadriceps',
-  'hamstrings',
-  'calves',
-] as const;
+import type { GroupCamera, SubMuscleId, ViewSide } from '../../data/muscles';
+import type { OrganPartId } from '../../data/organs';
 
-export type MuscleGroupId = (typeof MUSCLE_GROUPS)[number];
+export type { ViewSide };
 
-/** Organs that exist as meshes in the model. */
-export const MODEL_ORGANS = ['brain', 'eyes', 'thyroid', 'heart', 'lungs', 'liver', 'digestion'] as const;
+/** A camera move. The viewer runs a command each time its `key` changes, so free movement is never overridden. */
+export type CameraShot =
+  /** Back to the starting view of the whole body. */
+  | { to: 'home' }
+  /** Turn to face the front or back, keeping the current zoom. */
+  | { to: 'side'; side: ViewSide }
+  /** Fly in to frame some parts (muscle ids or organ part ids, depending on the mode). */
+  | ({ to: 'parts'; ids: string[]; /** Frame at least this many meters, so small parts keep some context. */ minSize?: number } & GroupCamera);
 
-export type ModelOrganId = (typeof MODEL_ORGANS)[number];
+export type CameraCommand = CameraShot & { key: number };
 
-/** Organs the viewer lets you tap in food mode (lungs are shown for context only). */
-export const PICKABLE_ORGANS: readonly ModelOrganId[] = ['brain', 'eyes', 'thyroid', 'heart', 'liver', 'digestion'];
+/** A whole layer lit up on the body in food mode. */
+export type GlowLayer = 'skin' | 'muscles' | 'vessels';
 
 /**
- * Node names inside the generated GLB.
- * - `muscle-<group>`: selectable muscle groups; `muscle-other`: visible but not selectable
- * - `bones`, `skin`
- * - `organ-<organ>`
+ * Node names inside the generated GLB. Hyphens, because GLTFLoader strips "." and ":".
+ * - `muscle-<sub-muscle>`: selectable muscles; `muscle-other`: visible but not selectable
+ * - `organ-<part>`: organ parts, bones, blood vessels, nerves and immune organs (see organs.ts)
+ * - `organ-lungs`: shown for context, never selectable
+ * - `skin`
  */
-export type ModelNodeName =
-  | `muscle-${MuscleGroupId}`
-  | 'muscle-other'
-  | 'bones'
-  | 'skin'
-  | `organ-${ModelOrganId}`;
+export type ModelNodeName = `muscle-${SubMuscleId}` | 'muscle-other' | `organ-${OrganPartId}` | 'organ-lungs' | 'skin';
 
 export type ViewerMode = 'muscles' | 'organs';
-
-export type ViewSide = 'front' | 'back';

@@ -1,3 +1,4 @@
+import type { SubMuscleId } from './muscles';
 import type { NutrientKey } from './nutrients';
 
 export type FoodGroup =
@@ -12,6 +13,9 @@ export type FoodGroup =
   | 'seafood'
   | 'herbsSpices'
   | 'fatsOils'
+  | 'snacksSweets'
+  | 'drinks'
+  | 'condiments'
   | 'other';
 
 /**
@@ -65,6 +69,10 @@ export type Muscle =
   | 'traps'
   | 'triceps';
 
+/**
+ * There is no separate EZ-bar or exercise-ball equipment, and no plyometrics type: those
+ * moves are folded into their plain exercise as variations (see scripts/exercise-variations.ts).
+ */
 export type Equipment =
   | 'none'
   | 'dumbbell'
@@ -74,26 +82,28 @@ export type Equipment =
   | 'machine'
   | 'bands'
   | 'medicine ball'
-  | 'exercise ball'
   | 'foam roll'
-  | 'e-z curl bar'
   | 'other';
 
 export type Level = 'beginner' | 'intermediate' | 'expert';
 
-export type ExerciseCategory =
-  | 'strength'
-  | 'stretching'
-  | 'cardio'
-  | 'plyometrics'
-  | 'powerlifting'
-  | 'olympic weightlifting';
+export type ExerciseCategory = 'strength' | 'stretching' | 'cardio' | 'powerlifting' | 'olympic weightlifting';
 
 /** On-disk shape of src/data/exercises.json, written by scripts/build-exercises.ts. */
 export interface ExercisesFile {
   version: number;
   source: string;
   exercises: ExerciseRow[];
+}
+
+/** Another way to do an exercise, shown on its page instead of as its own entry. */
+export interface ExerciseVariation {
+  name: string;
+  /** Other equipment (EZ bar, exercise ball…) or an explosive (jumping, throwing) version. */
+  kind: 'equipment' | 'explosive';
+  /** One line on what changes. */
+  tip: string;
+  steps: string[];
 }
 
 export interface ExerciseRow {
@@ -107,4 +117,14 @@ export interface ExerciseRow {
   force: 'push' | 'pull' | 'static' | null;
   mechanic: 'compound' | 'isolation' | null;
   steps: string[];
+  /** Detailed muscles this exercise especially targets (see SUB_MUSCLES focus rules). */
+  focus: SubMuscleId[];
+  /** Where it comes from. Absent means free-exercise-db. */
+  source?: 'authored' | 'wger';
+  /** Credited author and license of the text, for wger exercises. */
+  author?: string;
+  license?: 'CC BY-SA 3.0' | 'CC BY-SA 4.0' | 'CC0' | 'CC BY 4.0' | 'ODbL';
+  /** Short notes shown with the steps, e.g. that an EZ bar works too. */
+  tips?: string[];
+  variations?: ExerciseVariation[];
 }

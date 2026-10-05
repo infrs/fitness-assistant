@@ -1,10 +1,24 @@
-// Builds src/data/exercises.json from free-exercise-db (public domain, Unlicense).
-// Usage: npm run data:exercises
+// Builds src/data/exercises.json from three sources:
+//   1. free-exercise-db (public domain). Its EZ-bar, exercise-ball and jumping moves become
+//      variations of their plain exercise (scripts/exercise-variations.ts).
+//   2. Exercises written for this app (scripts/authored-exercises.ts).
+//   3. wger (CC BY-SA 4.0 / CC0), minus anything the first two already have.
+// Usage: npm run data:exercises [-- --report]
 
+import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Equipment, ExerciseCategory, ExerciseRow, ExercisesFile } from '../src/data/types.ts';
-import { EXERCISE_DB, OUT_DIR } from './lib/paths.ts';
+import { TOP_PICKS_BY_GROUP, TOP_PICKS_BY_MUSCLE } from '../src/data/exerciseRanking.ts';
+import { MUSCLE_GROUP_BY_ID, SUB_MUSCLES, type FocusRule, type SubMuscleId } from '../src/data/muscles.ts';
+import { LADDERS } from '../src/data/progressions.ts';
+import type { Equipment, ExerciseCategory, ExerciseRow, ExercisesFile, ExerciseVariation, Muscle } from '../src/data/types.ts';
+import { AUTHORED_EXERCISES } from './authored-exercises.ts';
+import { BALL_TIP, EZ_BAR_TIP, FOLD, RELABEL } from './exercise-variations.ts';
+import { nameTokens, sameExercise, sameTokens } from './lib/exercise-names.ts';
+import { EXERCISE_DB, OUT_DIR, WGER } from './lib/paths.ts';
+import { convertWger, type SkipReason, type WgerSnapshot } from './lib/wger.ts';
+
+const showReport = process.argv.includes('--report');
 
 interface SourceExercise {
   id: string;
@@ -13,46 +27,247 @@ interface SourceExercise {
   level: ExerciseRow['level'];
   mechanic: ExerciseRow['mechanic'];
   equipment: string | null;
-  primaryMuscles: ExerciseRow['primary'];
-  secondaryMuscles: ExerciseRow['secondary'];
+  primaryMuscles: Muscle[];
+  secondaryMuscles: Muscle[];
   instructions: string[];
-  category: ExerciseCategory | 'strongman';
+  category: ExerciseCategory | 'plyometrics' | 'strongman';
 }
 
+if (!existsSync(WGER.snapshot)) {
+  console.error('The pinned wger snapshot is missing. Run `npm run data:fetch -- --update-wger`.');
+  process.exit(1);
+}
 const source: SourceExercise[] = JSON.parse(await readFile(EXERCISE_DB.file, 'utf8'));
+const wger: WgerSnapshot = JSON.parse(await readFile(WGER.snapshot, 'utf8'));
 
-function equipment(raw: string | null): Equipment {
-  if (raw === null) return 'other';
-  if (raw === 'body only') return 'none';
-  return raw as Equipment;
-}
+type Draft = Omit<ExerciseRow, 'focus'>;
 
 const tidy = (s: string) => s.replace(/\s+/g, ' ').trim();
 
-const exercises: ExerciseRow[] = source
+function fail(message: string): never {
+  console.error(`\n✗ ${message}`);
+  process.exit(1);
+}
+
+// ---------------------------------------------------------------------------
+// 1. free-exercise-db
+
+const freeDb = source
   // Strongman moves need gear like atlas stones and yokes that almost nobody has.
   .filter((e) => e.category !== 'strongman')
-  .filter((e) => e.instructions.length > 0)
-  .map((e) => ({
+  .filter((e) => e.instructions.length > 0);
+const freeDbById = new Map(freeDb.map((e) => [e.id, e]));
+
+const rows = new Map<string, Draft>();
+const relabelled: string[] = [];
+
+for (const e of freeDb) {
+  if (e.id in FOLD) continue;
+  const override = RELABEL[e.id] ?? {};
+  let equipment: Equipment;
+  const tips: string[] = [];
+  if (e.equipment === null) equipment = 'other';
+  else if (e.equipment === 'body only') equipment = 'none';
+  else if (e.equipment === 'e-z curl bar') {
+    equipment = 'barbell';
+    tips.push(override.tip ?? EZ_BAR_TIP);
+  } else if (e.equipment === 'exercise ball') {
+    equipment = 'other';
+    tips.push(override.tip ?? BALL_TIP);
+  } else equipment = e.equipment as Equipment;
+  let category = e.category as ExerciseCategory | 'plyometrics';
+  if (category === 'plyometrics') category = override.category ?? 'cardio';
+  if (tips.length || e.category === 'plyometrics') relabelled.push(`${e.name} → ${category}, ${equipment}`);
+
+  rows.set(e.id, {
     id: e.id,
     name: tidy(e.name),
     level: e.level,
-    category: e.category as ExerciseCategory,
-    equipment: equipment(e.equipment),
+    category,
+    equipment: override.equipment ?? equipment,
     primary: e.primaryMuscles,
     secondary: e.secondaryMuscles,
     force: e.force,
     mechanic: e.mechanic,
     steps: e.instructions.map(tidy).filter(Boolean),
-  }))
+    ...(tips.length ? { tips } : {}),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 2. Hand-written exercises
+
+for (const a of AUTHORED_EXERCISES) {
+  if (rows.has(a.id) || freeDbById.has(a.id)) fail(`Authored exercise id already exists: ${a.id}`);
+  const tokens = nameTokens(a.name, a.equipment);
+  const twin = [...rows.values()].find((r) => sameTokens(nameTokens(r.name, r.equipment), tokens));
+  if (twin) fail(`Authored "${a.name}" duplicates "${twin.name}" (${twin.id}).`);
+  rows.set(a.id, { ...a, source: 'authored' });
+}
+
+// ---------------------------------------------------------------------------
+// 3. Fold free-exercise-db variations into their plain exercise
+
+function addVariation(base: Draft, variation: ExerciseVariation) {
+  const tokens = nameTokens(variation.name);
+  if ((base.variations ?? []).some((v) => sameTokens(nameTokens(v.name), tokens))) return false;
+  base.variations = [...(base.variations ?? []), variation];
+  return true;
+}
+
+for (const [id, fold] of Object.entries(FOLD)) {
+  const variation = freeDbById.get(id);
+  if (!variation) fail(`FOLD lists an unknown exercise: ${id}`);
+  if (fold.of in FOLD) fail(`FOLD target ${fold.of} is itself folded.`);
+  const base = rows.get(fold.of);
+  if (!base) fail(`FOLD target not found: ${fold.of} (for ${id})`);
+  addVariation(base, {
+    name: tidy(variation.name),
+    kind: fold.kind,
+    tip: fold.tip,
+    steps: variation.instructions.map(tidy).filter(Boolean),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 4. wger: skip what we already have, fold its EZ-bar/ball/jump moves the same way
+
+const VARIANT_TOKENS = new Set(['ezbar', 'swissball', 'jump', 'jumping', 'plyo', 'plyometric', 'hop', 'bound', 'bounding']);
+const VARIANT_TIPS = {
+  ezbar: ['equipment', 'With an EZ bar: the angled grip is easier on the wrists.'],
+  swissball: ['equipment', 'On an exercise (Swiss) ball, which also trains your balance.'],
+  jump: ['explosive', 'A jumping version, for power. Land softly.'],
+} as const;
+
+const skipped: Record<SkipReason | 'duplicate', number> = {
+  license: 0,
+  'not English': 0,
+  'off-topic': 0,
+  'no muscle': 0,
+  'short description': 0,
+  duplicate: 0,
+};
+let wgerAdded = 0;
+let wgerFolded = 0;
+const known = [...rows.values()].map((r) => ({ row: r, tokens: nameTokens(r.name, r.equipment) }));
+
+const candidates = wger.exercises
+  .map(convertWger)
+  // Longest description first, so it wins when wger has the same exercise twice.
+  .sort((a, b) =>
+    typeof a === 'string' || typeof b === 'string' ? 0 : b.row.steps.join(' ').length - a.row.steps.join(' ').length,
+  );
+
+for (const candidate of candidates) {
+  if (typeof candidate === 'string') {
+    skipped[candidate]++;
+    continue;
+  }
+  const { row, variant } = candidate;
+  const tokens = nameTokens(row.name, row.equipment);
+  if (variant === 'ezbar') tokens.add('ezbar');
+
+  if (variant) {
+    const plain = new Set([...tokens].filter((t) => !VARIANT_TOKENS.has(t)));
+    const bases = known.filter((k) => k.row.source !== 'wger');
+    const base =
+      plain.size === 0
+        ? undefined
+        : (bases.find((k) => sameTokens(k.tokens, plain)) ??
+          (plain.size >= 2
+            ? bases.filter((k) => sameExercise(plain, k.tokens)).sort((a, b) => a.tokens.size - b.tokens.size)[0]
+            : undefined));
+    if (base) {
+      const [kind, tip] = VARIANT_TIPS[variant];
+      if (addVariation(base.row, { name: row.name, kind, tip, steps: row.steps })) wgerFolded++;
+      else skipped.duplicate++;
+      continue;
+    }
+  }
+
+  if (known.some((k) => sameExercise(tokens, k.tokens))) {
+    skipped.duplicate++;
+    continue;
+  }
+
+  // A jumping move with no plain version to fold into is a drill, like free-exercise-db's.
+  if (variant === 'jump' && row.category === 'strength') row.category = 'cardio';
+  rows.set(row.id, row);
+  known.push({ row, tokens });
+  wgerAdded++;
+}
+
+// ---------------------------------------------------------------------------
+// 5. Check the hand-made lists: top picks and ladders may only point at exercises that
+//    exist and aren't from wger (whose ids can change between downloads).
+
+const references = [
+  ...Object.entries(TOP_PICKS_BY_GROUP).flatMap(([key, ids]) => ids.map((id) => ({ where: `top picks for ${key}`, id }))),
+  ...Object.entries(TOP_PICKS_BY_MUSCLE).flatMap(([key, ids]) => (ids ?? []).map((id) => ({ where: `top picks for ${key}`, id }))),
+  ...LADDERS.flatMap((ladder) => ladder.steps.map((id) => ({ where: `ladder "${ladder.id}"`, id }))),
+];
+const broken = references.filter(({ id }) => rows.get(id)?.source === 'wger' || !rows.has(id));
+if (broken.length > 0) {
+  console.error(`\n${broken.length} unknown exercise ids in src/data/exerciseRanking.ts or progressions.ts:\n`);
+  for (const { where, id } of broken) {
+    const wanted = nameTokens(id.replace(/_/g, ' '));
+    const close = [...rows.values()]
+      .filter((r) => r.source !== 'wger')
+      .map((r) => ({ id: r.id, shared: [...nameTokens(r.name)].filter((t) => wanted.has(t)).length }))
+      .sort((a, b) => b.shared - a.shared)
+      .slice(0, 3)
+      .map((r) => r.id);
+    console.error(`  ✗ ${id} (${where})  ? ${close.join(' | ')}`);
+  }
+  process.exit(1);
+}
+
+// ---------------------------------------------------------------------------
+// 6. Focus muscles and output
+
+/** Detailed muscles an exercise especially targets, from the focus rules in src/data/muscles.ts. */
+function focusOf(name: string, primary: Muscle[]): SubMuscleId[] {
+  const lower = name.toLowerCase();
+  const focus: SubMuscleId[] = [];
+  for (const sub of SUB_MUSCLES) {
+    if (!('focus' in sub)) continue;
+    const rule: FocusRule = sub.focus;
+    const groups = rule.groups ?? [MUSCLE_GROUP_BY_ID[sub.group].muscle];
+    if (primary.some((m) => groups.includes(m)) && rule.pattern.test(lower)) focus.push(sub.id);
+  }
+  return focus;
+}
+
+const exercises: ExerciseRow[] = [...rows.values()]
+  .map((r) => ({ ...r, focus: focusOf(r.name, r.primary) }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
 const file: ExercisesFile = {
-  version: 1,
-  source: `free-exercise-db (github.com/yuhonas/free-exercise-db @ ${EXERCISE_DB.commit.slice(0, 7)})`,
+  version: 2,
+  source:
+    `free-exercise-db (github.com/yuhonas/free-exercise-db @ ${EXERCISE_DB.commit.slice(0, 7)}), ` +
+    `exercises written for this app, wger.de (snapshot of ${wger.fetchedAt})`,
   exercises,
 };
 
 const outPath = join(OUT_DIR, 'exercises.json');
 await writeFile(outPath, JSON.stringify(file) + '\n');
-console.log(`Wrote ${exercises.length} exercises to ${outPath} (dropped ${source.length - exercises.length})`);
+
+const bySource = (s: ExerciseRow['source']) => exercises.filter((e) => e.source === s).length;
+console.log(`Wrote ${exercises.length} exercises to ${outPath}`);
+console.log(
+  `  free-exercise-db ${bySource(undefined)} (${Object.keys(FOLD).length} folded into variations, ${relabelled.length} relabelled), ` +
+    `written for this app ${bySource('authored')}, wger ${wgerAdded} (+${wgerFolded} as variations)`,
+);
+console.log(`  wger skipped: ${Object.entries(skipped).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+
+const counts = SUB_MUSCLES.map((sub) => `${sub.id} ${exercises.filter((e) => e.focus.includes(sub.id)).length}`);
+console.log(`Focus exercises per detailed muscle: ${counts.join(', ')}`);
+
+if (showReport) {
+  console.log(`\nRelabelled (no plain version to fold into):\n  ${relabelled.join('\n  ')}`);
+  for (const sub of SUB_MUSCLES) {
+    const names = exercises.filter((e) => e.focus.includes(sub.id)).map((e) => e.name);
+    console.log(`\n${sub.id} (${names.length}): ${names.join(' | ')}`);
+  }
+}

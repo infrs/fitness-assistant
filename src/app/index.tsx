@@ -3,6 +3,7 @@ import { router, type Href } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BODY_AREAS } from '../data/bodyMap';
 import { EXERCISES } from '../data/exercises';
 import { FOODS } from '../data/foods';
 import { NUTRIENTS } from '../data/nutrients';
@@ -16,7 +17,7 @@ export default function Home() {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={[styles.title, { color: palette.text }]}>What do you want to work on?</Text>
         <Text style={[styles.subtitle, { color: palette.textMuted }]}>
-          Pick a part of the body. We&apos;ll show you how to train it or feed it.
+          Pick a part of the body to train or feed, or start from a nutrient.
         </Text>
 
         <MenuCard
@@ -33,9 +34,18 @@ export default function Home() {
           icon="nutrition"
           color={palette.food}
           soft={palette.foodSoft}
-          title="Foods"
+          title="Nutrition by body part"
           description="Tap an organ to see which nutrients it needs and the foods richest in them."
-          stat={`${FOODS.length} foods · ${NUTRIENTS.length} nutrients`}
+          stat={`${BODY_AREAS.length} body areas`}
+        />
+        <MenuCard
+          href="/foods/nutrients"
+          icon="list"
+          color={palette.food}
+          soft={palette.foodSoft}
+          title="Nutrients"
+          description="Pick a nutrient your body needs and see the foods richest in it."
+          stat={`${NUTRIENTS.filter((n) => n.listed).length} nutrients · ${FOODS.length} foods`}
         />
 
         <Pressable style={styles.about} accessibilityRole="link" onPress={() => router.push('/about')}>

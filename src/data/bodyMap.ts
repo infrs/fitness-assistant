@@ -1,69 +1,31 @@
-// What each tappable part of the 3D body means in the app.
+// What each tappable part of the 3D body means in food mode. (Muscles for the
+// exercise side live in muscles.ts.)
 //
 // Nutrient links follow well-established roles (NIH Office of Dietary Supplements
 // fact sheets and EU-authorised health claims). Keep the wording modest: these
 // nutrients *support normal function*; they don't treat or cure anything.
 
-import type { ModelOrganId, MuscleGroupId, ViewSide } from '../components/anatomy/parts';
+import type { GlowLayer } from '../components/anatomy/parts';
+import type { GroupCamera } from './muscles';
 import type { NutrientKey } from './nutrients';
-import type { Muscle } from './types';
+import type { OrganAreaId, OrganPartId } from './organs';
 
-export interface MuscleGroupInfo {
-  id: MuscleGroupId;
-  label: string;
-  /** Muscle name in the exercise data. */
-  muscle: Muscle;
-  /** Side of the body where it's easiest to see. */
-  side: ViewSide;
-}
+/** Body areas in food mode: the ones with named parts on the body, plus whole-body systems. */
+export type BodyAreaId = OrganAreaId | 'muscles' | 'skin' | 'blood' | 'energy';
 
-export const MUSCLE_GROUP_INFO: readonly MuscleGroupInfo[] = [
-  { id: 'chest', label: 'Chest', muscle: 'chest', side: 'front' },
-  { id: 'shoulders', label: 'Shoulders', muscle: 'shoulders', side: 'front' },
-  { id: 'biceps', label: 'Biceps', muscle: 'biceps', side: 'front' },
-  { id: 'forearms', label: 'Forearms', muscle: 'forearms', side: 'front' },
-  { id: 'abdominals', label: 'Abs', muscle: 'abdominals', side: 'front' },
-  { id: 'quadriceps', label: 'Quads', muscle: 'quadriceps', side: 'front' },
-  { id: 'adductors', label: 'Inner thighs', muscle: 'adductors', side: 'front' },
-  { id: 'neck', label: 'Neck', muscle: 'neck', side: 'front' },
-  { id: 'traps', label: 'Traps', muscle: 'traps', side: 'back' },
-  { id: 'middle_back', label: 'Middle back', muscle: 'middle back', side: 'back' },
-  { id: 'lats', label: 'Lats', muscle: 'lats', side: 'back' },
-  { id: 'lower_back', label: 'Lower back', muscle: 'lower back', side: 'back' },
-  { id: 'triceps', label: 'Triceps', muscle: 'triceps', side: 'back' },
-  { id: 'glutes', label: 'Glutes', muscle: 'glutes', side: 'back' },
-  { id: 'abductors', label: 'Outer hips', muscle: 'abductors', side: 'back' },
-  { id: 'hamstrings', label: 'Hamstrings', muscle: 'hamstrings', side: 'back' },
-  { id: 'calves', label: 'Calves', muscle: 'calves', side: 'back' },
-];
-
-export const MUSCLE_GROUP_BY_ID = Object.fromEntries(MUSCLE_GROUP_INFO.map((g) => [g.id, g])) as Record<
-  MuscleGroupId,
-  MuscleGroupInfo
->;
-
-export const MUSCLE_GROUP_BY_MUSCLE = Object.fromEntries(MUSCLE_GROUP_INFO.map((g) => [g.muscle, g])) as Record<
-  Muscle,
-  MuscleGroupInfo
->;
-
-// ---------------------------------------------------------------------------
-
-/** Body areas in food mode: organs you can tap, plus whole-body systems shown as buttons. */
-export type BodyAreaId =
-  | Exclude<ModelOrganId, 'lungs'>
-  | 'bones'
-  | 'muscles'
-  | 'skin'
-  | 'blood'
-  | 'immunity'
-  | 'energy';
+/** How the 3D body shows an area when it's open. */
+export type AreaView =
+  /** Its named parts (organs.ts) can be picked; the camera frames them and everything else fades. */
+  | { kind: 'parts'; camera: GroupCamera; /** Parts the camera frames when the area opens. Default: all. */ frame?: OrganPartId[] }
+  /** A whole layer lights up on the full body. */
+  | { kind: 'glow'; layer: GlowLayer }
+  /** Not a place on the body. */
+  | { kind: 'none' };
 
 export interface BodyArea {
   id: BodyAreaId;
   label: string;
-  /** True when the area can be tapped on the 3D body. */
-  onBody: boolean;
+  view: AreaView;
   summary: string;
   nutrients: { key: NutrientKey; why: string }[];
   note?: string;
@@ -73,7 +35,7 @@ export const BODY_AREAS: readonly BodyArea[] = [
   {
     id: 'bones',
     label: 'Bones & teeth',
-    onBody: true,
+    view: { kind: 'parts', camera: { azimuth: -20, frame: 'both' } },
     summary: 'Bone is living tissue that is rebuilt all the time, so it needs a steady supply of minerals.',
     nutrients: [
       { key: 'calcium', why: 'The main mineral that makes bones and teeth hard.' },
@@ -87,7 +49,11 @@ export const BODY_AREAS: readonly BodyArea[] = [
   {
     id: 'brain',
     label: 'Brain & nerves',
-    onBody: true,
+    view: {
+      kind: 'parts',
+      camera: { azimuth: -60, frame: 'both' },
+      frame: ['frontal_lobe', 'parietal_lobe', 'temporal_lobe', 'occipital_lobe', 'cerebellum', 'brainstem'],
+    },
     summary: 'Your brain uses about a fifth of your energy and relies on several nutrients to send signals.',
     nutrients: [
       { key: 'omega3', why: 'DHA is a building block of brain cell membranes.' },
@@ -101,7 +67,7 @@ export const BODY_AREAS: readonly BodyArea[] = [
   {
     id: 'eyes',
     label: 'Eyes',
-    onBody: true,
+    view: { kind: 'parts', camera: { azimuth: -20, frame: 'both' } },
     summary: 'Seeing depends on light-sensing pigments that your body builds from nutrients.',
     nutrients: [
       { key: 'vitaminA', why: 'Forms the pigment that lets you see in dim light.' },
@@ -113,7 +79,7 @@ export const BODY_AREAS: readonly BodyArea[] = [
   {
     id: 'thyroid',
     label: 'Thyroid',
-    onBody: true,
+    view: { kind: 'parts', camera: { azimuth: -25, frame: 'both' } },
     summary: 'This small gland in your neck makes hormones that set how fast your body uses energy.',
     nutrients: [{ key: 'selenium', why: 'Needed by the enzymes that activate thyroid hormone.' }],
     note: 'Iodine matters most for the thyroid. It comes mainly from iodized salt, dairy and seafood. We don’t have food-by-food iodine data yet.',
@@ -121,7 +87,11 @@ export const BODY_AREAS: readonly BodyArea[] = [
   {
     id: 'heart',
     label: 'Heart & blood vessels',
-    onBody: true,
+    view: {
+      kind: 'parts',
+      camera: { azimuth: 15, frame: 'both' },
+      frame: ['right_atrium', 'right_ventricle', 'left_atrium', 'left_ventricle', 'coronary_arteries', 'pulmonary_arteries'],
+    },
     summary: 'Your heart beats about 100,000 times a day. Some nutrients help keep it and your blood pressure in good shape.',
     nutrients: [
       { key: 'potassium', why: 'Helps keep blood pressure in a healthy range.' },
@@ -134,7 +104,7 @@ export const BODY_AREAS: readonly BodyArea[] = [
   {
     id: 'liver',
     label: 'Liver',
-    onBody: true,
+    view: { kind: 'parts', camera: { azimuth: -30, frame: 'both' } },
     summary: 'Your liver processes nutrients, stores energy and filters your blood.',
     nutrients: [{ key: 'choline', why: 'Helps the liver process fat and move it out.' }],
     note: 'Limiting alcohol and added sugar matters more for your liver than any single nutrient.',
@@ -142,15 +112,33 @@ export const BODY_AREAS: readonly BodyArea[] = [
   {
     id: 'digestion',
     label: 'Stomach & gut',
-    onBody: true,
+    view: { kind: 'parts', camera: { azimuth: 0, frame: 'both' } },
     summary: 'Your gut breaks down food and is home to trillions of helpful bacteria.',
     nutrients: [{ key: 'fiber', why: 'Feeds healthy gut bacteria and keeps digestion regular.' }],
     note: 'Add fiber gradually and drink enough water.',
   },
   {
+    id: 'immunity',
+    label: 'Immune system',
+    view: {
+      kind: 'parts',
+      camera: { azimuth: 0, frame: 'both' },
+      frame: ['thymus', 'spleen', 'palatine_tonsils', 'head_neck_lymph_nodes', 'thoracic_lymph_nodes', 'abdominal_pelvic_lymph_nodes'],
+    },
+    summary: 'Your thymus, spleen, tonsils and hundreds of lymph nodes make and train immune cells, which need a range of vitamins and minerals to do their job.',
+    nutrients: [
+      { key: 'vitaminC', why: 'Supports immune cells and protects them from damage.' },
+      { key: 'vitaminD', why: 'Helps immune cells respond to germs.' },
+      { key: 'zinc', why: 'Needed for immune cells to develop and work.' },
+      { key: 'vitaminA', why: 'Keeps the protective linings of your gut and airways healthy.' },
+      { key: 'selenium', why: 'Supports antioxidant defenses in immune cells.' },
+      { key: 'vitaminB6', why: 'Helps your body make immune cells.' },
+    ],
+  },
+  {
     id: 'muscles',
     label: 'Muscles',
-    onBody: false,
+    view: { kind: 'glow', layer: 'muscles' },
     summary: 'Muscles need building material to grow and minerals to contract and relax.',
     nutrients: [
       { key: 'protein', why: 'Provides the amino acids to build and repair muscle.' },
@@ -163,7 +151,7 @@ export const BODY_AREAS: readonly BodyArea[] = [
   {
     id: 'skin',
     label: 'Skin',
-    onBody: false,
+    view: { kind: 'glow', layer: 'skin' },
     summary: 'Your skin renews itself every few weeks and needs nutrients to stay strong and heal.',
     nutrients: [
       { key: 'vitaminC', why: 'Needed to make collagen, which keeps skin firm.' },
@@ -176,7 +164,7 @@ export const BODY_AREAS: readonly BodyArea[] = [
   {
     id: 'blood',
     label: 'Blood',
-    onBody: false,
+    view: { kind: 'glow', layer: 'vessels' },
     summary: 'Red blood cells carry oxygen everywhere, and your body makes millions of new ones every second.',
     nutrients: [
       { key: 'iron', why: 'Builds hemoglobin, which carries oxygen.' },
@@ -188,23 +176,9 @@ export const BODY_AREAS: readonly BodyArea[] = [
     ],
   },
   {
-    id: 'immunity',
-    label: 'Immune system',
-    onBody: false,
-    summary: 'Your immune cells need a range of vitamins and minerals to do their job.',
-    nutrients: [
-      { key: 'vitaminC', why: 'Supports immune cells and protects them from damage.' },
-      { key: 'vitaminD', why: 'Helps immune cells respond to germs.' },
-      { key: 'zinc', why: 'Needed for immune cells to develop and work.' },
-      { key: 'vitaminA', why: 'Keeps the protective linings of your gut and airways healthy.' },
-      { key: 'selenium', why: 'Supports antioxidant defenses in immune cells.' },
-      { key: 'vitaminB6', why: 'Helps your body make immune cells.' },
-    ],
-  },
-  {
     id: 'energy',
     label: 'Energy & tiredness',
-    onBody: false,
+    view: { kind: 'none' },
     summary: 'Several vitamins and minerals help turn food into energy. Running low on them can leave you tired.',
     nutrients: [
       { key: 'iron', why: 'Low iron is a common cause of tiredness.' },

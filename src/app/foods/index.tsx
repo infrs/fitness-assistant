@@ -3,60 +3,149 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BodyViewer, type ViewCommand } from '../../components/anatomy/BodyViewer';
+import { BodyViewer } from '../../components/anatomy/BodyViewer';
+import { frameArea, framePart, home, useCamera } from '../../components/anatomy/cameraCommands';
 import { Chip } from '../../components/ui/Chip';
 import { BODY_AREA_BY_ID, BODY_AREAS, type BodyAreaId } from '../../data/bodyMap';
 import { NUTRIENTS_BY_KEY } from '../../data/nutrients';
+import { isOrganPartId, ORGAN_PART_BY_ID, partsOf, type OrganAreaId, type OrganPartId } from '../../data/organs';
 import { usePalette } from '../../theme';
 
+/**
+ * Same two steps as the exercise picker: open a body area (tap it on the body or pick its chip;
+ * the camera frames it and the rest fades back), then pick its named parts to fly to each one.
+ * Tapping a part again goes back to the area; the area's chip or "Clear" goes back to the whole
+ * body. Whole-body systems (skin, muscles, blood) light up instead. Each area lists the
+ * nutrients it relies on, which lead to the foods richest in them.
+ */
 export default function PickBodyPart() {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [areaId, setAreaId] = useState<BodyAreaId | null>(null);
-  const [view, setView] = useState<ViewCommand>({ side: 'front', key: 0 });
+  const [picked, setPicked] = useState<OrganPartId | null>(null);
+  const [camera, go] = useCamera();
 
   const area = areaId ? BODY_AREA_BY_ID[areaId] : null;
-  // Functional update: the 3D view calls back asynchronously and may hold an older closure.
-  const toggle = (id: BodyAreaId) => setAreaId((current) => (current === id ? null : id));
+  const parts = area?.view.kind === 'parts' ? partsOf(area.id as OrganAreaId) : [];
+  const pickedPart = picked ? ORGAN_PART_BY_ID[picked] : null;
+
+  const openArea = (id: BodyAreaId) => {
+    setAreaId(id);
+    setPicked(null);
+    go(frameArea(id));
+  };
+
+  const closeArea = () => {
+    setAreaId(null);
+    setPicked(null);
+    go(home());
+  };
+
+  const togglePart = (id: OrganPartId) => {
+    if (picked === id) {
+      setPicked(null);
+      go(frameArea(ORGAN_PART_BY_ID[id].area));
+    } else {
+      setPicked(id);
+      go(framePart(id));
+    }
+  };
+
+  const onBodyTap = (id: string) => {
+    if (!isOrganPartId(id)) return;
+    const tappedArea = ORGAN_PART_BY_ID[id].area;
+    if (area?.view.kind !== 'parts') openArea(tappedArea); // whole body: open the tapped organ's area
+    else if (tappedArea === area.id) togglePart(id); // inside an area: pick its parts
+    // Taps on the faded parts of other areas are ignored.
+  };
 
   return (
     <View style={{ flex: 1 }}>
       <BodyViewer
         mode="organs"
-        selected={area?.onBody ? [area.id] : []}
-        view={view}
-        onViewChange={setView}
-        onSelect={(id) => toggle(id as BodyAreaId)}
-        hint="Drag to turn · Pinch to zoom · Tap an organ or the bones"
+        selected={picked ? [picked] : []}
+        bright={parts.length ? parts.map((p) => p.id) : null}
+        glow={area?.view.kind === 'glow' ? area.view.layer : null}
+        camera={camera}
+        onCamera={go}
+        onSelect={onBodyTap}
+        hint={
+          parts.length
+            ? 'Tap a part to zoom in · Tap it again to go back'
+            : area
+              ? 'Drag to turn · Pinch to zoom'
+              : 'Tap an organ to zoom in · Drag to turn'
+        }
       />
 
+      {/* Fixed height, so the 3D view keeps its size (and framing) when switching steps. */}
       <View
         style={[
           styles.panel,
-          { backgroundColor: palette.background, borderColor: palette.border, maxHeight: height * 0.52 },
+          {
+            height: Math.round(height * 0.4) + insets.bottom,
+            paddingBottom: insets.bottom + 12,
+            backgroundColor: palette.background,
+            borderColor: palette.border,
+          },
         ]}
       >
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {BODY_AREAS.map((a) => (
+        {area ? (
+          <View style={styles.header}>
             <Chip
-              key={a.id}
-              label={a.label}
+              label={area.label}
+              icon="chevron-back"
+              accessibilityLabel={`${area.label}: back to the whole body`}
               color={palette.food}
-              selected={a.id === areaId}
-              onPress={() => toggle(a.id)}
+              selected
+              onPress={closeArea}
             />
-          ))}
-        </ScrollView>
+            <View style={{ flex: 1 }} />
+            <Pressable onPress={closeArea} hitSlop={8} accessibilityRole="button">
+              <Text style={[styles.action, { color: palette.textMuted }]}>Clear</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.header}>
+            <Text style={[styles.title, { color: palette.text }]}>Body areas</Text>
+          </View>
+        )}
 
-        <ScrollView contentContainerStyle={[styles.details, { paddingBottom: insets.bottom + 16 }]}>
+        {pickedPart && (
+          <Text style={[styles.info, { color: palette.textMuted }]} numberOfLines={2}>
+            <Text style={{ fontWeight: '700', color: palette.text }}>{pickedPart.label}: </Text>
+            {pickedPart.detail}
+          </Text>
+        )}
+
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content}>
           {!area ? (
-            <Text style={[styles.placeholder, { color: palette.textMuted }]}>
-              Tap an organ on the body, or pick a body part above, to see the nutrients it relies on.
-            </Text>
+            <>
+              <View style={styles.chips}>
+                {BODY_AREAS.map((a) => (
+                  <Chip key={a.id} label={a.label} color={palette.food} onPress={() => openArea(a.id)} />
+                ))}
+              </View>
+              <Text style={[styles.placeholder, { color: palette.textMuted }]}>
+                Tap an organ on the body, or pick an area, to see the nutrients it relies on.
+              </Text>
+            </>
           ) : (
             <>
-              <Text style={[styles.areaTitle, { color: palette.text }]}>{area.label}</Text>
+              {parts.length > 0 && (
+                <View style={styles.chips}>
+                  {parts.map((part) => (
+                    <Chip
+                      key={part.id}
+                      label={part.label}
+                      color={palette.food}
+                      selected={part.id === picked}
+                      onPress={() => togglePart(part.id)}
+                    />
+                  ))}
+                </View>
+              )}
               <Text style={[styles.summary, { color: palette.textMuted }]}>{area.summary}</Text>
               <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
                 {area.nutrients.map(({ key, why }, i) => (
@@ -88,16 +177,19 @@ export default function PickBodyPart() {
 }
 
 const styles = StyleSheet.create({
-  panel: { borderTopWidth: 1, paddingTop: 12 },
-  chips: { paddingHorizontal: 16, gap: 8 },
-  details: { padding: 16, gap: 10 },
+  panel: { borderTopWidth: 1, paddingTop: 12, gap: 10 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 36 },
+  title: { flex: 1, fontSize: 17, fontWeight: '800' },
+  action: { fontSize: 14, fontWeight: '600' },
+  content: { paddingHorizontal: 16, paddingBottom: 4, gap: 10 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   placeholder: { fontSize: 14, lineHeight: 20 },
-  areaTitle: { fontSize: 20, fontWeight: '800' },
+  info: { fontSize: 13, lineHeight: 18, paddingHorizontal: 16 },
   summary: { fontSize: 14, lineHeight: 20 },
-  list: { borderRadius: 14, borderWidth: 1, overflow: 'hidden', marginTop: 4 },
+  list: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
   nutrient: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 12 },
   nutrientName: { fontSize: 16, fontWeight: '700' },
   why: { fontSize: 13, lineHeight: 18 },
   seeFoods: { fontSize: 13, fontWeight: '700' },
-  note: { fontSize: 13, lineHeight: 19, marginTop: 4 },
+  note: { fontSize: 13, lineHeight: 19 },
 });

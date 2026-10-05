@@ -22,6 +22,12 @@ const CREDITS: Credit[] = [
     url: 'https://github.com/yuhonas/free-exercise-db',
   },
   {
+    name: 'wger',
+    use: 'More exercises and their instructions. Each one shows its author and license on its page; our edited versions are shared under the same licenses.',
+    license: 'CC BY-SA 3.0, CC BY-SA 4.0 and CC0',
+    url: 'https://wger.de/',
+  },
+  {
     name: 'Z-Anatomy',
     use: 'The 3D body. We selected, merged and simplified its meshes; our adapted model is shared under the same license.',
     license: 'CC BY-SA 4.0',

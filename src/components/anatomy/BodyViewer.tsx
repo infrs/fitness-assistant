@@ -2,35 +2,33 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { usePalette } from '../../theme';
 import AnatomyViewer from './AnatomyViewer';
-import type { ViewerMode, ViewSide } from './parts';
-
-export interface ViewCommand {
-  side: ViewSide;
-  /** Increment to repeat a turn to the same side. */
-  key: number;
-}
+import type { CameraCommand, CameraShot, GlowLayer, ViewerMode } from './parts';
 
 interface BodyViewerProps {
   mode: ViewerMode;
   selected: string[];
-  view: ViewCommand;
-  onViewChange: (view: ViewCommand) => void;
+  /** Parts kept at full strength while the rest fades back; null for none. */
+  bright?: string[] | null;
+  glow?: GlowLayer | null;
+  /** From useCamera() in cameraCommands.ts. */
+  camera: CameraCommand;
+  onCamera: (shot: CameraShot) => void;
   onSelect: (id: string) => void;
   hint: string;
 }
 
 /** The 3D body plus native controls layered on top of it. */
-export function BodyViewer({ mode, selected, view, onViewChange, onSelect, hint }: BodyViewerProps) {
+export function BodyViewer({ mode, selected, bright = null, glow = null, camera, onCamera, onSelect, hint }: BodyViewerProps) {
   const palette = usePalette();
-
-  const turn = (side: ViewSide) => onViewChange({ side, key: view.key + 1 });
 
   return (
     <View style={[styles.container, { backgroundColor: palette.viewer.background }]}>
       <AnatomyViewer
         mode={mode}
         selected={selected}
-        view={view}
+        bright={bright}
+        glow={glow}
+        camera={camera}
         colors={palette.viewer}
         onSelect={async (id) => onSelect(id)}
         onReady={async () => {}}
@@ -44,12 +42,16 @@ export function BodyViewer({ mode, selected, view, onViewChange, onSelect, hint 
           showsHorizontalScrollIndicator: false,
         }}
       />
-      <Text style={[styles.hint, { color: palette.textMuted }]}>{hint}</Text>
+      <View style={styles.hintRow}>
+        <Text style={[styles.hint, { color: palette.textMuted, backgroundColor: palette.background + 'cc' }]}>
+          {hint}
+        </Text>
+      </View>
       <View style={styles.toolbar}>
         {(['front', 'back'] as const).map((side) => (
           <Pressable
             key={side}
-            onPress={() => turn(side)}
+            onPress={() => onCamera({ to: 'side', side })}
             accessibilityRole="button"
             accessibilityLabel={`Show ${side}`}
             style={({ pressed }) => [
@@ -68,15 +70,15 @@ export function BodyViewer({ mode, selected, view, onViewChange, onSelect, hint 
 
 const styles = StyleSheet.create({
   container: { flex: 1, overflow: 'hidden' },
+  hintRow: { position: 'absolute', top: 10, left: 12, right: 12, alignItems: 'center', pointerEvents: 'none' },
   hint: {
-    position: 'absolute',
-    top: 10,
-    left: 0,
-    right: 0,
-    textAlign: 'center',
     fontSize: 12,
     fontWeight: '500',
-    pointerEvents: 'none',
+    textAlign: 'center',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    overflow: 'hidden',
   },
   toolbar: { position: 'absolute', right: 12, bottom: 12, gap: 8, pointerEvents: 'box-none' },
   button: {
