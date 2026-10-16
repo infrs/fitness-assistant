@@ -493,6 +493,7 @@ export const UI: Record<string, string> = {
   'Show the buttons': 'إظهار الأزرار',
   Undo: 'تراجع',
   Redo: 'إعادة',
+  Layers: 'الطبقات',
   'Put a muscle layer back': 'إعادة طبقة من العضلات',
   'Peel a muscle layer away': 'إزالة طبقة من العضلات',
   '{shown} of {total} muscle layers showing': 'تظهر {shown} من {total} طبقات من العضلات',

@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   title: { flex: 1, fontFamily: DISPLAY, fontSize: 20 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   placeholder: { fontSize: 14, lineHeight: 20 },
-  partName: { fontFamily: DISPLAY, fontSize: 24 },
+  partName: { fontFamily: DISPLAY, fontSize: 22, lineHeight: 28, marginTop: 2 },
   about: { fontSize: 15, lineHeight: 22, marginTop: -4 },
   label: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.6, marginTop: 4 },
   section: { gap: 8 },

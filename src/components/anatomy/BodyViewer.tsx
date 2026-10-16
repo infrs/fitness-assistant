@@ -80,7 +80,10 @@ export interface PartTool {
   onPress: () => void;
 }
 
-/** The layers you can switch between, top to bottom, each with its side of the app's accent. */
+/**
+ * The layers you can switch between, top to bottom, each with its side of the app's accent.
+ * Bones is a skull: the bone glyph lying on its side looked like a dumbbell, in a fitness app.
+ */
 const LAYERS: {
   mode: ViewerMode;
   label: string;
@@ -89,7 +92,7 @@ const LAYERS: {
 }[] = [
   { mode: 'muscles', label: 'Muscles', icon: 'arm-flex', accent: (p) => p.exercise },
   { mode: 'organs', label: 'Organs', icon: 'lungs', accent: (p) => p.food },
-  { mode: 'bones', label: 'Bones', icon: 'bone', accent: (p) => p.anatomy },
+  { mode: 'bones', label: 'Bones', icon: 'skull', accent: (p) => p.anatomy },
 ];
 
 interface BodyViewerProps {
@@ -246,28 +249,28 @@ export function BodyViewer({
               </Animated.View>
             </View>
             <Animated.View style={[styles.layers, controlsFade]}>
-              {LAYERS.map((layer) => {
-                const active = layer.mode === mode;
-                const layerAccent = layer.accent(palette);
-                return (
-                  <Pressable
-                    key={layer.mode}
-                    onPress={() => onModeChange(layer.mode)}
-                    accessibilityRole="button"
-                    accessibilityLabel={t(layer.label)}
-                    accessibilityState={{ selected: active }}
-                    style={({ pressed }) => [
-                      styles.tool,
-                      active
-                        ? { backgroundColor: layerAccent, borderColor: layerAccent }
-                        : { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
-                    ]}
-                  >
-                    {active && <Sheen />}
-                    <MaterialCommunityIcons name={layer.icon} size={24} color={active ? palette.onAccent : palette.text} />
-                  </Pressable>
-                );
-              })}
+              {/* One group, since only one layer shows at a time. */}
+              <View style={[styles.rail, { backgroundColor: palette.card, borderColor: palette.border }]}>
+                {LAYERS.map((layer) => {
+                  const active = layer.mode === mode;
+                  return (
+                    <Pressable
+                      key={layer.mode}
+                      onPress={() => onModeChange(layer.mode)}
+                      accessibilityRole="button"
+                      accessibilityLabel={t(layer.label)}
+                      accessibilityState={{ selected: active }}
+                      style={({ pressed }) => [
+                        styles.railItem,
+                        active ? { backgroundColor: layer.accent(palette) } : pressed && { backgroundColor: palette.cardPressed },
+                      ]}
+                    >
+                      {active && <Sheen />}
+                      <MaterialCommunityIcons name={layer.icon} size={24} color={active ? palette.onAccent : palette.text} />
+                    </Pressable>
+                  );
+                })}
+              </View>
               {onPeel && <PeelControl peel={peel} onPeel={onPeel} />}
             </Animated.View>
             <Animated.View style={[styles.topEnd, { top: 44 }, controlsFade]}>
@@ -408,15 +411,31 @@ function ToolButton({
 const MAX_PEEL = MUSCLE_LAYERS.length - 1;
 
 /**
- * Peels the muscles away a layer at a time, and puts them back: a plus above a minus, with a
- * bar for each layer between them, filled while it shows (the outermost on top).
+ * Peels the muscles away a layer at a time, and puts them back. Titled "Layers", with a bar for
+ * each layer, filled while it shows (the outermost on top): the arrow below the bars goes deeper,
+ * the one above comes back out. It used a minus and a plus, which read as zoom out and zoom in.
  */
 function PeelControl({ peel, onPeel }: { peel: number; onPeel: (peel: number) => void }) {
   const palette = usePalette();
   const shown = MUSCLE_LAYERS.length - peel;
   return (
     <View style={[styles.peel, { backgroundColor: palette.card, borderColor: palette.border }]}>
-      <PillButton label={t('Put a muscle layer back')} icon="add" disabled={peel === 0} onPress={() => onPeel(peel - 1)} />
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        maxFontSizeMultiplier={TITLE_MAX_SCALE}
+        style={[styles.peelTitle, { color: palette.textMuted }]}
+      >
+        {t('Layers')}
+      </Text>
+      <PillButton
+        label={t('Put a muscle layer back')}
+        icon="chevron-up"
+        wide
+        disabled={peel === 0}
+        onPress={() => onPeel(peel - 1)}
+      />
       <View
         accessible
         accessibilityLabel={t('{shown} of {total} muscle layers showing', { shown, total: MUSCLE_LAYERS.length })}
@@ -431,7 +450,8 @@ function PeelControl({ peel, onPeel }: { peel: number; onPeel: (peel: number) =>
       </View>
       <PillButton
         label={t('Peel a muscle layer away')}
-        icon="remove"
+        icon="chevron-down"
+        wide
         disabled={peel === MAX_PEEL}
         onPress={() => onPeel(peel + 1)}
       />
@@ -442,11 +462,14 @@ function PeelControl({ peel, onPeel }: { peel: number; onPeel: (peel: number) =>
 function PillButton({
   label,
   icon,
+  wide = false,
   disabled,
   onPress,
 }: {
   label: string;
-  icon: 'arrow-undo' | 'arrow-redo' | 'add' | 'remove';
+  icon: 'arrow-undo' | 'arrow-redo' | 'chevron-up' | 'chevron-down';
+  /** As wide as the layer buttons, a little shorter, and reaching a touch target's height with slop. */
+  wide?: boolean;
   disabled: boolean;
   onPress: () => void;
 }) {
@@ -458,7 +481,8 @@ function PillButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [styles.historyButton, pressed && { backgroundColor: palette.cardPressed }]}
+      hitSlop={wide ? { top: 7, bottom: 7 } : undefined}
+      style={({ pressed }) => [styles.historyButton, wide && styles.peelButton, pressed && { backgroundColor: palette.cardPressed }]}
     >
       <Ionicons name={icon} size={20} color={palette.text} style={{ opacity: disabled ? 0.3 : 1 }} />
     </Pressable>
@@ -533,6 +557,10 @@ function FacingPicker({
 }
 
 const TOOL = 44;
+/** The column of layer buttons and the peel control: a tool button, set 3 in from the group's edge. */
+const RAIL = TOOL + 8;
+/** The peel control's title grows with the phone's text size only this far, so it stays inside the column. */
+const TITLE_MAX_SCALE = 1.3;
 
 const styles = StyleSheet.create({
   container: { flex: 1, overflow: 'hidden' },
@@ -571,9 +599,14 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   historyButton: { width: TOOL, height: TOOL - 2, alignItems: 'center', justifyContent: 'center' },
-  peel: { marginTop: 4, width: TOOL, borderRadius: 12, borderWidth: 1, overflow: 'hidden', alignItems: 'center' },
-  peelBars: { gap: 3, paddingVertical: 2 },
-  peelBar: { width: 16, height: 4, borderRadius: 2 },
+  // The buttons sit 3 in from the edge, so their corners follow the group's.
+  rail: { width: RAIL, padding: 3, gap: 2, borderRadius: 12, borderWidth: 1 },
+  railItem: { height: TOOL, borderRadius: 9, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  peel: { width: RAIL, paddingTop: 6, borderRadius: 12, borderWidth: 1, overflow: 'hidden', alignItems: 'center' },
+  peelTitle: { alignSelf: 'stretch', textAlign: 'center', paddingHorizontal: 4, fontSize: 11, lineHeight: 14, fontWeight: '600' },
+  peelButton: { width: '100%', height: 34 },
+  peelBars: { gap: 3, paddingVertical: 1 },
+  peelBar: { width: 20, height: 4, borderRadius: 2 },
   divider: { width: StyleSheet.hairlineWidth, height: 22 },
   toolbar: { position: 'absolute', end: 12, bottom: 12, gap: 8, pointerEvents: 'box-none' },
   // Between undo and redo on one side and the turn button on the other.

@@ -301,6 +301,7 @@ export const UI: Record<string, string> = {
   'Reset everything': 'すべてリセット',
   'Turn the body': '体を回転',
   'Show the buttons': 'ボタンを表示',
+  Layers: '層',
   'Put a muscle layer back': '筋肉の層を戻す',
   '{shown} of {total} muscle layers showing': '筋肉の層：{total}層中{shown}層を表示',
   'Peel a muscle layer away': '筋肉の層をはがす',

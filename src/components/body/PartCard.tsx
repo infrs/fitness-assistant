@@ -35,7 +35,7 @@ export function CloseButton({ onPress, label = t('Clear') }: { onPress: () => vo
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, minHeight: 40 },
-  name: { flex: 1, fontFamily: DISPLAY, fontSize: 21, lineHeight: 27 },
+  name: { flex: 1, fontFamily: DISPLAY, fontSize: 22, lineHeight: 28 },
   close: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
 });
 

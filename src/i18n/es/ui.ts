@@ -489,6 +489,7 @@ export const UI: Record<string, string> = {
   'Show the buttons': 'Mostrar los botones',
   Undo: 'Deshacer',
   Redo: 'Rehacer',
+  Layers: 'Capas',
   'Put a muscle layer back': 'Volver a poner una capa de músculos',
   'Peel a muscle layer away': 'Quitar una capa de músculos',
   '{shown} of {total} muscle layers showing': '{shown} de {total} capas de músculos visibles',

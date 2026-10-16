@@ -15,7 +15,7 @@ Two equal audiences, with no single primary persona:
 - **People who train** and want the right exercise for a specific muscle, or foods rich in a specific nutrient, without googling.
 - **People learning the body**, who use the 3D body to understand what muscles, bones and organs are, what they do, and what to eat or train for them.
 
-The app is used on a phone, in the middle of a session or while planning meals. UI and content are in English and Arabic (right-to-left); scientific names of muscles, organs, exercises and foods stay in English by default, with an option to show muscle, bone, organ, ache and exercise names in Arabic.
+The app is used on a phone, in the middle of a session or while planning meals. The interface is in English, Arabic (right-to-left), Spanish, Portuguese, French, German and Japanese; the scientific names of muscles, bones, organs, aches and exercises stay in English by default, with an option to show them in the app's language.
 
 ## Product Purpose
 

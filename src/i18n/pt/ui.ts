@@ -496,6 +496,7 @@ export const UI: Record<string, string> = {
   'Reset everything': 'Redefinir tudo',
   'Turn the body': 'Girar o corpo',
   'Show the buttons': 'Mostrar os botões',
+  Layers: 'Camadas',
   'Put a muscle layer back': 'Recolocar uma camada de músculos',
   '{shown} of {total} muscle layers showing': '{shown} de {total} camadas de músculos visíveis',
   'Peel a muscle layer away': 'Remover uma camada de músculos',

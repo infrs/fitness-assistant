@@ -259,7 +259,8 @@ export function MusclePanel({ layer }: { layer: MuscleLayer }) {
               onPress={layer.closeGroup}
             />
             <View style={{ flex: 1 }} />
-            <Pressable onPress={layer.toggleWholeGroup} hitSlop={8} accessibilityRole="button">
+            {/* Its slop stops short of the X beside it (12 away, with 10 of slop of its own), so a tap between them can't clear the picks. */}
+            <Pressable onPress={layer.toggleWholeGroup} hitSlop={{ top: 12, bottom: 12, left: 12, right: 2 }} accessibilityRole="button">
               <Text style={[styles.action, { color: palette.exercise }]}>{t(allInGroup ? 'Deselect all' : 'Select all')}</Text>
             </Pressable>
             <CloseButton onPress={layer.clearAll} />
@@ -346,7 +347,7 @@ const styles = StyleSheet.create({
   title: { flex: 1, fontFamily: DISPLAY, fontSize: 20 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   summary: { fontSize: 14, lineHeight: 20 },
-  muscleName: { fontFamily: DISPLAY, fontSize: 22, marginTop: 2 },
+  muscleName: { fontFamily: DISPLAY, fontSize: 22, lineHeight: 28, marginTop: 2 },
   about: { fontSize: 15, lineHeight: 22, marginTop: -4 },
   footer: {
     flexDirection: 'row',
