@@ -17,7 +17,6 @@ import { dirIcon, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
 import { framePainArea, framePainSpot, framePart, home, stay } from '../anatomy/cameraCommands';
 import type { CameraShot, PainLook, PainMark } from '../anatomy/parts';
-import type { Annotations } from '../anatomy/PlateLabels';
 import { Chip } from '../ui/Chip';
 import { Segmented } from '../ui/Segmented';
 import { Text } from '../ui/Text';
@@ -196,11 +195,6 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
   };
 
   const selected = useMemo(() => (view === 'names' && picked ? [picked] : []), [view, picked]);
-  const annotations = useMemo<Annotations | null>(
-    () =>
-      view === 'names' && picked ? { ids: [picked], named: { id: picked, label: tn(ORGAN_PART_BY_ID[picked].label) } } : null,
-    [view, picked],
-  );
   const snapshot = useMemo<BoneSnapshot>(
     () => ({ view, picked, areaId, spotId, hidden, isolated }),
     [view, picked, areaId, spotId, hidden, isolated],
@@ -249,7 +243,6 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
       hidden,
       isolated: view === 'names' && isolated ? picked : null,
       partTools: partTools({ picked: view === 'names' ? picked : null, isolated, hidden, toggleIsolated, hide, showHidden }),
-      annotations,
       onSelect: onBodyTap,
       hint: t(
         view === 'names'

@@ -11,7 +11,6 @@ import { dirIcon, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
 import { frameArea, framePart, home, moveFor, stay, type PickedFrom } from '../anatomy/cameraCommands';
 import type { CameraShot } from '../anatomy/parts';
-import type { Annotations } from '../anatomy/PlateLabels';
 import { Chip } from '../ui/Chip';
 import { Text } from '../ui/Text';
 import { SheetBody, SheetHeader } from './BodySheet';
@@ -131,10 +130,6 @@ export function useOrganLayer(go: (shot: CameraShot) => void) {
   };
 
   const selected = useMemo(() => (picked ? [picked] : []), [picked]);
-  const annotations = useMemo<Annotations | null>(
-    () => (picked ? { ids: [picked], named: { id: picked, label: tn(ORGAN_PART_BY_ID[picked].label) } } : null),
-    [picked],
-  );
   const bright = useMemo(() => (parts.length ? parts.map((p) => p.id) : null), [parts]);
   const snapshot = useMemo<OrganSnapshot>(
     () => ({ areaId, picked, hidden, isolated, areaIsolated }),
@@ -178,7 +173,6 @@ export function useOrganLayer(go: (shot: CameraShot) => void) {
         // Only areas made of parts; the whole-body systems light up instead.
         group: parts.length ? { kind: 'area', isolated: areaIsolated, toggleIsolated: toggleAreaIsolated, hide: hideArea } : null,
       }),
-      annotations,
       onSelect: onBodyTap,
       hint: t(
         parts.length

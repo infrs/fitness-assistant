@@ -2,19 +2,18 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { isRunningInExpoGo } from 'expo';
 import type { DOMProps } from 'expo/dom';
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type DerivedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MUSCLE_LAYERS } from '../../data/muscles';
 import { DISPLAY_ITALIC } from '../../fonts';
-import { dirIcon, isRTL, t, tc } from '../../i18n';
+import { dirIcon, t, tc } from '../../i18n';
 import { ON_SHELL, shellColor, usePalette, type Section } from '../../theme';
 import { Text } from '../ui/Text';
-import AnatomyViewer, { type Anchors, type Annotate, type AnatomyViewerProps } from './AnatomyViewer';
+import AnatomyViewer, { type AnatomyViewerProps } from './AnatomyViewer';
 import type { BodyFacing } from './cameraCommands';
 import type { CameraCommand, CameraPose, GlowLayer, PainLook, ViewerMode } from './parts';
-import { PlateLabels, type Annotations } from './PlateLabels';
 
 /**
  * In Expo Go only. The 3D page's first script reads its starting props from
@@ -117,8 +116,6 @@ interface BodyViewerProps {
   isolatedGroup?: string[] | null;
   /** Buttons floating above the panel, in the middle, like Isolate and Hide. */
   partTools?: PartTool[];
-  /** Parts named (and numbered) on the plate while the camera is at rest; see PlateLabels. */
-  annotations?: Annotations | null;
   /** From useCamera() in cameraCommands.ts. */
   camera: CameraCommand;
   onSelect: (id: string) => void;
@@ -168,7 +165,6 @@ export function BodyViewer({
   isolated = null,
   isolatedGroup = null,
   partTools,
-  annotations = null,
   camera,
   onSelect,
   onCameraSettled,
@@ -218,26 +214,8 @@ export function BodyViewer({
     [onCameraSettled],
   );
 
-  // The parts to name, sent to the viewer as one object that only changes when they do. Labels
-  // go on the side away from the layer buttons, so a pair of muscles is named on that half.
-  const labelled = chrome && annotations ? [...new Set([...annotations.ids, ...(annotations.named ? [annotations.named.id] : [])])] : [];
-  const labelledKey = labelled.join();
-  const side = isRTL() ? 'left' : 'right';
-  const annotate = useMemo<Annotate | null>(
-    () => (labelledKey ? { ids: labelledKey.split(','), side } : null),
-    [labelledKey, side],
-  );
-  const [anchors, setAnchors] = useState<Anchors | null>(null);
-  const handleAnchors = useCallback(async (next: Anchors | null) => setAnchors(next), []);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  /** The bottom of the layer buttons (and the peel control under them), which labels keep clear of. */
-  const [railBottom, setRailBottom] = useState(0);
-
   return (
-    <View
-      style={[styles.container, { backgroundColor: backdrop ?? palette.viewer.background }]}
-      onLayout={(event) => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}
-    >
+    <View style={[styles.container, { backgroundColor: backdrop ?? palette.viewer.background }]}>
       <Viewer
         mode={mode}
         selected={selected}
@@ -254,23 +232,9 @@ export function BodyViewer({
         onSelect={handleSelect}
         onReady={handleReady}
         onCameraSettled={handleSettled}
-        annotate={annotate}
-        onAnchors={handleAnchors}
         inset={inset}
         dom={WEBVIEW}
       />
-      {chrome && annotations && anchors && size.width > 0 && (
-        <PlateLabels
-          annotations={annotations}
-          anchors={anchors}
-          width={size.width}
-          top={TOOL + 56}
-          bottom={size.height - inset - (TOOL * 2 + 8 + 24)}
-          start={12 + RAIL + 12}
-          below={focus ? 0 : railBottom}
-          color={accent}
-        />
-      )}
       {chrome && (
         <>
           {/*
@@ -285,10 +249,7 @@ export function BodyViewer({
                 </Text>
               </Animated.View>
             </View>
-            <Animated.View
-              style={[styles.layers, controlsFade]}
-              onLayout={(event) => setRailBottom(event.nativeEvent.layout.y + event.nativeEvent.layout.height)}
-            >
+            <Animated.View style={[styles.layers, controlsFade]}>
               {/* One group, since only one layer shows at a time. */}
               <View style={[styles.rail, { backgroundColor: palette.card, borderColor: palette.border }]}>
                 {LAYERS.map((layer) => {
