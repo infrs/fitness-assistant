@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-17T00:00:00Z",
+  "title": "Design System: Body Atlas",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "neutral", "displayName": "Plate Ink", "canonical": "oklch(21.7% 0.004 106)", "tonalRamp": ["#0b0b09", "#242422", "#40403e", "#5e5e5b", "#7d7d7b", "#9e9e9c", "#c4c4c1", "#efefec"] },
+      "muscle-crimson": { "role": "primary", "displayName": "Muscle Crimson", "canonical": "oklch(45.7% 0.164 18)", "tonalRamp": ["#240001", "#490310", "#711c27", "#9c353f", "#bc5b60", "#d88285", "#f7aeaf", "#ffdede"] },
+      "atlas-green": { "role": "secondary", "displayName": "Atlas Green", "canonical": "oklch(47.1% 0.096 157)", "tonalRamp": ["#001300", "#00300f", "#004e2a", "#226e47", "#468e66", "#68b187", "#95d5ae", "#ccfcde"] },
+      "bone-sepia": { "role": "tertiary", "displayName": "Bone Sepia", "canonical": "oklch(44.5% 0.074 76)", "tonalRamp": ["#1b0400", "#371d00", "#563a05", "#755829", "#967749", "#b99969", "#e0be8e", "#ffeabf"] },
+      "plate-paper": { "role": "neutral", "displayName": "Plate Paper", "canonical": "oklch(100% 0 0)", "tonalRamp": ["#0b0b0b", "#242424", "#404040", "#5d5d5d", "#7d7d7d", "#9e9e9e", "#c4c4c4", "#eeeeee"] },
+      "pressed-paper": { "role": "neutral", "displayName": "Pressed Paper", "canonical": "oklch(95.8% 0.007 97)", "tonalRamp": ["#0c0b08", "#252420", "#41403c", "#5e5e59", "#7e7d79", "#9f9e9a", "#c5c4bf", "#efeeea"] },
+      "hairline": { "role": "neutral", "displayName": "Hairline", "canonical": "oklch(90.9% 0.010 93)", "tonalRamp": ["#0c0b07", "#25241f", "#41403a", "#5f5e58", "#7f7d77", "#a09e98", "#c6c4bd", "#f0eee7"] },
+      "graphite-muted": { "role": "neutral", "displayName": "Graphite", "canonical": "oklch(47.7% 0.010 99)", "tonalRamp": ["#0c0b07", "#25241f", "#41403a", "#5f5e58", "#7e7d77", "#a09f98", "#c5c4bd", "#f0efe8"] },
+      "crimson-wash": { "role": "primary", "displayName": "Crimson Wash", "canonical": "oklch(94.1% 0.017 3)", "tonalRamp": ["#11080a", "#2b2123", "#483c3f", "#665a5c", "#87797c", "#a89a9d", "#cec0c3", "#f9eaed"] },
+      "green-wash": { "role": "secondary", "displayName": "Green Wash", "canonical": "oklch(94.4% 0.016 160)", "tonalRamp": ["#060d09", "#1d2621", "#39423d", "#56605b", "#76807a", "#96a29b", "#bcc7c1", "#e6f2eb"] },
+      "viewer-muscle": { "role": "primary", "displayName": "Plate Muscle", "canonical": "oklch(50.8% 0.144 17)", "tonalRamp": ["#240001", "#490311", "#711c28", "#9c3540", "#bc5b61", "#d88286", "#f7aeaf", "#ffdedf"] },
+      "viewer-muscle-muted": { "role": "neutral", "displayName": "Muted Plate Muscle" },
+      "viewer-bone": { "role": "neutral", "displayName": "Plate Bone" },
+      "viewer-skin": { "role": "neutral", "displayName": "Plate Skin" },
+      "picked-ink": { "role": "neutral", "displayName": "Picked Ink", "canonical": "oklch(18.2% 0 0)", "tonalRamp": ["#0b0b0b", "#242424", "#404040", "#5d5d5d", "#7d7d7d", "#9e9e9e", "#c4c4c4", "#eeeeee"] },
+      "on-shell": { "role": "neutral", "displayName": "On Shell" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Masthead", "purpose": "The Body Atlas name on home only, over a 56x2px ink rule." },
+      "headline": { "displayName": "Headline", "purpose": "The name of a single food, exercise or nutrient atop its page (32/39 to 34/41)." },
+      "title": { "displayName": "Title", "purpose": "Section headings and area/muscle names on area cards (22/28 to 25/30; 30/36 on hero)." },
+      "title-on-shell": { "displayName": "Title on Shell", "purpose": "Bold serif titles on solid section fields, where the regular's hairlines thin out." },
+      "header-bar": { "displayName": "Header Bar", "purpose": "Native stack header titles on section-coloured bars." },
+      "part-name": { "displayName": "Part Name", "purpose": "Names of parts, foods and exercises in lists; plate labels at 15/19." },
+      "caption": { "displayName": "Italic Legend", "purpose": "What a list or control group is, in graphite; replaces small-caps labels." },
+      "body": { "displayName": "Body", "purpose": "Descriptions and running text; inputs at 16px." },
+      "label": { "displayName": "Control Label", "purpose": "Chip and button labels (500-600, 13-14px)." },
+      "meta": { "displayName": "Meta", "purpose": "Counts and stats, segmented labels." }
+    },
+    "shadows": [
+      { "name": "sheet-lift", "value": "0 -6px 24px rgba(0,0,0,0.08)", "purpose": "The body screen's bottom sheet." },
+      { "name": "popover", "value": "0 6px 20px rgba(0,0,0,0.12)", "purpose": "The facing picker floating over the plate." },
+      { "name": "side-panel", "value": "-12px 0 40px rgba(0,0,0,0.12)", "purpose": "The credits side panel (mirrored to +12px in RTL)." },
+      { "name": "menu", "value": "0 12px 40px rgba(0,0,0,0.18)", "purpose": "The language menu." }
+    ],
+    "motion": [
+      { "name": "segment-slide", "value": "220ms cubic-bezier(0.33, 1, 0.68, 1)", "purpose": "Segmented highlight slide (ease-out cubic), on the UI thread; screen updates 120ms after the tap." },
+      { "name": "plate-label-fade", "value": "220ms fade-in", "purpose": "Plate labels and markers fade in when the camera comes to rest; hidden while it moves; reduce-motion respected." },
+      { "name": "pressed-opacity", "value": "opacity 0.88", "purpose": "Pressed state of solid section blocks." }
+    ],
+    "breakpoints": [
+      { "name": "content-max", "value": "680px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Matte 8px filter chip; selected fills with the section colour, active outlines it at 2px, numbered chips match plate markers.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\">Chest</button><button class=\"ds-chip ds-chip-selected\"><span class=\"ds-chip-marker\">1</span>Upper pectoralis major</button><button class=\"ds-chip ds-chip-active\">Back</button></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 8px; border: 1px solid #e3e1da; background: #ffffff; color: #1a1a18; font: 500 14px/1.2 Jost, Futura, sans-serif; letter-spacing: 0.1px; cursor: pointer; } .ds-chip:hover, .ds-chip:active { background: #f2f1ec; } .ds-chip:focus-visible { outline: 2px solid #1a1a18; outline-offset: 2px; } .ds-chip-selected { background: #9e1b32; border-color: #9e1b32; color: #ffffff; padding-left: 6px; } .ds-chip-selected:hover { background: #9e1b32; opacity: 0.85; } .ds-chip-active { border: 2px solid #9e1b32; color: #9e1b32; padding: 7px 11px; } .ds-chip-marker { min-width: 20px; height: 20px; border-radius: 10px; padding: 0 5px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; background: #ffffff; color: #9e1b32; font: 700 12px/15px Jost, sans-serif; }"
+    },
+    {
+      "name": "Segmented control",
+      "kind": "custom",
+      "refersTo": "segmented",
+      "description": "Outlined 8px track with a sliding 6px highlight in the section colour.",
+      "html": "<div class=\"ds-seg\"><button class=\"ds-seg-opt ds-seg-on\">Per serving</button><button class=\"ds-seg-opt\">Per 100 g</button></div>",
+      "css": ".ds-seg { display: flex; gap: 3px; padding: 2px; border: 1px solid #e3e1da; border-radius: 8px; background: #ffffff; width: 320px; } .ds-seg-opt { flex: 1; padding: 8px 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #1a1a18; font: 600 13px/1.2 Jost, Futura, sans-serif; letter-spacing: 0.2px; cursor: pointer; transition: background 220ms cubic-bezier(0.33,1,0.68,1), color 220ms; } .ds-seg-opt:hover { background: #f2f1ec; } .ds-seg-opt:focus-visible { outline: 2px solid #1f6b45; outline-offset: 1px; } .ds-seg-on, .ds-seg-on:hover { background: #1f6b45; color: #ffffff; }"
+    },
+    {
+      "name": "Search field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "48px hairline-bordered field on paper with a graphite search icon; no focus ring.",
+      "html": "<label class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#5e5d57\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/></svg><input placeholder=\"Search 1254 exercises\"></label>",
+      "css": ".ds-search { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px; border: 1px solid #e3e1da; border-radius: 8px; background: #ffffff; width: 340px; box-sizing: border-box; } .ds-search:hover { border-color: #c9c6bc; } .ds-search:focus-within { border-color: #5e5d57; } .ds-search input { flex: 1; border: 0; outline: 0; background: transparent; color: #1a1a18; font: 400 16px Jost, Futura, sans-serif; } .ds-search input::placeholder { color: #5e5d57; }"
+    },
+    {
+      "name": "Section header bar",
+      "kind": "nav",
+      "refersTo": "header-bar",
+      "description": "Native stack header in the section's readable shell colour with a white bold-serif title; no shadow.",
+      "html": "<header class=\"ds-bar\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"><path d=\"M19 12H5M11 6l-6 6 6 6\"/></svg><span class=\"ds-bar-title\">Exercises</span></header>",
+      "css": ".ds-bar { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 16px; background: #9e1b32; color: #ffffff; width: 375px; box-sizing: border-box; } .ds-bar-title { font: 700 20px 'Old Standard TT', Georgia, serif; } .ds-bar svg { cursor: pointer; } .ds-bar svg:hover { opacity: 0.8; }"
+    },
+    {
+      "name": "Contents block",
+      "kind": "card",
+      "refersTo": "contents-block",
+      "description": "Home chapter: a solid section field with bold serif title, description, hairline and stat line.",
+      "html": "<a class=\"ds-chapter\" href=\"#\"><span class=\"ds-chapter-title\">Exercises</span><span class=\"ds-chapter-desc\">Pick a muscle group, then the exact muscle, and get the best exercises for it.</span><span class=\"ds-chapter-foot\"><span>1254 exercises · 17 muscle groups</span><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a>",
+      "css": ".ds-chapter { display: flex; flex-direction: column; gap: 8px; width: 335px; padding: 16px 18px 14px; border-radius: 10px; background: #9e1b32; color: #ffffff; text-decoration: none; transition: opacity 120ms; } .ds-chapter:hover, .ds-chapter:active { opacity: 0.88; } .ds-chapter:focus-visible { outline: 2px solid #1a1a18; outline-offset: 2px; } .ds-chapter-title { font: 700 26px/32px 'Old Standard TT', Georgia, serif; } .ds-chapter-desc { font: 400 15px/22px Jost, Futura, sans-serif; opacity: 0.88; } .ds-chapter-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 0.5px solid rgba(255,255,255,0.35); font: 600 13px Jost, sans-serif; letter-spacing: 0.2px; } .ds-chapter-foot span { flex: 1; }"
+    },
+    {
+      "name": "Area list group",
+      "kind": "card",
+      "refersTo": "list-group",
+      "description": "Rows joined into one 10px hairline group: serif name, crimson count, graphite sub-count, body raster on the right.",
+      "html": "<div class=\"ds-group\"><a class=\"ds-row\" href=\"#\"><span class=\"ds-row-name\">Chest</span><span class=\"ds-row-stat\">129 exercises</span><span class=\"ds-row-sub\">5 muscles</span></a><a class=\"ds-row\" href=\"#\"><span class=\"ds-row-name\">Back</span><span class=\"ds-row-stat\">224 exercises</span><span class=\"ds-row-sub\">4 muscle groups</span></a></div>",
+      "css": ".ds-group { width: 343px; border: 1px solid #e3e1da; border-radius: 10px; overflow: hidden; background: #ffffff; } .ds-row { display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 124px; padding: 0 20px; text-decoration: none; border-top: 0.5px solid #e3e1da; } .ds-row:first-child { border-top: 0; } .ds-row:hover, .ds-row:active { background: #f2f1ec; } .ds-row:focus-visible { outline: 2px solid #1a1a18; outline-offset: -2px; } .ds-row-name { font: 400 25px/30px 'Old Standard TT', Georgia, serif; color: #1a1a18; margin-bottom: 4px; } .ds-row-stat { font: 600 13px/18px Jost, sans-serif; color: #9e1b32; } .ds-row-sub { font: 600 13px/18px Jost, sans-serif; color: #5e5d57; }"
+    },
+    {
+      "name": "Tool button and layer rail",
+      "kind": "button",
+      "refersTo": "tool-button",
+      "description": "44px matte icon buttons; the layer rail is icon-only with the open layer filled in its colour.",
+      "html": "<div class=\"ds-rail\"><button class=\"ds-rail-item ds-rail-on\" aria-label=\"Muscles\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"#fff\"><path d=\"M7 4c2 0 3 2 3 4v3c2-1 5-1 7 1 2 2 2 6-1 8H8c-3-2-4-6-3-9l1-4c0-2 0-3 1-3z\"/></svg></button><button class=\"ds-rail-item\" aria-label=\"Organs\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#1a1a18\" stroke-width=\"2\"><path d=\"M12 3v9M12 12c-2 0-6 2-6 6 0 2 2 3 4 2l2-3M12 12c2 0 6 2 6 6 0 2-2 3-4 2l-2-3\"/></svg></button></div>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: 2px; width: 52px; padding: 3px; box-sizing: border-box; border: 1px solid #e3e1da; border-radius: 8px; background: #ffffff; } .ds-rail-item { height: 44px; border: 0; border-radius: 5px; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; } .ds-rail-item:hover { background: #f2f1ec; } .ds-rail-item:focus-visible { outline: 2px solid #1a1a18; outline-offset: 1px; } .ds-rail-on, .ds-rail-on:hover { background: #9e1b32; }"
+    },
+    {
+      "name": "Plate label",
+      "kind": "custom",
+      "refersTo": "plate-label",
+      "description": "Signature: a dot on the part, a haloed hairline leader and the serif name; several picks get numbered margin markers.",
+      "html": "<div class=\"ds-plate\"><span class=\"ds-plate-dot\"></span><span class=\"ds-plate-leader\"></span><span class=\"ds-plate-label\">Middle pectoralis major</span><span class=\"ds-plate-marker\">1</span><span class=\"ds-plate-marker ds-plate-marker-on\">2</span></div>",
+      "css": ".ds-plate { position: relative; width: 300px; height: 120px; background: #efe9de; border-radius: 8px; } .ds-plate-dot { position: absolute; left: 60px; top: 80px; width: 8px; height: 8px; border-radius: 4px; background: #9e1b32; border: 1.5px solid #ffffff; box-sizing: border-box; } .ds-plate-leader { position: absolute; left: 64px; top: 22px; width: 1px; height: 58px; background: #1a1a18; box-shadow: 0 0 0 1px rgba(255,255,255,0.85); } .ds-plate-label { position: absolute; left: 36px; top: 4px; padding: 2px 6px; border-radius: 3px; background: rgba(255,255,255,0.9); color: #1a1a18; font: 400 15px/19px 'Old Standard TT', Georgia, serif; transition: opacity 220ms; } .ds-plate:hover .ds-plate-label { opacity: 0.7; } .ds-plate-marker { position: absolute; right: 16px; top: 30px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: 1.5px solid #9e1b32; background: #ffffff; color: #1a1a18; display: flex; align-items: center; justify-content: center; font: 700 11px/14px Jost, sans-serif; } .ds-plate-marker-on { top: 56px; background: #9e1b32; border-color: #ffffff; color: #ffffff; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Working Atlas Plate",
+    "overview": "The app is a nineteenth-century anatomical atlas put to work on a phone. White plate paper, near-black ink, and a colour code borrowed from atlas page-edge tabs: crimson for muscle and exercise, green for food and organs, sepia for bones, ink for the body plate itself. Every answer starts from a named part, and the part is named on the plate with a dot, a hairline leader and a serif name, or numbered in a margin column that matches the numbered chips in the key below.\n\nDensity is that of a reference book, not a wellness feed. Surfaces are matte and flat; structure comes from hairline rules, 1px borders and solid colour fields, never from gloss or gradients. Type does the atmosphere: Old Standard TT, the \"modern\" serif of late-Victorian science books, names screens, parts, foods and exercises and sets italic captions where other apps put small-caps labels; Jost, a geometric sans, carries controls, numbers and running text. The build explicitly refuses the wellness template it replaced: white floating cards, pill chips, gloss, Playfair, centred icon cards.\n\nThe default \"Light\" palette is the atlas. The twelve unlockable themes predate this world and keep their own palettes, but they all inherit its structure: section-coloured header bars and home blocks (via a contrast-darkening rule), the type pairing, the 8/10px corner language and the plate labels.",
+    "keyCharacteristics": [
+      "White plate paper and ink, with colour reserved for the section code.",
+      "Section colour as solid fields with white serif titles: header bars and home contents blocks.",
+      "Parts named on the 3D plate with leader lines; several picks numbered in a margin column matching numbered chips.",
+      "Old Standard TT for names and italic captions; Jost for controls and numbers.",
+      "Matte 8px controls, 10px lists, hairline rules; no pills, no gloss."
+    ],
+    "rules": [
+      { "name": "The Page-Edge Tab Rule", "body": "Every screen but home has a header bar in its section's code colour, with white bold-serif title and white icons. The home contents blocks wear the same colours in the same order (ink, crimson, green, sepia). A new screen belongs to one section and takes that section's bar.", "section": "colors" },
+      { "name": "The Readable Shell Rule", "body": "A section colour carrying white text is never used raw: it is darkened in 12% steps toward black until white reads at 4.5:1 (readableOnWhite / shellColor). The body section uses the page's ink, or graphite #2b2f35 in dark themes. This is what lets every theme wear section bars.", "section": "colors" },
+      { "name": "The Inked Part Rule", "body": "A part picked on the 3D body is solid accent (ink black in the default theme) with the x-ray overlay. This is a binding user decision; do not restyle it as a glow, outline, or section colour.", "section": "colors" },
+      { "name": "The Names-In-Serif Rule", "body": "Anything that is a thing in the world (a part, a food, an exercise, a nutrient, a screen) is set in Old Standard. Anything you press or count is Jost.", "section": "typography" },
+      { "name": "The Italic Legend Rule", "body": "Labels that describe a group are italic serif captions in graphite, in sentence case. There are no uppercase tracked small labels in this system.", "section": "typography" },
+      { "name": "The One Family Per Weight Rule", "body": "Weight is chosen by font family (bodyFont(weight)), never by synthesizing fontWeight on one family, which fakes bold on Android.", "section": "typography" },
+      { "name": "The Matte Page Rule", "body": "Nothing that sits on the page has a shadow, gradient or gloss. Only floating overlays cast a soft, diffuse, neutral shadow. (The one gradient in the app is a paper-to-paper fade that truncates a collapsed food list; it is a content mask, not a surface treatment.)", "section": "elevation" },
+      { "name": "The Halo Rule", "body": "Ink drawn over the 3D plate (leaders, rings) sits on a wider paper-coloured halo, like map lettering, so it reads over an inked-in part.", "section": "elevation" },
+      { "name": "The No-Pill Rule", "body": "No control is a pill. Full rounding belongs only to markers and counts, which are circles because they are points on a plate.", "section": "shapes" }
+    ],
+    "dos": [
+      "Do give every non-home screen the header bar of its section, coloured through `shellColor` so white text reads at 4.5:1 in every theme.",
+      "Do set names of parts, foods, exercises and screens in Old Standard, and controls, numbers and descriptions in Jost.",
+      "Do label groups with italic serif captions in graphite (15/20).",
+      "Do keep controls at 8px corners and lists at 10px, with 1px hairline borders on plate paper.",
+      "Do name parts on the plate with a dot, a haloed hairline leader and a serif label, and number multiple picks in the margin to match their chips.",
+      "Do keep picked parts solid accent (ink black in the default theme) with the x-ray overlay.",
+      "Do keep the layer buttons icon-only.",
+      "Do write start/end rather than left/right so Arabic mirrors."
+    ],
+    "donts": [
+      "Don't use pill-shaped chips or buttons; full rounding is for markers and counts only.",
+      "Don't put shadows, gradients or gloss on anything that sits on the page; only floating overlays cast soft shadows.",
+      "Don't use Playfair or any other display face in place of Old Standard TT.",
+      "Don't set uppercase tracked small labels; captions are italic serif.",
+      "Don't put white text on a raw section accent; darken it through `readableOnWhite`.",
+      "Don't use section colours as decoration outside their section's job."
+    ]
+  }
+}

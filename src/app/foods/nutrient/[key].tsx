@@ -14,7 +14,7 @@ import { NUTRIENTS_BY_KEY, type NutrientDef, type NutrientKey } from '../../../d
 import { needsOf } from '../../../data/organInfo';
 import { isOrganPartId, ORGAN_PART_BY_ID } from '../../../data/organs';
 import type { Diet } from '../../../data/types';
-import { DISPLAY } from '../../../fonts';
+import { CAPTION, DISPLAY, DISPLAY_ITALIC } from '../../../fonts';
 import { count, t, tn } from '../../../i18n';
 import { dailyAmountOf, useMacroTargets } from '../../../profile';
 import { usePalette } from '../../../theme';
@@ -385,34 +385,34 @@ const styles = StyleSheet.create({
   list: { padding: 16, paddingBottom: 40 },
   gap: { height: 8 },
   header: { gap: 10, marginBottom: 14 },
-  title: { fontFamily: DISPLAY, fontSize: 32, lineHeight: 40 },
-  subtitle: { fontSize: 14, marginTop: -6 },
-  reason: { borderRadius: 12, padding: 12 },
+  title: { fontFamily: DISPLAY, fontSize: 34, lineHeight: 41 },
+  subtitle: { fontFamily: DISPLAY_ITALIC, fontSize: 16, lineHeight: 21, marginTop: -6 },
+  reason: { borderRadius: 8, padding: 12 },
   reasonText: { fontSize: 14, lineHeight: 20 },
   summary: { fontSize: 16, lineHeight: 23, fontWeight: '600' },
-  about: { borderRadius: 14, borderWidth: 1, padding: 14, gap: 10 },
+  about: { borderRadius: 10, borderWidth: 1, padding: 14, gap: 10 },
   aboutBody: { gap: 16 },
   // About three lines of "What it does", the last fading into the card.
   clipped: { maxHeight: 96, overflow: 'hidden' },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 44 },
   more: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
   moreLabel: { fontSize: 14, fontWeight: '600' },
-  aboutTitle: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.6 },
+  aboutTitle: CAPTION,
   aboutText: { fontSize: 14, lineHeight: 21 },
   tip: { flexDirection: 'row', gap: 8 },
   tipText: { flex: 1, fontSize: 14, lineHeight: 20 },
   dv: { fontSize: 13, lineHeight: 18 },
-  yours: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, padding: 12 },
+  yours: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 8, padding: 12 },
   yoursText: { flex: 1, fontSize: 13, lineHeight: 18 },
   yoursLink: { fontSize: 13, fontWeight: '700' },
   avoidNote: { fontSize: 12, lineHeight: 17 },
   controls: { gap: 10, marginTop: 6 },
   filterRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   count: { fontSize: 13, fontWeight: '600', marginTop: 4 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, borderWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 10, borderWidth: 1 },
   rank: { width: 24, textAlign: 'center', fontSize: 14, fontWeight: '700' },
   rowTop: { flexDirection: 'row', gap: 10 },
-  foodName: { fontSize: 15, fontWeight: '700' },
+  foodName: { fontFamily: DISPLAY, fontSize: 17, lineHeight: 22 },
   serving: { fontSize: 12, marginTop: 2 },
   amount: { fontSize: 15, fontWeight: '700' },
   percent: { fontSize: 12, fontWeight: '700', marginTop: 2 },

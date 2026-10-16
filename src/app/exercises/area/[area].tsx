@@ -16,7 +16,7 @@ import {
   type SubMuscleId,
 } from '../../../data/muscles';
 import { REGION_BY_ID, type RegionId } from '../../../data/regions';
-import { DISPLAY } from '../../../fonts';
+import { CAPTION, DISPLAY } from '../../../fonts';
 import { count, getLanguage, t, tn } from '../../../i18n';
 import { usePalette } from '../../../theme';
 
@@ -131,9 +131,9 @@ export default function TrainingArea() {
 const styles = StyleSheet.create({
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   header: { gap: 12, marginBottom: 8 },
-  label: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.6, marginTop: 8 },
+  label: { ...CAPTION, marginTop: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   summary: { fontSize: 15, lineHeight: 22, marginTop: 4 },
-  muscleName: { fontFamily: DISPLAY, fontSize: 24, marginTop: 4 },
+  muscleName: { fontFamily: DISPLAY, fontSize: 24, lineHeight: 30, marginTop: 4 },
   about: { fontSize: 15, lineHeight: 22, marginTop: -6 },
 });

@@ -1,5 +1,6 @@
-// Renders a picture of the 3D body for each training area and each muscle group, with its
-// muscles in red and the rest of the body grey, for the Exercises menu's cards.
+// Renders a picture of the 3D body for each training area and each muscle group, for the
+// Exercises menu, in the app's atlas colours: its muscles in muscle crimson, the rest of the body
+// the colour of bone, like one system picked out on an anatomy plate.
 //
 // Rendering needs WebGL, which Node doesn't have, so this serves a small page that does the
 // rendering in a browser: run it, open the printed address in any browser, and the page draws
@@ -41,7 +42,8 @@ const setup = {
   // Wider than tall, like the right part of a card.
   width: 720,
   height: 600,
-  colors: { highlight: '#c8473c', muscle: '#8d8d8d', bone: '#d6d1c8' },
+  // Lit, these come out near the app's crimson (#9e1b32) and a warm bone white.
+  colors: { highlight: '#8f1a2e', muscle: '#b8ae9f', bone: '#e4dccd' },
 };
 
 // The page: three.js straight from node_modules, the same lights and materials as the viewer.

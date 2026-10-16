@@ -2,18 +2,19 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { isRunningInExpoGo } from 'expo';
 import type { DOMProps } from 'expo/dom';
-import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type DerivedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MUSCLE_LAYERS } from '../../data/muscles';
-import { dirIcon, t, tc } from '../../i18n';
-import { usePalette, type Palette } from '../../theme';
-import { Sheen } from '../ui/Sheen';
+import { DISPLAY_ITALIC } from '../../fonts';
+import { dirIcon, isRTL, t, tc } from '../../i18n';
+import { ON_SHELL, shellColor, usePalette, type Section } from '../../theme';
 import { Text } from '../ui/Text';
-import AnatomyViewer, { type AnatomyViewerProps } from './AnatomyViewer';
+import AnatomyViewer, { type Anchors, type Annotate, type AnatomyViewerProps } from './AnatomyViewer';
 import type { BodyFacing } from './cameraCommands';
 import type { CameraCommand, CameraPose, GlowLayer, PainLook, ViewerMode } from './parts';
+import { PlateLabels, type Annotations } from './PlateLabels';
 
 /**
  * In Expo Go only. The 3D page's first script reads its starting props from
@@ -81,18 +82,18 @@ export interface PartTool {
 }
 
 /**
- * The layers you can switch between, top to bottom, each with its side of the app's accent.
- * Bones is a skull: the bone glyph lying on its side looked like a dumbbell, in a fitness app.
+ * The layers you can switch between, top to bottom, each in its side of the app's colours, as in
+ * the header bar above. Bones is a skull: the bone glyph lying on its side looked like a dumbbell.
  */
 const LAYERS: {
   mode: ViewerMode;
   label: string;
   icon: keyof typeof MaterialCommunityIcons.glyphMap;
-  accent: (palette: Palette) => string;
+  section: Section;
 }[] = [
-  { mode: 'muscles', label: 'Muscles', icon: 'arm-flex', accent: (p) => p.exercise },
-  { mode: 'organs', label: 'Organs', icon: 'lungs', accent: (p) => p.food },
-  { mode: 'bones', label: 'Bones', icon: 'skull', accent: (p) => p.anatomy },
+  { mode: 'muscles', label: 'Muscles', icon: 'arm-flex', section: 'exercise' },
+  { mode: 'organs', label: 'Organs', icon: 'lungs', section: 'food' },
+  { mode: 'bones', label: 'Bones', icon: 'skull', section: 'anatomy' },
 ];
 
 interface BodyViewerProps {
@@ -116,6 +117,8 @@ interface BodyViewerProps {
   isolatedGroup?: string[] | null;
   /** Buttons floating above the panel, in the middle, like Isolate and Hide. */
   partTools?: PartTool[];
+  /** Parts named (and numbered) on the plate while the camera is at rest; see PlateLabels. */
+  annotations?: Annotations | null;
   /** From useCamera() in cameraCommands.ts. */
   camera: CameraCommand;
   onSelect: (id: string) => void;
@@ -165,6 +168,7 @@ export function BodyViewer({
   isolated = null,
   isolatedGroup = null,
   partTools,
+  annotations = null,
   camera,
   onSelect,
   onCameraSettled,
@@ -194,7 +198,8 @@ export function BodyViewer({
   }, [focus, shown]);
   const controlsFade = useAnimatedStyle(() => ({ opacity: shown.get() }));
   const exitFade = useAnimatedStyle(() => ({ opacity: 1 - shown.get() }));
-  const accent = (LAYERS.find((layer) => layer.mode === mode) ?? LAYERS[0]).accent(palette);
+  // The open layer's colour, darkened as the header bar's is, so white on it always reads.
+  const accent = shellColor(palette, (LAYERS.find((layer) => layer.mode === mode) ?? LAYERS[0]).section);
 
   // Taps on the body reach the latest onSelect through a callback that never changes, so a new
   // onSelect on each render doesn't count as a prop change for the viewer.
@@ -213,8 +218,26 @@ export function BodyViewer({
     [onCameraSettled],
   );
 
+  // The parts to name, sent to the viewer as one object that only changes when they do. Labels
+  // go on the side away from the layer buttons, so a pair of muscles is named on that half.
+  const labelled = chrome && annotations ? [...new Set([...annotations.ids, ...(annotations.named ? [annotations.named.id] : [])])] : [];
+  const labelledKey = labelled.join();
+  const side = isRTL() ? 'left' : 'right';
+  const annotate = useMemo<Annotate | null>(
+    () => (labelledKey ? { ids: labelledKey.split(','), side } : null),
+    [labelledKey, side],
+  );
+  const [anchors, setAnchors] = useState<Anchors | null>(null);
+  const handleAnchors = useCallback(async (next: Anchors | null) => setAnchors(next), []);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  /** The bottom of the layer buttons (and the peel control under them), which labels keep clear of. */
+  const [railBottom, setRailBottom] = useState(0);
+
   return (
-    <View style={[styles.container, { backgroundColor: backdrop ?? palette.viewer.background }]}>
+    <View
+      style={[styles.container, { backgroundColor: backdrop ?? palette.viewer.background }]}
+      onLayout={(event) => setSize({ width: event.nativeEvent.layout.width, height: event.nativeEvent.layout.height })}
+    >
       <Viewer
         mode={mode}
         selected={selected}
@@ -231,9 +254,23 @@ export function BodyViewer({
         onSelect={handleSelect}
         onReady={handleReady}
         onCameraSettled={handleSettled}
+        annotate={annotate}
+        onAnchors={handleAnchors}
         inset={inset}
         dom={WEBVIEW}
       />
+      {chrome && annotations && anchors && size.width > 0 && (
+        <PlateLabels
+          annotations={annotations}
+          anchors={anchors}
+          width={size.width}
+          top={TOOL + 56}
+          bottom={size.height - inset - (TOOL * 2 + 8 + 24)}
+          start={12 + RAIL + 12}
+          below={focus ? 0 : railBottom}
+          color={accent}
+        />
+      )}
       {chrome && (
         <>
           {/*
@@ -248,7 +285,10 @@ export function BodyViewer({
                 </Text>
               </Animated.View>
             </View>
-            <Animated.View style={[styles.layers, controlsFade]}>
+            <Animated.View
+              style={[styles.layers, controlsFade]}
+              onLayout={(event) => setRailBottom(event.nativeEvent.layout.y + event.nativeEvent.layout.height)}
+            >
               {/* One group, since only one layer shows at a time. */}
               <View style={[styles.rail, { backgroundColor: palette.card, borderColor: palette.border }]}>
                 {LAYERS.map((layer) => {
@@ -262,11 +302,10 @@ export function BodyViewer({
                       accessibilityState={{ selected: active }}
                       style={({ pressed }) => [
                         styles.railItem,
-                        active ? { backgroundColor: layer.accent(palette) } : pressed && { backgroundColor: palette.cardPressed },
+                        active ? { backgroundColor: shellColor(palette, layer.section) } : pressed && { backgroundColor: palette.cardPressed },
                       ]}
                     >
-                      {active && <Sheen />}
-                      <MaterialCommunityIcons name={layer.icon} size={24} color={active ? palette.onAccent : palette.text} />
+                      <MaterialCommunityIcons name={layer.icon} size={24} color={active ? ON_SHELL : palette.text} />
                     </Pressable>
                   );
                 })}
@@ -350,7 +389,7 @@ export function BodyViewer({
                   accent={turning ? accent : undefined}
                   onPress={() => setTurning((open) => !open)}
                 >
-                  <MaterialCommunityIcons name="arrow-all" size={22} color={turning ? palette.onAccent : palette.text} />
+                  <MaterialCommunityIcons name="arrow-all" size={22} color={turning ? ON_SHELL : palette.text} />
                 </ToolButton>
               </View>
             </Animated.View>
@@ -401,7 +440,6 @@ function ToolButton({
           : { backgroundColor: pressed ? palette.cardPressed : fill, borderColor: palette.border },
       ]}
     >
-      {accent && <Sheen />}
       {children}
     </Pressable>
   );
@@ -540,8 +578,7 @@ function FacingPicker({
                     : { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
                 ]}
               >
-                {active && <Sheen />}
-                <Text style={[styles.facingLabel, { color: active ? palette.onAccent : palette.text }]}>
+                <Text style={[styles.facingLabel, { color: active ? ON_SHELL : palette.text }]}>
                   {tc(
                     'view',
                     option === 'front' ? 'Front' : option === 'back' ? 'Back' : option === 'left' ? 'Left' : 'Right',
@@ -573,7 +610,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: 4,
     overflow: 'hidden',
   },
   // Below the hint, so a long hint never runs under them.
@@ -582,7 +619,7 @@ const styles = StyleSheet.create({
   tool: {
     width: TOOL,
     height: TOOL,
-    borderRadius: 12,
+    borderRadius: 8,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -594,16 +631,16 @@ const styles = StyleSheet.create({
     bottom: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 12,
+    borderRadius: 8,
     borderWidth: 1,
     overflow: 'hidden',
   },
   historyButton: { width: TOOL, height: TOOL - 2, alignItems: 'center', justifyContent: 'center' },
   // The buttons sit 3 in from the edge, so their corners follow the group's.
-  rail: { width: RAIL, padding: 3, gap: 2, borderRadius: 12, borderWidth: 1 },
-  railItem: { height: TOOL, borderRadius: 9, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  peel: { width: RAIL, paddingTop: 6, borderRadius: 12, borderWidth: 1, overflow: 'hidden', alignItems: 'center' },
-  peelTitle: { alignSelf: 'stretch', textAlign: 'center', paddingHorizontal: 4, fontSize: 11, lineHeight: 14, fontWeight: '600' },
+  rail: { width: RAIL, padding: 3, gap: 2, borderRadius: 8, borderWidth: 1 },
+  railItem: { height: TOOL, borderRadius: 5, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  peel: { width: RAIL, paddingTop: 5, borderRadius: 8, borderWidth: 1, overflow: 'hidden', alignItems: 'center' },
+  peelTitle: { alignSelf: 'stretch', textAlign: 'center', paddingHorizontal: 3, fontFamily: DISPLAY_ITALIC, fontSize: 13, lineHeight: 15 },
   peelButton: { width: '100%', height: 34 },
   peelBars: { gap: 3, paddingVertical: 1 },
   peelBar: { width: 20, height: 4, borderRadius: 2 },
@@ -629,7 +666,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 14,
-    borderRadius: 999,
+    borderRadius: 8,
     borderWidth: 1,
   },
   partToolLabel: { fontSize: 14, fontWeight: '600' },
@@ -639,12 +676,12 @@ const styles = StyleSheet.create({
     bottom: 0,
     padding: 6,
     gap: 4,
-    borderRadius: 16,
+    borderRadius: 10,
     borderWidth: StyleSheet.hairlineWidth,
     boxShadow: '0 6px 20px rgba(0, 0, 0, 0.12)',
   },
   pickerRow: { flexDirection: 'row', gap: 4 },
   facing: { width: 62, height: 34, alignItems: 'center', justifyContent: 'center' },
-  facingOption: { borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
+  facingOption: { borderRadius: 6, borderWidth: 1, overflow: 'hidden' },
   facingLabel: { fontSize: 13, fontWeight: '600' },
 });

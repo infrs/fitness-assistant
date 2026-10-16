@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SearchBar } from '../../components/ui/SearchBar';
-import { Sheen } from '../../components/ui/Sheen';
 import { Text } from '../../components/ui/Text';
 import { searchFoods, searchNutrients } from '../../data/foodSearch';
 import { priceOf, PRICE_LABELS } from '../../data/foodTags';
@@ -11,7 +10,7 @@ import { FOODS, servingText, type Food } from '../../data/foods';
 import { FOOD_GROUP_LABELS, formatAmount, formatNumber } from '../../data/format';
 import { isMacroKey } from '../../data/macros';
 import { NUTRIENT_SECTIONS, NUTRIENTS, type NutrientDef } from '../../data/nutrients';
-import { DISPLAY } from '../../fonts';
+import { CAPTION, DISPLAY } from '../../fonts';
 import { count, dirIcon, t } from '../../i18n';
 import { useMacroTargets } from '../../profile';
 import { usePalette } from '../../theme';
@@ -149,7 +148,6 @@ function MacroCard() {
       ]}
     >
       <View style={[styles.macroIcon, { backgroundColor: palette.food }]}>
-        <Sheen />
         <Ionicons name="calculator" size={22} color={palette.onAccent} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
@@ -206,20 +204,20 @@ function NutrientRow({ nutrient, first }: { nutrient: NutrientDef; first: boolea
 
 const styles = StyleSheet.create({
   content: { padding: 16, paddingTop: 8, paddingBottom: 40, gap: 22 },
-  intro: { fontSize: 15, lineHeight: 21 },
+  intro: CAPTION,
   section: { gap: 8 },
-  sectionTitle: { fontFamily: DISPLAY, fontSize: 22 },
+  sectionTitle: { fontFamily: DISPLAY, fontSize: 24, lineHeight: 30 },
   note: { fontSize: 13, lineHeight: 18, marginTop: -2 },
-  list: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
+  list: { borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
-  name: { fontSize: 16, fontWeight: '700' },
+  name: { fontFamily: DISPLAY, fontSize: 18, lineHeight: 23 },
   subtitle: { fontSize: 13 },
   daily: { fontSize: 13, fontWeight: '600' },
-  macroCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1 },
+  macroCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 10, borderWidth: 1 },
   macroIcon: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

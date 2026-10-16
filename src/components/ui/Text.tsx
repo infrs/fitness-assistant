@@ -33,7 +33,7 @@ export function Text({ style, children, ...props }: TextProps) {
       // Arabic letters join up, so they're never spaced apart, and there are no capitals.
       letterSpacing: 0,
       textTransform: 'none',
-      // The Arabic book face reaches further down than Playfair; room for it so it isn't clipped.
+      // The Arabic book face reaches further down than Old Standard; room for it so it isn't clipped.
       ...(lineHeight ? { lineHeight: Math.round(lineHeight * (arabic.startsWith('NotoNaskh') ? 1.3 : 1.08)) } : null),
     };
   } else if (language === 'ja' && hasLetters(children, JAPANESE_LETTER)) {

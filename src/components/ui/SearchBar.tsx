@@ -4,7 +4,7 @@ import { t } from '../../i18n';
 import { usePalette } from '../../theme';
 import { inputFont } from './Text';
 
-/** A rounded search field for the top of a screen, with a button to clear it. */
+/** A search field for the top of a screen, with a button to clear it. */
 export function SearchBar({
   value,
   onChange,
@@ -19,7 +19,7 @@ export function SearchBar({
   const palette = usePalette();
   return (
     <View style={styles.bar}>
-      <View style={[styles.search, { backgroundColor: palette.cardPressed }]}>
+      <View style={[styles.search, { backgroundColor: palette.card, borderColor: palette.border }]}>
         <Ionicons name="search" size={18} color={palette.textMuted} />
         <TextInput
           value={value}
@@ -44,8 +44,8 @@ export function SearchBar({
 }
 
 const styles = StyleSheet.create({
-  bar: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingHorizontal: 14, height: 46 },
-  // No focus ring on the web; the rounded box already shows where you're typing.
+  bar: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 8, borderWidth: 1, paddingHorizontal: 14, height: 48 },
+  // No focus ring on the web; the box already shows where you're typing.
   input: { flex: 1, fontSize: 16, paddingVertical: 0, outlineWidth: 0 },
 });

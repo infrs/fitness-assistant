@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { isRTL } from '../../i18n';
 import { usePalette } from '../../theme';
-import { Sheen } from './Sheen';
 import { Text } from './Text';
 
 /** The track's padding, and the gap between options. */
@@ -92,7 +91,7 @@ export function Segmented<T extends string>({ options, value, color, onChange }:
 
   return (
     <View
-      style={[styles.track, { backgroundColor: palette.cardPressed }]}
+      style={[styles.track, { backgroundColor: palette.card, borderColor: palette.border }]}
       onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}
     >
       {options.map((option, i) => {
@@ -106,8 +105,7 @@ export function Segmented<T extends string>({ options, value, color, onChange }:
             accessibilityState={{ selected: i === index }}
             style={[styles.segment, filled && { backgroundColor: color, borderColor: color }]}
           >
-            {filled && <Sheen />}
-            <Text style={[styles.label, { color: filled ? palette.onAccent : palette.textMuted }]}>{option.label}</Text>
+            <Text style={[styles.label, { color: filled ? palette.onAccent : palette.text }]}>{option.label}</Text>
           </Pressable>
         );
       })}
@@ -118,7 +116,6 @@ export function Segmented<T extends string>({ options, value, color, onChange }:
           importantForAccessibility="no-hide-descendants"
           style={[styles.highlight, { width: segmentWidth, backgroundColor: color }, highlightStyle]}
         >
-          <Sheen />
           {/* The labels again in the accent's text color, sliding the other way, so the part
               under the highlight reads in that color as it moves. */}
           <Animated.View style={[styles.highlightLabels, { width: inner }, labelsStyle]}>
@@ -135,11 +132,12 @@ export function Segmented<T extends string>({ options, value, color, onChange }:
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', borderRadius: 12, padding: SPACE, gap: SPACE },
+  // Outlined, like Material's segmented buttons; the highlight's corners follow the track's.
+  track: { flexDirection: 'row', borderRadius: 8, borderWidth: 1, padding: SPACE - 1, gap: SPACE },
   segment: {
     flex: 1,
     paddingVertical: 8,
-    borderRadius: 9,
+    borderRadius: 6,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: 'transparent',
@@ -147,13 +145,13 @@ const styles = StyleSheet.create({
   },
   highlight: {
     position: 'absolute',
-    top: SPACE,
-    bottom: SPACE,
-    start: SPACE,
-    borderRadius: 9,
+    top: SPACE - 1,
+    bottom: SPACE - 1,
+    start: SPACE - 1,
+    borderRadius: 6,
     overflow: 'hidden',
     pointerEvents: 'none',
   },
   highlightLabels: { position: 'absolute', top: 0, bottom: 0, start: 0, flexDirection: 'row', gap: SPACE },
-  label: { fontSize: 13, fontWeight: '500', letterSpacing: 0.3 },
+  label: { fontSize: 13, fontWeight: '600', letterSpacing: 0.2 },
 });

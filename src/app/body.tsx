@@ -12,8 +12,12 @@ import { BonePanel, useBoneLayer, type BoneSnapshot } from '../components/body/B
 import { MusclePanel, useMuscleLayer, type MuscleSnapshot } from '../components/body/MuscleLayer';
 import { OrganPanel, useOrganLayer, type OrganSnapshot } from '../components/body/OrganLayer';
 import { useViewHistory } from '../components/body/useViewHistory';
+import { shellColor, usePalette, type Section } from '../theme';
 
 const SLIDE = { duration: 280, easing: Easing.out(Easing.cubic) };
+
+/** The header bar takes the open layer's colour: muscle crimson, the food side's, or the bones'. */
+const SECTION_OF: Record<ViewerMode, Section> = { muscles: 'exercise', organs: 'food', bones: 'anatomy' };
 
 const ignoreTap = () => {};
 
@@ -39,6 +43,7 @@ interface BodyState {
  * the body in a 9:16 frame, playing a scripted shot list (see src/capture and the README).
  */
 export default function Body() {
+  const palette = usePalette();
   const insets = useSafeAreaInsets();
   const screen = useWindowDimensions();
   const capture = useCaptureSettings();
@@ -158,6 +163,7 @@ export default function Body() {
       <Stack.Screen
         options={{
           headerShown: !focus && !capture,
+          headerStyle: { backgroundColor: shellColor(palette, SECTION_OF[mode]) },
           ...(capture && { contentStyle: { backgroundColor: capture.backdrop === 'transparent' ? 'transparent' : '#000' } }),
         }}
       />

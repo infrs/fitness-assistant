@@ -9,7 +9,6 @@ import { t } from '../i18n';
 import { SHARE_PROMPT_DELAY_MS } from '../support/config';
 import { perksOf, useSupport } from '../support/store';
 import { usePalette } from '../theme';
-import { Sheen } from './ui/Sheen';
 import { Text } from './ui/Text';
 
 function shareMessage(): string {
@@ -59,7 +58,6 @@ export function SharePrompt() {
         accessibilityRole="button"
         style={({ pressed }) => [styles.share, { backgroundColor: palette.food, opacity: pressed ? 0.85 : 1 }]}
       >
-        <Sheen />
         <Ionicons name="share-social" size={16} color={palette.onAccent} />
         <Text style={[styles.shareLabel, { color: palette.onAccent }]}>{t('Share')}</Text>
       </Pressable>
@@ -79,7 +77,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     padding: 14,
-    borderRadius: 16,
+    borderRadius: 10,
     borderWidth: 1,
     shadowColor: '#000',
     shadowOpacity: 0.15,
@@ -87,7 +85,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
   },
-  title: { fontFamily: DISPLAY, fontSize: 17 },
+  title: { fontFamily: DISPLAY, fontSize: 18, lineHeight: 23 },
   body: { fontSize: 13, lineHeight: 18 },
   share: {
     flexDirection: 'row',
@@ -95,7 +93,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: 8,
     overflow: 'hidden',
   },
   shareLabel: { fontSize: 14, fontWeight: '700' },

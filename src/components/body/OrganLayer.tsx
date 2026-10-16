@@ -6,11 +6,12 @@ import { BODY_AREA_BY_ID, BODY_AREAS, type BodyAreaId } from '../../data/bodyMap
 import { needsOf, ORGAN_INFO, type Need } from '../../data/organInfo';
 import { NUTRIENTS_BY_KEY } from '../../data/nutrients';
 import { isOrganPartId, ORGAN_PART_BY_ID, partsOf, type OrganAreaId, type OrganPartId } from '../../data/organs';
-import { DISPLAY } from '../../fonts';
+import { CAPTION, DISPLAY } from '../../fonts';
 import { dirIcon, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
 import { frameArea, framePart, home, moveFor, stay, type PickedFrom } from '../anatomy/cameraCommands';
 import type { CameraShot } from '../anatomy/parts';
+import type { Annotations } from '../anatomy/PlateLabels';
 import { Chip } from '../ui/Chip';
 import { Text } from '../ui/Text';
 import { SheetBody, SheetHeader } from './BodySheet';
@@ -130,6 +131,10 @@ export function useOrganLayer(go: (shot: CameraShot) => void) {
   };
 
   const selected = useMemo(() => (picked ? [picked] : []), [picked]);
+  const annotations = useMemo<Annotations | null>(
+    () => (picked ? { ids: [picked], named: { id: picked, label: tn(ORGAN_PART_BY_ID[picked].label) } } : null),
+    [picked],
+  );
   const bright = useMemo(() => (parts.length ? parts.map((p) => p.id) : null), [parts]);
   const snapshot = useMemo<OrganSnapshot>(
     () => ({ areaId, picked, hidden, isolated, areaIsolated }),
@@ -173,6 +178,7 @@ export function useOrganLayer(go: (shot: CameraShot) => void) {
         // Only areas made of parts; the whole-body systems light up instead.
         group: parts.length ? { kind: 'area', isolated: areaIsolated, toggleIsolated: toggleAreaIsolated, hide: hideArea } : null,
       }),
+      annotations,
       onSelect: onBodyTap,
       hint: t(
         parts.length
@@ -312,10 +318,10 @@ const styles = StyleSheet.create({
   placeholder: { fontSize: 14, lineHeight: 20 },
   partName: { fontFamily: DISPLAY, fontSize: 22, lineHeight: 28, marginTop: 2 },
   about: { fontSize: 15, lineHeight: 22, marginTop: -4 },
-  label: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.6, marginTop: 4 },
-  section: { gap: 8 },
+  label: { ...CAPTION, marginTop: 4 },
+  section: { gap: 6 },
   summary: { fontSize: 14, lineHeight: 20 },
-  list: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
+  list: { borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
   nutrient: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 12 },
   nutrientName: { fontSize: 16, fontWeight: '600' },
   why: { fontSize: 13, lineHeight: 18 },

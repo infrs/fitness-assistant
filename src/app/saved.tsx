@@ -97,7 +97,7 @@ export default function Saved() {
           </Pressable>
         </Pressable>
       )}
-      ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+      ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
       ListEmptyComponent={
         <View style={styles.empty}>
           <Ionicons name="bookmark-outline" size={36} color={palette.textMuted} />
@@ -120,10 +120,10 @@ export default function Saved() {
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 40 },
   tabs: { marginBottom: 16 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1 },
-  title: { fontSize: 16, fontWeight: '600' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 10, borderWidth: 1 },
+  title: { fontFamily: DISPLAY, fontSize: 18, lineHeight: 23 },
   meta: { fontSize: 13 },
   empty: { alignItems: 'center', gap: 8, paddingTop: 48, paddingHorizontal: 24 },
-  emptyTitle: { fontFamily: DISPLAY, fontSize: 22, textAlign: 'center' },
+  emptyTitle: { fontFamily: DISPLAY, fontSize: 24, lineHeight: 30, textAlign: 'center' },
   emptyText: { fontSize: 14, lineHeight: 20, textAlign: 'center' },
 });

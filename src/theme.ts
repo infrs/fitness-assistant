@@ -30,20 +30,24 @@ export interface Palette {
 const SELECT_ON_LIGHT = '#1f6fff';
 const SELECT_ON_DARK = '#3d8bff';
 
-/** The default look: white everywhere, black type, and black for anything selected. */
+/**
+ * The default look, an anatomy atlas: white plate paper and ink, with the atlas colour code for
+ * the app's three sides (muscle crimson for exercise, green for food, sepia for bones). What's
+ * picked on the 3D body stays ink black, like a part inked in on the plate.
+ */
 const light: Palette = {
   dark: false,
   background: '#ffffff',
   card: '#ffffff',
-  cardPressed: '#f4f4f2',
-  border: '#e8e8e5',
-  text: '#0b0b0b',
-  textMuted: '#6b6b67',
-  exercise: '#0b0b0b',
-  exerciseSoft: '#f4f4f2',
-  food: '#0b0b0b',
-  foodSoft: '#f4f4f2',
-  anatomy: '#0b0b0b',
+  cardPressed: '#f2f1ec',
+  border: '#e3e1da',
+  text: '#1a1a18',
+  textMuted: '#5e5d57',
+  exercise: '#9e1b32',
+  exerciseSoft: '#f6e7ea',
+  food: '#1f6b45',
+  foodSoft: '#e4f0e9',
+  anatomy: '#6b4e1f',
   onAccent: '#ffffff',
   viewer: {
     background: '#ffffff',
@@ -378,4 +382,44 @@ export function usePalette(): Palette {
   const support = useSupport();
   const theme = THEME_BY_ID[support.themeId] ?? THEME_BY_ID.light;
   return isThemeUnlocked(theme, support) ? themeColors(theme, phoneDark) : light;
+}
+
+/** The app's parts, each with its colour: the 3D body, then the exercise, food and bone sides. */
+export type Section = 'body' | 'exercise' | 'food' | 'anatomy';
+
+/** Text and icons on a section's colour, in every theme. */
+export const ON_SHELL = '#ffffff';
+
+/** Relative luminance of a #rrggbb colour, as WCAG measures contrast. */
+function luminance(hex: string): number {
+  const channel = (i: number) => {
+    const c = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
+}
+
+/** A #rrggbb colour mixed toward black by `amount`, from 0 to 1. */
+function darken(hex: string, amount: number): string {
+  const mixed = (i: number) =>
+    Math.round(parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) * (1 - amount))
+      .toString(16)
+      .padStart(2, '0');
+  return `#${mixed(0)}${mixed(1)}${mixed(2)}`;
+}
+
+/** A #rrggbb colour, darkened until white text on it (or it on white) reads at 4.5:1. */
+export function readableOnWhite(color: string): string {
+  let readable = color;
+  for (let step = 0; step < 12 && 1.05 / (luminance(readable) + 0.05) < 4.5; step++) readable = darken(readable, 0.12);
+  return readable;
+}
+
+/**
+ * A section's colour for the header bars and home blocks that carry white text, like the coloured
+ * tabs on an atlas's page edges: its accent, darkened until white reads on it. The 3D body's is
+ * the page's ink, or a graphite in the dark themes.
+ */
+export function shellColor(palette: Palette, section: Section): string {
+  return readableOnWhite(section === 'body' ? (palette.dark ? '#2b2f35' : palette.text) : palette[section]);
 }

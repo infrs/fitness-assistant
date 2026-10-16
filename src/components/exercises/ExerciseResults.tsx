@@ -15,6 +15,7 @@ import {
 } from '../../data/exercises';
 import { MUSCLE_GROUP_BY_MUSCLE, SUB_MUSCLE_BY_ID, type SubMuscleId } from '../../data/muscles';
 import type { Level } from '../../data/types';
+import { CAPTION, DISPLAY } from '../../fonts';
 import { count, dirIcon, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
 import { Chip } from '../ui/Chip';
@@ -229,22 +230,22 @@ export const ExerciseRow = memo(
 
 const styles = StyleSheet.create({
   list: { padding: 16, paddingBottom: 40 },
-  gap: { height: 10 },
+  gap: { height: 8 },
   filters: { gap: 14, marginBottom: 14 },
-  filterLabel: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.6 },
+  filterLabel: CAPTION,
   chipRow: { gap: 8, paddingEnd: 16 },
   countRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 },
   count: { fontSize: 14, fontWeight: '600' },
   reset: { fontSize: 14, fontWeight: '600' },
   explain: { fontSize: 13, lineHeight: 18, marginTop: -6 },
-  note: { flexDirection: 'row', gap: 8, borderRadius: 12, padding: 12 },
+  note: { flexDirection: 'row', gap: 8, borderRadius: 8, padding: 12 },
   noteText: { flex: 1, fontSize: 13, lineHeight: 19 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1 },
-  name: { fontSize: 16, fontWeight: '700' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 10, borderWidth: 1 },
+  name: { fontFamily: DISPLAY, fontSize: 18, lineHeight: 23 },
   meta: { fontSize: 13 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
-  tag: { fontSize: 12, fontWeight: '600', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, overflow: 'hidden' },
-  focusTag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
+  tag: { fontSize: 12, fontWeight: '600', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4, overflow: 'hidden' },
+  focusTag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4 },
   focusLabel: { fontSize: 12, fontWeight: '700' },
   empty: { textAlign: 'center', marginTop: 40, fontSize: 15 },
 });

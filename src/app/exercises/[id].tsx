@@ -10,7 +10,7 @@ import { EQUIPMENT_NAMES, getExercise, LEVEL_LABELS, TYPE_NAMES, type Exercise }
 import { MUSCLE_GROUP_BY_MUSCLE, SUB_MUSCLE_BY_ID } from '../../data/muscles';
 import { harderTips, laddersFor, type Ladder } from '../../data/progressions';
 import type { ExerciseVariation, Muscle } from '../../data/types';
-import { DISPLAY } from '../../fonts';
+import { CAPTION, DISPLAY } from '../../fonts';
 import { dirIcon, t, tn } from '../../i18n';
 import { exerciseText, type ExerciseText } from '../../i18n/exerciseText';
 import { toggleSavedExercise, useSaved } from '../../saved';
@@ -208,8 +208,8 @@ function LadderView({ ladder, current }: { ladder: Ladder; current: string }) {
                 style={[
                   styles.rungNumber,
                   here
-                    ? { backgroundColor: palette.exercise, color: palette.onAccent }
-                    : { backgroundColor: palette.cardPressed, color: palette.textMuted },
+                    ? { backgroundColor: palette.exercise, borderColor: palette.exercise, color: palette.onAccent }
+                    : { borderColor: palette.border, color: palette.textMuted },
                 ]}
               >
                 {i + 1}
@@ -273,9 +273,7 @@ function Steps({ steps, small = false }: { steps: string[]; small?: boolean }) {
     <View style={{ gap: small ? 8 : 10 }}>
       {steps.map((step, i) => (
         <View key={i} style={styles.step}>
-          <Text style={[styles.stepNumber, { backgroundColor: palette.exerciseSoft, color: palette.exercise }]}>
-            {i + 1}
-          </Text>
+          <Text style={[styles.stepNumber, { backgroundColor: palette.exercise, color: palette.onAccent }]}>{i + 1}</Text>
           <Text style={[small ? styles.stepTextSmall : styles.stepText, { color: palette.text }]}>{step}</Text>
         </View>
       ))}
@@ -317,37 +315,21 @@ function MuscleTags({ muscles, strong = false }: { muscles: Muscle[]; strong?: b
 const styles = StyleSheet.create({
   content: { padding: 20, gap: 22, paddingBottom: 48 },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: DISPLAY, fontSize: 30, lineHeight: 38 },
-  card: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 6 },
+  title: { fontFamily: DISPLAY, fontSize: 32, lineHeight: 39 },
+  card: { borderRadius: 10, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 6 },
   fact: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, gap: 12 },
   factLabel: { fontSize: 14 },
   factValue: { fontSize: 14, fontWeight: '600', flexShrink: 1, textAlign: 'right' },
-  sectionTitle: { fontFamily: DISPLAY, fontSize: 20 },
+  sectionTitle: { fontFamily: DISPLAY, fontSize: 23, lineHeight: 29 },
   sectionNote: { fontSize: 13, lineHeight: 19, marginTop: -4 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  focus: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
+  focus: { borderRadius: 6, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
   focusLabel: { fontSize: 15, fontWeight: '700' },
   focusDetail: { fontSize: 12 },
-  tag: { fontSize: 14, fontWeight: '600', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, overflow: 'hidden' },
+  tag: { fontSize: 14, fontWeight: '600', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 4, overflow: 'hidden' },
   step: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  // Numbered like the markers on the 3D body.
   stepNumber: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    textAlign: 'center',
-    lineHeight: 26,
-    fontSize: 13,
-    fontWeight: '700',
-    overflow: 'hidden',
-  },
-  stepText: { flex: 1, fontSize: 15, lineHeight: 22 },
-  stepTextSmall: { flex: 1, fontSize: 14, lineHeight: 20 },
-  tip: { flexDirection: 'row', gap: 8 },
-  tipText: { flex: 1, fontSize: 14, lineHeight: 20 },
-  ladder: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
-  end: { fontSize: 11, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginVertical: -4 },
-  rung: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
-  rungNumber: {
     width: 24,
     height: 24,
     borderRadius: 12,
@@ -357,10 +339,28 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     overflow: 'hidden',
   },
-  rungName: { flex: 1, fontSize: 15, fontWeight: '600' },
+  stepText: { flex: 1, fontSize: 15, lineHeight: 22 },
+  stepTextSmall: { flex: 1, fontSize: 14, lineHeight: 20 },
+  tip: { flexDirection: 'row', gap: 8 },
+  tipText: { flex: 1, fontSize: 14, lineHeight: 20 },
+  ladder: { borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
+  end: { ...CAPTION, marginVertical: -4 },
+  rung: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
+  rungNumber: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    textAlign: 'center',
+    lineHeight: 21,
+    fontSize: 12,
+    fontWeight: '700',
+    overflow: 'hidden',
+  },
+  rungName: { flex: 1, fontFamily: DISPLAY, fontSize: 17, lineHeight: 22 },
   here: { fontSize: 12, fontWeight: '700' },
   variation: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
-  variationName: { fontSize: 15, fontWeight: '700' },
+  variationName: { fontFamily: DISPLAY, fontSize: 17, lineHeight: 22 },
   variationTip: { fontSize: 13, lineHeight: 18 },
   variationSteps: { paddingHorizontal: 14, paddingBottom: 14 },
   note: { fontSize: 13, lineHeight: 19 },

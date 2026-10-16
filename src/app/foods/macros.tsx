@@ -19,7 +19,7 @@ import {
   type Sex,
 } from '../../data/macros';
 import { NUTRIENTS_BY_KEY } from '../../data/nutrients';
-import { DISPLAY } from '../../fonts';
+import { CAPTION, DISPLAY } from '../../fonts';
 import { dirIcon, t } from '../../i18n';
 import {
   ageOf,
@@ -395,12 +395,12 @@ function NumberInput({
 
 const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 48, gap: 18 },
-  intro: { fontSize: 15, lineHeight: 21 },
-  sectionTitle: { fontFamily: DISPLAY, fontSize: 22, marginTop: 6 },
-  label: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.6 },
+  intro: CAPTION,
+  sectionTitle: { fontFamily: DISPLAY, fontSize: 24, lineHeight: 30, marginTop: 6 },
+  label: CAPTION,
   small: { fontSize: 12, lineHeight: 17 },
   note: { fontSize: 14, lineHeight: 20 },
-  list: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
+  list: { borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
   option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
   optionName: { fontSize: 16, fontWeight: '600' },
   optionDetail: { fontSize: 13, lineHeight: 18 },
@@ -412,7 +412,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: 6,
     paddingHorizontal: 10,
     width: 120,
   },
@@ -427,12 +427,12 @@ const styles = StyleSheet.create({
     outlineWidth: 0,
   },
   unit: { fontSize: 13 },
-  results: { borderRadius: 18, padding: 16, gap: 10 },
-  resultsLabel: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.6 },
+  results: { borderRadius: 10, padding: 16, gap: 10 },
+  resultsLabel: CAPTION,
   kcalRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-  kcal: { fontFamily: DISPLAY, fontSize: 40, lineHeight: 48 },
+  kcal: { fontFamily: DISPLAY, fontSize: 44, lineHeight: 50 },
   kcalUnit: { fontSize: 15, fontWeight: '600' },
-  warning: { flexDirection: 'row', gap: 8, borderRadius: 12, padding: 10 },
+  warning: { flexDirection: 'row', gap: 8, borderRadius: 8, padding: 10 },
   split: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', marginTop: 4 },
   macro: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
   dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1 },
@@ -440,5 +440,5 @@ const styles = StyleSheet.create({
   macroDetail: { fontSize: 13 },
   grams: { fontSize: 16, fontWeight: '700' },
   how: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16, gap: 8 },
-  howTitle: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.6 },
+  howTitle: CAPTION,
 });

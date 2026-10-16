@@ -1,9 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { startTransition, useOptimistic } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { dirIcon } from '../../i18n';
-import { usePalette } from '../../theme';
-import { Sheen } from './Sheen';
+import { ON_SHELL, readableOnWhite, usePalette } from '../../theme';
 import { Text } from './Text';
 
 interface ChipProps {
@@ -16,6 +15,8 @@ interface ChipProps {
   color: string;
   /** Icon before the label. */
   icon?: keyof typeof Ionicons.glyphMap;
+  /** A number before the label, the same as the part's numbered marker on the 3D body. */
+  marker?: number;
   accessibilityLabel?: string;
   /**
    * Pressing it switches `selected` on or off, like a filter. The chip then shows the switch
@@ -31,6 +32,7 @@ export function Chip({
   active = false,
   color,
   icon,
+  marker,
   accessibilityLabel,
   toggles = false,
   onPress,
@@ -38,6 +40,7 @@ export function Chip({
   const palette = usePalette();
   const [selected, setSelected] = useOptimistic(selectedProp);
   const textColor = selected ? palette.onAccent : active ? color : palette.text;
+  const outlined = active && !selected;
   return (
     <Pressable
       onPress={
@@ -57,15 +60,20 @@ export function Chip({
         {
           backgroundColor: selected ? color : pressed ? palette.cardPressed : palette.card,
           borderColor: selected || active ? color : palette.border,
-          borderWidth: active && !selected ? 2 : 1,
-          paddingStart: (active && !selected ? 13 : 14) - (icon ? 4 : 0),
-          paddingEnd: active && !selected ? 13 : 14,
-          paddingVertical: active && !selected ? 7 : 8,
+          borderWidth: outlined ? 2 : 1,
+          paddingStart: (outlined ? 11 : 12) - (marker !== undefined ? 6 : icon ? 2 : 0),
+          paddingEnd: outlined ? 11 : 12,
+          paddingVertical: outlined ? 7 : 8,
           opacity: pressed && selected ? 0.85 : 1,
         },
       ]}
     >
-      {selected && <Sheen />}
+      {marker !== undefined && (
+        // White and a dark enough shade of the accent, whatever the theme's accent and its text.
+        <View style={[styles.marker, { backgroundColor: selected ? ON_SHELL : readableOnWhite(color) }]}>
+          <Text style={[styles.markerLabel, { color: selected ? readableOnWhite(color) : ON_SHELL }]}>{marker}</Text>
+        </View>
+      )}
       {icon && <Ionicons name={dirIcon(icon)} size={16} color={textColor} />}
       <Text style={[styles.label, { color: textColor }]}>{label}</Text>
     </Pressable>
@@ -73,6 +81,9 @@ export function Chip({
 }
 
 const styles = StyleSheet.create({
-  chip: { borderRadius: 999, flexDirection: 'row', alignItems: 'center', gap: 4, overflow: 'hidden' },
-  label: { fontSize: 14, fontWeight: '500', letterSpacing: 0.2 },
+  // Material's chip shape: a rectangle with small corners, rather than a pill.
+  chip: { borderRadius: 8, flexDirection: 'row', alignItems: 'center', gap: 6, overflow: 'hidden' },
+  label: { fontSize: 14, fontWeight: '500', letterSpacing: 0.1 },
+  marker: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 5, alignItems: 'center', justifyContent: 'center' },
+  markerLabel: { fontSize: 12, lineHeight: 15, fontWeight: '700' },
 });

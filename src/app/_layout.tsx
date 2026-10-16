@@ -1,20 +1,22 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import { arabicFamily, ARABIC_FONT_FILES, DISPLAY, FONT_FILES, JAPANESE_FAMILY, weightOf } from '../fonts';
+import { arabicFamily, ARABIC_FONT_FILES, DISPLAY_BOLD, FONT_FILES, JAPANESE_FAMILY, weightOf } from '../fonts';
 import { direction, directionProps, loadLanguage, t, useLanguageLoaded, useLanguageSettings } from '../i18n';
 import { loadProfile, useProfileLoaded } from '../profile';
 import { loadSaved, useSavedLoaded } from '../saved';
 import { startPurchases } from '../support/purchases';
 import { loadSupport, useSupportLoaded } from '../support/store';
-import { usePalette } from '../theme';
+import { ON_SHELL, shellColor, usePalette, type Section } from '../theme';
 
 export default function RootLayout() {
   const palette = usePalette();
   const base = palette.dark ? DarkTheme : DefaultTheme;
   const { language, localNames } = useLanguageSettings();
+  // Every screen but home has a header bar in its section's colour, with white icons above it.
+  const home = usePathname() === '/';
   const [fontsLoaded, fontError] = useFonts(FONT_FILES);
   // The Arabic fonts load in the background, and are only waited for in Arabic.
   const [arabicFontsLoaded, arabicFontError] = useFonts(ARABIC_FONT_FILES);
@@ -45,6 +47,8 @@ export default function RootLayout() {
   // Arabic mirrors the layout. It's set on the views rather than with I18nManager, which needs a
   // restart (and doesn't work in Expo Go), so a new language shows straight away.
   const dir = direction();
+  /** A screen's header bar, in its section's colour like the tabs on an atlas's page edges. */
+  const bar = (section: Section, title: string) => ({ title, headerStyle: { backgroundColor: shellColor(palette, section) } });
 
   return (
     // A new language, or names switched to it or back, draws the app again from the home
@@ -64,31 +68,31 @@ export default function RootLayout() {
             },
           }}
         >
-          <StatusBar style={palette.dark ? 'light' : 'dark'} />
+          <StatusBar style={home && !palette.dark ? 'dark' : 'light'} />
           <Stack
             screenOptions={{
               headerShadowVisible: false,
-              headerStyle: { backgroundColor: palette.background },
-              headerTintColor: palette.text,
+              headerTintColor: ON_SHELL,
               headerTitleStyle:
                 language === 'ja'
-                  ? { fontFamily: JAPANESE_FAMILY, fontWeight: weightOf(DISPLAY), fontSize: 20 }
-                  : { fontFamily: language === 'ar' ? arabicFamily(DISPLAY) : DISPLAY, fontSize: 20 },
+                  ? { fontFamily: JAPANESE_FAMILY, fontWeight: weightOf(DISPLAY_BOLD), fontSize: 20 }
+                  : { fontFamily: language === 'ar' ? arabicFamily(DISPLAY_BOLD) : DISPLAY_BOLD, fontSize: 20 },
               contentStyle: { backgroundColor: palette.background, direction: dir },
             }}
           >
             <Stack.Screen name="index" options={{ headerShown: false }} />
-            <Stack.Screen name="body" options={{ title: t('Body Anatomy') }} />
-            <Stack.Screen name="exercises/index" options={{ title: t('Exercises') }} />
-            <Stack.Screen name="exercises/area/[area]" options={{ title: '' }} />
-            <Stack.Screen name="exercises/list" options={{ title: t('Exercises') }} />
-            <Stack.Screen name="exercises/[id]" options={{ title: '' }} />
-            <Stack.Screen name="foods/nutrients" options={{ title: t('Nutrients & Foods') }} />
-            <Stack.Screen name="foods/macros" options={{ title: t('Macro calculator') }} />
-            <Stack.Screen name="foods/nutrient/[key]" options={{ title: '' }} />
-            <Stack.Screen name="foods/item/[id]" options={{ title: '' }} />
-            <Stack.Screen name="themes" options={{ title: t('Themes & badges') }} />
-            <Stack.Screen name="saved" options={{ title: t('Saved') }} />
+            {/* The body's bar takes the open layer's colour; see body.tsx. */}
+            <Stack.Screen name="body" options={bar('body', t('Body Anatomy'))} />
+            <Stack.Screen name="exercises/index" options={bar('exercise', t('Exercises'))} />
+            <Stack.Screen name="exercises/area/[area]" options={bar('exercise', '')} />
+            <Stack.Screen name="exercises/list" options={bar('exercise', t('Exercises'))} />
+            <Stack.Screen name="exercises/[id]" options={bar('exercise', '')} />
+            <Stack.Screen name="foods/nutrients" options={bar('food', t('Nutrients & Foods'))} />
+            <Stack.Screen name="foods/macros" options={bar('food', t('Macro calculator'))} />
+            <Stack.Screen name="foods/nutrient/[key]" options={bar('food', '')} />
+            <Stack.Screen name="foods/item/[id]" options={bar('food', '')} />
+            <Stack.Screen name="themes" options={bar('anatomy', t('Themes & badges'))} />
+            <Stack.Screen name="saved" options={bar('body', t('Saved'))} />
           </Stack>
         </ThemeProvider>
       </LocaleProvider>

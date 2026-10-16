@@ -113,9 +113,9 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
 }
 
 const styles = StyleSheet.create({
-  heading: { fontFamily: DISPLAY, fontSize: 22, marginTop: 8 },
+  heading: { fontFamily: DISPLAY, fontSize: 24, lineHeight: 30, marginTop: 8 },
   body: { fontSize: 14, lineHeight: 21 },
-  credit: { borderRadius: 14, borderWidth: 1, padding: 14, gap: 4 },
+  credit: { borderRadius: 10, borderWidth: 1, padding: 14, gap: 4 },
   creditName: { fontSize: 15, fontWeight: '700' },
   creditFooter: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 4 },
   license: { fontSize: 13, fontWeight: '700' },

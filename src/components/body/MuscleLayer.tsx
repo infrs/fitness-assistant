@@ -10,6 +10,7 @@ import {
   MUSCLE_LAYERS,
   MUSCLE_GROUP_INFO,
   SUB_MUSCLE_BY_ID,
+  SUB_MUSCLES,
   subMusclesOf,
   type MuscleGroupId,
   type SubMuscleId,
@@ -19,8 +20,8 @@ import { count, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
 import { frameGroup, frameMuscle, home, moveFor, stay, type PickedFrom } from '../anatomy/cameraCommands';
 import type { CameraShot } from '../anatomy/parts';
+import type { Annotations } from '../anatomy/PlateLabels';
 import { Chip } from '../ui/Chip';
-import { Sheen } from '../ui/Sheen';
 import { Text } from '../ui/Text';
 import { SheetBody, SheetHeader } from './BodySheet';
 import { PanelScroll } from './PanelScroll';
@@ -62,6 +63,9 @@ const NO_MUSCLES: MuscleSnapshot = {
 
 /** The most layers that can be peeled away: the deepest one always stays. */
 export const MAX_PEEL = MUSCLE_LAYERS.length - 1;
+
+/** Where each muscle comes in the panel's lists, so picks are numbered the way the key reads. */
+const LIST_ORDER = Object.fromEntries(SUB_MUSCLES.map((muscle, i) => [muscle.id, i])) as Record<SubMuscleId, number>;
 
 export function useMuscleLayer(go: (shot: CameraShot) => void) {
   const [selected, setSelected] = useState<SubMuscleId[]>([]);
@@ -181,6 +185,17 @@ export function useMuscleLayer(go: (shot: CameraShot) => void) {
 
   const count = useMemo(() => countExercises(selected), [selected]);
   const info = lastPicked ? SUB_MUSCLE_BY_ID[lastPicked] : null;
+  // Named on the plate: the muscle just picked, or the only one. With several, each is numbered
+  // in the order the panel lists them, so the key reads 1, 2, 3 down its chips.
+  const keyed = useMemo(() => [...selected].sort((a, b) => LIST_ORDER[a] - LIST_ORDER[b]), [selected]);
+  const named = lastPicked ?? (selected.length === 1 ? selected[0] : null);
+  const annotations = useMemo<Annotations | null>(
+    () =>
+      keyed.length
+        ? { ids: keyed, named: named ? { id: named, label: tn(SUB_MUSCLE_BY_ID[named].label) } : null }
+        : null,
+    [keyed, named],
+  );
   const bright = useMemo(() => (focusGroup ? subMusclesOf(focusGroup).map((m) => m.id) : null), [focusGroup]);
   const snapshot = useMemo<MuscleSnapshot>(
     () => ({ selected, focusGroup, lastPicked, peel, hidden, isolated, groupIsolated }),
@@ -200,6 +215,8 @@ export function useMuscleLayer(go: (shot: CameraShot) => void) {
 
   return {
     selected,
+    /** The picks in the panel's order, numbered from 1 on the body and in the key. */
+    keyed,
     focusGroup,
     groupMuscles,
     allInGroup,
@@ -231,6 +248,7 @@ export function useMuscleLayer(go: (shot: CameraShot) => void) {
         showHidden,
         group: focusGroup ? { kind: 'group', isolated: groupIsolated, toggleIsolated: toggleGroupIsolated, hide: hideGroup } : null,
       }),
+      annotations,
       onSelect: onBodyTap,
       hint: t(focusGroup ? 'Tap a muscle to zoom in · Tap it again to go back' : 'Tap a muscle group to zoom in · Drag to turn'),
     },
@@ -287,6 +305,8 @@ export function MusclePanel({ layer }: { layer: MuscleLayer }) {
                       label={tn(muscle.label)}
                       color={palette.exercise}
                       selected={selected.includes(muscle.id)}
+                      // The same number as its marker on the body, once several are picked.
+                      marker={layer.keyed.length > 1 && selected.includes(muscle.id) ? layer.keyed.indexOf(muscle.id) + 1 : undefined}
                       onPress={() => layer.toggleMuscle(muscle.id, 'list')}
                     />
                   ))
@@ -332,7 +352,6 @@ export function MusclePanel({ layer }: { layer: MuscleLayer }) {
               { backgroundColor: palette.exercise, opacity: !selected.length ? 0.4 : pressed ? 0.85 : 1 },
             ]}
           >
-            <Sheen />
             <Text style={[styles.goLabel, { color: palette.onAccent }]}>{t('Show exercises')}</Text>
           </Pressable>
         </View>
@@ -359,6 +378,6 @@ const styles = StyleSheet.create({
   },
   picked: { fontSize: 15, fontWeight: '700' },
   pickedHint: { fontSize: 13, marginTop: 2 },
-  go: { paddingHorizontal: 18, paddingVertical: 12, borderRadius: 12, overflow: 'hidden' },
-  goLabel: { fontSize: 15, fontWeight: '600', letterSpacing: 0.3 },
+  go: { paddingHorizontal: 18, paddingVertical: 12, borderRadius: 8, overflow: 'hidden' },
+  goLabel: { fontSize: 15, fontWeight: '600', letterSpacing: 0.2 },
 });

@@ -5,7 +5,6 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CreditsPanel } from '../components/CreditsPanel';
 import { LanguageMenu } from '../components/LanguageMenu';
-import { Sheen } from '../components/ui/Sheen';
 import { SupporterBadge } from '../components/ui/SupporterBadge';
 import { Text } from '../components/ui/Text';
 import { BODY_AREAS } from '../data/bodyMap';
@@ -13,11 +12,14 @@ import { EXERCISES } from '../data/exercises';
 import { FOODS } from '../data/foods';
 import { MUSCLE_GROUP_INFO, SUB_MUSCLES } from '../data/muscles';
 import { NUTRIENTS } from '../data/nutrients';
-import { DISPLAY } from '../fonts';
-import { count, getLanguage, LANGUAGE_NAMES, t } from '../i18n';
+import { DISPLAY_BOLD, DISPLAY_ITALIC } from '../fonts';
+import { count, dirIcon, getLanguage, isRTL, LANGUAGE_NAMES, t } from '../i18n';
 import { useSaved } from '../saved';
 import { perksOf, useSupport } from '../support/store';
-import { isThemeUnlocked, THEMES, usePalette } from '../theme';
+import { isThemeUnlocked, ON_SHELL, shellColor, THEMES, usePalette, type Section } from '../theme';
+
+/** The app's name, a brand word, so it isn't translated. */
+const NAME = 'Body Atlas';
 
 export default function Home() {
   const palette = usePalette();
@@ -44,44 +46,49 @@ export default function Home() {
           />
           <TopButton icon="information-circle-outline" label={t('About and credits')} onPress={() => setCreditsOpen(true)} />
         </View>
-        <Text style={[styles.title, { color: palette.text }]}>
-          {t('Pick a part of the body to train or feed, or start from a nutrient.')}
-        </Text>
 
-        <MenuCard
-          href="/body"
-          icon="body"
-          color={palette.exercise}
-          title={t('Body Anatomy')}
-          description={t(
-            'Explore muscles, organs and bones in 3D. Pick muscles to get exercises, or organs to see the nutrients they need.',
-          )}
-          stat={`${count(SUB_MUSCLES.length, 'muscle')} · ${count(BODY_AREAS.length, 'body area')}`}
-        />
-        <MenuCard
-          href="/exercises"
-          icon="barbell"
-          color={palette.exercise}
-          title={t('Exercises')}
-          description={t('Pick a muscle group, then the exact muscle, and get the best exercises for it.')}
-          stat={`${count(EXERCISES.length, 'exercise')} · ${count(MUSCLE_GROUP_INFO.length, 'muscle group')}`}
-        />
-        <MenuCard
-          href="/foods/nutrients"
-          icon="nutrition"
-          color={palette.food}
-          title={t('Nutrients & Foods')}
-          description={t('Pick a nutrient your body needs and see the foods richest in it.')}
-          stat={`${count(NUTRIENTS.filter((n) => n.listed).length, 'nutrient')} · ${count(FOODS.length, 'food')}`}
-        />
-        <MenuCard
-          href="/themes"
-          icon="color-palette"
-          color={palette.anatomy}
-          title={t('Themes & badges')}
-          description={t('Unlock color themes, including Dark, by watching short videos. Or get a supporter badge.')}
-          stat={t('{n} of {total} themes unlocked', { n: unlockedThemes, total: allThemes })}
-        />
+        <View style={styles.masthead}>
+          {/* A Latin name sets itself left; in Arabic it goes to the start side with the rule under it. */}
+          <Text style={[styles.name, { color: palette.text, textAlign: isRTL() ? 'right' : 'left' }]}>{NAME}</Text>
+          <View style={[styles.rule, { backgroundColor: palette.text }]} />
+          <Text style={[styles.tagline, { color: palette.textMuted }]}>
+            {t('Pick a part of the body to train or feed, or start from a nutrient.')}
+          </Text>
+        </View>
+
+        {/* The contents, each part of the app in its colour, like the tabs on an atlas's page edges. */}
+        <View style={styles.contents}>
+          <Chapter
+            href="/body"
+            section="body"
+            title={t('Body Anatomy')}
+            description={t(
+              'Explore muscles, organs and bones in 3D. Pick muscles to get exercises, or organs to see the nutrients they need.',
+            )}
+            stat={`${count(SUB_MUSCLES.length, 'muscle')} · ${count(BODY_AREAS.length, 'body area')}`}
+          />
+          <Chapter
+            href="/exercises"
+            section="exercise"
+            title={t('Exercises')}
+            description={t('Pick a muscle group, then the exact muscle, and get the best exercises for it.')}
+            stat={`${count(EXERCISES.length, 'exercise')} · ${count(MUSCLE_GROUP_INFO.length, 'muscle group')}`}
+          />
+          <Chapter
+            href="/foods/nutrients"
+            section="food"
+            title={t('Nutrients & Foods')}
+            description={t('Pick a nutrient your body needs and see the foods richest in it.')}
+            stat={`${count(NUTRIENTS.filter((n) => n.listed).length, 'nutrient')} · ${count(FOODS.length, 'food')}`}
+          />
+          <Chapter
+            href="/themes"
+            section="anatomy"
+            title={t('Themes & badges')}
+            description={t('Unlock color themes, including Dark, by watching short videos. Or get a supporter badge.')}
+            stat={t('{n} of {total} themes unlocked', { n: unlockedThemes, total: allThemes })}
+          />
+        </View>
 
         <Pressable style={styles.about} accessibilityRole="button" onPress={() => setCreditsOpen(true)}>
           <Ionicons name="information-circle-outline" size={18} color={palette.textMuted} />
@@ -114,7 +121,7 @@ function LanguageButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-/** A round icon button for the top of the home screen, with an optional count. */
+/** An icon button for the top of the home screen, with an optional count. */
 function TopButton({
   icon,
   label,
@@ -147,55 +154,50 @@ function TopButton({
   );
 }
 
-interface MenuCardProps {
+interface ChapterProps {
   href: Href;
-  icon: ComponentProps<typeof Ionicons>['name'];
-  color: string;
+  section: Section;
   title: string;
   description: string;
   stat: string;
 }
 
-/** A centered menu card: icon, title, the description across the full width, then a stat. */
-function MenuCard({ href, icon, color, title, description, stat }: MenuCardProps) {
+/** A part of the app on its colour, which with its name says what it is: what's in it, and how much. */
+function Chapter({ href, section, title, description, stat }: ChapterProps) {
   const palette = usePalette();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${description}`}
       onPress={() => router.push(href)}
-      style={({ pressed }) => [
-        styles.card,
-        { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
-        pressed && styles.cardPressed,
-      ]}
+      style={({ pressed }) => [styles.chapter, { backgroundColor: shellColor(palette, section), opacity: pressed ? 0.88 : 1 }]}
     >
-      <View style={[styles.iconBubble, { backgroundColor: color }]}>
-        <Sheen />
-        <Ionicons name={icon} size={30} color={palette.onAccent} />
+      <Text style={[styles.chapterTitle, { color: ON_SHELL }]}>{title}</Text>
+      <Text style={[styles.chapterDescription, { color: ON_SHELL }]}>{description}</Text>
+      <View style={[styles.chapterFoot, { borderColor: 'rgba(255, 255, 255, 0.35)' }]}>
+        <Text style={[styles.chapterStat, { color: ON_SHELL }]}>{stat}</Text>
+        <Ionicons name={dirIcon('arrow-forward')} size={18} color={ON_SHELL} />
       </View>
-      <Text style={[styles.cardTitle, { color: palette.text }]}>{title}</Text>
-      <Text style={[styles.cardDescription, { color: palette.textMuted }]}>{description}</Text>
-      <Text style={[styles.cardStat, { color }]}>{stat}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 20, paddingTop: 16, gap: 18 },
-  topBar: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
+  // One column, centred on a tablet rather than stretched into bands.
+  content: { padding: 20, paddingTop: 12, gap: 20, width: '100%', maxWidth: 680, alignSelf: 'center' },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   topButton: {
     width: 44,
     height: 44,
-    borderRadius: 22,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 8,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   count: {
     position: 'absolute',
-    top: -4,
-    end: -4,
+    top: -5,
+    end: -5,
     minWidth: 18,
     height: 18,
     borderRadius: 9,
@@ -209,55 +211,30 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     height: 44,
-    paddingHorizontal: 14,
-    borderRadius: 22,
-    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
   },
   languageLabel: { fontSize: 14, fontWeight: '600' },
-  title: {
-    fontFamily: DISPLAY,
-    fontSize: 27,
-    lineHeight: 35,
-    textAlign: 'center',
-    marginTop: 8,
-    marginBottom: 12,
-    paddingHorizontal: 8,
-  },
-  // A rounded rectangle inset from the screen edges. Nothing inside may draw past it.
-  card: {
-    alignSelf: 'stretch',
+  masthead: { gap: 10, marginTop: 8 },
+  name: { fontFamily: DISPLAY_BOLD, fontSize: 44, lineHeight: 50 },
+  rule: { height: 2, width: 56 },
+  tagline: { fontFamily: DISPLAY_ITALIC, fontSize: 20, lineHeight: 27 },
+  contents: { gap: 10 },
+  chapter: { borderRadius: 10, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 14, gap: 8, overflow: 'hidden' },
+  // The texts take the block's full width, so they wrap inside it (Android can otherwise measure
+  // them at their natural width).
+  chapterTitle: { alignSelf: 'stretch', fontFamily: DISPLAY_BOLD, fontSize: 26, lineHeight: 32 },
+  chapterDescription: { fontSize: 15, lineHeight: 22, opacity: 0.88, alignSelf: 'stretch' },
+  chapterFoot: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 28,
-    paddingHorizontal: 22,
-    borderRadius: 24,
-    borderWidth: 1,
-    overflow: 'hidden',
-    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.07)',
-  },
-  cardPressed: { transform: [{ scale: 0.985 }] },
-  iconBubble: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    marginBottom: 6,
-  },
-  // The texts take the card's full inner width, so they wrap inside it instead of being
-  // measured at their natural width (which can overflow centered layouts on Android).
-  cardTitle: { fontFamily: DISPLAY, fontSize: 26, textAlign: 'center', alignSelf: 'stretch' },
-  cardDescription: { fontSize: 15, lineHeight: 23, textAlign: 'center', alignSelf: 'stretch' },
-  cardStat: {
-    fontSize: 11,
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 1.6,
-    textAlign: 'center',
-    alignSelf: 'stretch',
+    gap: 8,
     marginTop: 4,
+    paddingTop: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
+  chapterStat: { flex: 1, fontSize: 13, fontWeight: '600', letterSpacing: 0.2 },
   about: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 16 },
   aboutLabel: { fontSize: 14, fontWeight: '500' },
 });

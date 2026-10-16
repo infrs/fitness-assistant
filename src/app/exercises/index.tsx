@@ -11,7 +11,7 @@ import { searchExercises, searchMuscles, type MuscleMatch } from '../../data/exe
 import { countExercises, EXERCISES, type ExerciseMatch } from '../../data/exercises';
 import { subMusclesOf } from '../../data/muscles';
 import { REGIONS } from '../../data/regions';
-import { DISPLAY } from '../../fonts';
+import { CAPTION, DISPLAY } from '../../fonts';
 import { count, dirIcon, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
 
@@ -55,7 +55,7 @@ export default function TrainingAreas() {
               )}
             </Text>
           }
-          renderItem={({ item }) => {
+          renderItem={({ item, index }) => {
             const muscles = item.groups.reduce((n, g) => n + subMusclesOf(g).length, 0);
             return (
               <AreaCard
@@ -66,10 +66,11 @@ export default function TrainingAreas() {
                   item.groups.length > 1 ? count(item.groups.length, 'muscle group') : count(muscles, 'muscle'),
                 ]}
                 onPress={() => router.push({ pathname: '/exercises/area/[area]', params: { area: item.id } })}
+                // One list, its areas ruled off from each other, like the lists of nutrients.
+                grouped={{ first: index === 0, last: index === REGIONS.length - 1 }}
               />
             );
           }}
-          ItemSeparatorComponent={RowGap}
         />
       )}
     </View>
@@ -158,14 +159,14 @@ function MuscleRow({ muscle, first }: { muscle: MuscleMatch; first: boolean }) {
 
 const styles = StyleSheet.create({
   content: { padding: 16, paddingTop: 8, paddingBottom: 40 },
-  intro: { fontSize: 15, lineHeight: 21, marginBottom: 16 },
-  gap: { height: 12 },
+  intro: { ...CAPTION, marginBottom: 16 },
+  gap: { height: 10 },
   header: { gap: 22, marginBottom: 12 },
   section: { gap: 8 },
-  sectionTitle: { fontFamily: DISPLAY, fontSize: 22 },
-  list: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
+  sectionTitle: { fontFamily: DISPLAY, fontSize: 24, lineHeight: 30 },
+  list: { borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
-  name: { fontSize: 16, fontWeight: '700' },
+  name: { fontFamily: DISPLAY, fontSize: 18, lineHeight: 23 },
   detail: { fontSize: 13 },
   empty: { fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 24, paddingHorizontal: 16 },
 });

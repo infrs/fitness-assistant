@@ -75,8 +75,33 @@ export interface AnatomyViewerProps {
   onReady: () => Promise<void>;
   /** Each time the camera comes to rest: after a command, or after the user turned, zoomed or panned it. */
   onCameraSettled: (settled: { pose: CameraPose; byUser: boolean }) => Promise<void>;
+  /** Parts to label on the plate; where they sit goes to `onAnchors`. Null labels nothing. */
+  annotate: Annotate | null;
+  /** Where the parts to label sit on screen, each time the view comes to rest; null as soon as it moves. */
+  onAnchors: (anchors: Anchors | null) => Promise<void>;
   dom?: DOMProps;
 }
+
+/**
+ * Parts to label, by id, and the side of the screen their labels go: a part on both sides of the
+ * body (a pair of muscles) is labelled on its half toward that side, when both halves are as near.
+ */
+export interface Annotate {
+  ids: string[];
+  side: 'left' | 'right';
+}
+
+/** Where a labelled part sits on screen, in CSS pixels from the view's top left. */
+export interface Anchor {
+  /** A point on the part that the camera sees, or its middle when nothing of it shows. */
+  at: [number, number];
+  /** Its bounds on screen, left, top, right, bottom: what a label keeps clear of. */
+  box: [number, number, number, number];
+  /** Nothing of it shows from here: it lies under other parts. */
+  deep: boolean;
+}
+
+export type Anchors = Record<string, Anchor>;
 
 const KIND_COLORS = {
   organ: '#cc8888',
@@ -265,6 +290,7 @@ interface SceneApi {
   update(look: Look): void;
   move(shot: CameraShot, duration?: number): void;
   setInset(pixels: number): void;
+  annotate(next: Annotate | null): void;
   dispose(): void;
 }
 
@@ -273,6 +299,7 @@ function createScene(
   onPick: (id: string) => void,
   onLoaded: () => void,
   onSettled: (pose: CameraPose, byUser: boolean) => void,
+  onAnchors: (anchors: Anchors | null) => void,
 ): SceneApi {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -314,8 +341,8 @@ function createScene(
   controls.update();
 
   const meshes = new Map<ModelNodeName, THREE.Mesh>();
-  /** Each part's bounds in world space: all of it, and just the body's right side. */
-  const bounds = new Map<ModelNodeName, { all: THREE.Box3; right: THREE.Box3 }>();
+  /** Each part's bounds in world space: all of it, and each side of the body (all of it if none there). */
+  const bounds = new Map<ModelNodeName, { all: THREE.Box3; right: THREE.Box3; left: THREE.Box3 }>();
   /** See-through highlight drawn on top of everything, so a selected part is visible even inside others. */
   const xrays = new Map<ModelNodeName, THREE.Mesh>();
   const xrayMaterial = new THREE.MeshBasicMaterial({
@@ -358,11 +385,117 @@ function createScene(
   /** Frames in a row that nothing has moved the camera. */
   let stillFrames = 0;
 
+  /** Parts to label on the plate, as last sent by the app (and as JSON, to skip repeats). */
+  let annotate: Annotate | null = null;
+  let annotateKey = '';
+  /** The app is showing labels where the parts last were. */
+  let anchorsShown = false;
+  /** Something moved the labelled parts (or changed which), so they're sent again once at rest. */
+  let anchorsStale = false;
+
   /** Tells the app where the camera came to rest, rounded so the message stays small. */
   const reportPose = () => {
     const round = (v: THREE.Vector3) => v.toArray().map((n) => Math.round(n * 1e4) / 1e4) as CameraPose['position'];
     onSettled({ position: round(camera.position), target: round(controls.target) }, byUser);
     byUser = false;
+  };
+
+  /** How many of a part's points to try before calling it hidden under others. */
+  const SIGHT_TRIES = 16;
+
+  /**
+   * Where each part to label sits on screen. The anchor is a point of the part the camera
+   * really sees, so a label never points at the muscle covering it: the middle of the part (or
+   * for a part on both sides of the body, of its half nearer the camera, or toward the labels'
+   * side from the front or back) if that's what a ray toward it meets first, else the nearest of
+   * its points that is. A part nothing of which shows is anchored at its middle, marked deep.
+   */
+  const anchorsNow = (): Anchors | null => {
+    if (!annotate?.ids.length || !look) return null;
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    const toScreen = (point: THREE.Vector3): [number, number] => {
+      const ndc = point.clone().project(camera);
+      return [((ndc.x + 1) / 2) * width, ((1 - ndc.y) / 2) * height];
+    };
+    scene.updateMatrixWorld();
+    camera.updateMatrixWorld();
+    // What can hide a part: what's drawn and opaque. See-through parts (the skin, the lungs before
+    // their area opens) show what's behind them, so they hide nothing.
+    const opaque = [...meshes].flatMap(([node, mesh]) => {
+      const material = mesh.material as THREE.MeshStandardMaterial;
+      const seeThrough = material.transparent && material.opacity < 0.95;
+      return drawn(mesh) && !seeThrough && node !== 'skin' && node !== 'muscle-sheets' ? [mesh] : [];
+    });
+    /** Where a ray from the camera toward `point` first meets `mesh`, if nothing else comes first. */
+    const seen = (point: THREE.Vector3, mesh: THREE.Mesh) => {
+      const direction = point.clone().sub(camera.position);
+      raycaster.set(camera.position, direction.clone().normalize());
+      raycaster.far = direction.length() + 0.01;
+      const hit = raycaster.intersectObjects(opaque.includes(mesh) ? opaque : [...opaque, mesh], false)[0];
+      raycaster.far = Infinity;
+      return hit && hit.object === mesh ? hit.point : null;
+    };
+
+    const anchors: Anchors = {};
+    for (const id of annotate.ids) {
+      const node = `${look.mode === 'muscles' ? 'muscle' : 'organ'}-${id}` as ModelNodeName;
+      const box = bounds.get(node);
+      const mesh = meshes.get(node);
+      if (!box || !mesh) continue;
+      let half = box.all;
+      if (box.right !== box.all && box.left !== box.all) {
+        const right = box.right.getCenter(new THREE.Vector3());
+        const left = box.left.getCenter(new THREE.Vector3());
+        const nearer = right.distanceTo(camera.position) - left.distanceTo(camera.position);
+        if (Math.abs(nearer) > 0.03) half = nearer < 0 ? box.right : box.left;
+        else {
+          const rightIsRighter = toScreen(right)[0] > toScreen(left)[0];
+          half = rightIsRighter === (annotate.side === 'right') ? box.right : box.left;
+        }
+      }
+      const middle = half.getCenter(new THREE.Vector3());
+      let point = seen(middle, mesh);
+      if (!point) {
+        // The part's own points on that half, nearest its middle first.
+        const position = mesh.geometry.getAttribute('position');
+        const stride = Math.max(1, Math.floor(position.count / 160));
+        const candidates: THREE.Vector3[] = [];
+        for (let i = 0; i < position.count; i += stride) {
+          const vertex = new THREE.Vector3().fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+          if (half.containsPoint(vertex)) candidates.push(vertex);
+        }
+        candidates.sort((a, b) => a.distanceToSquared(middle) - b.distanceToSquared(middle));
+        for (const vertex of candidates.slice(0, SIGHT_TRIES)) {
+          point = seen(vertex, mesh);
+          if (point) break;
+        }
+      }
+      const ndc = (point ?? middle).clone().project(camera);
+      if (ndc.z > 1 || Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) continue;
+      // The whole part's bounds on screen, from the corners of its box.
+      let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const x of [box.all.min.x, box.all.max.x])
+        for (const y of [box.all.min.y, box.all.max.y])
+          for (const z of [box.all.min.z, box.all.max.z]) {
+            const [sx, sy] = toScreen(new THREE.Vector3(x, y, z));
+            [left, top, right, bottom] = [Math.min(left, sx), Math.min(top, sy), Math.max(right, sx), Math.max(bottom, sy)];
+          }
+      const [ax, ay] = toScreen(point ?? middle);
+      anchors[id] = {
+        at: [Math.round(ax), Math.round(ay)],
+        box: [Math.round(left), Math.round(top), Math.round(right), Math.round(bottom)],
+        deep: point === null,
+      };
+    }
+    return anchors;
+  };
+
+  const showAnchors = () => {
+    anchorsStale = false;
+    const anchors = anchorsNow();
+    anchorsShown = anchors !== null;
+    onAnchors(anchors);
   };
 
   const tick = (now: number) => {
@@ -371,7 +504,10 @@ function createScene(
       const t = Math.min(1, (now - insetSlide.start) / INSET_DURATION);
       inset = THREE.MathUtils.lerp(insetSlide.from, insetSlide.to, easeOut(t));
       applyView();
-      if (t === 1) insetSlide = null;
+      if (t === 1) {
+        insetSlide = null;
+        anchorsStale = true;
+      }
       dirty = true;
     }
     if (flight) {
@@ -389,7 +525,15 @@ function createScene(
     }
     const turning = controls.update();
     if (turning) dirty = true;
-    stillFrames = flight || turning || activePointers > 0 ? 0 : stillFrames + 1;    // At rest once nothing has moved the camera for a few frames. The damping after a drag
+    stillFrames = flight || turning || activePointers > 0 ? 0 : stillFrames + 1;
+    // Labels come off the moment the body moves (or the panel slides), and go back on at rest.
+    const moving = stillFrames === 0 || insetSlide !== null;
+    if (moving && anchorsShown) {
+      anchorsShown = false;
+      anchorsStale = true;
+      onAnchors(null);
+    }
+    // At rest once nothing has moved the camera for a few frames. The damping after a drag
     // still creeps by fractions of a millimeter, which could count as a step of its own later,
     // so finish it now: without damping, one update applies what's left and stops.
     if (settling && stillFrames >= 12 && meshes.size) {
@@ -398,6 +542,10 @@ function createScene(
       controls.enableDamping = true;
       settling = false;
       reportPose();
+      anchorsStale = true;
+    }
+    if (anchorsStale && !moving && stillFrames >= 12 && meshes.size && (annotate?.ids.length || anchorsShown)) {
+      showAnchors();
     }
     if (dirty) {
       renderer.render(scene, camera);
@@ -497,6 +645,7 @@ function createScene(
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     applyView();
+    anchorsStale = true;
     wake();
   };
   const observer = new ResizeObserver(resize);
@@ -988,13 +1137,16 @@ function createScene(
 
         const all = new THREE.Box3();
         const right = new THREE.Box3();
+        const left = new THREE.Box3();
         const position = mesh.geometry.getAttribute('position');
         for (let i = 0; i < position.count; i++) {
           point.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
           all.expandByPoint(point);
-          if (point.x < 0) right.expandByPoint(point); // the body's right side is -x
+          // The body's right side is -x.
+          if (point.x < 0) right.expandByPoint(point);
+          else left.expandByPoint(point);
         }
-        bounds.set(node, { all, right: right.isEmpty() ? all : right });
+        bounds.set(node, { all, right: right.isEmpty() ? all : right, left: left.isEmpty() ? all : left });
 
         if (!muscleId(node) && !organPart(node)) continue;
         const xray = new THREE.Mesh(mesh.geometry, xrayMaterial);
@@ -1042,6 +1194,14 @@ function createScene(
       insetSlide = { from: inset, to: pixels, start: performance.now() };
       wake();
     },
+    annotate(next) {
+      const key = JSON.stringify(next);
+      if (key === annotateKey) return;
+      annotateKey = key;
+      annotate = next;
+      anchorsStale = true;
+      wake();
+    },
     dispose() {
       cancelAnimationFrame(frame);
       observer.disconnect();
@@ -1077,6 +1237,8 @@ export default function AnatomyViewer({
   onSelect,
   onReady,
   onCameraSettled,
+  annotate,
+  onAnchors,
 }: AnatomyViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<SceneApi | null>(null);
@@ -1089,17 +1251,22 @@ export default function AnatomyViewer({
     void onReady();
   });
   const handleSettled = useEffectEvent((pose: CameraPose, byUser: boolean) => void onCameraSettled({ pose, byUser }));
+  const handleAnchors = useEffectEvent((anchors: Anchors | null) => void onAnchors(anchors));
   const runCamera = useEffectEvent(() => sceneRef.current?.move(camera, camera.duration));
 
   useEffect(() => {
     if (!containerRef.current) return;
-    const api = createScene(containerRef.current, handlePick, handleLoaded, handleSettled);
+    const api = createScene(containerRef.current, handlePick, handleLoaded, handleSettled, handleAnchors);
     sceneRef.current = api;
     return () => {
       api.dispose();
       sceneRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    sceneRef.current?.annotate(annotate);
+  }, [annotate, loaded]);
 
   useEffect(() => {
     sceneRef.current?.update({ mode, selected, bright, glow, pain, peel, hidden, isolated, isolatedGroup, colors, backdrop });

@@ -17,6 +17,7 @@ import { dirIcon, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
 import { framePainArea, framePainSpot, framePart, home, stay } from '../anatomy/cameraCommands';
 import type { CameraShot, PainLook, PainMark } from '../anatomy/parts';
+import type { Annotations } from '../anatomy/PlateLabels';
 import { Chip } from '../ui/Chip';
 import { Segmented } from '../ui/Segmented';
 import { Text } from '../ui/Text';
@@ -195,6 +196,11 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
   };
 
   const selected = useMemo(() => (view === 'names' && picked ? [picked] : []), [view, picked]);
+  const annotations = useMemo<Annotations | null>(
+    () =>
+      view === 'names' && picked ? { ids: [picked], named: { id: picked, label: tn(ORGAN_PART_BY_ID[picked].label) } } : null,
+    [view, picked],
+  );
   const snapshot = useMemo<BoneSnapshot>(
     () => ({ view, picked, areaId, spotId, hidden, isolated }),
     [view, picked, areaId, spotId, hidden, isolated],
@@ -243,6 +249,7 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
       hidden,
       isolated: view === 'names' && isolated ? picked : null,
       partTools: partTools({ picked: view === 'names' ? picked : null, isolated, hidden, toggleIsolated, hide, showHidden }),
+      annotations,
       onSelect: onBodyTap,
       hint: t(
         view === 'names'
@@ -468,14 +475,14 @@ const styles = StyleSheet.create({
   about: { fontSize: 15, lineHeight: 22, marginTop: -4 },
   placeholder: { fontSize: 14, lineHeight: 20 },
   small: { fontSize: 12, lineHeight: 17 },
-  link: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, borderWidth: 1 },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 10, borderWidth: 1 },
   linkLabel: { flex: 1, fontSize: 15, fontWeight: '600' },
-  list: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
+  list: { borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
   cause: { paddingHorizontal: 14, paddingVertical: 12, gap: 6 },
   causeName: { fontSize: 16, fontWeight: '700' },
   aka: { fontSize: 13 },
   body: { fontSize: 14, lineHeight: 20 },
-  warnings: { borderRadius: 14, padding: 14, gap: 8 },
+  warnings: { borderRadius: 10, padding: 14, gap: 8 },
   warningsTitle: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   bullet: { flexDirection: 'row', gap: 8 },
 });

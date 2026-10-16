@@ -12,7 +12,7 @@ import { getFood, servingText, type Food } from '../../../data/foods';
 import { DIET_LABELS, FOOD_GROUP_LABELS, formatAmount, formatNumber, formatPercent } from '../../../data/format';
 import { NUTRIENTS, NUTRIENTS_BY_KEY, type NutrientCategory, type NutrientDef, type NutrientKey } from '../../../data/nutrients';
 import { proteinQuality } from '../../../data/proteinQuality';
-import { DISPLAY } from '../../../fonts';
+import { CAPTION, DISPLAY } from '../../../fonts';
 import { dirIcon, getLanguage, t } from '../../../i18n';
 import { dailyAmountOf, useMacroTargets } from '../../../profile';
 import { toggleSavedFood, useSaved } from '../../../saved';
@@ -290,19 +290,19 @@ function PopularFor({ food }: { food: Food }) {
 const styles = StyleSheet.create({
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { padding: 20, gap: 14, paddingBottom: 48 },
-  title: { fontFamily: DISPLAY, fontSize: 30, lineHeight: 38 },
+  title: { fontFamily: DISPLAY, fontSize: 32, lineHeight: 39 },
   meta: { fontSize: 14, marginTop: -8 },
   popular: { gap: 8 },
-  popularLabel: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.6 },
+  popularLabel: CAPTION,
   popularChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  servingCard: { borderRadius: 14, padding: 14, gap: 4 },
+  servingCard: { borderRadius: 10, padding: 14, gap: 4 },
   servingLabel: { fontSize: 15, fontWeight: '600' },
   kcal: { fontSize: 14 },
-  sectionTitle: { fontFamily: DISPLAY, fontSize: 20, marginTop: 6 },
+  sectionTitle: { fontFamily: DISPLAY, fontSize: 23, lineHeight: 29, marginTop: 6 },
   basis: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -4 },
   basisText: { flex: 1, fontSize: 13 },
   basisLink: { fontSize: 13, fontWeight: '700' },
-  table: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
+  table: { borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
   row: { paddingHorizontal: 14, paddingVertical: 10, gap: 6 },
   indented: { paddingStart: 30 },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
   percent: { width: 52, textAlign: 'right', fontSize: 14, fontWeight: '700' },
   barTrack: { height: 4, borderRadius: 2, overflow: 'hidden' },
   barFill: { height: 4, borderRadius: 2 },
-  quality: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, padding: 12 },
+  quality: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 8, padding: 12 },
   qualityText: { flex: 1, fontSize: 14, lineHeight: 20 },
   footer: { fontSize: 12, lineHeight: 18 },
 });

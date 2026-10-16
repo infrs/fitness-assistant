@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { DISPLAY } from '../fonts';
+import { CAPTION, DISPLAY } from '../fonts';
 import {
   directionProps,
   getLanguage,
@@ -15,7 +15,6 @@ import {
   type Language,
 } from '../i18n';
 import { usePalette } from '../theme';
-import { Sheen } from './ui/Sheen';
 import { Text } from './ui/Text';
 
 /** Names shown as examples of each names choice. */
@@ -99,7 +98,6 @@ export function LanguageMenu({ open, onClose }: { open: boolean; onClose: () => 
             accessibilityRole="button"
             style={({ pressed }) => [styles.done, { backgroundColor: palette.exercise, opacity: pressed ? 0.85 : 1 }]}
           >
-            <Sheen />
             <Text style={[styles.doneLabel, { color: palette.onAccent }]}>{t('Done')}</Text>
           </Pressable>
         </View>
@@ -153,21 +151,21 @@ const styles = StyleSheet.create({
     position: 'absolute',
     start: 16,
     end: 16,
-    borderRadius: 20,
+    borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
     padding: 16,
     gap: 10,
     boxShadow: '0 12px 40px rgba(0, 0, 0, 0.18)',
   },
-  title: { fontFamily: DISPLAY, fontSize: 22 },
+  title: { fontFamily: DISPLAY, fontSize: 24, lineHeight: 30 },
   scroll: { flexShrink: 1 },
   scrollContent: { gap: 10 },
-  label: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.6, marginTop: 6 },
-  list: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
+  label: { ...CAPTION, marginTop: 6 },
+  list: { borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
   option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
   optionLabel: { fontSize: 16, fontWeight: '600' },
   example: { fontSize: 13 },
   note: { fontSize: 12, lineHeight: 17 },
-  done: { alignItems: 'center', paddingVertical: 12, borderRadius: 12, overflow: 'hidden', marginTop: 4 },
+  done: { alignItems: 'center', paddingVertical: 12, borderRadius: 8, overflow: 'hidden', marginTop: 4 },
   doneLabel: { fontSize: 15, fontWeight: '700' },
 });
