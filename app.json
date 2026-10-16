@@ -1,16 +1,20 @@
 {
   "expo": {
-    "name": "Fitness Assistant",
-    "slug": "fitness-assistant",
+    "name": "Body Atlas",
+    "slug": "infrs",
     "scheme": "fitnessassistant",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "ExpoLocalization_supportsRTL": false
+      }
     },
     "android": {
+      "package": "com.infrs.bodyatlas",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -29,7 +33,7 @@
       [
         "react-native-google-mobile-ads",
         {
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "androidAppId": "ca-app-pub-3095418526265577~1512236605",
           "iosAppId": "ca-app-pub-3940256099942544~1458002511",
           "delayAppMeasurementInit": true
         }
@@ -44,6 +48,13 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "3814bf06-d9b4-4e7c-83b7-60a4c86285c4"
+      }
+    },
+    "owner": "infrss-team"
   }
 }

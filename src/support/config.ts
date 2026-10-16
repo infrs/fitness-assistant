@@ -6,7 +6,7 @@
 const TEST_REWARDED_AD_UNIT = 'ca-app-pub-3940256099942544/5224354917';
 
 /** Your rewarded ad unit from AdMob (Apps → Ad units), like 'ca-app-pub-1234…/5678…'. */
-const LIVE_REWARDED_AD_UNIT: string | null = null;
+const LIVE_REWARDED_AD_UNIT: string | null = 'ca-app-pub-3095418526265577/4723978448';
 
 /** Development builds always use test ads; real ones would break AdMob's rules. */
 export const REWARDED_AD_UNIT = !__DEV__ && LIVE_REWARDED_AD_UNIT ? LIVE_REWARDED_AD_UNIT : TEST_REWARDED_AD_UNIT;
@@ -28,7 +28,7 @@ export const GOLD_TIPS_USD = GOLD_BADGE.usd;
 export const DIAMOND_TIPS_USD = DIAMOND_BADGE.usd;
 
 /** Where Diamond supporters send the name they want in the credits. */
-export const CREDITS_EMAIL = '';
+export const CREDITS_EMAIL = 'temporaldreams0@gmail.com';
 
 /** How long someone reads a food or exercise before the share prompt shows. */
 export const SHARE_PROMPT_DELAY_MS = 20_000;
