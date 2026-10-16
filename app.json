@@ -34,7 +34,13 @@
           "delayAppMeasurementInit": true
         }
       ],
-      "expo-iap"
+      "expo-iap",
+      [
+        "expo-localization",
+        {
+          "supportsRTL": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

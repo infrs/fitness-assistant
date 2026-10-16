@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { StyleSheet, View } from 'react-native';
+import { t } from '../../i18n';
 import { Text } from './Text';
 
 /** The badges look the same in every theme. */
@@ -13,7 +14,7 @@ export function SupporterBadge({ badge }: { badge: keyof typeof BADGES }) {
   return (
     <View style={[styles.badge, { borderColor: color, backgroundColor: color + '1f' }]}>
       <MaterialCommunityIcons name={icon} size={16} color={color} />
-      <Text style={[styles.label, { color }]}>{label}</Text>
+      <Text style={[styles.label, { color }]}>{t(label)}</Text>
     </View>
   );
 }

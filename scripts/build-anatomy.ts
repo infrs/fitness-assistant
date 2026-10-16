@@ -6,6 +6,10 @@
 // simplify them to a phone-friendly level of detail, and write a compressed GLB.
 // The GLB is embedded as base64 in a TypeScript module so the WebGL viewer can
 // load it without touching the file system or network.
+//
+// The source has no textures, so the build bakes what the viewer needs to make the muscles
+// look like muscle into each vertex: the direction the fibres run, how much like tendon the
+// surface is, and how much light reaches it (ambient occlusion).
 
 import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
@@ -16,55 +20,58 @@ import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { ModelNodeName } from '../src/components/anatomy/parts.ts';
-import { SUB_MUSCLE_IDS } from '../src/data/muscles.ts';
+import { DETAIL_NODES, OTHER_MUSCLE_LAYERS, type DetailNode, type ModelNodeName } from '../src/components/anatomy/parts.ts';
+import { SUB_MUSCLE_BY_ID, SUB_MUSCLE_IDS, type SubMuscleId } from '../src/data/muscles.ts';
 import { ORGAN_PART_BY_ID, ORGAN_PART_IDS, type OrganPartId } from '../src/data/organs.ts';
 import {
   BONE_GROUP_RULES,
   BONE_RULES,
+  LYMPH_VEINS,
   MUSCLE_RULES,
+  NESTED_MUSCLES,
+  NESTED_NERVE_GROUPS,
   ORGAN_GROUP_RULES,
   ORGAN_RULES,
   SKIN_EXCLUDE,
+  TENDON_MESHES,
   TRIMS,
   WELDED_NODES,
   type Rule,
   type Target,
 } from './anatomy-rules.ts';
+import { blobs, centreline, lymphatics, lymphNode, seeded, tonsil, type Geometry, type LymphNodePoint } from './lib/lymphatics.ts';
 import { ANATOMY_MODEL_OUT, Z_ANATOMY } from './lib/paths.ts';
 
 /**
  * Largest allowed deviation from the source surface after simplifying, in centimeters.
  * Smaller means more detail and more triangles. On a phone showing the whole body one
  * pixel is about 2.5 mm, and about 0.6 mm when zoomed in 4×, so muscles (what people
- * zoom in on) get 0.5 mm, and see-through or half-hidden parts get less detail.
+ * zoom in on) get 0.4 mm, and see-through or half-hidden parts get less detail.
  */
 function maxErrorCm(node: ModelNodeName): number {
-  if (node === 'muscle-other') return 0.1;
-  if (node.startsWith('muscle-')) return 0.05;
+  if (node.startsWith('muscle-other-')) return 0.08;
+  if (node.startsWith('muscle-')) return 0.04;
   if (node === 'skin') return 0.12;
-  if (node === 'organ-lungs') return 0.06;
+  if (node in DETAIL_NODES) return 0.04; // thin tubes, which flatten into ribbons with any less detail
   const part = ORGAN_PART_BY_ID[node.slice('organ-'.length) as OrganPartId];
   if (part.area === 'brain' && part.kind === 'organ') return 0.15; // folded surface, seen through the skull
   if (part.area === 'eyes') return 0.025; // small, and framed up close
-  if (part.kind === 'bone') return 0.08;
+  if (part.kind === 'bone') return 0.07;
   return 0.06; // organs, vessels, nerves, lymph nodes
 }
 
-/**
- * Smallest share of a part's triangles that simplifying keeps. Lymph nodes are 4 mm balls,
- * which any error limit would flatten, so they keep enough to stay round.
- */
-const minKeptShare = (node: ModelNodeName) =>
-  node.startsWith('organ-') && ORGAN_PART_BY_ID[node.slice('organ-'.length) as OrganPartId]?.kind === 'lymph' ? 0.12 : 0.02;
+/** Smallest share of a part's triangles that simplifying keeps. */
+const MIN_KEPT_SHARE = 0.02;
+
+const OTHER_MUSCLE_NODES = Object.keys(OTHER_MUSCLE_LAYERS) as (keyof typeof OTHER_MUSCLE_LAYERS)[];
 
 /** Output order: muscles first so they're found quickly, then the rest. */
 const NODE_ORDER: ModelNodeName[] = [
   ...SUB_MUSCLE_IDS.map((id) => `muscle-${id}` as const),
-  'muscle-other',
+  ...OTHER_MUSCLE_NODES,
   'skin',
-  'organ-lungs',
   ...ORGAN_PART_IDS.map((id) => `organ-${id}` as const),
+  ...(Object.keys(DETAIL_NODES) as DetailNode[]),
 ];
 
 /** Meshes this small are labels/markers in Z-Anatomy, not anatomy. */
@@ -74,8 +81,16 @@ interface Piece {
   source: string;
   positions: Float32Array;
   indices: Uint32Array;
+  /** Normals of the full-detail surface, kept through simplifying so the shading follows the original shape. */
+  normals: Float32Array;
+  /** Muscles only: the direction the fibres run at each vertex (one direction per source mesh). */
+  fibres?: Float32Array;
+  /** Muscles only: how much like tendon the surface is at each vertex, from 0 to 1. */
+  tendon?: Float32Array;
   /** Cut out of a larger mesh, so its border must stay put when simplifying. */
   open?: boolean;
+  /** Made by the build at the detail it needs, so it isn't simplified. */
+  generated?: boolean;
 }
 
 const normalize = (name: string) => name.replace(/_/g, ' ').toLowerCase().trim();
@@ -115,21 +130,176 @@ function triangleCount(mesh: THREE.Mesh): number {
   return (g.index ? g.index.count : g.attributes.position.count) / 3;
 }
 
-/** World-space, position-only, welded copy of a mesh. */
-function extract(mesh: THREE.Mesh): Piece {
+/** Smooth per-vertex normals: the area-weighted average of the faces around each vertex. */
+function vertexNormals(positions: Float32Array, indices: Uint32Array): Float32Array {
+  const normals = new Float32Array(positions.length);
+  const p = positions;
+  for (let t = 0; t < indices.length; t += 3) {
+    const [a, b, c] = [indices[t] * 3, indices[t + 1] * 3, indices[t + 2] * 3];
+    const [ux, uy, uz] = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]];
+    const [vx, vy, vz] = [p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]];
+    // The cross product's length is twice the face's area, which does the weighting.
+    const nx = uy * vz - uz * vy;
+    const ny = uz * vx - ux * vz;
+    const nz = ux * vy - uy * vx;
+    for (const v of [a, b, c]) {
+      normals[v] += nx;
+      normals[v + 1] += ny;
+      normals[v + 2] += nz;
+    }
+  }
+  for (let i = 0; i < normals.length; i += 3) {
+    const length = Math.hypot(normals[i], normals[i + 1], normals[i + 2]) || 1;
+    normals[i] /= length;
+    normals[i + 1] /= length;
+    normals[i + 2] /= length;
+  }
+  return normals;
+}
+
+/** The direction a mesh is longest in: the main axis of its vertices' spread. */
+function principalAxis(positions: Float32Array): THREE.Vector3 {
+  const count = positions.length / 3;
+  const mean = new THREE.Vector3();
+  for (let i = 0; i < positions.length; i += 3) mean.add(new THREE.Vector3(positions[i], positions[i + 1], positions[i + 2]));
+  mean.divideScalar(count);
+  const c = [0, 0, 0, 0, 0, 0]; // xx, xy, xz, yy, yz, zz
+  for (let i = 0; i < positions.length; i += 3) {
+    const x = positions[i] - mean.x;
+    const y = positions[i + 1] - mean.y;
+    const z = positions[i + 2] - mean.z;
+    c[0] += x * x;
+    c[1] += x * y;
+    c[2] += x * z;
+    c[3] += y * y;
+    c[4] += y * z;
+    c[5] += z * z;
+  }
+  const axis = new THREE.Vector3(0.3, 1, 0.2).normalize();
+  for (let k = 0; k < 64; k++) {
+    axis
+      .set(
+        c[0] * axis.x + c[1] * axis.y + c[2] * axis.z,
+        c[1] * axis.x + c[3] * axis.y + c[4] * axis.z,
+        c[2] * axis.x + c[4] * axis.y + c[5] * axis.z,
+      )
+      .normalize();
+  }
+  return axis;
+}
+
+/** Neighbouring vertices of each vertex, along the triangles' edges. */
+function adjacency(vertexCount: number, indices: Uint32Array): number[][] {
+  const neighbours: number[][] = Array.from({ length: vertexCount }, () => []);
+  for (let t = 0; t < indices.length; t += 3) {
+    for (let e = 0; e < 3; e++) {
+      const a = indices[t + e];
+      const b = indices[t + ((e + 1) % 3)];
+      if (!neighbours[a].includes(b)) neighbours[a].push(b);
+      if (!neighbours[b].includes(a)) neighbours[b].push(a);
+    }
+  }
+  return neighbours;
+}
+
+/** Averages a per-vertex value with its neighbours', a few times over, to take out speckle. */
+function smoothValues(values: Float32Array, neighbours: number[][], rounds: number): Float32Array {
+  let current = values;
+  for (let r = 0; r < rounds; r++) {
+    const next = new Float32Array(current.length);
+    for (let i = 0; i < current.length; i++) {
+      let sum = current[i];
+      for (const j of neighbours[i]) sum += current[j];
+      next[i] = sum / (neighbours[i].length + 1);
+    }
+    current = next;
+  }
+  return current;
+}
+
+/** Thinner than this (in centimeters), a muscle is all tendon or aponeurosis; thicker than `THICK`, all muscle. */
+const THIN = 0.1;
+const THICK = 0.35;
+
+/**
+ * How much like tendon each vertex of a muscle is, from how thin the muscle is there:
+ * tendons and aponeuroses are cords and sheets a millimeter or two thick, while muscle
+ * bellies are thick. The thickness at a vertex is the distance to the mesh's other side:
+ * the nearest vertex behind it whose surface faces the other way. Muscles that are thin
+ * nearly all over, like those of the face and hand, are muscle all over.
+ */
+function tendonByThickness(positions: Float32Array, normals: Float32Array, indices: Uint32Array): Float32Array {
+  const CELL = THICK;
+  const count = positions.length / 3;
+  const keyOf = (x: number, y: number, z: number) => ((x + 1024) * 2048 + (y + 1024)) * 2048 + (z + 1024);
+  const cells = new Map<number, number[]>();
+  for (let i = 0; i < count; i++) {
+    const key = keyOf(
+      Math.floor(positions[i * 3] / CELL),
+      Math.floor(positions[i * 3 + 1] / CELL),
+      Math.floor(positions[i * 3 + 2] / CELL),
+    );
+    const list = cells.get(key);
+    if (list) list.push(i);
+    else cells.set(key, [i]);
+  }
+  const thicknesses = new Float64Array(count);
+  for (let i = 0; i < count; i++) {
+    const [px, py, pz] = [positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]];
+    const [nx, ny, nz] = [normals[i * 3], normals[i * 3 + 1], normals[i * 3 + 2]];
+    const [cx, cy, cz] = [Math.floor(px / CELL), Math.floor(py / CELL), Math.floor(pz / CELL)];
+    let thickness = THICK;
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dz = -1; dz <= 1; dz++) {
+          for (const j of cells.get(keyOf(cx + dx, cy + dy, cz + dz)) ?? []) {
+            const [qx, qy, qz] = [positions[j * 3] - px, positions[j * 3 + 1] - py, positions[j * 3 + 2] - pz];
+            // Behind this vertex's surface, and facing away from it.
+            if (qx * nx + qy * ny + qz * nz > -0.01) continue;
+            if (normals[j * 3] * nx + normals[j * 3 + 1] * ny + normals[j * 3 + 2] * nz > -0.3) continue;
+            thickness = Math.min(thickness, Math.hypot(qx, qy, qz));
+          }
+        }
+      }
+    }
+    thicknesses[i] = thickness;
+  }
+  const tendon = new Float32Array(count);
+  if (thicknesses.slice().sort()[Math.floor(count * 0.75)] < THICK) return tendon;
+  thicknesses.forEach((thickness, i) => {
+    const t = THREE.MathUtils.clamp((thickness - THIN) / (THICK - THIN), 0, 1);
+    tendon[i] = 1 - t * t * (3 - 2 * t);
+  });
+  // Smoothed well, so muscle fades into tendon rather than stopping at a line.
+  return smoothValues(tendon, adjacency(count, indices), 5);
+}
+
+/** World-space, welded copy of a mesh with its normals; muscles also get their fibres and tendons. */
+function extract(mesh: THREE.Mesh, muscle?: { allTendon: boolean }): Piece {
   let geometry = mesh.geometry.clone();
   geometry.applyMatrix4(mesh.matrixWorld);
   for (const attribute of Object.keys(geometry.attributes)) {
     if (attribute !== 'position') geometry.deleteAttribute(attribute);
   }
   geometry.morphAttributes = {};
-  geometry = mergeVertices(geometry, 1e-4);
+  geometry = mergeVertices(geometry, 1e-3);
   const indices = Uint32Array.from(geometry.index!.array);
   // Mirrored (left-side) meshes have a negative scale, which flips the winding.
   if (mesh.matrixWorld.determinant() < 0) {
     for (let i = 0; i < indices.length; i += 3) [indices[i + 1], indices[i + 2]] = [indices[i + 2], indices[i + 1]];
   }
-  return { source: mesh.name, positions: Float32Array.from(geometry.attributes.position.array), indices };
+  const positions = Float32Array.from(geometry.attributes.position.array);
+  const normals = vertexNormals(positions, indices);
+  const piece: Piece = { source: mesh.name, positions, indices, normals };
+  if (muscle) {
+    const axis = principalAxis(positions);
+    piece.fibres = new Float32Array(positions.length);
+    for (let i = 0; i < positions.length; i += 3) piece.fibres.set([axis.x, axis.y, axis.z], i);
+    piece.tendon = muscle.allTendon
+      ? new Float32Array(positions.length / 3).fill(1)
+      : tendonByThickness(positions, normals, indices);
+  }
+  return piece;
 }
 
 /** Splits a piece by triangle height into the parts below and above `fraction` of its height. */
@@ -152,20 +322,32 @@ function splitByHeight(piece: Piece, fraction: number): [below: Piece, above: Pi
   return [part(below), part(above)];
 }
 
-/** Drops vertices that no triangle uses. */
+/** Drops vertices that no triangle uses, along with their per-vertex values. */
 function compact(piece: Piece): Piece {
   const remap = new Int32Array(piece.positions.length / 3).fill(-1);
-  const positions: number[] = [];
+  const kept: number[] = [];
   const indices = new Uint32Array(piece.indices.length);
   for (let k = 0; k < piece.indices.length; k++) {
     const old = piece.indices[k];
     if (remap[old] === -1) {
-      remap[old] = positions.length / 3;
-      positions.push(piece.positions[old * 3], piece.positions[old * 3 + 1], piece.positions[old * 3 + 2]);
+      remap[old] = kept.length;
+      kept.push(old);
     }
     indices[k] = remap[old];
   }
-  return { ...piece, positions: Float32Array.from(positions), indices };
+  const pick = (values: Float32Array, size: number) => {
+    const out = new Float32Array(kept.length * size);
+    kept.forEach((old, i) => out.set(values.subarray(old * size, old * size + size), i * size));
+    return out;
+  };
+  return {
+    ...piece,
+    indices,
+    positions: pick(piece.positions, 3),
+    normals: pick(piece.normals, 3),
+    fibres: piece.fibres && pick(piece.fibres, 3),
+    tendon: piece.tendon && pick(piece.tendon, 1),
+  };
 }
 
 /**
@@ -173,15 +355,22 @@ function compact(piece: Piece): Piece {
  * the names of its ancestors, outermost first.
  *
  * In most files, meshes inside another mesh are overlays on it (muscle attachment areas,
- * labels) and are skipped. With `nested`, they are real parts: in the cardiovascular file each
- * branch sits inside the vessel it comes from, and the liver's segments sit inside the liver.
+ * labels) and are skipped, except those `keepNested` names. With `nested`, they are all real
+ * parts: in the cardiovascular file each branch sits inside the vessel it comes from, and the
+ * liver's segments sit inside the liver. With `nestedIn`, only those in a matching group are, like
+ * the nerves' branches. With `muscles`, pieces get their fibres and tendons.
  */
 function collect(
   root: THREE.Group,
   pick: (mesh: THREE.Mesh, groups: string[]) => Target | undefined,
   into: Map<ModelNodeName, Piece[]>,
   unmatched: Set<string>,
-  { nested = false } = {},
+  {
+    nested = false,
+    nestedIn,
+    keepNested,
+    muscles = false,
+  }: { nested?: boolean; nestedIn?: RegExp; keepNested?: RegExp; muscles?: boolean } = {},
 ) {
   const add = (node: ModelNodeName, piece: Piece) => {
     const list = into.get(node) ?? [];
@@ -198,14 +387,16 @@ function collect(
       groups.unshift(p.name);
       if ((p as THREE.Mesh).isMesh) insideMesh = true;
     }
-    if (insideMesh && !nested) return;
+    const realPart = nested || keepNested?.test(normalize(mesh.name)) || groups.some((g) => nestedIn?.test(normalize(g)));
+    if (insideMesh && !realPart) return;
     const target = pick(mesh, groups);
     if (target === undefined) unmatched.add(normalize(mesh.name));
     if (!target) return;
+    const piece = extract(mesh, muscles ? { allTendon: TENDON_MESHES.test(normalize(mesh.name)) } : undefined);
     if (typeof target === 'string') {
-      add(target, extract(mesh));
+      add(target, piece);
     } else {
-      const [below, above] = splitByHeight(extract(mesh), target.splitAt);
+      const [below, above] = splitByHeight(piece, target.splitAt);
       add(target.below, below);
       add(target.above, above);
     }
@@ -213,23 +404,32 @@ function collect(
 }
 
 function concat(pieces: Piece[], source: string): Piece {
-  let vertexCount = 0;
-  let indexCount = 0;
-  for (const p of pieces) {
-    vertexCount += p.positions.length / 3;
-    indexCount += p.indices.length;
-  }
-  const positions = new Float32Array(vertexCount * 3);
-  const indices = new Uint32Array(indexCount);
+  const join = (values: (Float32Array | undefined)[]) => {
+    if (values.some((v) => !v)) return undefined;
+    const out = new Float32Array(values.reduce((sum, v) => sum + v!.length, 0));
+    let offset = 0;
+    for (const v of values) {
+      out.set(v!, offset);
+      offset += v!.length;
+    }
+    return out;
+  };
+  const indices = new Uint32Array(pieces.reduce((sum, p) => sum + p.indices.length, 0));
   let v = 0;
   let i = 0;
   for (const p of pieces) {
-    positions.set(p.positions, v * 3);
     for (let k = 0; k < p.indices.length; k++) indices[i + k] = p.indices[k] + v;
     v += p.positions.length / 3;
     i += p.indices.length;
   }
-  return { source, positions, indices };
+  return {
+    source,
+    indices,
+    positions: join(pieces.map((p) => p.positions))!,
+    normals: join(pieces.map((p) => p.normals))!,
+    fibres: join(pieces.map((p) => p.fibres)),
+    tendon: join(pieces.map((p) => p.tendon)),
+  };
 }
 
 function weld(pieces: Piece[], source: string): Piece {
@@ -238,16 +438,15 @@ function weld(pieces: Piece[], source: string): Piece {
   geometry.setAttribute('position', new THREE.BufferAttribute(joined.positions, 3));
   geometry.setIndex(new THREE.BufferAttribute(joined.indices, 1));
   const welded = mergeVertices(geometry, 0.01);
-  return {
-    source,
-    positions: Float32Array.from(welded.attributes.position.array),
-    indices: Uint32Array.from(welded.index!.array),
-  };
+  const positions = Float32Array.from(welded.attributes.position.array);
+  const indices = Uint32Array.from(welded.index!.array);
+  return { source, positions, indices, normals: vertexNormals(positions, indices) };
 }
 
 /**
  * Simplifies a piece as far as possible without moving the surface more than `errorCm`,
- * keeping at least `minShare` of its triangles.
+ * keeping at least `minShare` of its triangles. Simplifying only removes vertices, so the
+ * ones left keep their full-detail normals.
  */
 function simplify(piece: Piece, errorCm: number, minShare: number): Piece {
   const floor = Math.max(36, Math.floor((piece.indices.length * minShare) / 3) * 3);
@@ -263,19 +462,21 @@ function simplify(piece: Piece, errorCm: number, minShare: number): Piece {
 }
 
 /**
- * Removes the triangles of `pieces` that lie in front of the `covered` surface when seen
- * from `side`. Works on a depth map of the covered surface, sampled on a fine grid in the
- * view plane.
+ * Removes the triangles of `pieces` that lie in front of the `covered` muscles when seen
+ * from `side`, or inside them: sheets that run through a muscle would poke out of it in
+ * shards. Works on depth maps of the covered muscles' front and back, sampled on a fine grid
+ * in the view plane.
  */
 function trimCovering(pieces: Piece[], covered: Piece[], side: 'front' | 'back'): Piece[] {
   const CELL = 0.25; // cm
-  const MARGIN = 0.15; // cm; anything this close to the covered surface still counts as "in front"
+  const MARGIN = 0.02; // cm; a sheet this close behind the covered muscles still counts as running through them
   const depthOf = (z: number) => (side === 'front' ? z : -z); // larger = closer to the viewer
   const keyOf = (cx: number, cy: number) => (cx + 20000) * 40000 + (cy + 20000);
-  const depth = new Map<number, number>();
+  /** The covered muscles' back in each cell: the depth of their surface farthest from the viewer. */
+  const back = new Map<number, number>();
   const mark = (x: number, y: number, d: number) => {
     const key = keyOf(Math.floor(x / CELL), Math.floor(y / CELL));
-    if (d > (depth.get(key) ?? -Infinity)) depth.set(key, d);
+    if (d < (back.get(key) ?? Infinity)) back.set(key, d);
   };
 
   for (const { positions: p, indices } of covered) {
@@ -306,13 +507,13 @@ function trimCovering(pieces: Piece[], covered: Piece[], side: 'front' | 'back')
     }
   }
 
-  /** Depth of the covered surface around a point (3×3 cells, to bridge sampling gaps). */
+  /** Depth of the covered muscles' back around a point (3×3 cells, to bridge sampling gaps). */
   const coverAt = (x: number, y: number): number => {
     const gx = Math.floor(x / CELL);
     const gy = Math.floor(y / CELL);
-    let best = -Infinity;
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) best = Math.max(best, depth.get(keyOf(gx + dx, gy + dy)) ?? -Infinity);
-    return best;
+    let deepest = Infinity;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) deepest = Math.min(deepest, back.get(keyOf(gx + dx, gy + dy)) ?? Infinity);
+    return deepest;
   };
 
   return pieces.map((piece) => {
@@ -324,18 +525,169 @@ function trimCovering(pieces: Piece[], covered: Piece[], side: 'front' | 'back')
       const y = (p[a + 1] + p[b + 1] + p[c + 1]) / 3;
       const d = depthOf((p[a + 2] + p[b + 2] + p[c + 2]) / 3);
       const cover = coverAt(x, y);
-      if (cover !== -Infinity && d > cover - MARGIN) continue; // in front of the covered muscle
+      if (cover !== Infinity && d > cover - MARGIN) continue; // in front of the covered muscles, or inside them
       kept.push(indices[t], indices[t + 1], indices[t + 2]);
     }
     if (kept.length === indices.length) return piece;
-    return compact({ ...piece, indices: Uint32Array.from(kept), open: true });
+    return smoothBorder(compact({ ...piece, indices: Uint32Array.from(kept), open: true }));
   });
+}
+
+/**
+ * Evens out the saw-toothed edge that cutting along triangles leaves: each vertex on an open
+ * edge moves toward the middle of its two neighbours along that edge, a few times over.
+ */
+function smoothBorder(piece: Piece, rounds = 8): Piece {
+  const edgeUses = new Map<number, number>();
+  const count = piece.positions.length / 3;
+  const edgeKey = (a: number, b: number) => Math.min(a, b) * count + Math.max(a, b);
+  const { indices } = piece;
+  for (let t = 0; t < indices.length; t += 3) {
+    for (let e = 0; e < 3; e++) {
+      const key = edgeKey(indices[t + e], indices[t + ((e + 1) % 3)]);
+      edgeUses.set(key, (edgeUses.get(key) ?? 0) + 1);
+    }
+  }
+  const along = new Map<number, number[]>();
+  for (const [key, uses] of edgeUses) {
+    if (uses !== 1) continue;
+    const a = Math.floor(key / count);
+    const b = key % count;
+    along.set(a, [...(along.get(a) ?? []), b]);
+    along.set(b, [...(along.get(b) ?? []), a]);
+  }
+  const positions = piece.positions.slice();
+  for (let r = 0; r < rounds; r++) {
+    const next = positions.slice();
+    for (const [v, [a, b, ...more]] of along) {
+      if (b === undefined || more.length) continue; // only plain stretches of edge, not where edges meet
+      for (let k = 0; k < 3; k++) {
+        next[v * 3 + k] = positions[v * 3 + k] * 0.5 + (positions[a * 3 + k] + positions[b * 3 + k]) * 0.25;
+      }
+    }
+    positions.set(next);
+  }
+  return { ...piece, positions };
 }
 
 function meanHeight(piece: Piece): number {
   let sum = 0;
   for (let i = 1; i < piece.positions.length; i += 3) sum += piece.positions[i];
   return sum / (piece.positions.length / 3);
+}
+
+/** How deep a node lies for the ambient occlusion: muscle layers 1 to 3, bones under them all. */
+function layerDepth(node: ModelNodeName): number | null {
+  if (node in OTHER_MUSCLE_LAYERS) return OTHER_MUSCLE_LAYERS[node as keyof typeof OTHER_MUSCLE_LAYERS];
+  if (node.startsWith('muscle-')) return SUB_MUSCLE_BY_ID[node.slice('muscle-'.length) as SubMuscleId].layer;
+  if (node.startsWith('organ-') && ORGAN_PART_BY_ID[node.slice('organ-'.length) as OrganPartId]?.kind === 'bone') return 4;
+  return null;
+}
+
+interface BuiltNode {
+  name: ModelNodeName;
+  piece: Piece;
+  depth: number | null;
+  /** Baked ambient occlusion per vertex, 1 = fully open to the sky. */
+  occlusion?: Float32Array;
+}
+
+/**
+ * Bakes ambient occlusion into the muscles and bones: how much of the surrounding sky each
+ * vertex sees past the parts around it, so the creases between muscles and around joints are
+ * darker. A muscle only counts the muscles of its own layer and deeper, plus the bones, so a
+ * deep muscle still looks right once the layers above it are peeled away; bones only count
+ * bones, as they're seen on their own.
+ *
+ * The parts' surfaces are drawn into a grid of small cubes, each remembering the deepest part
+ * in it, and from each vertex a few dozen rays walk out through the grid.
+ */
+function bakeOcclusion(nodes: BuiltNode[]) {
+  const CELL = 0.004; // m
+  const REACH = 0.05; // m; parts farther away than this don't shade
+  const OFFSET = CELL * 1.6; // rays start this far off the surface, so it doesn't shade itself
+  const RAYS = 28;
+
+  const solid = nodes.filter((n) => n.depth !== null);
+  const box = new THREE.Box3();
+  for (const { piece } of solid) box.union(new THREE.Box3().setFromArray(piece.positions));
+  box.expandByScalar(REACH + OFFSET);
+  const size = box.getSize(new THREE.Vector3());
+  const [nx, ny, nz] = [Math.ceil(size.x / CELL), Math.ceil(size.y / CELL), Math.ceil(size.z / CELL)];
+  const grid = new Uint8Array(nx * ny * nz);
+  const cellOf = (x: number, y: number, z: number) => {
+    const ix = Math.floor((x - box.min.x) / CELL);
+    const iy = Math.floor((y - box.min.y) / CELL);
+    const iz = Math.floor((z - box.min.z) / CELL);
+    if (ix < 0 || iy < 0 || iz < 0 || ix >= nx || iy >= ny || iz >= nz) return -1;
+    return (iy * nz + iz) * nx + ix;
+  };
+
+  for (const { piece, depth } of solid) {
+    const { positions: p, indices } = piece;
+    for (let t = 0; t < indices.length; t += 3) {
+      const [a, b, c] = [indices[t] * 3, indices[t + 1] * 3, indices[t + 2] * 3];
+      const longest = Math.max(
+        Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]),
+        Math.hypot(p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]),
+        Math.hypot(p[c] - p[b], p[c + 1] - p[b + 1], p[c + 2] - p[b + 2]),
+      );
+      const steps = Math.max(1, Math.ceil(longest / (CELL * 0.5)));
+      for (let i = 0; i <= steps; i++) {
+        for (let j = 0; i + j <= steps; j++) {
+          const u = i / steps;
+          const v = j / steps;
+          const cell = cellOf(
+            p[a] + (p[b] - p[a]) * u + (p[c] - p[a]) * v,
+            p[a + 1] + (p[b + 1] - p[a + 1]) * u + (p[c + 1] - p[a + 1]) * v,
+            p[a + 2] + (p[b + 2] - p[a + 2]) * u + (p[c + 2] - p[a + 2]) * v,
+          );
+          if (cell >= 0 && grid[cell] < depth!) grid[cell] = depth!;
+        }
+      }
+    }
+  }
+
+  // Ray directions around +z, spread evenly and denser toward the top (cosine-weighted), so a
+  // plain average of what they hit is the occlusion.
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  const directions = Array.from({ length: RAYS }, (_, k) => {
+    const r = Math.sqrt((k + 0.5) / RAYS) * 0.94; // stay off the horizon, where rays graze the surface
+    const angle = k * golden;
+    return new THREE.Vector3(r * Math.cos(angle), r * Math.sin(angle), Math.sqrt(1 - r * r));
+  });
+
+  const normal = new THREE.Vector3();
+  const tangent = new THREE.Vector3();
+  const bitangent = new THREE.Vector3();
+  for (const node of solid) {
+    const { positions: p, normals: n, indices } = node.piece;
+    const count = p.length / 3;
+    const open = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      normal.set(n[i * 3], n[i * 3 + 1], n[i * 3 + 2]);
+      tangent.set(Math.abs(normal.x) < 0.9 ? 1 : 0, Math.abs(normal.x) < 0.9 ? 0 : 1, 0).cross(normal).normalize();
+      bitangent.crossVectors(normal, tangent);
+      const ox = p[i * 3] + normal.x * OFFSET;
+      const oy = p[i * 3 + 1] + normal.y * OFFSET;
+      const oz = p[i * 3 + 2] + normal.z * OFFSET;
+      let blocked = 0;
+      for (const d of directions) {
+        const dx = tangent.x * d.x + bitangent.x * d.y + normal.x * d.z;
+        const dy = tangent.y * d.x + bitangent.y * d.y + normal.y * d.z;
+        const dz = tangent.z * d.x + bitangent.z * d.y + normal.z * d.z;
+        for (let t = 0; t < REACH; t += CELL * 0.75) {
+          const cell = cellOf(ox + dx * t, oy + dy * t, oz + dz * t);
+          if (cell >= 0 && grid[cell] >= node.depth!) {
+            blocked += 1 - (t / REACH) * 0.5; // near parts shade more than far ones
+            break;
+          }
+        }
+      }
+      open[i] = 1 - blocked / RAYS;
+    }
+    node.occlusion = smoothValues(open, adjacency(count, indices), 2);
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -349,7 +701,10 @@ const unmatchedBones = new Set<string>();
 const ignored = new Set<string>();
 
 console.log('Loading muscles…');
-collect(loadFbx(Z_ANATOMY.muscles.file), (mesh) => classify(mesh.name, MUSCLE_RULES), buckets, unmatchedMuscles);
+collect(loadFbx(Z_ANATOMY.muscles.file), (mesh) => classify(mesh.name, MUSCLE_RULES), buckets, unmatchedMuscles, {
+  keepNested: NESTED_MUSCLES,
+  muscles: true,
+});
 
 console.log('Loading skeleton…');
 collect(
@@ -367,11 +722,11 @@ collect(
   ignored,
 );
 
-for (const [source, nested] of [
-  [Z_ANATOMY.organs, true],
-  [Z_ANATOMY.heart, true],
-  [Z_ANATOMY.lymphoid, true],
-  [Z_ANATOMY.nervous, false],
+for (const [source, nested, nestedIn] of [
+  [Z_ANATOMY.organs, true, undefined],
+  [Z_ANATOMY.heart, true, undefined],
+  [Z_ANATOMY.lymphoid, true, undefined],
+  [Z_ANATOMY.nervous, false, NESTED_NERVE_GROUPS],
 ] as const) {
   console.log(`Loading ${source.file.split(/[\\/]/).pop()}…`);
   collect(
@@ -379,8 +734,58 @@ for (const [source, nested] of [
     (mesh, groups) => classifyWithGroups(mesh.name, groups, ORGAN_RULES, ORGAN_GROUP_RULES) ?? null,
     buckets,
     ignored,
-    { nested },
+    { nested, nestedIn },
   );
+}
+
+// The lymphatic system: Z-Anatomy's beads become bean-shaped nodes and almond-shaped tonsils, and
+// the lymphatic vessels are drawn between them (see scripts/lib/lymphatics.ts).
+const generatedPiece = (source: string, { positions, indices }: Geometry): Piece => ({
+  source,
+  positions,
+  indices,
+  normals: vertexNormals(positions, indices),
+  generated: true,
+});
+const lymphNodes: LymphNodePoint[] = [];
+for (const id of ORGAN_PART_IDS.filter((id) => ORGAN_PART_BY_ID[id].kind === 'lymph')) {
+  const node = `organ-${id}` as const;
+  const beads = (buckets.get(node) ?? []).flatMap((piece) => blobs(piece.positions, piece.indices).map((blob) => ({ ...blob, source: piece.source })));
+  lymphNodes.push(...beads);
+  buckets.set(
+    node,
+    beads.map((bead, i) => generatedPiece(bead.source, lymphNode(bead.center, bead.radius, seeded(`${bead.source} ${i}`)))),
+  );
+}
+buckets.set(
+  'organ-palatine_tonsils',
+  (buckets.get('organ-palatine_tonsils') ?? []).flatMap((piece) =>
+    blobs(piece.positions, piece.indices).map((blob) => generatedPiece(piece.source, tonsil(blob.center, blob.radius))),
+  ),
+);
+{
+  const allPieces = [...buckets.values()].flat();
+  const piecesNamed = (pattern: RegExp) => allPieces.filter((p) => pattern.test(normalize(p.source)));
+  const positionsOf = (node: ModelNodeName) => concat(buckets.get(node) ?? [], node).positions;
+  // Where each internal jugular vein meets the subclavian: the bottom of its centreline.
+  const angles = piecesNamed(/^internal jugular vein[lr]$/).map((p) => centreline(p.positions)[0]);
+  const left = angles.find((p) => p.x > 0);
+  const right = angles.find((p) => p.x < 0);
+  if (!left || !right) throw new Error('Cannot find the venous angles for the lymphatic ducts; check the jugular veins.');
+  const { tubes, report } = lymphatics({
+    nodes: lymphNodes,
+    veins: LYMPH_VEINS.flatMap(([pattern, vessels]) =>
+      piecesNamed(pattern).map((p) => ({ line: centreline(p.positions), vessels, name: p.source })),
+    ),
+    spine: {
+      cervical: positionsOf('organ-cervical_vertebrae'),
+      thoracic: positionsOf('organ-thoracic_vertebrae'),
+      lumbar: positionsOf('organ-lumbar_vertebrae'),
+    },
+    venousAngles: { left, right },
+  });
+  buckets.set('detail-lymph', tubes.map((tube) => generatedPiece('lymphatics', tube)));
+  console.log(`Lymphatics: ${report}`);
 }
 
 if (unmatchedMuscles.size > 0) {
@@ -420,55 +825,91 @@ for (const name of WELDED_NODES) {
 const skinBox = new THREE.Box3();
 for (const p of buckets.get('skin') ?? []) skinBox.union(new THREE.Box3().setFromArray(p.positions));
 const center = skinBox.getCenter(new THREE.Vector3());
-const toMeters = new THREE.Matrix4()
-  .makeScale(0.01, 0.01, 0.01)
-  .multiply(new THREE.Matrix4().makeTranslation(-center.x, -skinBox.min.y, -center.z));
+const toMeters = (positions: Float32Array) => {
+  const out = new Float32Array(positions.length);
+  for (let i = 0; i < positions.length; i += 3) {
+    out[i] = (positions[i] - center.x) * 0.01;
+    out[i + 1] = (positions[i + 1] - skinBox.min.y) * 0.01;
+    out[i + 2] = (positions[i + 2] - center.z) * 0.01;
+  }
+  return out;
+};
+
+const report: string[] = [];
+const built: BuiltNode[] = [];
+for (const name of NODE_ORDER) {
+  const pieces = buckets.get(name)!;
+  const before = triangles(pieces);
+  const piece = concat(
+    pieces.map((p) => (p.generated ? p : simplify(p, maxErrorCm(name), MIN_KEPT_SHARE))),
+    name,
+  );
+  built.push({ name, piece: { ...piece, positions: toMeters(piece.positions) }, depth: layerDepth(name) });
+  const tendonShare = piece.tendon ? ` tendon ${Math.round((piece.tendon.reduce((a, b) => a + b, 0) / piece.tendon.length) * 100)}%` : '';
+  report.push(
+    `  ${name.padEnd(40)} ${String(pieces.length).padStart(4)} meshes  ${String(before).padStart(8)} → ${String(piece.indices.length / 3).padStart(6)} triangles${tendonShare}`,
+  );
+}
+
+console.log('Baking ambient occlusion…');
+bakeOcclusion(built);
 
 const doc = new Document();
 const buffer = doc.createBuffer();
 const scene = doc.createScene('body');
-const report: string[] = [];
 let totalTriangles = 0;
 /** Triangles per kind of part, for the summary line. */
 const byKind = new Map<string, number>();
 const kindOf = (name: ModelNodeName) =>
-  name.startsWith('muscle-') || name === 'skin' || name === 'organ-lungs'
+  name.startsWith('muscle-') || name === 'skin' || name in DETAIL_NODES
     ? name.split('-')[0]
     : ORGAN_PART_BY_ID[name.slice('organ-'.length) as OrganPartId].kind;
 
-for (const name of NODE_ORDER) {
-  const pieces = buckets.get(name)!;
-  const before = pieces.reduce((sum, p) => sum + p.indices.length / 3, 0);
-  const built = concat(
-    pieces.map((p) => simplify(p, maxErrorCm(name), minKeptShare(name))),
-    name,
-  );
+/** Values as bytes, four per vertex (glTF wants vertex data in 4-byte steps): -1 to 1 signed, or 0 to 1. */
+const toBytes = (count: number, values: (i: number) => [number, number, number, number], signed: boolean) => {
+  const out = signed ? new Int8Array(count * 4) : new Uint8Array(count * 4);
+  const scale = signed ? 127 : 255;
+  for (let i = 0; i < count; i++) {
+    values(i).forEach((v, k) => (out[i * 4 + k] = Math.round(THREE.MathUtils.clamp(v, signed ? -1 : 0, 1) * scale)));
+  }
+  return out;
+};
 
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(built.positions, 3));
-  geometry.setIndex(new THREE.BufferAttribute(built.indices, 1));
-  geometry.applyMatrix4(toMeters);
-  geometry.computeVertexNormals();
-
-  const vertexCount = built.positions.length / 3;
-  const indexArray = vertexCount < 65536 ? Uint16Array.from(built.indices) : Uint32Array.from(built.indices);
-  const positions = Float32Array.from(geometry.attributes.position.array);
-  const normals = Float32Array.from(geometry.attributes.normal.array);
+for (const { name, piece, occlusion } of built) {
+  const vertexCount = piece.positions.length / 3;
+  const indexArray = vertexCount < 65536 ? Uint16Array.from(piece.indices) : Uint32Array.from(piece.indices);
+  const normals = piece.normals.slice();
+  for (let i = 0; i < normals.length; i += 3) {
+    const length = Math.hypot(normals[i], normals[i + 1], normals[i + 2]) || 1;
+    normals[i] /= length;
+    normals[i + 1] /= length;
+    normals[i + 2] /= length;
+  }
+  const accessor = (type: 'VEC3' | 'VEC4', array: Float32Array<ArrayBuffer> | Int8Array<ArrayBuffer> | Uint8Array<ArrayBuffer>, normalized = false) =>
+    doc.createAccessor().setType(type).setArray(array).setNormalized(normalized).setBuffer(buffer);
   const primitive = doc
     .createPrimitive()
-    .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(positions).setBuffer(buffer))
-    .setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(normals).setBuffer(buffer))
+    .setAttribute('POSITION', accessor('VEC3', piece.positions.slice()))
+    .setAttribute('NORMAL', accessor('VEC3', normals))
     .setIndices(doc.createAccessor().setType('SCALAR').setArray(indexArray).setBuffer(buffer));
+  // Muscles: which way the fibres run. Read in the viewer as `_fibre`.
+  const { fibres, tendon } = piece;
+  if (fibres) {
+    primitive.setAttribute('_FIBRE', accessor('VEC4', toBytes(vertexCount, (i) => [fibres[i * 3], fibres[i * 3 + 1], fibres[i * 3 + 2], 0], true), true));
+  }
+  // Muscles and bones: light reaching the surface, and (muscles) how much like tendon it is. Read as `_shade`.
+  if (occlusion) {
+    primitive.setAttribute('_SHADE', accessor('VEC4', toBytes(vertexCount, (i) => [occlusion[i], tendon?.[i] ?? 0, 0, 0], false), true));
+  }
   scene.addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(primitive)));
 
-  const after = built.indices.length / 3;
+  const after = piece.indices.length / 3;
   totalTriangles += after;
   byKind.set(kindOf(name), (byKind.get(kindOf(name)) ?? 0) + after);
-  report.push(
-    `  ${name.padEnd(40)} ${String(pieces.length).padStart(4)} meshes  ${String(before).padStart(8)} → ${String(after).padStart(6)} triangles`,
-  );
 }
 
+// "medium" quantizes positions to 14 bits per part and normals to 10 bits (about 0.1° off),
+// which is finer than a phone screen can show.
 await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
 const io = new NodeIO()
   .registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])

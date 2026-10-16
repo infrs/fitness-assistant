@@ -19,21 +19,25 @@ export type Target = ModelNodeName | Split | null;
 export type Rule = [pattern: RegExp, target: Target];
 
 export const MUSCLE_RULES: Rule[] = [
+  // Tendon sheets that lie on top of the muscles, like the IT band down the outer thigh. They're
+  // drawn as a pale film, and taps pass through them. The sheets over the palm and the bands
+  // around the wrists and ankles are left out: they wrapped the hands and feet like gloves.
+  [/iliotibial tract|linea alba|inguinal ligament|patellar retinaculum/, 'muscle-sheets'],
+
   // Things in the muscle file that aren't muscles.
-  [/bursa|tendon sheath|fibrous sheath|fascia(?!e latae)|retinacul|cross section|septum|synovial|ligament|tarsus|tendinous ring|trochlea|linea alba|tendon of extensor|intermediate tendon|(palmar|plantar) aponeurosis|iliopectineal arch/, null],
-  // Muscles that sit too deep to ever be seen, or thin sheets that would hide the muscles people tap.
+  [/bursa|tendon sheath|fibrous sheath|fascia(?!e latae)|cross section|septum|synovial|ligament|tarsus|tendinous ring|trochlea|iliopectineal arch|(palmar|plantar) aponeurosis|retinacul/, null],
+  // Muscles that are never seen (around the eyes, in the throat, the pelvic floor, inside the rib
+  // cage), or thin sheets that would hide the muscles people tap.
   [/^(superior|inferior|lateral|medial) rectus muscle|^(superior|inferior) oblique muscle|levator palpebrae/, null],
-  [/intercostal|diaphragm|transversus thoracis|levatores|pharyn|arytenoid|crico|thyro-|epiglott|glossus|palat|uvul|levator ani|coccygeus|pubo-analis|anal sphincter/, null],
-  [/rotatores|multifidus|interspinal|intertransvers|semispinalis|longus colli|longus capitis|(rectus|obliquus) .*capitis|psoas|iliacus|quadratus lumborum|transversus abdominis|internal abdominal oblique/, null],
-  [/pectoralis minor|subclavius|subscapularis|serratus posterior|gemellus|obturator|piriformis|quadratus femoris|gluteus minimus|vastus intermedius|adductor minimus|adductor brevis/, null],
-  [/tibialis posterior|flexor digitorum longus|flexor hallucis longus|popliteus|pterygoid|longissimus (capitis|colli)|spinalis (capitis|colli)|iliocostalis colli|splenius colli/, null],
-  [/flexor digitorum profundus|flexor pollicis longus|pronator quadratus|supinator|extensor indicis|extensor pollicis longus|platysma/, null],
+  [/internal intercostal|innermost intercostal|diaphragm|transversus thoracis|levatores|pharyn|arytenoid|crico|thyro-|epiglott|glossus|palat|uvul|levator ani|coccygeus|pubo-analis|anal sphincter|iliococcygeus|pubococcygeus/, null],
+  [/interspinal|intertransvers|serratus posterior|pterygoid|platysma/, null],
 
   // Chest
   [/clavicular head of pectoralis major/, 'muscle-pec_major_clavicular'],
   [/sternocostal head of pectoralis major/, 'muscle-pec_major_sternocostal'],
   [/abdominal part of pectoralis major/, 'muscle-pec_major_abdominal'],
   [/serratus anterior/, 'muscle-serratus_anterior'],
+  [/pectoralis minor/, 'muscle-pec_minor'],
 
   // Shoulders
   [/clavicular part of deltoid/, 'muscle-deltoid_anterior'],
@@ -42,6 +46,7 @@ export const MUSCLE_RULES: Rule[] = [
   [/supraspinatus/, 'muscle-supraspinatus'],
   [/infraspinatus/, 'muscle-infraspinatus'],
   [/teres minor/, 'muscle-teres_minor'],
+  [/subscapularis/, 'muscle-subscapularis'],
 
   // Upper arm. "coracobrachialis" must be checked before "brachialis".
   [/long head of biceps brachii/, 'muscle-biceps_long_head'],
@@ -67,6 +72,8 @@ export const MUSCLE_RULES: Rule[] = [
   [/extensor carpi ulnaris/, 'muscle-extensor_carpi_ulnaris'],
   [/abductor pollicis longus/, 'muscle-abductor_pollicis_longus'],
   [/extensor pollicis brevis/, 'muscle-extensor_pollicis_brevis'],
+  [/flexor digitorum profundus/, 'muscle-flexor_digitorum_profundus'],
+  [/^supinator/, 'muscle-supinator'],
 
   // Hand
   [/abductor pollicis brevis|flexor pollicis brevis|opponens pollicis|adductor pollicis/, 'muscle-thenar_muscles'],
@@ -77,6 +84,9 @@ export const MUSCLE_RULES: Rule[] = [
   // about 40% of the way up from the pubic bone.
   [/rectus abdominis/, { splitAt: 0.4, below: 'muscle-rectus_abdominis_lower', above: 'muscle-rectus_abdominis_upper' }],
   [/external abdominal oblique/, 'muscle-external_oblique'],
+  [/internal abdominal oblique/, 'muscle-internal_oblique'],
+  [/transversus abdominis/, 'muscle-transversus_abdominis'],
+  [/psoas|iliacus/, 'muscle-iliopsoas'],
 
   // Neck
   [/sternocleidomastoid/, 'muscle-sternocleidomastoid'],
@@ -100,13 +110,17 @@ export const MUSCLE_RULES: Rule[] = [
   [/iliocostalis (lumborum|thoracis)/, 'muscle-iliocostalis'],
   [/longissimus thoracis/, 'muscle-longissimus'],
   [/spinalis thoracis/, 'muscle-spinalis'],
+  [/quadratus lumborum/, 'muscle-quadratus_lumborum'],
 
-  // Hips and inner thigh
+  // Hips and inner thigh. The adductor minimus is the top part of the adductor magnus.
   [/gluteus maximus/, 'muscle-gluteus_maximus'],
   [/gluteus medius/, 'muscle-gluteus_medius'],
+  [/gluteus minimus/, 'muscle-gluteus_minimus'],
+  [/piriformis|obturator|gemellus|quadratus femoris/, 'muscle-deep_hip_rotators'],
   [/tensor fasciae latae/, 'muscle-tensor_fasciae_latae'],
   [/adductor longus/, 'muscle-adductor_longus'],
-  [/adductor magnus/, 'muscle-adductor_magnus'],
+  [/adductor brevis/, 'muscle-adductor_brevis'],
+  [/adductor (magnus|minimus)/, 'muscle-adductor_magnus'],
   [/gracilis/, 'muscle-gracilis'],
   [/pectineus/, 'muscle-pectineus'],
 
@@ -114,6 +128,7 @@ export const MUSCLE_RULES: Rule[] = [
   [/rectus femoris/, 'muscle-rectus_femoris'],
   [/vastus lateralis/, 'muscle-vastus_lateralis'],
   [/vastus medialis/, 'muscle-vastus_medialis'],
+  [/vastus intermedius/, 'muscle-vastus_intermedius'],
   [/sartorius/, 'muscle-sartorius'],
   [/long head of biceps femoris/, 'muscle-biceps_femoris_long_head'],
   [/short head of biceps femoris/, 'muscle-biceps_femoris_short_head'],
@@ -127,13 +142,37 @@ export const MUSCLE_RULES: Rule[] = [
   [/fibularis longus/, 'muscle-fibularis_longus'],
   [/fibularis brevis/, 'muscle-fibularis_brevis'],
   [/tibialis anterior/, 'muscle-tibialis_anterior'],
+  [/tibialis posterior/, 'muscle-tibialis_posterior'],
 
-  // Visible, but not something you pick exercises for.
+  // Visible, but not something you pick exercises for, by how deep they lie. On top: the face,
+  // the straps at the front of the neck, and the top and sole of the foot.
   [
-    /pyramidalis|sternohyoid|omohyoid|sternothyroid|thyrohyoid|plantaris|calcaneal tendon|extensor digitorum longus|extensor hallucis longus|fibularis tertius|epicranial|frontalis|occipitalis|temporoparietalis|masseter|temporalis|orbicularis|zygomaticus|bucinator|corrugator|depressor|levator (anguli|labii|nasolabialis)|mentalis|nasalis|procerus|risorius|digastric|mylohyoid|stylohyoid|geniohyoid|of foot|hallucis|digitorum brevis|quadratus plantae|plantar interossei/,
-    'muscle-other',
+    /epicranial|frontalis|occipitalis|temporoparietalis|orbicularis|zygomaticus|corrugator|depressor|levator (anguli|labii|nasolabialis)|mentalis|nasalis|procerus|risorius|sternohyoid|omohyoid|(extensor|abductor) (digitorum|hallucis) brevis|abductor hallucis|abductor digiti minimi of foot/,
+    'muscle-other-1',
+  ],
+  // Under those: the jaw muscles, the calf and shin muscles next to the tappable ones, and the
+  // tendons they share.
+  [
+    /masseter|temporalis|bucinator|digastric|mylohyoid|stylohyoid|sternothyroid|thyrohyoid|pyramidalis|subclavius|plantaris|calcaneal tendon|extensor digitorum longus|fibularis tertius|flexor digitorum brevis|flexor digiti minimi of foot/,
+    'muscle-other-2',
+  ],
+  // Against the bones: the small muscles along the spine and in the neck, the deep calf, forearm
+  // and foot muscles, and the muscles between the ribs.
+  [
+    /geniohyoid|multifidus|rotatores|semispinalis|longissimus (capitis|colli)|spinalis (capitis|colli)|iliocostalis colli|splenius colli|longus (colli|capitis)|(rectus|obliquus) .*capitis|external intercostal|flexor digitorum longus|flexor hallucis|extensor hallucis longus|popliteus|flexor pollicis longus|pronator quadratus|extensor indicis|extensor pollicis longus|of foot|quadratus plantae|plantar interossei|adductor hallucis/,
+    'muscle-other-3',
   ],
 ];
+
+/**
+ * Muscle meshes kept even though they sit inside another mesh in the file (where they would
+ * normally be overlays): the IT band inside the tensor fasciae latae, and the like.
+ */
+export const NESTED_MUSCLES = /iliotibial tract|inguinal ligament|tendon of extensor digitorum longus|adductor minimus/;
+
+/** Muscle meshes that are all tendon or aponeurosis, drawn pale from end to end. */
+export const TENDON_MESHES = /tendon|aponeurosis|iliotibial tract|linea alba|ligament|retinacul/;
+
 
 /**
  * Some Z-Anatomy muscles include their thin tendon sheets, which lie over other muscles
@@ -150,6 +189,18 @@ export const TRIMS: Trim[] = [
   // The external oblique's sheet (the front of the rectus sheath) covers the whole six-pack.
   {
     node: 'muscle-external_oblique',
+    uncover: ['muscle-rectus_abdominis_upper', 'muscle-rectus_abdominis_lower'],
+    side: 'front',
+  },
+  // The internal oblique's sheet runs in front of the six-pack too, under the external oblique's.
+  {
+    node: 'muscle-internal_oblique',
+    uncover: ['muscle-rectus_abdominis_upper', 'muscle-rectus_abdominis_lower'],
+    side: 'front',
+  },
+  // So does the transversus abdominis', low on the belly.
+  {
+    node: 'muscle-transversus_abdominis',
     uncover: ['muscle-rectus_abdominis_upper', 'muscle-rectus_abdominis_lower'],
     side: 'front',
   },
@@ -200,12 +251,15 @@ export const SKIN_EXCLUDE = /hair|nail|perionyx|eponychium|hyponychium|lunula/;
 
 /**
  * Organs, blood vessels, nerves and immune organs, from the visceral, cardiovascular, nervous
- * and lymphoid files. Everything else in those files (small branches, ducts, deep structures)
- * is skipped without a report: there are thousands of such meshes.
+ * and lymphoid files. The smaller vessel and nerve branches go to the detail networks by group
+ * (see the group rules); everything else in those files (ducts, valves, deep structures) is
+ * skipped without a report: there are hundreds of such meshes.
  */
 export const ORGAN_RULES: Rule[] = [
-  // See-through context only.
-  [/^(superior|middle|inferior) lobe of (left|right) lung$/, 'organ-lungs'],
+  // Lungs, by lobe, and the airways: the windpipe and the bronchi, which branch inside the lungs.
+  [/^(superior|middle|inferior) lobe of right lung$/, 'organ-right_lung'],
+  [/^(superior|inferior) lobe of left lung$/, 'organ-left_lung'],
+  [/^trachea$|bronchus/, 'organ-trachea_bronchi'],
 
   // Thyroid
   [/^thyroid gland$/, 'organ-thyroid_gland'],
@@ -300,7 +354,33 @@ export const ORGAN_GROUP_RULES: Rule[] = [
   [/^thoracic lymph nodesg$/, 'organ-thoracic_lymph_nodes'],
   [/^(abdominal|pelvic) lymph nodesg$/, 'organ-abdominal_pelvic_lymph_nodes'],
   [/^lymph nodes of lower limbg$/, 'organ-lower_limb_lymph_nodes'],
+  // Every other branch of the vessels and nerves, down to the fingers and the face, as one
+  // network each. Branches sit inside the vessel or nerve they come from, so the name rules
+  // above get the main ones first. The heart's valves and the nerve tracts inside the spinal
+  // cord are in other groups and stay out.
+  [/^(systemic|pulmonary) arteriesg$|^arteries of heartg$/, 'detail-arteries'],
+  [/^(systemic|pulmonary|cardiac) veinsg$/, 'detail-veins'],
+  [/^(spinal|cranial) nervesg$|^autonomic division of peripheral nervous systemg$|^roots of nervesg$|^gangliag$/, 'detail-nerves'],
 ];
+
+/**
+ * The veins the lymphatic vessels of the arms and legs run beside, and how many run beside each
+ * (see scripts/lib/lymphatics.ts). The ones beside the great saphenous vein are the most numerous.
+ */
+export const LYMPH_VEINS: [pattern: RegExp, vessels: number][] = [
+  [/^great saphenous vein[lr]$/, 3],
+  [/^small saphenous vein[lr]$/, 1],
+  [/^femoral vein[lr]$/, 1],
+  [/^basilic vein[lr]$/, 2],
+  [/^cephalic vein[lr]$/, 1],
+  [/^brachial veins[lr]$/, 1],
+];
+
+/**
+ * In the nervous file, meshes inside another mesh are overlays, except in these groups, where
+ * they are the branches of the nerve they sit in.
+ */
+export const NESTED_NERVE_GROUPS = /^peripheral nervous systemg$/;
 
 /**
  * Nodes made of many touching patches, welded into one surface before simplifying.

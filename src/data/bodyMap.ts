@@ -35,7 +35,8 @@ export const BODY_AREAS: readonly BodyArea[] = [
   {
     id: 'bones',
     label: 'Bones & teeth',
-    view: { kind: 'parts', camera: { azimuth: -20, frame: 'both' } },
+    // A whole-body system, like the muscles; the Bones layer is where they're named one by one.
+    view: { kind: 'glow', layer: 'bones' },
     summary: 'Bone is living tissue that is rebuilt all the time, so it needs a steady supply of minerals.',
     nutrients: [
       { key: 'calcium', why: 'The main mineral that makes bones and teeth hard.' },
@@ -100,6 +101,18 @@ export const BODY_AREAS: readonly BodyArea[] = [
       { key: 'magnesium', why: 'Helps keep a steady heart rhythm.' },
       { key: 'thiamin', why: 'Needed for normal heart function.' },
     ],
+  },
+  {
+    id: 'lungs',
+    label: 'Lungs',
+    view: { kind: 'parts', camera: { azimuth: -20, frame: 'both' } },
+    summary: 'Your lungs take in about 10,000 liters of air a day, passing oxygen into your blood and carrying carbon dioxide out.',
+    nutrients: [
+      { key: 'vitaminC', why: 'An antioxidant in the thin fluid that lines the lungs.' },
+      { key: 'vitaminA', why: 'Keeps the lining of the airways healthy.' },
+      { key: 'vitaminE', why: 'Helps protect lung cells from damage.' },
+    ],
+    note: 'Not smoking and staying active matter far more for your lungs than any nutrient.',
   },
   {
     id: 'liver',

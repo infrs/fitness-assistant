@@ -1,43 +1,50 @@
+import { searchWordsOf, t } from '../i18n';
 import { FOOD_GROUP_LABELS } from './format';
 import { FOODS, type Food } from './foods';
 import { NUTRIENTS, type NutrientDef } from './nutrients';
+import { compareNames, nameRank, normalize, perLanguage, wordsOf } from './textSearch';
 
-/** Lower case without accents, so "creme" finds "crème". */
-function normalize(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-}
-
-function wordsOf(query: string): string[] {
-  return normalize(query).split(/\s+/).filter(Boolean);
-}
-
-const FOOD_INDEX = FOODS.map((food) => ({
-  food,
-  name: normalize(food.name),
-  group: normalize(FOOD_GROUP_LABELS[food.group]),
-}));
+const foodIndex = perLanguage(() =>
+  FOODS.map((food) => ({
+    food,
+    name: normalize(food.name),
+    localName: normalize(searchWordsOf(food.name)),
+    // The group in English and the app's language, so "fish" or "أسماك" finds every fish.
+    group: normalize(`${FOOD_GROUP_LABELS[food.group]} ${t(FOOD_GROUP_LABELS[food.group])}`),
+  })),
+);
 
 /**
- * Foods with every typed word in their name or food group ("fish" finds the seafood). Names
- * starting with the search come first, then names containing it, then the rest.
+ * Foods with every typed word in their name (English or the app's language) or food group
+ * ("fish" finds the seafood). Names starting with the search come first, then names containing
+ * it, then the rest.
  */
 export function searchFoods(query: string): Food[] {
   const words = wordsOf(query);
   if (!words.length) return [];
-  const phrase = words.join(' ');
-  const rank = (name: string) =>
-    name.startsWith(phrase) ? 0 : name.includes(phrase) ? 1 : words.every((w) => name.includes(w)) ? 2 : 3;
-  return FOOD_INDEX.filter(({ name, group }) => words.every((w) => name.includes(w) || group.includes(w)))
-    .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
+  const rank = (entry: ReturnType<typeof foodIndex>[number]) =>
+    Math.min(nameRank(entry.name, words), nameRank(entry.localName, words));
+  return foodIndex()
+    .filter(({ name, localName, group }) => words.every((w) => name.includes(w) || localName.includes(w) || group.includes(w)))
+    .sort((a, b) => rank(a) - rank(b) || compareNames(a.name, b.name))
     .map(({ food }) => food);
 }
+
+const nutrientIndex = perLanguage(() =>
+  NUTRIENTS.filter((n) => n.listed).map((nutrient) => ({
+    nutrient,
+    // In English and the app's language.
+    text: normalize(
+      [nutrient.name, nutrient.subtitle, t(nutrient.name), nutrient.subtitle && t(nutrient.subtitle)].filter(Boolean).join(' '),
+    ),
+  })),
+);
 
 /** Nutrients in the Nutrients menu whose name or subtitle has every typed word. */
 export function searchNutrients(query: string): NutrientDef[] {
   const words = wordsOf(query);
   if (!words.length) return [];
-  return NUTRIENTS.filter((n) => {
-    const text = normalize(`${n.name} ${n.subtitle ?? ''}`);
-    return n.listed && words.every((w) => text.includes(w));
-  });
+  return nutrientIndex()
+    .filter(({ text }) => words.every((w) => text.includes(w)))
+    .map(({ nutrient }) => nutrient);
 }

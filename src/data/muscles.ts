@@ -77,9 +77,18 @@ export interface FocusRule {
   groups?: readonly Muscle[];
 }
 
+/**
+ * How deep a muscle lies, for peeling the 3D body: 1 covers other muscles, 2 is under those,
+ * 3 lies against the bones (or under everything else).
+ */
+export type MuscleLayer = 1 | 2 | 3;
+
+export const MUSCLE_LAYERS: readonly MuscleLayer[] = [1, 2, 3];
+
 interface SubMuscleDef {
   id: string;
   group: MuscleGroupId;
+  layer: MuscleLayer;
   /** Anatomical name shown in the app. */
   label: string;
   /** Where it is or what it does, in plain words. */
@@ -98,21 +107,25 @@ const WRIST_CURL = /^(?!.*palms?-down).*wrist curl/;
 const REVERSE_WRIST_CURL = /palms?-down.*wrist curl|wrist roller/;
 const ROW = /^(?!.*upright).*(\brows?\b|face pull|pull apart|reverse fl|middle back shrug)/;
 const HIP_HINGE = /romanian|stiff-?legged|stiff legs|good morning|one-legged deadlift/;
-const KNEE_CURL = /leg curl|hamstring curl|glute.?ham|hamstring slides|nordic/;
+const TWIST =
+  /oblique|twist|side bend|windmill|wood chop|russian|heel touch|cross-body crunch|elbow to knee|side plank|pallof|torso rotation|landmine 180|judo flip|figure 8|cable lift|spell caster|bent press/;
+const KNEE_CURL =/leg curl|hamstring curl|glute.?ham|hamstring slides|nordic/;
 const STRAIGHT_LEG_CALF_RAISE =
   /^(?!.*seated).*(standing.*calf raise|standing calf|donkey|calf press|calf raise on a dumbbell|smith machine calf raise|calf raises - with bands|gastrocnemius|bodyweight calf raise|single-leg calf raise)/;
 
 export const SUB_MUSCLES = [
   // Chest. On push-ups the angle flips: feet up (decline) works the upper chest, hands up (incline) the lower.
-  { id: 'pec_major_clavicular', group: 'chest', label: 'Upper pectoralis major', detail: 'Clavicular head, just under the collarbone', focus: { pattern: INCLINE_PRESS } },
-  { id: 'pec_major_sternocostal', group: 'chest', label: 'Middle pectoralis major', detail: 'Sternocostal head, the bulk of the chest', focus: { pattern: FLAT_PRESS } },
-  { id: 'pec_major_abdominal', group: 'chest', label: 'Lower pectoralis major', detail: 'Abdominal part, along the lower edge of the chest', focus: { pattern: DECLINE_PRESS } },
-  { id: 'serratus_anterior', group: 'chest', label: 'Serratus anterior', detail: 'Along the ribs, below the armpit', focus: { pattern: /scapular push-?up|serratus/ } },
+  { id: 'pec_major_clavicular', group: 'chest', layer: 1, label: 'Upper pectoralis major', detail: 'Clavicular head, just under the collarbone', focus: { pattern: INCLINE_PRESS } },
+  { id: 'pec_major_sternocostal', group: 'chest', layer: 1, label: 'Middle pectoralis major', detail: 'Sternocostal head, the bulk of the chest', focus: { pattern: FLAT_PRESS } },
+  { id: 'pec_major_abdominal', group: 'chest', layer: 1, label: 'Lower pectoralis major', detail: 'Abdominal part, along the lower edge of the chest', focus: { pattern: DECLINE_PRESS } },
+  { id: 'serratus_anterior', group: 'chest', layer: 2, label: 'Serratus anterior', detail: 'Along the ribs, below the armpit', focus: { pattern: /scapular push-?up|serratus/ } },
+  { id: 'pec_minor', group: 'chest', layer: 2, label: 'Pectoralis minor', detail: 'Under the pectoralis major; pulls the shoulder blade forward and down' },
 
   // Shoulders
   {
     id: 'deltoid_anterior',
     group: 'shoulders',
+    layer: 1,
     label: 'Anterior deltoid',
     detail: 'Front of the shoulder',
     focus: {
@@ -122,6 +135,7 @@ export const SUB_MUSCLES = [
   {
     id: 'deltoid_lateral',
     group: 'shoulders',
+    layer: 1,
     label: 'Lateral deltoid',
     detail: 'Side of the shoulder',
     focus: { pattern: /^(?!.*(rear|bent over|reverse)).*(lateral|laterals|upright row|scaption|deltoid raise|power partials)/ },
@@ -129,18 +143,21 @@ export const SUB_MUSCLES = [
   {
     id: 'deltoid_posterior',
     group: 'shoulders',
+    layer: 1,
     label: 'Posterior deltoid',
     detail: 'Back of the shoulder',
     focus: { pattern: /rear|reverse fl|back fl|face pull|pull apart|bent over.*(raise|lateral)|bent-over.*raise/ },
   },
-  { id: 'supraspinatus', group: 'shoulders', label: 'Supraspinatus', detail: 'Rotator cuff, above the spine of the shoulder blade', focus: { pattern: /scaption/ } },
-  { id: 'infraspinatus', group: 'shoulders', label: 'Infraspinatus', detail: 'Rotator cuff, on the back of the shoulder blade', focus: { pattern: EXTERNAL_ROTATION } },
-  { id: 'teres_minor', group: 'shoulders', label: 'Teres minor', detail: 'Rotator cuff, along the outer edge of the shoulder blade', focus: { pattern: EXTERNAL_ROTATION } },
+  { id: 'supraspinatus', group: 'shoulders', layer: 2, label: 'Supraspinatus', detail: 'Rotator cuff, above the spine of the shoulder blade', focus: { pattern: /scaption/ } },
+  { id: 'infraspinatus', group: 'shoulders', layer: 2, label: 'Infraspinatus', detail: 'Rotator cuff, on the back of the shoulder blade', focus: { pattern: EXTERNAL_ROTATION } },
+  { id: 'teres_minor', group: 'shoulders', layer: 2, label: 'Teres minor', detail: 'Rotator cuff, along the outer edge of the shoulder blade', focus: { pattern: EXTERNAL_ROTATION } },
+  { id: 'subscapularis', group: 'shoulders', layer: 3, label: 'Subscapularis', detail: 'Rotator cuff, on the front of the shoulder blade against the ribs', focus: { pattern: /internal rotation/ } },
 
   // Front of the upper arm
   {
     id: 'biceps_long_head',
     group: 'biceps',
+    layer: 1,
     label: 'Biceps brachii (long head)',
     detail: 'Outer head of the biceps',
     focus: { pattern: /^(?!.*(hammer|inner|prone|concentration)).*(incline (dumbbell )?curl|drag curl|close-grip.*curl|lying supine|bayesian)/ },
@@ -148,17 +165,19 @@ export const SUB_MUSCLES = [
   {
     id: 'biceps_short_head',
     group: 'biceps',
+    layer: 1,
     label: 'Biceps brachii (short head)',
     detail: 'Inner head of the biceps',
     focus: { pattern: /^(?!.*(hammer|reverse|zottman)).*(preacher|spider|concentration|wide-grip.*curl|inner.?biceps)/ },
   },
-  { id: 'brachialis', group: 'biceps', label: 'Brachialis', detail: 'Under the biceps; makes the upper arm look thicker', focus: { pattern: /hammer|reverse.*curl|zottman|brachialis/ } },
-  { id: 'coracobrachialis', group: 'biceps', label: 'Coracobrachialis', detail: 'Inner upper arm, near the armpit' },
+  { id: 'brachialis', group: 'biceps', layer: 2, label: 'Brachialis', detail: 'Under the biceps; makes the upper arm look thicker', focus: { pattern: /hammer|reverse.*curl|zottman|brachialis/ } },
+  { id: 'coracobrachialis', group: 'biceps', layer: 2, label: 'Coracobrachialis', detail: 'Inner upper arm, near the armpit' },
 
   // Back of the upper arm
   {
     id: 'triceps_long_head',
     group: 'triceps',
+    layer: 1,
     label: 'Triceps brachii (long head)',
     detail: 'Inner back of the arm; the biggest head',
     focus: {
@@ -168,6 +187,7 @@ export const SUB_MUSCLES = [
   {
     id: 'triceps_lateral_head',
     group: 'triceps',
+    layer: 1,
     label: 'Triceps brachii (lateral head)',
     detail: 'Outer back of the arm, the "horseshoe"',
     focus: {
@@ -177,34 +197,38 @@ export const SUB_MUSCLES = [
   {
     id: 'triceps_medial_head',
     group: 'triceps',
+    layer: 2,
     label: 'Triceps brachii (medial head)',
     detail: 'Deep head, just above the elbow',
     focus: { pattern: /reverse grip triceps pushdown|reverse triceps bench|supinated/ },
   },
-  { id: 'anconeus', group: 'triceps', label: 'Anconeus', detail: 'Small muscle at the back of the elbow' },
+  { id: 'anconeus', group: 'triceps', layer: 2, label: 'Anconeus', detail: 'Small muscle at the back of the elbow' },
 
   // Forearm and hand
-  { id: 'brachioradialis', group: 'forearms', label: 'Brachioradialis', detail: 'Top of the forearm; bends the elbow', focus: { pattern: HAMMER_CURL, groups: ['forearms', 'biceps'] } },
-  { id: 'pronator_teres', group: 'forearms', label: 'Pronator teres', detail: 'Turns the palm down', focus: { pattern: /pronation/ } },
-  { id: 'flexor_carpi_radialis', group: 'forearms', label: 'Flexor carpi radialis', detail: 'Bends the wrist, thumb side', focus: { pattern: WRIST_CURL } },
-  { id: 'palmaris_longus', group: 'forearms', label: 'Palmaris longus', detail: 'Middle of the inner forearm (some people don’t have it)', focus: { pattern: WRIST_CURL } },
-  { id: 'flexor_carpi_ulnaris', group: 'forearms', label: 'Flexor carpi ulnaris', detail: 'Bends the wrist, little-finger side', focus: { pattern: WRIST_CURL } },
-  { id: 'flexor_digitorum_superficialis', group: 'forearms', label: 'Flexor digitorum superficialis', detail: 'Bends the fingers; key for grip', focus: { pattern: /finger curls|hand squeeze/ } },
-  { id: 'extensor_carpi_radialis_longus', group: 'forearms', label: 'Extensor carpi radialis longus', detail: 'Straightens the wrist, thumb side', focus: { pattern: REVERSE_WRIST_CURL } },
-  { id: 'extensor_carpi_radialis_brevis', group: 'forearms', label: 'Extensor carpi radialis brevis', detail: 'Straightens the wrist', focus: { pattern: REVERSE_WRIST_CURL } },
-  { id: 'extensor_digitorum', group: 'forearms', label: 'Extensor digitorum', detail: 'Straightens the fingers', focus: { pattern: REVERSE_WRIST_CURL } },
-  { id: 'extensor_digiti_minimi', group: 'forearms', label: 'Extensor digiti minimi', detail: 'Straightens the little finger' },
-  { id: 'extensor_carpi_ulnaris', group: 'forearms', label: 'Extensor carpi ulnaris', detail: 'Straightens the wrist, little-finger side', focus: { pattern: REVERSE_WRIST_CURL } },
-  { id: 'abductor_pollicis_longus', group: 'forearms', label: 'Abductor pollicis longus', detail: 'Moves the thumb away from the hand' },
-  { id: 'extensor_pollicis_brevis', group: 'forearms', label: 'Extensor pollicis brevis', detail: 'Straightens the thumb' },
-  { id: 'thenar_muscles', group: 'forearms', label: 'Thenar muscles', detail: 'The ball of the thumb', focus: { pattern: /plate pinch|hand squeeze/ } },
-  { id: 'hypothenar_muscles', group: 'forearms', label: 'Hypothenar muscles', detail: 'The little-finger side of the palm', focus: { pattern: /hand squeeze/ } },
-  { id: 'lumbricals_interossei', group: 'forearms', label: 'Lumbricals and interossei', detail: 'Small muscles between the bones of the hand', focus: { pattern: /hand squeeze/ } },
+  { id: 'brachioradialis', group: 'forearms', layer: 1, label: 'Brachioradialis', detail: 'Top of the forearm; bends the elbow', focus: { pattern: HAMMER_CURL, groups: ['forearms', 'biceps'] } },
+  { id: 'pronator_teres', group: 'forearms', layer: 1, label: 'Pronator teres', detail: 'Turns the palm down', focus: { pattern: /pronation/ } },
+  { id: 'flexor_carpi_radialis', group: 'forearms', layer: 1, label: 'Flexor carpi radialis', detail: 'Bends the wrist, thumb side', focus: { pattern: WRIST_CURL } },
+  { id: 'palmaris_longus', group: 'forearms', layer: 1, label: 'Palmaris longus', detail: 'Middle of the inner forearm (some people don’t have it)', focus: { pattern: WRIST_CURL } },
+  { id: 'flexor_carpi_ulnaris', group: 'forearms', layer: 1, label: 'Flexor carpi ulnaris', detail: 'Bends the wrist, little-finger side', focus: { pattern: WRIST_CURL } },
+  { id: 'flexor_digitorum_superficialis', group: 'forearms', layer: 2, label: 'Flexor digitorum superficialis', detail: 'Bends the fingers; key for grip', focus: { pattern: /finger curls|hand squeeze/ } },
+  { id: 'extensor_carpi_radialis_longus', group: 'forearms', layer: 1, label: 'Extensor carpi radialis longus', detail: 'Straightens the wrist, thumb side', focus: { pattern: REVERSE_WRIST_CURL } },
+  { id: 'extensor_carpi_radialis_brevis', group: 'forearms', layer: 2, label: 'Extensor carpi radialis brevis', detail: 'Straightens the wrist', focus: { pattern: REVERSE_WRIST_CURL } },
+  { id: 'extensor_digitorum', group: 'forearms', layer: 1, label: 'Extensor digitorum', detail: 'Straightens the fingers', focus: { pattern: REVERSE_WRIST_CURL } },
+  { id: 'extensor_digiti_minimi', group: 'forearms', layer: 1, label: 'Extensor digiti minimi', detail: 'Straightens the little finger' },
+  { id: 'extensor_carpi_ulnaris', group: 'forearms', layer: 1, label: 'Extensor carpi ulnaris', detail: 'Straightens the wrist, little-finger side', focus: { pattern: REVERSE_WRIST_CURL } },
+  { id: 'abductor_pollicis_longus', group: 'forearms', layer: 2, label: 'Abductor pollicis longus', detail: 'Moves the thumb away from the hand' },
+  { id: 'extensor_pollicis_brevis', group: 'forearms', layer: 2, label: 'Extensor pollicis brevis', detail: 'Straightens the thumb' },
+  { id: 'thenar_muscles', group: 'forearms', layer: 1, label: 'Thenar muscles', detail: 'The ball of the thumb', focus: { pattern: /plate pinch|hand squeeze/ } },
+  { id: 'hypothenar_muscles', group: 'forearms', layer: 1, label: 'Hypothenar muscles', detail: 'The little-finger side of the palm', focus: { pattern: /hand squeeze/ } },
+  { id: 'lumbricals_interossei', group: 'forearms', layer: 2, label: 'Lumbricals and interossei', detail: 'Small muscles between the bones of the hand', focus: { pattern: /hand squeeze/ } },
+  { id: 'flexor_digitorum_profundus', group: 'forearms', layer: 3, label: 'Flexor digitorum profundus', detail: 'Deep finger flexor, under the superficial one; bends the fingertips' },
+  { id: 'supinator', group: 'forearms', layer: 3, label: 'Supinator', detail: 'Deep in the upper forearm; turns the palm up' },
 
   // Abs. The rectus abdominis is one muscle; "upper" and "lower" are above and below the navel.
   {
     id: 'rectus_abdominis_upper',
     group: 'abdominals',
+    layer: 2,
     label: 'Upper rectus abdominis',
     detail: 'The six-pack above the navel',
     focus: { pattern: /^(?!.*(reverse|oblique|cross|twist|side|tuck)).*(crunch|sit-?ups?\b|jackknife)/ },
@@ -212,6 +236,7 @@ export const SUB_MUSCLES = [
   {
     id: 'rectus_abdominis_lower',
     group: 'abdominals',
+    layer: 2,
     label: 'Lower rectus abdominis',
     detail: 'The six-pack below the navel',
     focus: {
@@ -221,61 +246,69 @@ export const SUB_MUSCLES = [
   {
     id: 'external_oblique',
     group: 'abdominals',
+    layer: 1,
     label: 'External oblique',
     detail: 'Sides of the waist',
-    focus: {
-      pattern: /oblique|twist|side bend|windmill|wood chop|russian|heel touch|cross-body crunch|elbow to knee|side plank|pallof|torso rotation|landmine 180|judo flip|figure 8|cable lift|spell caster|bent press/,
-    },
+    focus: { pattern: TWIST },
   },
+  { id: 'internal_oblique', group: 'abdominals', layer: 2, label: 'Internal oblique', detail: 'Under the external oblique; twists and bends the trunk', focus: { pattern: TWIST } },
+  { id: 'transversus_abdominis', group: 'abdominals', layer: 3, label: 'Transversus abdominis', detail: 'The deepest layer of the belly; braces the trunk like a belt', focus: { pattern: /plank|vacuum|hollow|dead bug|bird dog/ } },
+  { id: 'iliopsoas', group: 'abdominals', layer: 3, label: 'Iliopsoas', detail: 'Psoas and iliacus, deep in the belly and the front of the hip; lifts the thigh', focus: { pattern: /leg raise|knee raise|knee\/hip raise|hip flex|mountain climber|v-up|jackknife/ } },
 
   // Neck
-  { id: 'sternocleidomastoid', group: 'neck', label: 'Sternocleidomastoid', detail: 'Front and side of the neck; turns and bends the head', focus: { pattern: /face up|front|sides|side neck/ } },
-  { id: 'scalenes', group: 'neck', label: 'Scalenes', detail: 'Side of the neck (anterior, middle and posterior scalene)', focus: { pattern: /sides|side neck/ } },
-  { id: 'splenius_capitis', group: 'neck', label: 'Splenius capitis', detail: 'Back of the neck; tilts the head back', focus: { pattern: /face down|harness|back|chin to chest/ } },
-  { id: 'levator_scapulae', group: 'neck', label: 'Levator scapulae', detail: 'Side and back of the neck; lifts the shoulder blade', focus: { pattern: /side neck|shrug/, groups: ['neck', 'traps'] } },
+  { id: 'sternocleidomastoid', group: 'neck', layer: 1, label: 'Sternocleidomastoid', detail: 'Front and side of the neck; turns and bends the head', focus: { pattern: /face up|front|sides|side neck/ } },
+  { id: 'scalenes', group: 'neck', layer: 2, label: 'Scalenes', detail: 'Side of the neck (anterior, middle and posterior scalene)', focus: { pattern: /sides|side neck/ } },
+  { id: 'splenius_capitis', group: 'neck', layer: 2, label: 'Splenius capitis', detail: 'Back of the neck; tilts the head back', focus: { pattern: /face down|harness|back|chin to chest/ } },
+  { id: 'levator_scapulae', group: 'neck', layer: 2, label: 'Levator scapulae', detail: 'Side and back of the neck; lifts the shoulder blade', focus: { pattern: /side neck|shrug/, groups: ['neck', 'traps'] } },
 
   // Trapezius and the middle of the back
-  { id: 'trapezius_upper', group: 'traps', label: 'Upper trapezius', detail: 'Descending part, from the neck to the shoulder', focus: { pattern: /shrug|upright.*row|high pull/, groups: ['traps', 'shoulders'] } },
-  { id: 'trapezius_middle', group: 'middle_back', label: 'Middle trapezius', detail: 'Transverse part, across the shoulder blades', focus: { pattern: ROW, groups: ['middle back', 'shoulders'] } },
-  { id: 'trapezius_lower', group: 'middle_back', label: 'Lower trapezius', detail: 'Ascending part, below the shoulder blades', focus: { pattern: /scapular pull|scaption|y-raise/, groups: ['middle back', 'traps', 'shoulders'] } },
-  { id: 'rhomboid_major', group: 'middle_back', label: 'Rhomboid major', detail: 'Between the shoulder blades, under the trapezius', focus: { pattern: ROW, groups: ['middle back', 'shoulders'] } },
-  { id: 'rhomboid_minor', group: 'middle_back', label: 'Rhomboid minor', detail: 'Above the rhomboid major, under the trapezius', focus: { pattern: ROW, groups: ['middle back', 'shoulders'] } },
+  { id: 'trapezius_upper', group: 'traps', layer: 1, label: 'Upper trapezius', detail: 'Descending part, from the neck to the shoulder', focus: { pattern: /shrug|upright.*row|high pull/, groups: ['traps', 'shoulders'] } },
+  { id: 'trapezius_middle', group: 'middle_back', layer: 1, label: 'Middle trapezius', detail: 'Transverse part, across the shoulder blades', focus: { pattern: ROW, groups: ['middle back', 'shoulders'] } },
+  { id: 'trapezius_lower', group: 'middle_back', layer: 1, label: 'Lower trapezius', detail: 'Ascending part, below the shoulder blades', focus: { pattern: /scapular pull|scaption|y-raise/, groups: ['middle back', 'traps', 'shoulders'] } },
+  { id: 'rhomboid_major', group: 'middle_back', layer: 2, label: 'Rhomboid major', detail: 'Between the shoulder blades, under the trapezius', focus: { pattern: ROW, groups: ['middle back', 'shoulders'] } },
+  { id: 'rhomboid_minor', group: 'middle_back', layer: 2, label: 'Rhomboid minor', detail: 'Above the rhomboid major, under the trapezius', focus: { pattern: ROW, groups: ['middle back', 'shoulders'] } },
 
   // Lats and lower back
-  { id: 'latissimus_dorsi', group: 'lats', label: 'Latissimus dorsi', detail: 'The wide muscle that shapes the back' },
-  { id: 'teres_major', group: 'lats', label: 'Teres major', detail: 'Below the shoulder blade; works with the lats' },
-  { id: 'iliocostalis', group: 'lower_back', label: 'Iliocostalis', detail: 'Outer column of the erector spinae' },
-  { id: 'longissimus', group: 'lower_back', label: 'Longissimus', detail: 'Middle column of the erector spinae' },
-  { id: 'spinalis', group: 'lower_back', label: 'Spinalis', detail: 'Inner column of the erector spinae, next to the spine' },
+  { id: 'latissimus_dorsi', group: 'lats', layer: 1, label: 'Latissimus dorsi', detail: 'The wide muscle that shapes the back' },
+  { id: 'teres_major', group: 'lats', layer: 2, label: 'Teres major', detail: 'Below the shoulder blade; works with the lats' },
+  { id: 'iliocostalis', group: 'lower_back', layer: 2, label: 'Iliocostalis', detail: 'Outer column of the erector spinae' },
+  { id: 'longissimus', group: 'lower_back', layer: 2, label: 'Longissimus', detail: 'Middle column of the erector spinae' },
+  { id: 'spinalis', group: 'lower_back', layer: 2, label: 'Spinalis', detail: 'Inner column of the erector spinae, next to the spine' },
+  { id: 'quadratus_lumborum', group: 'lower_back', layer: 3, label: 'Quadratus lumborum', detail: 'Deep in the lower back, from the lowest rib to the pelvis; bends the trunk to the side', focus: { pattern: /side bend|suitcase/, groups: ['lower back', 'abdominals'] } },
 
   // Hips
-  { id: 'gluteus_maximus', group: 'glutes', label: 'Gluteus maximus', detail: 'The main buttock muscle' },
-  { id: 'gluteus_medius', group: 'abductors', label: 'Gluteus medius', detail: 'Side of the hip; lifts the leg out to the side', focus: { pattern: /clamshell|abduct|monster walk|leg lift/ } },
-  { id: 'tensor_fasciae_latae', group: 'abductors', label: 'Tensor fasciae latae', detail: 'Front of the hip, at the side; helps lift the leg out' },
-  { id: 'adductor_longus', group: 'adductors', label: 'Adductor longus', detail: 'Front of the inner thigh' },
-  { id: 'adductor_magnus', group: 'adductors', label: 'Adductor magnus', detail: 'The largest inner-thigh muscle' },
-  { id: 'gracilis', group: 'adductors', label: 'Gracilis', detail: 'Long, thin muscle down the inner thigh' },
-  { id: 'pectineus', group: 'adductors', label: 'Pectineus', detail: 'Top of the inner thigh, at the groin' },
+  { id: 'gluteus_maximus', group: 'glutes', layer: 1, label: 'Gluteus maximus', detail: 'The main buttock muscle' },
+  { id: 'deep_hip_rotators', group: 'glutes', layer: 3, label: 'Deep hip rotators', detail: 'Piriformis and its neighbours, under the gluteus maximus; turn the thigh out' },
+  { id: 'gluteus_medius', group: 'abductors', layer: 2, label: 'Gluteus medius', detail: 'Side of the hip; lifts the leg out to the side', focus: { pattern: /clamshell|abduct|monster walk|leg lift/ } },
+  { id: 'tensor_fasciae_latae', group: 'abductors', layer: 1, label: 'Tensor fasciae latae', detail: 'Front of the hip, at the side; helps lift the leg out' },
+  { id: 'gluteus_minimus', group: 'abductors', layer: 3, label: 'Gluteus minimus', detail: 'Under the gluteus medius; lifts the leg out to the side', focus: { pattern: /clamshell|abduct|monster walk|leg lift/ } },
+  { id: 'adductor_longus', group: 'adductors', layer: 1, label: 'Adductor longus', detail: 'Front of the inner thigh' },
+  { id: 'adductor_magnus', group: 'adductors', layer: 2, label: 'Adductor magnus', detail: 'The largest inner-thigh muscle' },
+  { id: 'gracilis', group: 'adductors', layer: 1, label: 'Gracilis', detail: 'Long, thin muscle down the inner thigh' },
+  { id: 'pectineus', group: 'adductors', layer: 1, label: 'Pectineus', detail: 'Top of the inner thigh, at the groin' },
+  { id: 'adductor_brevis', group: 'adductors', layer: 2, label: 'Adductor brevis', detail: 'Under the adductor longus, high on the inner thigh' },
 
   // Front of the thigh
-  { id: 'rectus_femoris', group: 'quadriceps', label: 'Rectus femoris', detail: 'Middle of the front thigh; also lifts the leg', focus: { pattern: /leg extension|sissy|hip flex|reverse nordic/ } },
-  { id: 'vastus_lateralis', group: 'quadriceps', label: 'Vastus lateralis', detail: 'Outer front thigh' },
-  { id: 'vastus_medialis', group: 'quadriceps', label: 'Vastus medialis', detail: 'Inner front thigh, the "teardrop"' },
-  { id: 'sartorius', group: 'quadriceps', label: 'Sartorius', detail: 'Long strap across the front of the thigh' },
+  { id: 'rectus_femoris', group: 'quadriceps', layer: 1, label: 'Rectus femoris', detail: 'Middle of the front thigh; also lifts the leg', focus: { pattern: /leg extension|sissy|hip flex|reverse nordic/ } },
+  { id: 'vastus_lateralis', group: 'quadriceps', layer: 2, label: 'Vastus lateralis', detail: 'Outer front thigh' },
+  { id: 'vastus_medialis', group: 'quadriceps', layer: 2, label: 'Vastus medialis', detail: 'Inner front thigh, the "teardrop"' },
+  { id: 'sartorius', group: 'quadriceps', layer: 1, label: 'Sartorius', detail: 'Long strap across the front of the thigh' },
+  { id: 'vastus_intermedius', group: 'quadriceps', layer: 3, label: 'Vastus intermedius', detail: 'Under the rectus femoris, against the thigh bone' },
 
   // Back of the thigh. Hip hinges tend to favor some heads, knee curls others.
-  { id: 'biceps_femoris_long_head', group: 'hamstrings', label: 'Biceps femoris (long head)', detail: 'Outer hamstring', focus: { pattern: HIP_HINGE } },
-  { id: 'biceps_femoris_short_head', group: 'hamstrings', label: 'Biceps femoris (short head)', detail: 'Outer hamstring, lower part; only bends the knee', focus: { pattern: /leg curl|hamstring curl/ } },
-  { id: 'semitendinosus', group: 'hamstrings', label: 'Semitendinosus', detail: 'Inner hamstring', focus: { pattern: KNEE_CURL } },
-  { id: 'semimembranosus', group: 'hamstrings', label: 'Semimembranosus', detail: 'Inner hamstring, under the semitendinosus', focus: { pattern: HIP_HINGE } },
+  { id: 'biceps_femoris_long_head', group: 'hamstrings', layer: 1, label: 'Biceps femoris (long head)', detail: 'Outer hamstring', focus: { pattern: HIP_HINGE } },
+  { id: 'biceps_femoris_short_head', group: 'hamstrings', layer: 2, label: 'Biceps femoris (short head)', detail: 'Outer hamstring, lower part; only bends the knee', focus: { pattern: /leg curl|hamstring curl/ } },
+  { id: 'semitendinosus', group: 'hamstrings', layer: 1, label: 'Semitendinosus', detail: 'Inner hamstring', focus: { pattern: KNEE_CURL } },
+  { id: 'semimembranosus', group: 'hamstrings', layer: 2, label: 'Semimembranosus', detail: 'Inner hamstring, under the semitendinosus', focus: { pattern: HIP_HINGE } },
 
   // Lower leg
-  { id: 'gastrocnemius_medial_head', group: 'calves', label: 'Gastrocnemius (medial head)', detail: 'Inner upper calf; works most with straight knees', focus: { pattern: STRAIGHT_LEG_CALF_RAISE } },
-  { id: 'gastrocnemius_lateral_head', group: 'calves', label: 'Gastrocnemius (lateral head)', detail: 'Outer upper calf; works most with straight knees', focus: { pattern: STRAIGHT_LEG_CALF_RAISE } },
-  { id: 'soleus', group: 'calves', label: 'Soleus', detail: 'Under the gastrocnemius; works most with bent knees', focus: { pattern: /seated.*calf raise|soleus/ } },
-  { id: 'fibularis_longus', group: 'calves', label: 'Fibularis longus', detail: 'Outer lower leg (also called peroneus longus)', focus: { pattern: /peroneal/ } },
-  { id: 'fibularis_brevis', group: 'calves', label: 'Fibularis brevis', detail: 'Outer lower leg, near the ankle', focus: { pattern: /peroneal/ } },
-  { id: 'tibialis_anterior', group: 'calves', label: 'Tibialis anterior', detail: 'Front of the shin; lifts the foot', focus: { pattern: /reverse calf raise|tibialis/ } },
+  { id: 'gastrocnemius_medial_head', group: 'calves', layer: 1, label: 'Gastrocnemius (medial head)', detail: 'Inner upper calf; works most with straight knees', focus: { pattern: STRAIGHT_LEG_CALF_RAISE } },
+  { id: 'gastrocnemius_lateral_head', group: 'calves', layer: 1, label: 'Gastrocnemius (lateral head)', detail: 'Outer upper calf; works most with straight knees', focus: { pattern: STRAIGHT_LEG_CALF_RAISE } },
+  { id: 'soleus', group: 'calves', layer: 2, label: 'Soleus', detail: 'Under the gastrocnemius; works most with bent knees', focus: { pattern: /seated.*calf raise|soleus/ } },
+  { id: 'fibularis_longus', group: 'calves', layer: 2, label: 'Fibularis longus', detail: 'Outer lower leg (also called peroneus longus)', focus: { pattern: /peroneal/ } },
+  { id: 'fibularis_brevis', group: 'calves', layer: 3, label: 'Fibularis brevis', detail: 'Outer lower leg, near the ankle', focus: { pattern: /peroneal/ } },
+  { id: 'tibialis_anterior', group: 'calves', layer: 2, label: 'Tibialis anterior', detail: 'Front of the shin; lifts the foot', focus: { pattern: /reverse calf raise|tibialis/ } },
+  { id: 'tibialis_posterior', group: 'calves', layer: 3, label: 'Tibialis posterior', detail: 'Deep in the back of the calf; holds up the arch of the foot' },
 ] as const satisfies readonly SubMuscleDef[];
 
 export type SubMuscle = (typeof SUB_MUSCLES)[number];
@@ -310,6 +343,8 @@ export const MUSCLE_CAMERAS: Partial<Record<SubMuscleId, GroupCamera>> = {
   supraspinatus: { azimuth: -160, frame: 'right' },
   infraspinatus: { azimuth: -160, frame: 'right' },
   teres_minor: { azimuth: -160, frame: 'right' },
+  subscapularis: { azimuth: -45, frame: 'right' },
+  pec_minor: { azimuth: -20, frame: 'right' },
   brachialis: { azimuth: -60, frame: 'right' },
   coracobrachialis: { azimuth: 15, frame: 'right' },
   brachioradialis: { azimuth: -60, frame: 'right' },
@@ -320,7 +355,15 @@ export const MUSCLE_CAMERAS: Partial<Record<SubMuscleId, GroupCamera>> = {
   extensor_carpi_ulnaris: { azimuth: -150, frame: 'right' },
   abductor_pollicis_longus: { azimuth: -120, frame: 'right' },
   extensor_pollicis_brevis: { azimuth: -120, frame: 'right' },
+  supinator: { azimuth: -120, frame: 'right' },
   external_oblique: { azimuth: -40, frame: 'right' },
+  internal_oblique: { azimuth: -40, frame: 'right' },
+  quadratus_lumborum: { azimuth: -150, frame: 'right' },
+  deep_hip_rotators: { azimuth: -160, frame: 'right' },
+  gluteus_minimus: { azimuth: -110, frame: 'right' },
+  adductor_brevis: { azimuth: 20, frame: 'right' },
+  vastus_intermedius: { azimuth: -15, frame: 'right' },
+  tibialis_posterior: { azimuth: 160, frame: 'right' },
   scalenes: { azimuth: -70, frame: 'right' },
   splenius_capitis: { azimuth: -150, frame: 'right' },
   levator_scapulae: { azimuth: -120, frame: 'right' },

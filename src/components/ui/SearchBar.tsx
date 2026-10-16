@@ -1,0 +1,51 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { t } from '../../i18n';
+import { usePalette } from '../../theme';
+import { inputFont } from './Text';
+
+/** A rounded search field for the top of a screen, with a button to clear it. */
+export function SearchBar({
+  value,
+  onChange,
+  placeholder,
+  accessibilityLabel,
+}: {
+  value: string;
+  onChange: (text: string) => void;
+  placeholder: string;
+  accessibilityLabel: string;
+}) {
+  const palette = usePalette();
+  return (
+    <View style={styles.bar}>
+      <View style={[styles.search, { backgroundColor: palette.cardPressed }]}>
+        <Ionicons name="search" size={18} color={palette.textMuted} />
+        <TextInput
+          value={value}
+          onChangeText={onChange}
+          placeholder={placeholder}
+          placeholderTextColor={palette.textMuted}
+          autoCorrect={false}
+          autoCapitalize="none"
+          returnKeyType="search"
+          clearButtonMode="never"
+          accessibilityLabel={accessibilityLabel}
+          style={[styles.input, { color: palette.text, fontFamily: inputFont('400') }]}
+        />
+        {value.length > 0 && (
+          <Pressable onPress={() => onChange('')} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Clear search')}>
+            <Ionicons name="close-circle" size={18} color={palette.textMuted} />
+          </Pressable>
+        )}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  bar: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingHorizontal: 14, height: 46 },
+  // No focus ring on the web; the rounded box already shows where you're typing.
+  input: { flex: 1, fontSize: 16, paddingVertical: 0, outlineWidth: 0 },
+});

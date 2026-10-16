@@ -125,4 +125,12 @@ export interface ExerciseRow {
   /** Short notes shown with the steps, e.g. that an EZ bar works too. */
   tips?: string[];
   variations?: ExerciseVariation[];
+  /** Training styles it belongs to, for the type filter (see scripts/build-exercises.ts). */
+  tags?: ExerciseTag[];
 }
+
+/**
+ * Calisthenics: strength and skills with your own body weight, on the floor, a bar, rings or
+ * parallel bars. Flexibility: stretches, mobility drills and active flexibility work.
+ */
+export type ExerciseTag = 'calisthenics' | 'flexibility';

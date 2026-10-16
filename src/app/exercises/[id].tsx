@@ -11,8 +11,12 @@ import { MUSCLE_GROUP_BY_MUSCLE, SUB_MUSCLE_BY_ID } from '../../data/muscles';
 import { harderTips, laddersFor, type Ladder } from '../../data/progressions';
 import type { ExerciseVariation, Muscle } from '../../data/types';
 import { DISPLAY } from '../../fonts';
+import { dirIcon, t, tn } from '../../i18n';
+import { exerciseText, type ExerciseText } from '../../i18n/exerciseText';
 import { toggleSavedExercise, useSaved } from '../../saved';
 import { usePalette } from '../../theme';
+
+type VariationText = ExerciseText['variations'][number];
 
 const TABS = [
   { value: 'how', label: 'How to' },
@@ -30,18 +34,21 @@ export default function ExerciseDetail() {
   if (!exercise) {
     return (
       <View style={styles.missing}>
-        <Text style={{ color: palette.textMuted }}>This exercise could not be found.</Text>
+        <Text style={{ color: palette.textMuted }}>{t('This exercise could not be found.')}</Text>
       </View>
     );
   }
 
   const facts: [string, string][] = [
-    ['Equipment', EQUIPMENT_NAMES[exercise.equipment]],
-    ['Level', LEVEL_LABELS[exercise.level]],
-    ['Type', TYPE_NAMES[exercise.category]],
+    [t('Equipment'), t(EQUIPMENT_NAMES[exercise.equipment])],
+    [t('Level'), t(LEVEL_LABELS[exercise.level])],
+    [t('Type'), t(TYPE_NAMES[exercise.category])],
   ];
   if (exercise.mechanic) {
-    facts.push(['Movement', exercise.mechanic === 'compound' ? 'Compound (several joints)' : 'Isolation (one joint)']);
+    facts.push([
+      t('Movement'),
+      t(exercise.mechanic === 'compound' ? 'Compound (several joints)' : 'Isolation (one joint)'),
+    ]);
   }
 
   return (
@@ -58,7 +65,7 @@ export default function ExerciseDetail() {
             ),
           }}
         />
-        <Text style={[styles.title, { color: palette.text }]}>{exercise.name}</Text>
+        <Text style={[styles.title, { color: palette.text }]}>{tn(exercise.name)}</Text>
 
         <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border }]}>
           {facts.map(([label, value]) => (
@@ -69,17 +76,23 @@ export default function ExerciseDetail() {
           ))}
         </View>
 
-        <Segmented options={TABS} value={tab} color={palette.exercise} onChange={setTab} />
+        <Segmented
+          options={TABS.map((option) => ({ ...option, label: t(option.label) }))}
+          value={tab}
+          color={palette.exercise}
+          onChange={setTab}
+        />
 
         {tab === 'how' ? <HowTo exercise={exercise} /> : <Progress exercise={exercise} />}
 
         <Text style={[styles.note, { color: palette.textMuted }]}>
-          Start light and focus on good form. Stop if you feel sharp pain, and check with a doctor or physiotherapist if
-          you have an injury or health condition.
+          {t(
+            'Start light and focus on good form. Stop if you feel sharp pain, and check with a doctor or physiotherapist if you have an injury or health condition.',
+          )}
         </Text>
         {exercise.source === 'wger' && (
           <Text style={[styles.note, { color: palette.textMuted }]}>
-            From wger.de · by {exercise.author} · {exercise.license}
+            {t('From wger.de · by {author}', { author: exercise.author ?? '' })} · {exercise.license}
           </Text>
         )}
       </ScrollView>
@@ -90,34 +103,35 @@ export default function ExerciseDetail() {
 
 function HowTo({ exercise }: { exercise: Exercise }) {
   const palette = usePalette();
+  const text = exerciseText(exercise);
   const variations = exercise.variations ?? [];
   return (
     <>
       {exercise.focus.length > 0 && (
-        <Section title="Especially targets">
+        <Section title={t('Especially targets')}>
           <View style={styles.tags}>
             {exercise.focus.map((sub) => (
               <View key={sub} style={[styles.focus, { backgroundColor: palette.exerciseSoft }]}>
-                <Text style={[styles.focusLabel, { color: palette.exercise }]}>{SUB_MUSCLE_BY_ID[sub].label}</Text>
-                <Text style={[styles.focusDetail, { color: palette.textMuted }]}>{SUB_MUSCLE_BY_ID[sub].detail}</Text>
+                <Text style={[styles.focusLabel, { color: palette.exercise }]}>{tn(SUB_MUSCLE_BY_ID[sub].label)}</Text>
+                <Text style={[styles.focusDetail, { color: palette.textMuted }]}>{t(SUB_MUSCLE_BY_ID[sub].detail)}</Text>
               </View>
             ))}
           </View>
         </Section>
       )}
 
-      <Section title="Main muscles">
+      <Section title={t('Main muscles')}>
         <MuscleTags muscles={exercise.primary} strong />
       </Section>
       {exercise.secondary.length > 0 && (
-        <Section title="Also works">
+        <Section title={t('Also works')}>
           <MuscleTags muscles={exercise.secondary} />
         </Section>
       )}
 
-      <Section title="How to do it">
-        <Steps steps={exercise.steps} />
-        {exercise.tips?.map((tip) => (
+      <Section title={t('How to do it')}>
+        <Steps steps={text.steps} />
+        {text.tips.map((tip) => (
           <View key={tip} style={styles.tip}>
             <Ionicons name="bulb-outline" size={16} color={palette.exercise} style={{ marginTop: 2 }} />
             <Text style={[styles.tipText, { color: palette.textMuted }]}>{tip}</Text>
@@ -126,8 +140,8 @@ function HowTo({ exercise }: { exercise: Exercise }) {
       </Section>
 
       {variations.length > 0 && (
-        <Section title="Variations">
-          <VariationList variations={variations} />
+        <Section title={t('Variations')}>
+          <VariationList variations={variations} text={text.variations} />
         </Section>
       )}
     </>
@@ -137,25 +151,28 @@ function HowTo({ exercise }: { exercise: Exercise }) {
 function Progress({ exercise }: { exercise: Exercise }) {
   const palette = usePalette();
   const ladders = laddersFor(exercise.id);
-  const explosive = (exercise.variations ?? []).filter((v) => v.kind === 'explosive');
+  const text = exerciseText(exercise).variations;
+  const variations = exercise.variations ?? [];
+  // The explosive versions, with their text in the app's language.
+  const explosive = variations.flatMap((v, i) => (v.kind === 'explosive' ? [{ variation: v, text: text[i] }] : []));
   return (
     <>
       {ladders.map((ladder) => (
         <LadderView key={ladder.id} ladder={ladder} current={exercise.id} />
       ))}
       {explosive.length > 0 && (
-        <Section title="Explosive versions">
+        <Section title={t('Explosive versions')}>
           <Text style={[styles.sectionNote, { color: palette.textMuted }]}>
-            Once the regular version is easy, these build power. Land softly.
+            {t('Once the regular version is easy, these build power. Land softly.')}
           </Text>
-          <VariationList variations={explosive} />
+          <VariationList variations={explosive.map((e) => e.variation)} text={explosive.map((e) => e.text)} />
         </Section>
       )}
-      <Section title="Ways to make it harder">
+      <Section title={t('Ways to make it harder')}>
         {harderTips(exercise).map((tip) => (
           <View key={tip} style={styles.tip}>
             <Ionicons name="trending-up" size={16} color={palette.exercise} style={{ marginTop: 2 }} />
-            <Text style={[styles.tipText, { color: palette.text }]}>{tip}</Text>
+            <Text style={[styles.tipText, { color: palette.text }]}>{t(tip)}</Text>
           </View>
         ))}
       </Section>
@@ -166,9 +183,9 @@ function Progress({ exercise }: { exercise: Exercise }) {
 function LadderView({ ladder, current }: { ladder: Ladder; current: string }) {
   const palette = usePalette();
   return (
-    <Section title={`Progression: ${ladder.title}`}>
-      <Text style={[styles.sectionNote, { color: palette.textMuted }]}>{ladder.moveOn}</Text>
-      <Text style={[styles.end, { color: palette.textMuted }]}>Easier</Text>
+    <Section title={t('Progression: {name}', { name: tn(ladder.title) })}>
+      <Text style={[styles.sectionNote, { color: palette.textMuted }]}>{t(ladder.moveOn)}</Text>
+      <Text style={[styles.end, { color: palette.textMuted }]}>{t('Easier')}</Text>
       <View style={[styles.ladder, { backgroundColor: palette.card, borderColor: palette.border }]}>
         {ladder.steps.map((stepId, i) => {
           const step = getExercise(stepId);
@@ -197,33 +214,34 @@ function LadderView({ ladder, current }: { ladder: Ladder; current: string }) {
               >
                 {i + 1}
               </Text>
-              <Text style={[styles.rungName, { color: here ? palette.exercise : palette.text }]}>{step.name}</Text>
+              <Text style={[styles.rungName, { color: here ? palette.exercise : palette.text }]}>{tn(step.name)}</Text>
               {here ? (
-                <Text style={[styles.here, { color: palette.exercise }]}>You are here</Text>
+                <Text style={[styles.here, { color: palette.exercise }]}>{t('You are here')}</Text>
               ) : (
-                <Ionicons name="chevron-forward" size={18} color={palette.textMuted} />
+                <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.textMuted} />
               )}
             </Pressable>
           );
         })}
       </View>
-      <Text style={[styles.end, { color: palette.textMuted }]}>Harder</Text>
+      <Text style={[styles.end, { color: palette.textMuted }]}>{t('Harder')}</Text>
     </Section>
   );
 }
 
-function VariationList({ variations }: { variations: ExerciseVariation[] }) {
+/** Variations, with their tips and steps in the app's language (`text`, in the same order). */
+function VariationList({ variations, text }: { variations: ExerciseVariation[]; text: VariationText[] }) {
   const palette = usePalette();
   return (
     <View style={[styles.ladder, { backgroundColor: palette.card, borderColor: palette.border }]}>
       {variations.map((variation, i) => (
-        <VariationRow key={variation.name} variation={variation} first={i === 0} />
+        <VariationRow key={variation.name} variation={variation} text={text[i]} first={i === 0} />
       ))}
     </View>
   );
 }
 
-function VariationRow({ variation, first }: { variation: ExerciseVariation; first: boolean }) {
+function VariationRow({ variation, text, first }: { variation: ExerciseVariation; text: VariationText; first: boolean }) {
   const palette = usePalette();
   const [open, setOpen] = useState(false);
   return (
@@ -235,14 +253,14 @@ function VariationRow({ variation, first }: { variation: ExerciseVariation; firs
         style={({ pressed }) => [styles.variation, pressed && { backgroundColor: palette.cardPressed }]}
       >
         <View style={{ flex: 1, gap: 2 }}>
-          <Text style={[styles.variationName, { color: palette.text }]}>{variation.name}</Text>
-          <Text style={[styles.variationTip, { color: palette.textMuted }]}>{variation.tip}</Text>
+          <Text style={[styles.variationName, { color: palette.text }]}>{tn(variation.name)}</Text>
+          <Text style={[styles.variationTip, { color: palette.textMuted }]}>{text.tip}</Text>
         </View>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={palette.textMuted} />
       </Pressable>
       {open && (
         <View style={styles.variationSteps}>
-          <Steps steps={variation.steps} small />
+          <Steps steps={text.steps} small />
         </View>
       )}
     </View>
@@ -289,7 +307,7 @@ function MuscleTags({ muscles, strong = false }: { muscles: Muscle[]; strong?: b
               : { backgroundColor: palette.cardPressed, color: palette.textMuted },
           ]}
         >
-          {MUSCLE_GROUP_BY_MUSCLE[m].label}
+          {tn(MUSCLE_GROUP_BY_MUSCLE[m].label)}
         </Text>
       ))}
     </View>

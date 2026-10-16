@@ -1,13 +1,19 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { SearchBar } from '../../components/ui/SearchBar';
+import { Sheen } from '../../components/ui/Sheen';
 import { Text } from '../../components/ui/Text';
 import { searchFoods, searchNutrients } from '../../data/foodSearch';
+import { priceOf, PRICE_LABELS } from '../../data/foodTags';
 import { FOODS, servingText, type Food } from '../../data/foods';
-import { FOOD_GROUP_LABELS, formatAmount } from '../../data/format';
+import { FOOD_GROUP_LABELS, formatAmount, formatNumber } from '../../data/format';
+import { isMacroKey } from '../../data/macros';
 import { NUTRIENT_SECTIONS, NUTRIENTS, type NutrientDef } from '../../data/nutrients';
-import { bodyFont, DISPLAY } from '../../fonts';
+import { DISPLAY } from '../../fonts';
+import { count, dirIcon, t } from '../../i18n';
+import { useMacroTargets } from '../../profile';
 import { usePalette } from '../../theme';
 
 /**
@@ -21,28 +27,12 @@ export default function NutrientList() {
 
   return (
     <View style={{ flex: 1 }}>
-      <View style={styles.searchBar}>
-        <View style={[styles.search, { backgroundColor: palette.cardPressed }]}>
-          <Ionicons name="search" size={18} color={palette.textMuted} />
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder={`Search ${FOODS.length} foods`}
-            placeholderTextColor={palette.textMuted}
-            autoCorrect={false}
-            autoCapitalize="none"
-            returnKeyType="search"
-            clearButtonMode="never"
-            accessibilityLabel="Search foods"
-            style={[styles.input, { color: palette.text }]}
-          />
-          {query.length > 0 && (
-            <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Clear search">
-              <Ionicons name="close-circle" size={18} color={palette.textMuted} />
-            </Pressable>
-          )}
-        </View>
-      </View>
+      <SearchBar
+        value={query}
+        onChange={setQuery}
+        placeholder={t('Search {things}', { things: count(FOODS.length, 'food') })}
+        accessibilityLabel={t('Search foods')}
+      />
 
       <ScrollView
         contentContainerStyle={styles.content}
@@ -54,14 +44,15 @@ export default function NutrientList() {
         ) : (
           <>
             <Text style={[styles.intro, { color: palette.textMuted }]}>
-              Search for a food above, or pick a nutrient to see the foods richest in it.
+              {t('Search for a food above, or pick a nutrient to see the foods richest in it.')}
             </Text>
             {NUTRIENT_SECTIONS.map((section) => {
               const nutrients = NUTRIENTS.filter((n) => n.listed === section.id);
               return (
                 <View key={section.id} style={styles.section}>
-                  <Text style={[styles.sectionTitle, { color: palette.text }]}>{section.title}</Text>
-                  {section.note && <Text style={[styles.note, { color: palette.textMuted }]}>{section.note}</Text>}
+                  <Text style={[styles.sectionTitle, { color: palette.text }]}>{t(section.title)}</Text>
+                  {section.note && <Text style={[styles.note, { color: palette.textMuted }]}>{t(section.note)}</Text>}
+                  {section.id === 'macro' && <MacroCard />}
                   <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
                     {nutrients.map((nutrient, i) => (
                       <NutrientRow key={nutrient.key} nutrient={nutrient} first={i === 0} />
@@ -71,7 +62,7 @@ export default function NutrientList() {
               );
             })}
             <Text style={[styles.footer, { color: palette.textMuted }]}>
-              Daily amounts are the FDA Daily Values for adults. General information, not medical advice.
+              {t('Daily amounts are the FDA Daily Values for adults. General information, not medical advice.')}
             </Text>
           </>
         )}
@@ -88,7 +79,7 @@ function SearchResults({ query }: { query: string }) {
   if (!foods.length && !nutrients.length) {
     return (
       <Text style={[styles.empty, { color: palette.textMuted }]}>
-        No foods match “{query.trim()}”. Try a simpler word, like “bean” or “cheese”.
+        {t('No foods match “{query}”. Try a simpler word, like “bean” or “cheese”.', { query: query.trim() })}
       </Text>
     );
   }
@@ -97,7 +88,7 @@ function SearchResults({ query }: { query: string }) {
     <>
       {nutrients.length > 0 && (
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: palette.text }]}>Nutrients</Text>
+          <Text style={[styles.sectionTitle, { color: palette.text }]}>{t('Nutrients')}</Text>
           <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
             {nutrients.map((nutrient, i) => (
               <NutrientRow key={nutrient.key} nutrient={nutrient} first={i === 0} />
@@ -108,7 +99,7 @@ function SearchResults({ query }: { query: string }) {
       {foods.length > 0 && (
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: palette.text }]}>
-            {foods.length} {foods.length === 1 ? 'food' : 'foods'}
+            {count(foods.length, 'food')}
           </Text>
           <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
             {foods.map((food, i) => (
@@ -134,21 +125,65 @@ function FoodRow({ food, first }: { food: Food; first: boolean }) {
       ]}
     >
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[styles.name, { color: palette.text }]}>{food.name}</Text>
+        <Text style={[styles.name, { color: palette.text }]}>{t(food.name)}</Text>
         <Text style={[styles.subtitle, { color: palette.textMuted }]}>
-          {FOOD_GROUP_LABELS[food.group]} · {servingText(food)}
+          {t(FOOD_GROUP_LABELS[food.group])} · {servingText(food)} · {t(PRICE_LABELS[priceOf(food)])}
         </Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color={palette.food} />
+      <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.food} />
+    </Pressable>
+  );
+}
+
+/** Opens the macro calculator; once it's filled in, shows the user's daily calories and macros. */
+function MacroCard() {
+  const palette = usePalette();
+  const targets = useMacroTargets();
+  return (
+    <Pressable
+      onPress={() => router.push('/foods/macros')}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        styles.macroCard,
+        { backgroundColor: pressed ? palette.cardPressed : palette.foodSoft, borderColor: palette.border },
+      ]}
+    >
+      <View style={[styles.macroIcon, { backgroundColor: palette.food }]}>
+        <Sheen />
+        <Ionicons name="calculator" size={22} color={palette.onAccent} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[styles.macroTitle, { color: palette.text }]}>
+          {targets
+            ? t('Your needs: {kcal} kcal a day', { kcal: formatNumber(targets.kcal) })
+            : t('Adjust to your body’s needs')}
+        </Text>
+        <Text style={[styles.subtitle, { color: palette.textMuted }]}>
+          {targets
+            ? t('Protein {protein} g · Carbs {carbs} g · Fat {fat} g', targets.grams)
+            : t('Work out how much protein, carbs and fat you need each day.')}
+        </Text>
+      </View>
+      {targets && <Text style={[styles.daily, { color: palette.food }]}>{t('Adjust')}</Text>}
+      <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.food} />
     </Pressable>
   );
 }
 
 function NutrientRow({ nutrient, first }: { nutrient: NutrientDef; first: boolean }) {
   const palette = usePalette();
-  const daily = nutrient.dv
-    ? `${nutrient.limit ? 'Limit' : 'Daily'} ${formatAmount(nutrient.dv, nutrient.unit)}`
-    : (nutrient.dailyNote ?? (nutrient.limit ? 'Keep low' : null));
+  const targets = useMacroTargets();
+  const yours = targets && isMacroKey(nutrient.key) ? targets.grams[nutrient.key] : undefined;
+  const daily =
+    yours !== undefined
+      ? t('For you {amount}', { amount: formatAmount(yours, nutrient.unit) })
+      : nutrient.dv
+        ? t(nutrient.limit ? 'Limit {amount}' : 'Daily {amount}', { amount: formatAmount(nutrient.dv, nutrient.unit) })
+        : nutrient.dailyNote
+          ? t(nutrient.dailyNote)
+          : nutrient.limit
+            ? t('Keep low')
+            : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -160,20 +195,16 @@ function NutrientRow({ nutrient, first }: { nutrient: NutrientDef; first: boolea
       ]}
     >
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[styles.name, { color: palette.text }]}>{nutrient.name}</Text>
-        {nutrient.subtitle && <Text style={[styles.subtitle, { color: palette.textMuted }]}>{nutrient.subtitle}</Text>}
+        <Text style={[styles.name, { color: palette.text }]}>{t(nutrient.name)}</Text>
+        {nutrient.subtitle && <Text style={[styles.subtitle, { color: palette.textMuted }]}>{t(nutrient.subtitle)}</Text>}
       </View>
       {daily && <Text style={[styles.daily, { color: palette.textMuted }]}>{daily}</Text>}
-      <Ionicons name="chevron-forward" size={18} color={palette.food} />
+      <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.food} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  searchBar: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingHorizontal: 14, height: 46 },
-  // No focus ring on the web; the rounded box already shows where you're typing.
-  input: { flex: 1, fontFamily: bodyFont('400'), fontSize: 16, paddingVertical: 0, outlineWidth: 0 },
   content: { padding: 16, paddingTop: 8, paddingBottom: 40, gap: 22 },
   intro: { fontSize: 15, lineHeight: 21 },
   section: { gap: 8 },
@@ -184,6 +215,16 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: '700' },
   subtitle: { fontSize: 13 },
   daily: { fontSize: 13, fontWeight: '600' },
+  macroCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1 },
+  macroIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  macroTitle: { fontSize: 16, fontWeight: '700' },
   empty: { fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 24 },
   footer: { fontSize: 12, lineHeight: 18, textAlign: 'center' },
 });

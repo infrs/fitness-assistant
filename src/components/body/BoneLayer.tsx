@@ -1,26 +1,104 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { ORGAN_INFO, SKELETON_ABOUT } from '../../data/organInfo';
 import { isOrganPartId, ORGAN_PART_BY_ID, partsOf, type OrganPartId } from '../../data/organs';
+import {
+  AREA_OF_BONE,
+  PAIN_AREA_BY_ID,
+  PAIN_AREAS,
+  PAIN_DISCLAIMER,
+  type Facing,
+  type PainArea,
+  type PainCause,
+} from '../../data/pains';
 import { DISPLAY } from '../../fonts';
+import { dirIcon, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
-import { framePart, home } from '../anatomy/cameraCommands';
-import type { CameraShot } from '../anatomy/parts';
+import { framePainArea, framePainSpot, framePart, home, stay } from '../anatomy/cameraCommands';
+import type { CameraShot, PainLook, PainMark } from '../anatomy/parts';
 import { Chip } from '../ui/Chip';
+import { Segmented } from '../ui/Segmented';
 import { Text } from '../ui/Text';
+import { SheetBody, SheetHeader } from './BodySheet';
 import { PanelScroll } from './PanelScroll';
+import { CloseButton, PartCard, partTools } from './PartCard';
 
 const BONES = partsOf('bones');
 
-/**
- * Bones layer of the 3D body: the skeleton on its own, for learning the bones' names. Picking a
- * bone (on the body or by its chip) flies to it and says what it is; picking it again goes back
- * to the whole skeleton.
- */
-export function useBoneLayer(go: (shot: CameraShot) => void) {
-  const [picked, setPicked] = useState<OrganPartId | null>(null);
+type BoneView = 'names' | 'aches';
 
+const VIEW_OPTIONS = [
+  { value: 'names', label: 'Bones' },
+  { value: 'aches', label: 'Aches & pains' },
+] as const satisfies readonly { value: BoneView; label: string }[];
+
+/** A side of the body as a direction on the ground: toward the body's left (inward on the right limbs), forward. */
+const FACING_VECTORS: Record<Facing, [number, number]> = {
+  front: [0, 1],
+  back: [0, -1],
+  inner: [1, 0],
+  outer: [-1, 0],
+  'front-inner': [0.7, 0.7],
+  'front-outer': [-0.7, 0.7],
+  'back-inner': [0.7, -0.7],
+  'back-outer': [-0.7, -0.7],
+  center: [0, 0],
+};
+
+/** Every area, for the viewer to open the one near a tap. */
+const AREA_PLACES: PainLook['areas'] = PAIN_AREAS.map((area) => ({
+  id: area.id,
+  on: area.on,
+  joint: area.joint ?? false,
+  side: area.side,
+  size: area.size,
+}));
+
+/** An area's sore spots as dots for the viewer. */
+function marksOf(area: PainArea): PainMark[] {
+  return area.spots.map((spot) => ({
+    id: spot.id,
+    on: spot.on ?? area.on,
+    joint: spot.on ? false : (area.joint ?? false),
+    side: area.side,
+    facing: FACING_VECTORS[spot.facing],
+    shift: [spot.shift?.inward ?? 0, spot.shift?.up ?? 0, spot.shift?.forward ?? 0],
+  }));
+}
+
+/**
+ * Bones layer of the 3D body: the skeleton on its own. "Bones" teaches their names: picking a
+ * bone (on the body or by its chip) flies to it and shows a card with its name, which can read
+ * it aloud and lead to more about it; the bone can be shown on its own or hidden. "Aches &
+ * pains" goes by where it hurts: pick an area like the knee (or tap near it), then the spot,
+ * marked with a dot, to see what pain there usually means.
+ */
+/** What the bones layer shows, has open and picked: an undo step, or what Reset goes back to. */
+export interface BoneSnapshot {
+  view: BoneView;
+  picked: OrganPartId | null;
+  areaId: string | null;
+  spotId: string | null;
+  /** Bones hidden from view. */
+  hidden: OrganPartId[];
+  /** The picked bone is shown on its own. */
+  isolated: boolean;
+}
+
+export function useBoneLayer(go: (shot: CameraShot) => void) {
+  const [view, setView] = useState<BoneView>('names');
+  const [picked, setPicked] = useState<OrganPartId | null>(null);
+  const [areaId, setAreaId] = useState<string | null>(null);
+  const [spotId, setSpotId] = useState<string | null>(null);
+  const [hidden, setHidden] = useState<OrganPartId[]>([]);
+  const [isolated, setIsolated] = useState(false);
+  const area = areaId ? PAIN_AREA_BY_ID[areaId] : null;
+  const spot = (area && area.spots.find((s) => s.id === spotId)) ?? null;
+
+  // Bones
   const toggleBone = (id: OrganPartId) => {
+    setIsolated(false);
     if (picked === id) {
       setPicked(null);
       go(home());
@@ -30,92 +108,374 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
     }
   };
 
-  const clear = () => {
+  /** Shows the picked bone on its own, or everything again. The camera stays where it is. */
+  const toggleIsolated = () => {
+    setIsolated((on) => !on);
+    go(stay());
+  };
+
+  /** Hides the picked bone, and closes it. */
+  const hide = () => {
+    if (!picked) return;
+    setHidden((current) => [...current, picked]);
     setPicked(null);
+    setIsolated(false);
+    go(stay());
+  };
+
+  const showHidden = () => {
+    setHidden([]);
+    go(stay());
+  };
+
+  // Aches & pains
+  const openArea = (id: string) => {
+    setAreaId(id);
+    setSpotId(null);
+    go(framePainArea(PAIN_AREA_BY_ID[id]));
+  };
+
+  const closeArea = () => {
+    setAreaId(null);
+    setSpotId(null);
     go(home());
   };
 
-  const onBodyTap = (id: string) => {
-    if (isOrganPartId(id) && ORGAN_PART_BY_ID[id].kind === 'bone') toggleBone(id);
+  const toggleSpot = (id: string) => {
+    if (!area) return;
+    const next = area.spots.find((s) => s.id === id);
+    if (!next || spotId === id) {
+      setSpotId(null);
+      go(framePainArea(area));
+    } else {
+      setSpotId(id);
+      go(framePainSpot(area, next));
+    }
   };
 
-  const selected = useMemo(() => (picked ? [picked] : []), [picked]);
+  /** Where the camera goes for what's open in a view. */
+  const shot = (forView: BoneView = view): CameraShot => {
+    if (forView === 'names') return picked ? framePart(picked) : home();
+    if (!area) return home();
+    return spot ? framePainSpot(area, spot) : framePainArea(area);
+  };
+
+  const switchView = (next: BoneView) => {
+    if (next === view) return;
+    setView(next);
+    go(shot(next));
+  };
+
+  /** From a bone's page: the aches and pains around it. */
+  const showAches = (id: string) => {
+    setIsolated(false);
+    setView('aches');
+    openArea(id);
+  };
+
+  const clear = () => {
+    if (view === 'aches') {
+      closeArea();
+    } else {
+      setPicked(null);
+      setIsolated(false);
+      go(home());
+    }
+  };
+
+  const onBodyTap = (id: string) => {
+    if (view === 'names') {
+      if (isOrganPartId(id) && ORGAN_PART_BY_ID[id].kind === 'bone') toggleBone(id);
+    } else if (id.startsWith('spot:')) {
+      toggleSpot(id.slice('spot:'.length));
+    } else if (id.startsWith('area:')) {
+      const next = id.slice('area:'.length);
+      if (next !== areaId && PAIN_AREA_BY_ID[next]) openArea(next);
+    }
+  };
+
+  const selected = useMemo(() => (view === 'names' && picked ? [picked] : []), [view, picked]);
+  const snapshot = useMemo<BoneSnapshot>(
+    () => ({ view, picked, areaId, spotId, hidden, isolated }),
+    [view, picked, areaId, spotId, hidden, isolated],
+  );
+
+  /** Puts back what was shown, open and picked, without moving the camera. */
+  const restore = (snap: BoneSnapshot) => {
+    setView(snap.view);
+    setPicked(snap.picked);
+    setAreaId(snap.areaId);
+    setSpotId(snap.spotId);
+    setHidden(snap.hidden);
+    setIsolated(snap.isolated);
+  };
+
+  const pain = useMemo<PainLook | null>(
+    () =>
+      view === 'aches'
+        ? { areas: AREA_PLACES, marks: area ? marksOf(area) : [], dotSize: (area?.size ?? 0) * 0.065, picked: spotId }
+        : null,
+    [view, area, spotId],
+  );
 
   return {
+    view,
     picked,
     pickedBone: picked ? ORGAN_PART_BY_ID[picked] : null,
+    area,
+    spot,
     toggleBone,
+    openArea,
+    closeArea,
+    toggleSpot,
+    switchView,
+    showAches,
     clear,
+    snapshot,
+    restore,
+    /** Unpicks everything and shows every bone, staying on Bones or Aches & pains. */
+    reset: () => restore({ view, picked: null, areaId: null, spotId: null, hidden: [], isolated: false }),
     viewer: {
       selected,
       bright: null,
       glow: null,
+      pain,
+      hidden,
+      isolated: view === 'names' && isolated ? picked : null,
+      partTools: partTools({ picked: view === 'names' ? picked : null, isolated, hidden, toggleIsolated, hide, showHidden }),
       onSelect: onBodyTap,
-      hint: picked ? 'Tap it again to go back · Drag to turn' : 'Tap a bone to zoom in · Drag to turn',
+      hint: t(
+        view === 'names'
+          ? picked
+            ? 'Tap it again to go back · Drag to turn'
+            : 'Tap a bone to zoom in · Drag to turn'
+          : area
+            ? 'Tap a dot to see what pain there means · Drag to turn'
+            : 'Tap where it hurts · Drag to turn',
+      ),
     },
     /** Where the camera goes when you switch back to this layer. */
-    shot: (): CameraShot => (picked ? framePart(picked) : home()),
+    shot: () => shot(),
   };
 }
 
 export type BoneLayer = ReturnType<typeof useBoneLayer>;
 
+
 export function BonePanel({ layer }: { layer: BoneLayer }) {
   const palette = usePalette();
-  const { picked, pickedBone } = layer;
+  const { view, picked, pickedBone, area } = layer;
+  const somethingOpen = view === 'names' ? picked !== null : area !== null;
 
   return (
     <>
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: palette.text }]}>Bones</Text>
-        {picked && (
-          <Pressable onPress={layer.clear} hitSlop={8} accessibilityRole="button">
-            <Text style={[styles.action, { color: palette.textMuted }]}>Clear</Text>
-          </Pressable>
-        )}
-      </View>
-
-      {/* The bones to pick first, then the skeleton's description, then the picked bone's. */}
-      <PanelScroll
-        section={null}
-        picked={picked}
-        chips={
-          <View style={styles.chips}>
-            {BONES.map((bone) => (
-              <Chip
-                key={bone.id}
-                label={bone.label}
-                color={palette.anatomy}
-                selected={bone.id === picked}
-                onPress={() => layer.toggleBone(bone.id)}
-              />
-            ))}
-          </View>
-        }
-      >
-        <Text style={[styles.summary, { color: palette.textMuted }]}>{SKELETON_ABOUT}</Text>
-        {pickedBone ? (
-          <>
-            <Text style={[styles.boneName, { color: palette.text }]}>{pickedBone.label}</Text>
-            <Text style={[styles.about, { color: palette.text }]}>{ORGAN_INFO[pickedBone.id].about}</Text>
-          </>
+      <SheetHeader>
+        {view === 'names' && pickedBone ? (
+          <PartCard
+            name={tn(pickedBone.label)}
+            onClose={layer.clear}
+          />
         ) : (
-          <Text style={[styles.placeholder, { color: palette.textMuted }]}>
-            Tap a bone on the skeleton, or pick one above, to see what it is.
-          </Text>
+          <View style={styles.header}>
+            <View style={{ flex: 1 }}>
+              <Segmented
+                options={VIEW_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
+                value={view}
+                color={palette.anatomy}
+                onChange={layer.switchView}
+              />
+            </View>
+            {somethingOpen && <CloseButton onPress={layer.clear} />}
+          </View>
         )}
-      </PanelScroll>
+      </SheetHeader>
+
+      <SheetBody>{view === 'names' ? <BoneNames layer={layer} /> : <AchesAndPains layer={layer} />}</SheetBody>
     </>
+  );
+}
+
+/**
+ * The bones by name: the chips and the skeleton's description to browse, or, with a bone
+ * picked, all about it (its card is in the header).
+ */
+function BoneNames({ layer }: { layer: BoneLayer }) {
+  const palette = usePalette();
+  const { picked, pickedBone } = layer;
+  const achesAreaId = picked ? AREA_OF_BONE[picked] : undefined;
+  const achesArea = achesAreaId ? PAIN_AREA_BY_ID[achesAreaId] : null;
+  const chips = pickedBone ? null : (
+    <View style={styles.chips}>
+      {BONES.map((bone) => (
+        <Chip key={bone.id} label={tn(bone.label)} color={palette.anatomy} onPress={() => layer.toggleBone(bone.id)} />
+      ))}
+    </View>
+  );
+
+  return (
+    <PanelScroll section={null} picked={picked} chips={chips}>
+      {pickedBone ? (
+        <>
+          <Text style={[styles.about, { color: palette.text }]}>{t(ORGAN_INFO[pickedBone.id].about)}</Text>
+          {achesArea && (
+            <Pressable
+              onPress={() => layer.showAches(achesArea.id)}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.link,
+                { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
+              ]}
+            >
+              <Ionicons name="medkit-outline" size={18} color={palette.anatomy} />
+              <Text style={[styles.linkLabel, { color: palette.text }]}>
+                {t('Aches and pains: {area}', { area: t(achesArea.label).toLowerCase() })}
+              </Text>
+              <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.anatomy} />
+            </Pressable>
+          )}
+        </>
+      ) : (
+        <>
+          <Text style={[styles.summary, { color: palette.textMuted }]}>{t(SKELETON_ABOUT)}</Text>
+          <Text style={[styles.placeholder, { color: palette.textMuted }]}>
+            {t('Tap a bone on the skeleton, or pick one above, to see what it is.')}
+          </Text>
+        </>
+      )}
+    </PanelScroll>
+  );
+}
+
+/**
+ * Aches and pains by where they are: the areas, then an area's spots, then what pain in the
+ * picked spot usually means, and when to see a doctor.
+ */
+function AchesAndPains({ layer }: { layer: BoneLayer }) {
+  const palette = usePalette();
+  const { area, spot } = layer;
+
+  return (
+    <PanelScroll
+      section={area?.id ?? null}
+      picked={spot?.id ?? null}
+      chips={
+        <View style={styles.chips}>
+          {area ? (
+            <>
+              <Chip
+                label={t(area.label)}
+                icon="chevron-back"
+                accessibilityLabel={t('{name}: back to all areas', { name: t(area.label) })}
+                color={palette.anatomy}
+                selected
+                onPress={layer.closeArea}
+              />
+              {area.spots.map((s) => (
+                <Chip
+                  key={s.id}
+                  label={t(s.label)}
+                  color={palette.anatomy}
+                  active={s.id === spot?.id}
+                  onPress={() => layer.toggleSpot(s.id)}
+                />
+              ))}
+            </>
+          ) : (
+            PAIN_AREAS.map((a) => (
+              <Chip key={a.id} label={t(a.label)} color={palette.anatomy} onPress={() => layer.openArea(a.id)} />
+            ))
+          )}
+        </View>
+      }
+    >
+      {!area ? (
+        <>
+          <Text style={[styles.placeholder, { color: palette.textMuted }]}>
+            {t(
+              'Pick where it hurts, or tap the skeleton near it. The same joint can hurt for different reasons depending on exactly where: each area shows its sore spots, and what pain in each one usually means.',
+            )}
+          </Text>
+          <Text style={[styles.small, { color: palette.textMuted }]}>{t(PAIN_DISCLAIMER)}</Text>
+        </>
+      ) : (
+        <>
+          <Text style={[styles.summary, { color: palette.textMuted }]}>{t(area.summary)}</Text>
+          {spot ? (
+            <>
+              <Text style={[styles.title, { color: palette.text }]}>{t(spot.where)}</Text>
+              <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
+                {spot.causes.map((cause, i) => (
+                  <Cause key={cause.name} cause={cause} first={i === 0} />
+                ))}
+              </View>
+            </>
+          ) : (
+            <Text style={[styles.placeholder, { color: palette.textMuted }]}>
+              {t('Tap a dot on the body, or pick a spot above, to see what pain there usually means.')}
+            </Text>
+          )}
+          <Warnings warnings={area.warnings} />
+          <Text style={[styles.small, { color: palette.textMuted }]}>{t(PAIN_DISCLAIMER)}</Text>
+        </>
+      )}
+    </PanelScroll>
+  );
+}
+
+function Cause({ cause, first }: { cause: PainCause; first: boolean }) {
+  const palette = usePalette();
+  return (
+    <View style={[styles.cause, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border }]}>
+      <View style={{ gap: 1 }}>
+        <Text style={[styles.causeName, { color: palette.text }]}>{tn(cause.name)}</Text>
+        {cause.aka && <Text style={[styles.aka, { color: palette.textMuted }]}>{t('Also known as {names}', { names: tn(cause.aka) })}</Text>}
+      </View>
+      <Text style={[styles.body, { color: palette.text }]}>
+        <Text style={{ fontWeight: '700' }}>{t('How it feels:')} </Text>
+        {t(cause.feels)}
+      </Text>
+      <Text style={[styles.body, { color: palette.text }]}>
+        <Text style={{ fontWeight: '700' }}>{t('What it means:')} </Text>
+        {t(cause.means)}
+      </Text>
+    </View>
+  );
+}
+
+function Warnings({ warnings }: { warnings: string[] }) {
+  const palette = usePalette();
+  return (
+    <View style={[styles.warnings, { backgroundColor: palette.cardPressed }]}>
+      <View style={styles.warningsTitle}>
+        <Ionicons name="alert-circle-outline" size={18} color={palette.text} />
+        <Text style={[styles.causeName, { color: palette.text }]}>{t('When to see a doctor')}</Text>
+      </View>
+      {warnings.map((warning) => (
+        <View key={warning} style={styles.bullet}>
+          <Text style={[styles.body, { color: palette.text }]}>•</Text>
+          <Text style={[styles.body, { flex: 1, color: palette.text }]}>{t(warning)}</Text>
+        </View>
+      ))}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 36 },
-  title: { flex: 1, fontFamily: DISPLAY, fontSize: 20 },
-  action: { fontSize: 14, fontWeight: '600' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   summary: { fontSize: 14, lineHeight: 20 },
-  boneName: { fontFamily: DISPLAY, fontSize: 22, marginTop: 2 },
+  title: { fontFamily: DISPLAY, fontSize: 22, lineHeight: 28, marginTop: 2 },
   about: { fontSize: 15, lineHeight: 22, marginTop: -4 },
   placeholder: { fontSize: 14, lineHeight: 20 },
+  small: { fontSize: 12, lineHeight: 17 },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, borderWidth: 1 },
+  linkLabel: { flex: 1, fontSize: 15, fontWeight: '600' },
+  list: { borderRadius: 14, borderWidth: 1, overflow: 'hidden' },
+  cause: { paddingHorizontal: 14, paddingVertical: 12, gap: 6 },
+  causeName: { fontSize: 16, fontWeight: '700' },
+  aka: { fontSize: 13 },
+  body: { fontSize: 14, lineHeight: 20 },
+  warnings: { borderRadius: 14, padding: 14, gap: 8 },
+  warningsTitle: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  bullet: { flexDirection: 'row', gap: 8 },
 });

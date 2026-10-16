@@ -60,6 +60,8 @@ export const MUSCLE_ABOUT: Record<SubMuscleId, string> = {
     'The lowest fibers of the chest, coming up from the sheath around the abs. They pull the arm down and across, so dips, decline presses and high-to-low cable crossovers work them most.',
   serratus_anterior:
     'Saw-toothed strips along the side of the ribs, under the armpit. It pulls the shoulder blade forward around the ribs and holds it flat against them; when it’s weak, the shoulder blade sticks out. An extra push at the top of a push-up trains it.',
+  pec_minor:
+    'A small, thin muscle under the pectoralis major, from the upper ribs to the front of the shoulder blade. It pulls the shoulder blade forward and down; when it’s tight from long hours of sitting, it helps round the shoulders forward.',
 
   // Shoulders
   deltoid_anterior:
@@ -74,6 +76,8 @@ export const MUSCLE_ABOUT: Record<SubMuscleId, string> = {
     'Covers most of the back of the shoulder blade. As part of the rotator cuff, it turns the arm outward and keeps the ball of the shoulder centered, so external rotations train it.',
   teres_minor:
     'A small rotator cuff muscle along the outer edge of the shoulder blade. It helps the infraspinatus turn the arm outward and steadies the shoulder joint.',
+  subscapularis:
+    'The largest rotator cuff muscle, lying on the front of the shoulder blade between it and the ribs. It turns the arm inward and holds the ball of the upper arm in its socket, especially when the arm is raised.',
 
   // Biceps
   biceps_long_head:
@@ -128,6 +132,10 @@ export const MUSCLE_ABOUT: Record<SubMuscleId, string> = {
     'The pad on the little-finger side of the palm. Its small muscles move the little finger and cup the palm, which helps you grip round objects.',
   lumbricals_interossei:
     'Small muscles between and beside the bones of the hand. They spread and close the fingers, and bend the knuckles while keeping the fingers straight, for fine, precise movements.',
+  flexor_digitorum_profundus:
+    'Lies under the flexor digitorum superficialis and runs all the way to the fingertips. It’s the only muscle that bends the last joint of the fingers, so it does much of the work of a firm grip, as in hangs and farmer’s carries.',
+  supinator:
+    'A short muscle wrapped around the top of the radius, deep in the upper forearm. It turns the palm up, together with the biceps, and works hard when you turn a screwdriver or a door handle.',
 
   // Abs
   rectus_abdominis_upper:
@@ -136,6 +144,12 @@ export const MUSCLE_ABOUT: Record<SubMuscleId, string> = {
     'The part of the six-pack below the navel. Moves that curl the pelvis up toward the ribs, like reverse crunches and hanging leg raises, tend to favor it.',
   external_oblique:
     'The outermost muscle on the sides of the waist, its fibers running down and forward like hands in your pockets. It twists and side-bends the trunk, and stops it twisting under load, as in side planks and Pallof presses.',
+  internal_oblique:
+    'Lies under the external oblique, with its fibers running the other way. The internal oblique of one side works with the external oblique of the other to twist the trunk, and both sides together brace it.',
+  transversus_abdominis:
+    'The deepest layer of the belly, with fibers running around the waist like a belt. It doesn’t move the trunk; it tightens before you lift or push, steadying the spine. Planks and drawing the belly in train it.',
+  iliopsoas:
+    'Two muscles that join into one: the psoas, from the lower spine, and the iliacus, lining the inside of the pelvis. It’s the strongest hip flexor, lifting the thigh in every step, leg raise and sprint. Long hours of sitting can leave it tight.',
 
   // Neck
   sternocleidomastoid:
@@ -174,16 +188,22 @@ export const MUSCLE_ABOUT: Record<SubMuscleId, string> = {
     'The middle and longest column of the erector spinae, reaching from the pelvis up to the skull. It does much of the work of holding the spine straight when you bend and lift.',
   spinalis:
     'The smallest, innermost column, lying right against the spine in the upper and middle back. It helps straighten and steady the spine.',
+  quadratus_lumborum:
+    'A deep, flat muscle on each side of the lower spine, between the lowest rib and the top of the pelvis. It bends the trunk to the side and hitches the hip up, and it’s often behind a stiff, aching lower back.',
 
   // Glutes
   gluteus_maximus:
     'The largest muscle in the body, shaping the buttocks. It extends the hip, powering you up from a squat, up stairs and forward when you sprint or jump, and helps keep the pelvis upright. Hip thrusts, squats and deadlifts train it.',
+  deep_hip_rotators:
+    'Six small muscles under the gluteus maximus: the piriformis, the two obturators, the two gemelli and the quadratus femoris. They turn the thigh out and hold the ball of the hip in its socket. A tight piriformis can press on the sciatic nerve.',
 
   // Outer hips
   gluteus_medius:
     'Fan-shaped, on the outer side of the hip, partly under the gluteus maximus. It lifts the leg out to the side and keeps the pelvis level when you stand on one leg; when it’s weak, the hip drops with each step and the knees can cave in.',
   tensor_fasciae_latae:
     'A small muscle at the front of the hip that pulls on the IT band, a long strip of tough tissue down the outer thigh. It helps lift the leg forward and out, and steadies the hip and knee.',
+  gluteus_minimus:
+    'The smallest and deepest of the three gluteal muscles, under the gluteus medius. It works with the medius to lift the leg out to the side and to keep the pelvis level as you walk.',
 
   // Inner thighs
   adductor_longus:
@@ -194,6 +214,8 @@ export const MUSCLE_ABOUT: Record<SubMuscleId, string> = {
     'A long, thin strap down the inner thigh, from the pubic bone to just below the knee. It pulls the leg in and helps bend the knee.',
   pectineus:
     'A small, flat muscle at the top of the inner thigh, in the groin. It pulls the thigh in and helps lift it forward.',
+  adductor_brevis:
+    'A short adductor high on the inner thigh, under the adductor longus and the pectineus. It pulls the thigh in and helps lift it forward.',
 
   // Quads
   rectus_femoris:
@@ -204,6 +226,8 @@ export const MUSCLE_ABOUT: Record<SubMuscleId, string> = {
     'On the inner front of the thigh, with a teardrop shape just above the knee. It straightens the knee and helps keep the kneecap on track.',
   sartorius:
     'The longest muscle in the body, a thin strap crossing the thigh from the outer hip to the inner knee. It helps bend, lift and turn out the leg, as when you sit cross-legged.',
+  vastus_intermedius:
+    'Lies right against the thigh bone, under the rectus femoris and between the other two vasti. It can’t be seen or felt from outside, but it straightens the knee in every squat, lunge and leg extension.',
 
   // Hamstrings
   biceps_femoris_long_head:
@@ -228,4 +252,6 @@ export const MUSCLE_ABOUT: Record<SubMuscleId, string> = {
     'Shorter, lying under the longus near the ankle. It turns the foot outward and helps protect the ankle from sprains.',
   tibialis_anterior:
     'The muscle you can feel along the front of the shin. It lifts the front of the foot so your toes clear the ground with each step and the foot lands softly.',
+  tibialis_posterior:
+    'The deepest muscle in the back of the calf. Its tendon passes behind the inner ankle to the sole, where it holds up the arch of the foot and turns the sole inward; when it tires, the arch can flatten.',
 };

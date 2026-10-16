@@ -11,7 +11,15 @@ import { join } from 'node:path';
 import { TOP_PICKS_BY_GROUP, TOP_PICKS_BY_MUSCLE } from '../src/data/exerciseRanking.ts';
 import { MUSCLE_GROUP_BY_ID, SUB_MUSCLES, type FocusRule, type SubMuscleId } from '../src/data/muscles.ts';
 import { LADDERS } from '../src/data/progressions.ts';
-import type { Equipment, ExerciseCategory, ExerciseRow, ExercisesFile, ExerciseVariation, Muscle } from '../src/data/types.ts';
+import type {
+  Equipment,
+  ExerciseCategory,
+  ExerciseRow,
+  ExercisesFile,
+  ExerciseTag,
+  ExerciseVariation,
+  Muscle,
+} from '../src/data/types.ts';
 import { AUTHORED_EXERCISES } from './authored-exercises.ts';
 import { BALL_TIP, EZ_BAR_TIP, FOLD, RELABEL } from './exercise-variations.ts';
 import { nameTokens, sameExercise, sameTokens } from './lib/exercise-names.ts';
@@ -238,8 +246,34 @@ function focusOf(name: string, primary: Muscle[]): SubMuscleId[] {
   return focus;
 }
 
+/** Bar, ring and parallel-bar moves: calisthenics, though their equipment is "other". */
+const CALISTHENICS_GEAR =
+  /pull-?ups?|chin|\bdips?\b|muscle.?up|lever|planche|flag|l-sit|v-sit|inverted row|hang|toes-to-bar|knee raise|leg raise|support hold|\brings?\b|parallel bars?|skin the cat|handstand|rope climb|suspended|trx|body-?ups?/i;
+/** Bodyweight conditioning that calisthenics workouts use. */
+const CALISTHENICS_CARDIO = /burpee|jumping jack|mountain climber|squat thrust|bear|crawl|tuck jump|star jump|plank jack|skater|high knee/i;
+/** Floor exercises that aren't really strength training. */
+const NOT_CALISTHENICS = /kegel|pelvic|neck/i;
+/** Mobility drills filed as strength. */
+const FLEXIBILITY_NAMES =
+  /pancake|side splits|dislocates|90\/90|\bcars\b|dorsiflexion|elephant walk|wall angels|thoracic rotation|sit & reach|yoga|cow-cat/i;
+
+/** Training styles, for the type filter: the hand-written exercises' own, and these rules. */
+function tagsOf(r: Draft): ExerciseTag[] {
+  const tags = new Set(r.tags ?? []);
+  const bodyweight =
+    r.equipment === 'none' || ((r.equipment === 'other' || r.equipment === 'bands') && CALISTHENICS_GEAR.test(r.name));
+  if (r.category === 'strength' && bodyweight && !NOT_CALISTHENICS.test(r.name)) tags.add('calisthenics');
+  if (r.category === 'cardio' && r.equipment === 'none' && CALISTHENICS_CARDIO.test(r.name)) tags.add('calisthenics');
+  if (r.category === 'stretching' || FLEXIBILITY_NAMES.test(r.name)) tags.add('flexibility');
+  return (['calisthenics', 'flexibility'] as const).filter((tag) => tags.has(tag));
+}
+
 const exercises: ExerciseRow[] = [...rows.values()]
-  .map((r) => ({ ...r, focus: focusOf(r.name, r.primary) }))
+  .map((r) => {
+    const tags = tagsOf(r);
+    // Left out of the JSON when empty.
+    return { ...r, focus: focusOf(r.name, r.primary), tags: tags.length ? tags : undefined };
+  })
   .sort((a, b) => a.name.localeCompare(b.name));
 
 const file: ExercisesFile = {
@@ -260,6 +294,8 @@ console.log(
     `written for this app ${bySource('authored')}, wger ${wgerAdded} (+${wgerFolded} as variations)`,
 );
 console.log(`  wger skipped: ${Object.entries(skipped).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+const tagged = (tag: ExerciseTag) => exercises.filter((e) => e.tags?.includes(tag)).length;
+console.log(`  calisthenics ${tagged('calisthenics')}, flexibility ${tagged('flexibility')}`);
 
 const counts = SUB_MUSCLES.map((sub) => `${sub.id} ${exercises.filter((e) => e.focus.includes(sub.id)).length}`);
 console.log(`Focus exercises per detailed muscle: ${counts.join(', ')}`);

@@ -1,11 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState, type ComponentProps, type ReactNode } from 'react';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { memo, useCallback, useDeferredValue, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
+import { FlatList, Pressable, StyleSheet, View, type ListRenderItemInfo } from 'react-native';
+import { Chip } from '../../../components/ui/Chip';
 import { Segmented } from '../../../components/ui/Segmented';
 import { Text } from '../../../components/ui/Text';
 import { BODY_AREA_BY_ID, type BodyAreaId } from '../../../data/bodyMap';
+import { hasPopular, isPopularFor, priceOf, PRICE_LABELS } from '../../../data/foodTags';
 import { rankFoods, servingText, type RankedFood } from '../../../data/foods';
 import { formatAmount, formatPercent } from '../../../data/format';
 import { NUTRIENTS_BY_KEY, type NutrientDef, type NutrientKey } from '../../../data/nutrients';
@@ -13,6 +15,8 @@ import { needsOf } from '../../../data/organInfo';
 import { isOrganPartId, ORGAN_PART_BY_ID } from '../../../data/organs';
 import type { Diet } from '../../../data/types';
 import { DISPLAY } from '../../../fonts';
+import { count, t, tn } from '../../../i18n';
+import { dailyAmountOf, useMacroTargets } from '../../../profile';
 import { usePalette } from '../../../theme';
 
 const DIET_OPTIONS = [
@@ -27,6 +31,10 @@ const BASIS_OPTIONS = [
   { value: '100g', label: 'Per 100 g' },
 ] as const;
 
+// Made once, so rows that are already showing don't redraw when only the buttons above change.
+const foodKey = (item: RankedFood) => String(item.food.id);
+const RowGap = () => <View style={styles.gap} />;
+
 export default function NutrientFoods() {
   const palette = usePalette();
   const params = useLocalSearchParams<{ key: string; area?: string; part?: string }>();
@@ -36,59 +44,145 @@ export default function NutrientFoods() {
   const part = params.part && isOrganPartId(params.part) ? ORGAN_PART_BY_ID[params.part] : undefined;
   const partReason = part && needsOf(part.id).find((n) => n.key === nutrient?.key)?.why;
   const reason = partReason ?? area?.nutrients.find((n) => n.key === nutrient?.key)?.why;
-  const reasonLabel = partReason ? part?.label : area?.label;
+  const reasonLabel = partReason ? part && tn(part.label) : area && t(area.label);
 
   const [diet, setDiet] = useState<Diet>('omnivore');
   const [basis, setBasis] = useState<'serving' | '100g'>('serving');
+  const [affordable, setAffordable] = useState(false);
+  const [popular, setPopular] = useState(false);
+  // A tapped button lights up straight away; the list catches up right after, without holding it up.
+  const shownDiet = useDeferredValue(diet);
+  const shownBasis = useDeferredValue(basis);
+
+  // Protein, carbs, fat and fiber follow the user's own needs once the macro calculator is filled in.
+  const targets = useMacroTargets();
+  const daily = nutrient ? dailyAmountOf(nutrient, targets) : undefined;
+  const personal = nutrient !== undefined && daily !== nutrient.dv;
 
   const ranked = useMemo(
-    () => (nutrient ? rankFoods(nutrient.key, { diet, basis }) : []),
-    [nutrient, diet, basis],
+    () =>
+      nutrient
+        ? rankFoods(nutrient.key, {
+            diet: shownDiet,
+            basis: shownBasis,
+            daily,
+            affordable,
+            popular,
+          })
+        : [],
+    [nutrient, shownDiet, shownBasis, daily, affordable, popular],
+  );
+  const top = ranked[0]?.amount ?? 1;
+  const renderFood = useCallback(
+    ({ item, index }: ListRenderItemInfo<RankedFood>) =>
+      nutrient ? (
+        <FoodRow item={item} rank={index + 1} nutrient={nutrient} basis={shownBasis} top={top} personal={personal} />
+      ) : null,
+    [nutrient, shownBasis, top, personal],
   );
 
   if (!nutrient) {
     return (
       <View style={styles.missing}>
-        <Text style={{ color: palette.textMuted }}>Unknown nutrient.</Text>
+        <Text style={{ color: palette.textMuted }}>{t('Unknown nutrient.')}</Text>
       </View>
     );
   }
 
-  const top = ranked[0]?.amount ?? 1;
-
   const header = (
     <View style={styles.header}>
-      <Text style={[styles.title, { color: palette.text }]}>{nutrient.name}</Text>
-      {nutrient.subtitle && <Text style={[styles.subtitle, { color: palette.textMuted }]}>{nutrient.subtitle}</Text>}
+      <Text style={[styles.title, { color: palette.text }]}>{t(nutrient.name)}</Text>
+      {nutrient.subtitle && <Text style={[styles.subtitle, { color: palette.textMuted }]}>{t(nutrient.subtitle)}</Text>}
 
       {reasonLabel && reason && (
         <View style={[styles.reason, { backgroundColor: palette.foodSoft }]}>
           <Text style={[styles.reasonText, { color: palette.text }]}>
             <Text style={{ fontWeight: '700' }}>{reasonLabel}: </Text>
-            {reason}
+            {t(reason)}
           </Text>
         </View>
       )}
 
-      <Text style={[styles.summary, { color: palette.text }]}>{nutrient.summary}</Text>
+      <Text style={[styles.summary, { color: palette.text }]}>{t(nutrient.summary)}</Text>
 
       <NutrientAbout nutrient={nutrient} />
 
-      <Text style={[styles.dv, { color: palette.textMuted }]}>
-        {nutrient.limit
-          ? nutrient.dv
-            ? `Daily limit: ${formatAmount(nutrient.dv, nutrient.unit)}. These are the foods highest in it; percentages are of the limit.`
-            : 'Keep it as low as you can. These are the foods highest in it.'
-          : nutrient.dv
-            ? `Daily Value: ${formatAmount(nutrient.dv, nutrient.unit)}. Percentages below are of this amount.`
-            : 'There is no official Daily Value for this nutrient.'}
-      </Text>
+      {nutrient.avoidWith && <AvoidWith nutrient={nutrient} />}
+
+      {personal && daily ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push('/foods/macros')}
+          style={({ pressed }) => [styles.yours, { backgroundColor: pressed ? palette.cardPressed : palette.foodSoft }]}
+        >
+          <Text style={[styles.yoursText, { color: palette.text }]}>
+            <Text style={{ fontWeight: '700' }}>
+              {t('Your daily need: {amount}.', { amount: formatAmount(daily, nutrient.unit) })}{' '}
+            </Text>
+            {t('From the macro calculator; percentages below are of this amount.')}
+          </Text>
+          <Text style={[styles.yoursLink, { color: palette.food }]}>{t('Adjust')}</Text>
+        </Pressable>
+      ) : (
+        <Text style={[styles.dv, { color: palette.textMuted }]}>
+          {nutrient.limit
+            ? nutrient.dv
+              ? t('Daily limit: {amount}. These are the foods highest in it; percentages are of the limit.', {
+                  amount: formatAmount(nutrient.dv, nutrient.unit),
+                })
+              : t('Keep it as low as you can. These are the foods highest in it.')
+            : nutrient.dv
+              ? t('Daily Value: {amount}. Percentages below are of this amount.', {
+                  amount: formatAmount(nutrient.dv, nutrient.unit),
+                })
+              : t('There is no official Daily Value for this nutrient.')}
+        </Text>
+      )}
 
       <View style={styles.controls}>
-        <Segmented options={DIET_OPTIONS} value={diet} color={palette.food} onChange={setDiet} />
-        <Segmented options={BASIS_OPTIONS} value={basis} color={palette.food} onChange={setBasis} />
+        <Segmented
+          options={DIET_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
+          value={diet}
+          color={palette.food}
+          onChange={setDiet}
+        />
+        <Segmented
+          options={BASIS_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
+          value={basis}
+          color={palette.food}
+          onChange={setBasis}
+        />
+        <View style={styles.filterRow}>
+          <Chip
+            label={t('Affordable')}
+            icon="pricetag"
+            selected={affordable}
+            toggles
+            color={palette.food}
+            accessibilityLabel={t('Only foods that usually cost little')}
+            onPress={() => setAffordable((on) => !on)}
+          />
+          {hasPopular(nutrient.key) && (
+            <Chip
+              label={t('Popular')}
+              icon="people"
+              selected={popular}
+              toggles
+              color={palette.food}
+              accessibilityLabel={t('Only the foods people most often eat for this nutrient')}
+              onPress={() => setPopular((on) => !on)}
+            />
+          )}
+        </View>
       </View>
-      <Text style={[styles.count, { color: palette.textMuted }]}>{ranked.length} foods, {nutrient.limit ? 'highest' : 'richest'} first</Text>
+      <Text style={[styles.count, { color: palette.textMuted }]}>
+        {t(nutrient.limit ? '{foods}, highest first' : '{foods}, richest first', { foods: count(ranked.length, 'food') })}
+      </Text>
+      {ranked.length === 0 && (
+        <Text style={[styles.dv, { color: palette.textMuted }]}>
+          {t('No foods match these filters. Try turning one off or picking another diet.')}
+        </Text>
+      )}
     </View>
   );
 
@@ -97,16 +191,21 @@ export default function NutrientFoods() {
       <Stack.Screen options={{ title: '' }} />
       <FlatList
         data={ranked}
-        keyExtractor={(r) => String(r.food.id)}
+        keyExtractor={foodKey}
         ListHeaderComponent={header}
-        renderItem={({ item, index }) => (
-          <FoodRow item={item} rank={index + 1} nutrient={nutrient} basis={basis} top={top} />
-        )}
-        ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
+        renderItem={renderFood}
+        ItemSeparatorComponent={RowGap}
+        // A few screens of rows rather than the default ~20, so a new list draws quickly.
+        initialNumToRender={8}
+        maxToRenderPerBatch={6}
+        windowSize={5}
         contentContainerStyle={styles.list}
         ListFooterComponent={
           <Text style={[styles.footer, { color: palette.textMuted }]}>
-            Source: USDA FoodData Central. General information, not medical advice.
+            {t(
+              'Affordable foods usually cost little per serving compared with other foods; prices vary by country and season. Popular foods are the ones people most often eat to get this nutrient.',
+            )}{' '}
+            {t('Source: USDA FoodData Central. General information, not medical advice.')}
           </Text>
         }
       />
@@ -125,20 +224,20 @@ function NutrientAbout({ nutrient }: { nutrient: NutrientDef }) {
   return (
     <View style={[styles.about, { backgroundColor: palette.card, borderColor: palette.border }]}>
       <View style={[styles.aboutBody, !open && styles.clipped]}>
-        <AboutSection title="What it does">
-          <Text style={[styles.aboutText, { color: palette.text }]}>{nutrient.about}</Text>
+        <AboutSection title={t('What it does')}>
+          <Text style={[styles.aboutText, { color: palette.text }]}>{t(nutrient.about)}</Text>
         </AboutSection>
         {open && (
           <>
-            <AboutSection title="Tips">
+            <AboutSection title={t('Tips')}>
               {nutrient.tips.map((tip) => (
-                <Bullet key={tip} icon="bulb-outline" text={tip} />
+                <Bullet key={tip} icon="bulb-outline" text={t(tip)} />
               ))}
             </AboutSection>
             {nutrient.facts.length > 0 && (
-              <AboutSection title="Good to know">
+              <AboutSection title={t('Good to know')}>
                 {nutrient.facts.map((fact) => (
-                  <Bullet key={fact} icon="information-circle-outline" text={fact} />
+                  <Bullet key={fact} icon="information-circle-outline" text={t(fact)} />
                 ))}
               </AboutSection>
             )}
@@ -153,9 +252,32 @@ function NutrientAbout({ nutrient }: { nutrient: NutrientDef }) {
         accessibilityState={{ expanded: open }}
         style={styles.more}
       >
-        <Text style={[styles.moreLabel, { color: palette.text }]}>{open ? 'Show less' : 'Show more'}</Text>
+        <Text style={[styles.moreLabel, { color: palette.text }]}>{t(open ? 'Show less' : 'Show more')}</Text>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={palette.text} />
       </Pressable>
+    </View>
+  );
+}
+
+/** Foods and drinks that lower how much of the nutrient you absorb from the same meal. */
+function AvoidWith({ nutrient }: { nutrient: NutrientDef }) {
+  const palette = usePalette();
+  return (
+    <View style={[styles.about, { backgroundColor: palette.card, borderColor: palette.border }]}>
+      <AboutSection title={t('Avoid in the same meal')}>
+        {nutrient.avoidWith?.map((item) => (
+          <View key={item.what} style={styles.tip}>
+            <Ionicons name="remove-circle-outline" size={16} color={palette.food} style={{ marginTop: 2 }} />
+            <Text style={[styles.tipText, { color: palette.text }]}>
+              <Text style={{ fontWeight: '700' }}>{t(item.what)}: </Text>
+              {t(item.why)}
+            </Text>
+          </View>
+        ))}
+        <Text style={[styles.avoidNote, { color: palette.textMuted }]}>
+          {t('You don’t need to cut these out. Just have them at a different time when this nutrient matters to you.')}
+        </Text>
+      </AboutSection>
     </View>
   );
 }
@@ -180,60 +302,88 @@ function Bullet({ icon, text }: { icon: ComponentProps<typeof Ionicons>['name'];
   );
 }
 
-function FoodRow({
-  item,
-  rank,
-  nutrient,
-  basis,
-  top,
-}: {
-  item: RankedFood;
-  rank: number;
-  nutrient: NutrientDef;
-  basis: 'serving' | '100g';
-  top: number;
-}) {
-  const palette = usePalette();
-  const { food, amount, dvFraction } = item;
-  const fill = Math.min(1, dvFraction ?? amount / top);
-  const accent = nutrient.limit ? palette.textMuted : palette.food;
-  return (
-    <Pressable
-      onPress={() => router.push({ pathname: '/foods/item/[id]', params: { id: String(food.id) } })}
-      style={({ pressed }) => [
-        styles.row,
-        { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
-      ]}
-    >
-      <Text style={[styles.rank, { color: palette.textMuted }]}>{rank}</Text>
-      <View style={{ flex: 1, gap: 6 }}>
-        <View style={styles.rowTop}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.foodName, { color: palette.text }]}>{food.name}</Text>
-            <Text style={[styles.serving, { color: palette.textMuted }]}>
-              {basis === 'serving' ? servingText(food) : 'per 100 g'}
-            </Text>
-          </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={[styles.amount, { color: palette.text }]}>{formatAmount(amount, nutrient.unit)}</Text>
-            {dvFraction !== undefined && (
-              <Text style={[styles.percent, { color: accent }]}>
-                {formatPercent(dvFraction)} {nutrient.limit ? 'of limit' : 'DV'}
+/**
+ * Redraws only when what it shows changes: a new filter mostly keeps the top rows as they are,
+ * though their data comes in new objects.
+ */
+const FoodRow = memo(
+  function FoodRow({
+    item,
+    rank,
+    nutrient,
+    basis,
+    top,
+    personal,
+  }: {
+    item: RankedFood;
+    rank: number;
+    nutrient: NutrientDef;
+    basis: 'serving' | '100g';
+    top: number;
+    /** The percentage is of the user's own need rather than the Daily Value. */
+    personal: boolean;
+  }) {
+    const palette = usePalette();
+    const { food, amount, dvFraction } = item;
+    const fill = Math.min(1, dvFraction ?? amount / top);
+    const accent = nutrient.limit ? palette.textMuted : palette.food;
+    return (
+      <Pressable
+        onPress={() => router.push({ pathname: '/foods/item/[id]', params: { id: String(food.id) } })}
+        style={({ pressed }) => [
+          styles.row,
+          { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
+        ]}
+      >
+        <Text style={[styles.rank, { color: palette.textMuted }]}>{rank}</Text>
+        <View style={{ flex: 1, gap: 6 }}>
+          <View style={styles.rowTop}>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.foodName, { color: palette.text }]}>
+                {t(food.name)}
+                {isPopularFor(food, nutrient.key) && (
+                  <>
+                    {' '}
+                    <Ionicons name="people" size={13} color={palette.food} accessibilityLabel={t('Popular')} />
+                  </>
+                )}
               </Text>
-            )}
+              <Text style={[styles.serving, { color: palette.textMuted }]}>
+                {basis === 'serving' ? servingText(food) : t('per 100 g')} · {t(PRICE_LABELS[priceOf(food)])}
+              </Text>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={[styles.amount, { color: palette.text }]}>{formatAmount(amount, nutrient.unit)}</Text>
+              {dvFraction !== undefined && (
+                <Text style={[styles.percent, { color: accent }]}>
+                  {formatPercent(dvFraction)} {t(nutrient.limit ? 'of limit' : personal ? 'of your need' : 'DV')}
+                </Text>
+              )}
+            </View>
+          </View>
+          <View style={[styles.barTrack, { backgroundColor: palette.cardPressed }]}>
+            <View style={[styles.barFill, { width: `${Math.max(2, fill * 100)}%`, backgroundColor: accent }]} />
           </View>
         </View>
-        <View style={[styles.barTrack, { backgroundColor: palette.cardPressed }]}>
-          <View style={[styles.barFill, { width: `${Math.max(2, fill * 100)}%`, backgroundColor: accent }]} />
-        </View>
-      </View>
-    </Pressable>
-  );
-}
+      </Pressable>
+    );
+  },
+  (a, b) =>
+    a.item.food === b.item.food &&
+    a.item.amount === b.item.amount &&
+    a.item.dvFraction === b.item.dvFraction &&
+    a.personal === b.personal &&
+    a.rank === b.rank &&
+    a.basis === b.basis &&
+    a.top === b.top &&
+    a.nutrient === b.nutrient,
+);
+
 
 const styles = StyleSheet.create({
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { padding: 16, paddingBottom: 40 },
+  gap: { height: 8 },
   header: { gap: 10, marginBottom: 14 },
   title: { fontFamily: DISPLAY, fontSize: 32, lineHeight: 40 },
   subtitle: { fontSize: 14, marginTop: -6 },
@@ -252,7 +402,12 @@ const styles = StyleSheet.create({
   tip: { flexDirection: 'row', gap: 8 },
   tipText: { flex: 1, fontSize: 14, lineHeight: 20 },
   dv: { fontSize: 13, lineHeight: 18 },
+  yours: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 12, padding: 12 },
+  yoursText: { flex: 1, fontSize: 13, lineHeight: 18 },
+  yoursLink: { fontSize: 13, fontWeight: '700' },
+  avoidNote: { fontSize: 12, lineHeight: 17 },
   controls: { gap: 10, marginTop: 6 },
+  filterRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   count: { fontSize: 13, fontWeight: '600', marginTop: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, borderWidth: 1 },
   rank: { width: 24, textAlign: 'center', fontSize: 14, fontWeight: '700' },

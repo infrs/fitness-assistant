@@ -1,3 +1,4 @@
+import { listSeparator, tn } from '../i18n';
 import { MUSCLE_GROUP_INFO, SUB_MUSCLE_IDS, subMusclesOf, type SubMuscleId } from './muscles';
 
 /** Parses a comma-separated list of detailed muscle ids, ignoring unknown ones. */
@@ -15,8 +16,8 @@ export function describeMuscles(selected: readonly SubMuscleId[]): string {
     const subs = subMusclesOf(group.id);
     const chosen = subs.filter((s) => selected.includes(s.id));
     if (chosen.length === 0) continue;
-    if (chosen.length === subs.length) parts.push(group.label);
-    else parts.push(...chosen.map((s) => s.label));
+    if (chosen.length === subs.length) parts.push(tn(group.label));
+    else parts.push(...chosen.map((s) => tn(s.label)));
   }
-  return parts.join(', ');
+  return parts.join(listSeparator());
 }

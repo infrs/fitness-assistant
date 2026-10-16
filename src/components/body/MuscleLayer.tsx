@@ -7,6 +7,7 @@ import { describeMuscles } from '../../data/muscleSelection';
 import {
   isSubMuscleId,
   MUSCLE_GROUP_BY_ID,
+  MUSCLE_LAYERS,
   MUSCLE_GROUP_INFO,
   SUB_MUSCLE_BY_ID,
   subMusclesOf,
@@ -14,45 +15,96 @@ import {
   type SubMuscleId,
 } from '../../data/muscles';
 import { DISPLAY } from '../../fonts';
+import { count, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
-import { frameGroup, frameMuscle, home } from '../anatomy/cameraCommands';
+import { frameGroup, frameMuscle, home, moveFor, stay, type PickedFrom } from '../anatomy/cameraCommands';
 import type { CameraShot } from '../anatomy/parts';
 import { Chip } from '../ui/Chip';
 import { Sheen } from '../ui/Sheen';
 import { Text } from '../ui/Text';
+import { SheetBody, SheetHeader } from './BodySheet';
 import { PanelScroll } from './PanelScroll';
+import { CloseButton, partTools } from './PartCard';
 
 /**
  * Muscles layer of the 3D body. Two steps: pick a muscle group on the whole body (the camera
  * flies in to frame it), then pick that group's muscles (the camera flies to each one; tapping
- * it again unpicks it and goes back to the group). The group's chip goes back to the whole body,
- * keeping the picks; "Clear" also resets them. The picks lead to the exercises for them.
+ * it again unpicks it and goes back to the group). Picks from the panel's list leave the camera
+ * where it is. The group's chip goes back to the whole body,
+ * keeping the picks; the X in the header also resets them. The picks lead to the exercises for them.
+ * The outer muscle layers can be peeled away, one at a time, to reach the deeper muscles, and the
+ * muscle just picked can be shown on its own or hidden; with none picked, so can the open group.
  */
+/** What the muscles layer has open and picked: an undo step, or what Reset goes back to. */
+export interface MuscleSnapshot {
+  selected: SubMuscleId[];
+  focusGroup: MuscleGroupId | null;
+  lastPicked: SubMuscleId | null;
+  /** How many muscle layers are peeled away from the outside. */
+  peel: number;
+  /** Muscles hidden from view. */
+  hidden: SubMuscleId[];
+  /** The muscle just picked is shown on its own. */
+  isolated: boolean;
+  /** The open group is shown on its own. */
+  groupIsolated: boolean;
+}
+
+const NO_MUSCLES: MuscleSnapshot = {
+  selected: [],
+  focusGroup: null,
+  lastPicked: null,
+  peel: 0,
+  hidden: [],
+  isolated: false,
+  groupIsolated: false,
+};
+
+/** The most layers that can be peeled away: the deepest one always stays. */
+export const MAX_PEEL = MUSCLE_LAYERS.length - 1;
+
 export function useMuscleLayer(go: (shot: CameraShot) => void) {
   const [selected, setSelected] = useState<SubMuscleId[]>([]);
   const [focusGroup, setFocusGroup] = useState<MuscleGroupId | null>(null);
   const [lastPicked, setLastPicked] = useState<SubMuscleId | null>(null);
+  const [peel, setPeel] = useState(0);
+  const [hidden, setHidden] = useState<SubMuscleId[]>([]);
+  const [isolated, setIsolated] = useState(false);
+  const [groupIsolated, setGroupIsolated] = useState(false);
 
-  const toggleMuscle = (id: SubMuscleId) => {
+  /** Peels layers away or puts them back; a step of its own, though the camera stays put. */
+  const peelTo = (next: number) => {
+    const clamped = Math.max(0, Math.min(MAX_PEEL, next));
+    if (clamped === peel) return;
+    setPeel(clamped);
+    go(stay());
+  };
+
+  const toggleMuscle = (id: SubMuscleId, from: PickedFrom = 'body') => {
+    setIsolated(false);
     if (selected.includes(id)) {
       setSelected((current) => current.filter((s) => s !== id));
       setLastPicked(null);
-      go(frameGroup(SUB_MUSCLE_BY_ID[id].group));
+      go(moveFor(from, frameGroup(SUB_MUSCLE_BY_ID[id].group)));
     } else {
       setSelected((current) => (current.includes(id) ? current : [...current, id]));
       setLastPicked(id);
-      go(frameMuscle(id));
+      go(moveFor(from, frameMuscle(id)));
     }
   };
 
-  const openGroup = (group: MuscleGroupId) => {
+  const openGroup = (group: MuscleGroupId, from: PickedFrom = 'body') => {
     setLastPicked(null);
+    setIsolated(false);
+    setGroupIsolated(false);
     setFocusGroup(group);
-    go(frameGroup(group));
+    go(moveFor(from, frameGroup(group)));
   };
 
   const closeGroup = () => {
     setLastPicked(null);
+    setIsolated(false);
+    setGroupIsolated(false);
     setFocusGroup(null);
     go(home());
   };
@@ -60,6 +112,49 @@ export function useMuscleLayer(go: (shot: CameraShot) => void) {
   const clearAll = () => {
     setSelected([]);
     closeGroup();
+  };
+
+  /** Shows the muscle just picked on its own, or everything again. The camera stays where it is. */
+  const toggleIsolated = () => {
+    setIsolated((on) => !on);
+    go(stay());
+  };
+
+  /** Hides the muscle just picked, and unpicks it. */
+  const hide = () => {
+    if (!lastPicked) return;
+    setHidden((current) => [...current, lastPicked]);
+    setSelected((current) => current.filter((id) => id !== lastPicked));
+    setLastPicked(null);
+    setIsolated(false);
+    go(stay());
+  };
+
+  const showHidden = () => {
+    setHidden([]);
+    go(stay());
+  };
+
+  /** Shows the open group on its own, or everything again. Its muscles can still be picked. */
+  const toggleGroupIsolated = () => {
+    setGroupIsolated((on) => !on);
+    go(stay());
+  };
+
+  /**
+   * Hides the open group's muscles, unpicks them, and goes back to all the groups, so what lay under
+   * them can be tapped. The camera stays where it is.
+   */
+  const hideGroup = () => {
+    if (!focusGroup) return;
+    const ids = subMusclesOf(focusGroup).map((m) => m.id);
+    setHidden((current) => [...new Set([...current, ...ids])]);
+    setSelected((current) => current.filter((id) => !ids.includes(id)));
+    setLastPicked(null);
+    setIsolated(false);
+    setGroupIsolated(false);
+    setFocusGroup(null);
+    go(stay());
   };
 
   const onBodyTap = (id: string) => {
@@ -72,19 +167,36 @@ export function useMuscleLayer(go: (shot: CameraShot) => void) {
 
   const groupMuscles = focusGroup ? subMusclesOf(focusGroup) : [];
   const allInGroup = groupMuscles.length > 0 && groupMuscles.every((m) => selected.includes(m.id));
+  /** Picks or unpicks all of the open group's muscles, from the panel; the camera stays where it is. */
   const toggleWholeGroup = () => {
     if (!focusGroup) return;
     const ids = groupMuscles.map((m) => m.id);
     setLastPicked(null);
+    setIsolated(false);
     setSelected((current) =>
       allInGroup ? current.filter((id) => !ids.includes(id)) : [...new Set([...current, ...ids])],
     );
-    go(frameGroup(focusGroup));
+    go(stay());
   };
 
   const count = useMemo(() => countExercises(selected), [selected]);
   const info = lastPicked ? SUB_MUSCLE_BY_ID[lastPicked] : null;
   const bright = useMemo(() => (focusGroup ? subMusclesOf(focusGroup).map((m) => m.id) : null), [focusGroup]);
+  const snapshot = useMemo<MuscleSnapshot>(
+    () => ({ selected, focusGroup, lastPicked, peel, hidden, isolated, groupIsolated }),
+    [selected, focusGroup, lastPicked, peel, hidden, isolated, groupIsolated],
+  );
+
+  /** Puts back what was open and picked, without moving the camera. */
+  const restore = (snap: MuscleSnapshot) => {
+    setSelected(snap.selected);
+    setFocusGroup(snap.focusGroup);
+    setLastPicked(snap.lastPicked);
+    setPeel(snap.peel);
+    setHidden(snap.hidden);
+    setIsolated(snap.isolated);
+    setGroupIsolated(snap.groupIsolated);
+  };
 
   return {
     selected,
@@ -98,12 +210,29 @@ export function useMuscleLayer(go: (shot: CameraShot) => void) {
     closeGroup,
     clearAll,
     toggleWholeGroup,
+    snapshot,
+    restore,
+    reset: () => restore(NO_MUSCLES),
     viewer: {
       selected,
       bright,
       glow: null,
+      peel,
+      onPeel: peelTo,
+      hidden,
+      isolated: isolated ? lastPicked : null,
+      isolatedGroup: groupIsolated ? bright : null,
+      partTools: partTools({
+        picked: lastPicked,
+        isolated,
+        hidden,
+        toggleIsolated,
+        hide,
+        showHidden,
+        group: focusGroup ? { kind: 'group', isolated: groupIsolated, toggleIsolated: toggleGroupIsolated, hide: hideGroup } : null,
+      }),
       onSelect: onBodyTap,
-      hint: focusGroup ? 'Tap a muscle to zoom in · Tap it again to go back' : 'Tap a muscle group to zoom in · Drag to turn',
+      hint: t(focusGroup ? 'Tap a muscle to zoom in · Tap it again to go back' : 'Tap a muscle group to zoom in · Drag to turn'),
     },
     /** Where the camera goes when you switch back to this layer. */
     shot: (): CameraShot => (focusGroup ? frameGroup(focusGroup) : home()),
@@ -114,98 +243,99 @@ export type MuscleLayer = ReturnType<typeof useMuscleLayer>;
 
 export function MusclePanel({ layer }: { layer: MuscleLayer }) {
   const palette = usePalette();
-  const { selected, focusGroup, groupMuscles, allInGroup, count, info } = layer;
+  const { selected, focusGroup, groupMuscles, allInGroup, count: exerciseCount, info } = layer;
 
   return (
     <>
-      {focusGroup ? (
-        <View style={styles.header}>
-          <Chip
-            label={MUSCLE_GROUP_BY_ID[focusGroup].label}
-            icon="chevron-back"
-            accessibilityLabel={`${MUSCLE_GROUP_BY_ID[focusGroup].label}: back to all muscle groups`}
-            color={palette.exercise}
-            selected
-            onPress={layer.closeGroup}
-          />
-          <View style={{ flex: 1 }} />
-          <Pressable onPress={layer.toggleWholeGroup} hitSlop={8} accessibilityRole="button">
-            <Text style={[styles.action, { color: palette.exercise }]}>{allInGroup ? 'Deselect all' : 'Select all'}</Text>
-          </Pressable>
-        </View>
-      ) : (
-        <View style={styles.header}>
-          <Text style={[styles.title, { color: palette.text }]}>Muscle groups</Text>
-        </View>
-      )}
-
-      {/* The muscles to pick first, then the group's description, then the picked muscle's. */}
-      <PanelScroll
-        section={focusGroup}
-        picked={info?.id ?? null}
-        chips={
-          <View style={styles.chips}>
-            {focusGroup
-              ? groupMuscles.map((muscle) => (
-                  <Chip
-                    key={muscle.id}
-                    label={muscle.label}
-                    color={palette.exercise}
-                    selected={selected.includes(muscle.id)}
-                    onPress={() => layer.toggleMuscle(muscle.id)}
-                  />
-                ))
-              : MUSCLE_GROUP_INFO.map((group) => {
-                  const picked = subMusclesOf(group.id).filter((m) => selected.includes(m.id)).length;
-                  return (
-                    <Chip
-                      key={group.id}
-                      label={picked ? `${group.label} · ${picked}` : group.label}
-                      color={palette.exercise}
-                      selected={picked > 0}
-                      onPress={() => layer.openGroup(group.id)}
-                    />
-                  );
-                })}
+      <SheetHeader>
+        {focusGroup ? (
+          <View style={styles.header}>
+            <Chip
+              label={tn(MUSCLE_GROUP_BY_ID[focusGroup].label)}
+              icon="chevron-back"
+              accessibilityLabel={t('{name}: back to all muscle groups', { name: tn(MUSCLE_GROUP_BY_ID[focusGroup].label) })}
+              color={palette.exercise}
+              selected
+              onPress={layer.closeGroup}
+            />
+            <View style={{ flex: 1 }} />
+            <Pressable onPress={layer.toggleWholeGroup} hitSlop={8} accessibilityRole="button">
+              <Text style={[styles.action, { color: palette.exercise }]}>{t(allInGroup ? 'Deselect all' : 'Select all')}</Text>
+            </Pressable>
+            <CloseButton onPress={layer.clearAll} />
           </View>
-        }
-      >
-        {focusGroup && <Text style={[styles.summary, { color: palette.textMuted }]}>{GROUP_ABOUT[focusGroup]}</Text>}
-        {info && (
-          <>
-            <Text style={[styles.muscleName, { color: palette.text }]}>{info.label}</Text>
-            <Text style={[styles.about, { color: palette.text }]}>{MUSCLE_ABOUT[info.id]}</Text>
-          </>
+        ) : (
+          <View style={styles.header}>
+            <Text style={[styles.title, { color: palette.text }]}>{t('Muscle groups')}</Text>
+            {selected.length > 0 && <CloseButton onPress={layer.clearAll} />}
+          </View>
         )}
-      </PanelScroll>
+      </SheetHeader>
 
-      <View style={[styles.footer, { borderColor: palette.border }]}>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.picked, { color: palette.text }]} numberOfLines={2}>
-            {selected.length ? describeMuscles(selected) : 'No muscles picked yet'}
-          </Text>
-          <Text style={[styles.pickedHint, { color: palette.textMuted }]}>
-            {selected.length ? `${count} exercises` : 'Pick a group, then its muscles'}
-          </Text>
-        </View>
-        {(selected.length > 0 || focusGroup) && (
-          <Pressable onPress={layer.clearAll} hitSlop={8} accessibilityRole="button">
-            <Text style={[styles.clear, { color: palette.textMuted }]}>Clear</Text>
-          </Pressable>
-        )}
-        <Pressable
-          disabled={!selected.length}
-          onPress={() => router.push({ pathname: '/exercises/list', params: { muscles: selected.join(',') } })}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.go,
-            { backgroundColor: palette.exercise, opacity: !selected.length ? 0.4 : pressed ? 0.85 : 1 },
-          ]}
+      <SheetBody>
+        {/* The muscles to pick first, then the group's description, then the picked muscle's. */}
+        <PanelScroll
+          section={focusGroup}
+          picked={info?.id ?? null}
+          chips={
+            <View style={styles.chips}>
+              {focusGroup
+                ? groupMuscles.map((muscle) => (
+                    <Chip
+                      key={muscle.id}
+                      label={tn(muscle.label)}
+                      color={palette.exercise}
+                      selected={selected.includes(muscle.id)}
+                      onPress={() => layer.toggleMuscle(muscle.id, 'list')}
+                    />
+                  ))
+                : MUSCLE_GROUP_INFO.map((group) => {
+                    const picked = subMusclesOf(group.id).filter((m) => selected.includes(m.id)).length;
+                    return (
+                      <Chip
+                        key={group.id}
+                        label={picked ? `${tn(group.label)} · ${picked}` : tn(group.label)}
+                        color={palette.exercise}
+                        selected={picked > 0}
+                        onPress={() => layer.openGroup(group.id, 'list')}
+                      />
+                    );
+                  })}
+            </View>
+          }
         >
-          <Sheen />
-          <Text style={[styles.goLabel, { color: palette.onAccent }]}>Show exercises</Text>
-        </Pressable>
-      </View>
+          {focusGroup && <Text style={[styles.summary, { color: palette.textMuted }]}>{t(GROUP_ABOUT[focusGroup])}</Text>}
+          {info && (
+            <>
+              <Text style={[styles.muscleName, { color: palette.text }]}>{tn(info.label)}</Text>
+              <Text style={[styles.about, { color: palette.text }]}>{t(MUSCLE_ABOUT[info.id])}</Text>
+            </>
+          )}
+        </PanelScroll>
+
+        <View style={[styles.footer, { borderColor: palette.border }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.picked, { color: palette.text }]} numberOfLines={2}>
+              {selected.length ? describeMuscles(selected) : t('No muscles picked yet')}
+            </Text>
+            <Text style={[styles.pickedHint, { color: palette.textMuted }]}>
+              {selected.length ? count(exerciseCount, 'exercise') : t('Pick a group, then its muscles')}
+            </Text>
+          </View>
+          <Pressable
+            disabled={!selected.length}
+            onPress={() => router.push({ pathname: '/exercises/list', params: { muscles: selected.join(',') } })}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.go,
+              { backgroundColor: palette.exercise, opacity: !selected.length ? 0.4 : pressed ? 0.85 : 1 },
+            ]}
+          >
+            <Sheen />
+            <Text style={[styles.goLabel, { color: palette.onAccent }]}>{t('Show exercises')}</Text>
+          </Pressable>
+        </View>
+      </SheetBody>
     </>
   );
 }
@@ -228,7 +358,6 @@ const styles = StyleSheet.create({
   },
   picked: { fontSize: 15, fontWeight: '700' },
   pickedHint: { fontSize: 13, marginTop: 2 },
-  clear: { fontSize: 14, fontWeight: '600' },
   go: { paddingHorizontal: 18, paddingVertical: 12, borderRadius: 12, overflow: 'hidden' },
   goLabel: { fontSize: 15, fontWeight: '600', letterSpacing: 0.3 },
 });

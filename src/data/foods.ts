@@ -1,4 +1,6 @@
+import { t } from '../i18n';
 import { formatNumber } from './format';
+import { isAffordable, isPopularFor } from './foodTags';
 import raw from './foods.json';
 import { NUTRIENTS_BY_KEY, type NutrientKey } from './nutrients';
 import { DIET_ORDER, type Diet, type FoodGroup, type FoodsFile } from './types';
@@ -44,7 +46,7 @@ export function getFood(id: number): Food | undefined {
 /** "1 cup (243 g)", or just "170 g" when the serving is already given in grams. */
 export function servingText(food: Food): string {
   const { label, grams } = food.serving;
-  return /^[\d.]+ g$/.test(label) ? label : `${label} (${formatNumber(grams)} g)`;
+  return /^[\d.]+ g$/.test(label) ? t(label) : `${t(label)} (${formatNumber(grams)} ${t('g')})`;
 }
 
 /** True when a food is suitable for someone following `diet`. */
@@ -56,26 +58,38 @@ export interface RankOptions {
   diet?: Diet;
   /** Rank by a typical serving (default) or per 100 g. */
   basis?: 'serving' | '100g';
+  /** The day's amount the percentages are of; the nutrient's Daily Value by default. */
+  daily?: number;
+  /** Only foods that usually cost little per serving. */
+  affordable?: boolean;
+  /** Only the foods people most often eat to get this nutrient. */
+  popular?: boolean;
 }
 
 export interface RankedFood {
   food: Food;
   /** Amount of the nutrient in the chosen basis, in the nutrient's unit. */
   amount: number;
-  /** Share of the Daily Value (1 = 100%), when the nutrient has one. */
+  /** Share of the day's amount (1 = 100%), when there is one. */
   dvFraction?: number;
 }
 
 export function rankFoods(nutrient: NutrientKey, options: RankOptions = {}): RankedFood[] {
-  const { diet = 'omnivore', basis = 'serving' } = options;
-  const dv = NUTRIENTS_BY_KEY[nutrient].dv;
+  const {
+    diet = 'omnivore',
+    basis = 'serving',
+    daily = NUTRIENTS_BY_KEY[nutrient].dv,
+    affordable = false,
+    popular = false,
+  } = options;
   const ranked: RankedFood[] = [];
   for (const food of FOODS) {
     const per100g = food.per100g[nutrient];
     if (per100g === undefined || per100g <= 0) continue;
     if (!fitsDiet(food, diet)) continue;
+    if ((affordable && !isAffordable(food)) || (popular && !isPopularFor(food, nutrient))) continue;
     const amount = basis === 'serving' ? (per100g * food.serving.grams) / 100 : per100g;
-    ranked.push({ food, amount, dvFraction: dv ? amount / dv : undefined });
+    ranked.push({ food, amount, dvFraction: daily ? amount / daily : undefined });
   }
   return ranked.sort((a, b) => b.amount - a.amount);
 }

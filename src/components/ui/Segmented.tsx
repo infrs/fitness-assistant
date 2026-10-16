@@ -1,40 +1,141 @@
+import { startTransition, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { isRTL } from '../../i18n';
 import { usePalette } from '../../theme';
 import { Sheen } from './Sheen';
 import { Text } from './Text';
 
+/** The track's padding, and the gap between options. */
+const SPACE = 3;
+
+const SLIDE = { duration: 220, easing: Easing.out(Easing.cubic) };
+
+/**
+ * How long after a tap the screen starts updating for it: the slide plays first, and tapping
+ * through several options quickly updates the screen once, for the last.
+ */
+const SETTLE_MS = 120;
+
 interface SegmentedProps<T extends string> {
   options: readonly { value: T; label: string }[];
-  value: T;
+  /** Null while nothing is picked yet. */
+  value: T | null;
   color: string;
   onChange: (value: T) => void;
 }
 
+/**
+ * Options side by side, with a highlight that slides to the one you tap. The slide runs on the
+ * UI thread and needs no rendering, so it moves straight away, however busy the screen is.
+ */
 export function Segmented<T extends string>({ options, value, color, onChange }: SegmentedProps<T>) {
   const palette = usePalette();
+  const index = options.findIndex((option) => option.value === value);
+
+  const [trackWidth, setTrackWidth] = useState(0);
+  const measured = trackWidth > 0;
+  const inner = trackWidth - SPACE * 2;
+  const segmentWidth = (inner - SPACE * (options.length - 1)) / options.length;
+  const step = segmentWidth + SPACE;
+
+  const x = useSharedValue(0);
+  // Options run right to left in Arabic, so the highlight moves left from the first.
+  const sign = isRTL() ? -1 : 1;
+  const highlightStyle = useAnimatedStyle(() => ({ transform: [{ translateX: sign * x.get() }] }));
+  const labelsStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -sign * x.get() }] }));
+
+  /** The option the highlight is on, or sliding to. */
+  const target = useRef(-1);
+  /** The segment size it was placed with, to jump into place after a (re)layout. */
+  const placedStep = useRef(0);
+  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Follows the value: jumps into place on (re)layout, slides when it changes for another reason.
+  useEffect(() => {
+    if (!measured || index < 0) return;
+    if (placedStep.current !== step) {
+      placedStep.current = step;
+      target.current = index;
+      x.set(index * step);
+    } else if (target.current !== index) {
+      target.current = index;
+      x.set(withTiming(index * step, SLIDE));
+    }
+  }, [index, step, measured, x]);
+
+  useEffect(
+    () => () => {
+      if (pending.current) clearTimeout(pending.current);
+    },
+    [],
+  );
+
+  const press = (i: number) => {
+    const next = options[i].value;
+    if (!measured || index < 0) {
+      // Nothing to slide from: the highlight appears in place once the value is set.
+      target.current = i;
+      x.set(i * step);
+      onChange(next);
+      return;
+    }
+    if (target.current === i) return;
+    target.current = i;
+    x.set(withTiming(i * step, SLIDE));
+    if (pending.current) clearTimeout(pending.current);
+    pending.current = setTimeout(() => {
+      pending.current = null;
+      startTransition(() => onChange(next));
+    }, SETTLE_MS);
+  };
+
   return (
-    <View style={[styles.track, { backgroundColor: palette.cardPressed }]}>
-      {options.map((option) => {
-        const active = option.value === value;
+    <View
+      style={[styles.track, { backgroundColor: palette.cardPressed }]}
+      onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}
+    >
+      {options.map((option, i) => {
+        // Until the track is measured, the picked option fills itself in.
+        const filled = i === index && !measured;
         return (
           <Pressable
             key={option.value}
-            onPress={() => onChange(option.value)}
+            onPress={() => press(i)}
             accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            style={[styles.segment, active && { backgroundColor: color, borderColor: color }]}
+            accessibilityState={{ selected: i === index }}
+            style={[styles.segment, filled && { backgroundColor: color, borderColor: color }]}
           >
-            {active && <Sheen />}
-            <Text style={[styles.label, { color: active ? palette.onAccent : palette.textMuted }]}>{option.label}</Text>
+            {filled && <Sheen />}
+            <Text style={[styles.label, { color: filled ? palette.onAccent : palette.textMuted }]}>{option.label}</Text>
           </Pressable>
         );
       })}
+
+      {measured && index >= 0 && (
+        <Animated.View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={[styles.highlight, { width: segmentWidth, backgroundColor: color }, highlightStyle]}
+        >
+          <Sheen />
+          {/* The labels again in the accent's text color, sliding the other way, so the part
+              under the highlight reads in that color as it moves. */}
+          <Animated.View style={[styles.highlightLabels, { width: inner }, labelsStyle]}>
+            {options.map((option) => (
+              <View key={option.value} style={styles.segment}>
+                <Text style={[styles.label, { color: palette.onAccent }]}>{option.label}</Text>
+              </View>
+            ))}
+          </Animated.View>
+        </Animated.View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', borderRadius: 12, padding: 3, gap: 3 },
+  track: { flexDirection: 'row', borderRadius: 12, padding: SPACE, gap: SPACE },
   segment: {
     flex: 1,
     paddingVertical: 8,
@@ -44,5 +145,15 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
     overflow: 'hidden',
   },
+  highlight: {
+    position: 'absolute',
+    top: SPACE,
+    bottom: SPACE,
+    start: SPACE,
+    borderRadius: 9,
+    overflow: 'hidden',
+    pointerEvents: 'none',
+  },
+  highlightLabels: { position: 'absolute', top: 0, bottom: 0, start: 0, flexDirection: 'row', gap: SPACE },
   label: { fontSize: 13, fontWeight: '500', letterSpacing: 0.3 },
 });

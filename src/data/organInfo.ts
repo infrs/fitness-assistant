@@ -412,6 +412,22 @@ export const ORGAN_INFO: Record<OrganPartId, OrganInfo> = {
   },
 
   // ---------------------------------------------------------------------------
+  // Lungs. They use the lungs area's list.
+
+  right_lung: {
+    about:
+      'The larger of the two lungs, with three lobes. Its airways branch over and over and end in millions of tiny air sacs, the alveoli, where oxygen passes into the blood and carbon dioxide passes out. Spread flat, the air sacs of both lungs would cover about 70 square meters.',
+  },
+  left_lung: {
+    about:
+      'A little smaller than the right lung, with two lobes, leaving room for the heart, which sits in a notch on its inner side. Like the right lung it’s soft and spongy, mostly air, and fills and empties with every breath as the diaphragm moves.',
+  },
+  trachea_bronchi: {
+    about:
+      'The windpipe runs from the voice box down into the chest, held open by C-shaped rings of cartilage. Behind the breastbone it splits into the two main bronchi, one for each lung. Its lining is covered in mucus and tiny hairs that sweep dust and germs back up, to be coughed out or swallowed.',
+  },
+
+  // ---------------------------------------------------------------------------
   // Liver
 
   liver_right_lobe: {

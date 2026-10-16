@@ -14,10 +14,22 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { SUB_MUSCLES, type MuscleGroupId, type SubMuscleId } from '../../data/muscles';
-import { ORGAN_PART_BY_ID, type OrganPart, type OrganPartId } from '../../data/organs';
+import { SUB_MUSCLE_BY_ID, SUB_MUSCLES, type MuscleGroupId, type MuscleLayer, type SubMuscleId } from '../../data/muscles';
+import { ORGAN_PART_BY_ID, partsOf, type OrganAreaId, type OrganPart, type OrganPartId } from '../../data/organs';
 import { ANATOMY_MODEL_GLB_BASE64 } from './model.generated';
-import type { CameraCommand, CameraShot, GlowLayer, ModelNodeName, ViewerMode, ViewSide } from './parts';
+import {
+  DETAIL_NODES,
+  OTHER_MUSCLE_LAYERS,
+  type DetailNode,
+  type CameraCommand,
+  type CameraPose,
+  type CameraShot,
+  type GlowLayer,
+  type ModelNodeName,
+  type PainLook,
+  type ViewerMode,
+} from './parts';
+import { createTissueMaterial, tissueUniforms } from './tissueShader';
 
 export interface ViewerColors {
   background: string;
@@ -36,11 +48,33 @@ export interface AnatomyViewerProps {
   bright: string[] | null;
   /** A whole layer to light up (organ mode). */
   glow: GlowLayer | null;
+  /** Aches and pains on the bones (bone mode): spots to mark, and areas a tap opens. */
+  pain: PainLook | null;
+  /**
+   * How many muscle layers are peeled away from the outside (muscle mode), from 0 to 2; see
+   * MuscleLayer. The bones stay.
+   */
+  peel: number;
+  /** Part ids hidden from view (organ and bone mode). */
+  hidden: string[];
+  /** The one part shown on its own, with everything else hidden; null shows everything. */
+  isolated: string | null;
+  /** A group of parts shown on their own (a muscle group, a body area); null shows everything. */
+  isolatedGroup: string[] | null;
   /** Runs each time its `key` changes. */
   camera: CameraCommand;
+  /** Pixels at the bottom covered by the app's panel; the body centers in the rest. */
+  inset: number;
   colors: ViewerColors;
+  /**
+   * Painted behind the body instead of `colors.background`: a color, or 'transparent' (capture
+   * mode, for compositing). Faded parts still fade toward `colors.background`.
+   */
+  backdrop?: string | null;
   onSelect: (id: string) => Promise<void>;
   onReady: () => Promise<void>;
+  /** Each time the camera comes to rest: after a command, or after the user turned, zoomed or panned it. */
+  onCameraSettled: (settled: { pose: CameraPose; byUser: boolean }) => Promise<void>;
   dom?: DOMProps;
 }
 
@@ -49,8 +83,11 @@ const KIND_COLORS = {
   artery: '#c3313c',
   vein: '#3d5fb4',
   nerve: '#e8cf6e',
-  lymph: '#94c36f',
+  lymph: '#a3d17c',
 } as const;
+
+/** The lymph nodes are a deeper green than their vessels, so they stand out along them. */
+const LYMPH_NODE_COLOR = '#5f9b3a';
 
 /** Organ colors; vessels, nerves and lymph nodes use their kind's color, bones the theme's. */
 const PART_COLORS: Partial<Record<OrganPartId, string>> = {
@@ -90,9 +127,10 @@ const PART_COLORS: Partial<Record<OrganPartId, string>> = {
   thymus: '#d8aaa0',
   spleen: '#7d3045',
   palatine_tonsils: '#d4848b',
+  right_lung: '#e8a3a0',
+  left_lung: '#e3999a',
+  trachea_bronchi: '#e6c6bd',
 };
-
-const LUNG_COLOR = '#e8a3a0';
 
 /** Lightness shift per muscle group, so neighbouring groups read as separate areas. */
 const GROUP_SHADES: Record<MuscleGroupId, number> = {
@@ -128,10 +166,19 @@ const MUSCLE_SHADES = new Map<string, number>(
 const HOME_TARGET = new THREE.Vector3(0, 0.9, 0);
 const HOME_POSITION = new THREE.Vector3(0, 0.95, 3.7);
 
+const isOtherMuscle = (node: ModelNodeName): node is keyof typeof OTHER_MUSCLE_LAYERS => node in OTHER_MUSCLE_LAYERS;
+
 /** Muscle id of a model node, or null for anything that isn't a selectable muscle. */
 function muscleId(node: ModelNodeName): SubMuscleId | null {
-  if (!node.startsWith('muscle-') || node === 'muscle-other') return null;
+  if (!node.startsWith('muscle-') || isOtherMuscle(node)) return null;
   return node.slice('muscle-'.length) as SubMuscleId;
+}
+
+/** How deep a muscle node lies (1 = on top), or null for anything that isn't muscle. */
+function muscleLayer(node: ModelNodeName): MuscleLayer | null {
+  if (isOtherMuscle(node)) return OTHER_MUSCLE_LAYERS[node];
+  const id = muscleId(node);
+  return id ? SUB_MUSCLE_BY_ID[id].layer : null;
 }
 
 /** The organ part a model node shows, or null (muscles, skin, lungs). */
@@ -140,20 +187,44 @@ function organPart(node: ModelNodeName): OrganPart | null {
   return ORGAN_PART_BY_ID[node.slice('organ-'.length) as OrganPartId] ?? null;
 }
 
+type DetailKind = (typeof DETAIL_NODES)[DetailNode];
+
+/** The kind of part a detail network carries on from (artery, vein or nerve), or null for any other node. */
+const detailKind = (node: ModelNodeName): DetailKind | null => (node in DETAIL_NODES ? DETAIL_NODES[node as DetailNode] : null);
+
+/** The area holding the named vessels or nerves each network branches from. */
+const DETAIL_AREAS: Record<DetailKind, OrganAreaId> = { artery: 'heart', vein: 'heart', nerve: 'brain', lymph: 'immunity' };
+
+/**
+ * The named parts each network branches from. The network goes with them: it stays bright while
+ * they are, shows when they're shown on their own, and hides when they're all hidden.
+ */
+const NETWORK_PARTS = Object.fromEntries(
+  (Object.keys(DETAIL_AREAS) as DetailKind[]).map((kind) => [
+    kind,
+    partsOf(DETAIL_AREAS[kind])
+      .filter((p) => p.kind === kind)
+      .map((p) => p.id as string),
+  ]),
+) as Record<DetailKind, string[]>;
+
 /** Part id the app uses for a model node in a given mode, or null if it can't be tapped. */
 function partId(node: ModelNodeName, mode: ViewerMode): string | null {
   if (mode === 'muscles') return muscleId(node);
   const part = organPart(node);
   if (mode === 'bones') return part?.kind === 'bone' ? part.id : null;
-  return part?.id ?? null;
+  // In organ mode the bones are a whole-body system, like the muscles: never picked one by one.
+  return part && part.kind !== 'bone' ? part.id : null;
 }
 
 function isGlowing(node: ModelNodeName, glow: GlowLayer | null): boolean {
   if (glow === 'skin') return node === 'skin';
   if (glow === 'muscles') return node.startsWith('muscle-');
+  if (glow === 'bones') return organPart(node)?.kind === 'bone';
   if (glow === 'vessels') {
     const part = organPart(node);
-    return part !== null && (part.kind === 'artery' || part.kind === 'vein' || part.area === 'heart');
+    const kind = part?.kind ?? detailKind(node);
+    return kind === 'artery' || kind === 'vein' || part?.area === 'heart';
   }
   return false;
 }
@@ -167,18 +238,33 @@ function decodeModel(): ArrayBuffer {
 }
 
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+// Matches the panel's slide in the app.
+const easeOut = (t: number) => 1 - (1 - t) ** 3;
+const INSET_DURATION = 280;
 
 interface Look {
   mode: ViewerMode;
   selected: string[];
   bright: string[] | null;
   glow: GlowLayer | null;
+  pain: PainLook | null;
+  peel: number;
+  hidden: string[];
+  isolated: string | null;
+  isolatedGroup: string[] | null;
   colors: ViewerColors;
+  backdrop: string | null;
 }
+
+/** How near a tap must be to a spot's dot, in CSS pixels. */
+const MARK_TAP_RADIUS = 28;
+/** How far from an area a tap on a bone still opens it, in meters. */
+const AREA_TAP_REACH = 0.08;
 
 interface SceneApi {
   update(look: Look): void;
-  move(shot: CameraShot): void;
+  move(shot: CameraShot, duration?: number): void;
+  setInset(pixels: number): void;
   dispose(): void;
 }
 
@@ -186,6 +272,7 @@ function createScene(
   container: HTMLDivElement,
   onPick: (id: string) => void,
   onLoaded: () => void,
+  onSettled: (pose: CameraPose, byUser: boolean) => void,
 ): SceneApi {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -240,6 +327,8 @@ function createScene(
   });
 
   let look: Look | null = null;
+  /** The last look as JSON. Props arrive as new objects with every message from the app. */
+  let lookKey = '';
 
   // --- Rendering only when something changes, to save battery -----------------
   let frame = 0;
@@ -256,8 +345,35 @@ function createScene(
     duration: number;
   } | null = null;
 
+  /** The panel covering the bottom of the view, in CSS pixels, and its slide. */
+  let inset = 0;
+  let insetSlide: { from: number; to: number; start: number } | null = null;
+
+  /** Fingers on the canvas. */
+  let activePointers = 0;
+  /** The camera has moved, or been sent somewhere, since it last came to rest. */
+  let settling = false;
+  /** The user turned, zoomed or panned since the camera last came to rest. */
+  let byUser = false;
+  /** Frames in a row that nothing has moved the camera. */
+  let stillFrames = 0;
+
+  /** Tells the app where the camera came to rest, rounded so the message stays small. */
+  const reportPose = () => {
+    const round = (v: THREE.Vector3) => v.toArray().map((n) => Math.round(n * 1e4) / 1e4) as CameraPose['position'];
+    onSettled({ position: round(camera.position), target: round(controls.target) }, byUser);
+    byUser = false;
+  };
+
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
+    if (insetSlide) {
+      const t = Math.min(1, (now - insetSlide.start) / INSET_DURATION);
+      inset = THREE.MathUtils.lerp(insetSlide.from, insetSlide.to, easeOut(t));
+      applyView();
+      if (t === 1) insetSlide = null;
+      dirty = true;
+    }
     if (flight) {
       const t = Math.min(1, (now - flight.start) / flight.duration);
       const e = easeInOut(t);
@@ -271,7 +387,18 @@ function createScene(
       if (t === 1) flight = null;
       dirty = true;
     }
-    if (controls.update()) dirty = true;
+    const turning = controls.update();
+    if (turning) dirty = true;
+    stillFrames = flight || turning || activePointers > 0 ? 0 : stillFrames + 1;    // At rest once nothing has moved the camera for a few frames. The damping after a drag
+    // still creeps by fractions of a millimeter, which could count as a step of its own later,
+    // so finish it now: without damping, one update applies what's left and stops.
+    if (settling && stillFrames >= 12 && meshes.size) {
+      controls.enableDamping = false;
+      controls.update();
+      controls.enableDamping = true;
+      settling = false;
+      reportPose();
+    }
     if (dirty) {
       renderer.render(scene, camera);
       dirty = false;
@@ -285,12 +412,16 @@ function createScene(
     dirty = true;
     if (!frame) frame = requestAnimationFrame(tick);
   };
-  controls.addEventListener('change', wake);
+  controls.addEventListener('change', () => {
+    settling = true;
+    wake();
+  });
   // Any touch or scroll hands the camera back to the user, even mid-flight.
   canvas.addEventListener(
     'wheel',
     () => {
       flight = null;
+      byUser = true;
       wake();
     },
     { passive: true },
@@ -312,14 +443,36 @@ function createScene(
     // Take the short way round.
     while (to.theta - from.theta > Math.PI) to.theta -= 2 * Math.PI;
     while (to.theta - from.theta < -Math.PI) to.theta += 2 * Math.PI;
-    flight = { fromTarget: controls.target.clone(), toTarget: toTarget.clone(), from, to, start: performance.now(), duration };
+    // At least a millisecond, so a flight of 0 still lands rather than dividing by zero.
+    flight = {
+      fromTarget: controls.target.clone(),
+      toTarget: toTarget.clone(),
+      from,
+      to,
+      start: performance.now(),
+      duration: Math.max(1, duration),
+    };
     wake();
   };
 
-  // Keep panning from losing the body off-screen.
+  // Keep panning from losing the body off-screen. Close up, the point the camera looks at can be
+  // anywhere on the body; zooming out draws it in toward the middle of the body, a little more the
+  // farther out, so zooming out always brings the whole body back into view instead of leaving
+  // you looking past it at the height you were at. The camera moves along with the point, so
+  // the view only slides; it never turns.
   const panBounds = new THREE.Box3(new THREE.Vector3(-0.5, 0, -0.3), new THREE.Vector3(0.5, 1.8, 0.3));
+  const middleBounds = new THREE.Box3(new THREE.Vector3(-0.04, 0.72, -0.04), new THREE.Vector3(0.04, 1.08, 0.04));
+  const targetBounds = new THREE.Box3();
+  let lastDistance = camera.position.distanceTo(controls.target);
   controls.addEventListener('change', () => {
-    const clamped = controls.target.clone().clamp(panBounds.min, panBounds.max);
+    const distance = camera.position.distanceTo(controls.target);
+    // Only while you zoom out yourself: flights and turns are left exactly as they were.
+    const zoomingOut = !flight && distance > lastDistance + 1e-4;
+    lastDistance = distance;
+    const out = zoomingOut ? THREE.MathUtils.smoothstep(distance, 1.6, 3.4) : 0;
+    targetBounds.min.lerpVectors(panBounds.min, middleBounds.min, out);
+    targetBounds.max.lerpVectors(panBounds.max, middleBounds.max, out);
+    const clamped = controls.target.clone().clamp(targetBounds.min, targetBounds.max);
     if (!clamped.equals(controls.target)) {
       camera.position.add(clamped.clone().sub(controls.target));
       controls.target.copy(clamped);
@@ -327,13 +480,23 @@ function createScene(
   });
 
   // --- Size --------------------------------------------------------------------
+  /**
+   * The camera sees the part of the view above the panel, as if it were the whole view, and the
+   * canvas carries on below it. So the body centers (and camera moves frame parts) above the panel.
+   */
+  function applyView() {
+    const width = container.clientWidth;
+    const height = container.clientHeight;
+    if (!width || !height) return;
+    const visible = Math.max(height * 0.3, height - inset);
+    camera.setViewOffset(width, visible, 0, 0, width, height);
+  }
   const resize = () => {
     const width = container.clientWidth;
     const height = container.clientHeight;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    applyView();
     wake();
   };
   const observer = new ResizeObserver(resize);
@@ -373,63 +536,111 @@ function createScene(
     return { target: center, position: center.clone().add(toCamera.multiplyScalar(distance)) };
   };
 
-  const turnTo = (side: ViewSide) => {
+  const turnTo = (azimuthDeg: number, duration = 500) => {
     const radius = camera.position.distanceTo(controls.target);
     const offset = new THREE.Vector3().setFromSpherical(
-      new THREE.Spherical(radius, Math.PI / 2 - 0.12, side === 'front' ? 0 : Math.PI),
+      new THREE.Spherical(radius, Math.PI / 2 - 0.12, THREE.MathUtils.degToRad(azimuthDeg)),
     );
-    flyTo(controls.target.clone().add(offset), controls.target.clone(), 500);
+    flyTo(controls.target.clone().add(offset), controls.target.clone(), duration);
   };
 
-  const move = (shot: CameraShot) => {
-    if (shot.to === 'home') return flyTo(HOME_POSITION, HOME_TARGET);
-    if (shot.to === 'side') return turnTo(shot.side);
-    const box = new THREE.Box3();
-    for (const id of shot.ids) {
+  /**
+   * The box around some parts on one side of the body or both. With `joint`, the space where
+   * the two parts meet instead: where their boxes overlap, or the gap between them, on each axis.
+   */
+  const boxOf = (ids: string[], side: 'right' | 'both', joint = false): THREE.Box3 => {
+    const boxes = ids.flatMap((id) => {
       const b = bounds.get(`muscle-${id}` as ModelNodeName) ?? bounds.get(`organ-${id}` as ModelNodeName);
-      if (b) box.union(shot.frame === 'right' ? b.right : b.all);
+      return b ? [side === 'right' ? b.right : b.all] : [];
+    });
+    if (joint && boxes.length === 2) {
+      const [a, b] = boxes;
+      const min = new THREE.Vector3();
+      const max = new THREE.Vector3();
+      for (const axis of ['x', 'y', 'z'] as const) {
+        const low = Math.max(a.min[axis], b.min[axis]);
+        const high = Math.min(a.max[axis], b.max[axis]);
+        min[axis] = Math.min(low, high);
+        max[axis] = Math.max(low, high);
+      }
+      return new THREE.Box3(min, max);
     }
+    const box = new THREE.Box3();
+    for (const b of boxes) box.union(b);
+    return box;
+  };
+
+  /** Grows a box around its center to at least `size` meters on every side. */
+  const atLeast = (box: THREE.Box3, size: number) => {
+    const missing = new THREE.Vector3().setScalar(size).sub(box.getSize(new THREE.Vector3()));
+    return box.expandByVector(missing.max(new THREE.Vector3()).multiplyScalar(0.5));
+  };
+
+  const move = (shot: CameraShot, duration?: number) => {
+    if (shot.to === 'stay') return;
+    if (shot.to === 'home') return flyTo(HOME_POSITION, HOME_TARGET, duration);
+    if (shot.to === 'turn') return turnTo(shot.azimuth, duration);
+    if (shot.to === 'pose') return flyTo(new THREE.Vector3(...shot.position), new THREE.Vector3(...shot.target), duration);
+    const box = boxOf(shot.ids, shot.frame, shot.joint);
     if (box.isEmpty()) return;
-    if (shot.minSize) {
-      // Grow small parts' boxes around their center, so they're seen in context.
-      const missing = new THREE.Vector3().setScalar(shot.minSize).sub(box.getSize(new THREE.Vector3()));
-      box.expandByVector(missing.max(new THREE.Vector3()).multiplyScalar(0.5));
-    }
+    // Grow small parts' boxes around their center, so they're seen in context.
+    if (shot.minSize) atLeast(box, shot.minSize);
     const { position, target } = frameBox(box, shot.azimuth);
-    flyTo(position, target);
+    flyTo(position, target, duration);
   };
 
   // --- Materials ------------------------------------------------------------------
   const applyLook = () => {
     if (!look) return;
-    const { mode, colors, glow } = look;
+    const { mode, colors, glow, isolated } = look;
     const selected = new Set(look.selected);
+    const hidden = new Set(look.hidden);
+    const group = look.isolatedGroup ? new Set(look.isolatedGroup) : null;
     const bright = look.bright ? new Set(look.bright) : null;
     const accent = new THREE.Color(colors.accent);
     const background = new THREE.Color(colors.background);
     const black = new THREE.Color(0x000000);
+    const muted = new THREE.Color(colors.muscleMuted);
+    // Tendons are a pearly shade of the bones' colour with a blush of the muscle in it; the
+    // shader lays them over the muscle like a film.
+    const tendon = new THREE.Color(colors.bone).lerp(new THREE.Color(0xffffff), 0.1).lerp(new THREE.Color(colors.muscle), 0.22);
     xrayMaterial.color.copy(accent);
 
     for (const [node, mesh] of meshes) {
       const material = mesh.material as THREE.MeshStandardMaterial;
       const part = organPart(node);
+      const detail = detailKind(node);
+      const network = detail ? NETWORK_PARTS[detail] : null;
       const id = partId(node, mode);
       const isSelected = id !== null && selected.has(id);
       const glowing = mode === 'organs' && isGlowing(node, glow);
       // Faded back: outside the open group or area, or not part of a glowing system.
       const dimmed =
         (bright !== null && (id === null || !bright.has(id)) && !(mode === 'muscles' && part?.kind === 'bone')) ||
-        (mode === 'organs' && glow === 'vessels' && part !== null && !glowing);
+        (mode === 'organs' && (glow === 'vessels' || glow === 'bones') && part !== null && !glowing);
+      // The part shown on its own keeps its own colours rather than the selection's.
+      const painted = isSelected && id !== isolated;
       let color = new THREE.Color();
+      let tendonColor = tendon.clone();
       let emissive = black;
       let emissiveIntensity = 0;
       let opacity = 1;
       let visible = true;
+      /** In a muscle layer that's peeled away. */
+      let peeled = false;
 
       if (node.startsWith('muscle-')) {
         visible = mode === 'muscles' || glowing;
-        color.set(node === 'muscle-other' ? colors.muscleMuted : colors.muscle).offsetHSL(0, 0, MUSCLE_SHADES.get(node) ?? 0);
-        if (mode === 'muscles' && dimmed) color = color.offsetHSL(0, -0.35, 0).lerp(background, 0.55);
+        peeled = mode === 'muscles' && (muscleLayer(node) ?? 0) <= look.peel && id !== isolated;
+        color.set(colors.muscle);
+        // Muscles that can't be tapped are a little greyer. The tendon sheets keep the full
+        // muscle colour, as it's the muscle under them that shows through.
+        if (isOtherMuscle(node) && node !== 'muscle-sheets') color.lerp(muted, 0.45);
+        color.offsetHSL(0, 0, MUSCLE_SHADES.get(node) ?? 0);
+        if (mode === 'muscles' && dimmed) {
+          color = color.offsetHSL(0, -0.35, 0).lerp(background, 0.55);
+          tendonColor = tendonColor.lerp(background, 0.55);
+        }
         if (glowing) {
           emissive = accent;
           emissiveIntensity = 0.08;
@@ -444,64 +655,213 @@ function createScene(
           emissiveIntensity = 0.15;
           opacity = 0.4;
         }
-      } else if (node === 'organ-lungs') {
-        visible = mode === 'organs';
-        color.set(LUNG_COLOR);
-        opacity = bright || glow === 'vessels' ? 0.12 : 0.35;
       } else if (part?.kind === 'bone') {
         color.set(colors.bone);
         if (mode === 'muscles') {
           if (bright) color.lerp(background, 0.35); // the skeleton fades with the muscles around an open group
         } else if (mode === 'organs') {
-          opacity = isSelected ? 0.95 : dimmed ? 0.12 : bright ? 0.95 : 0.4;
+          opacity = glowing ? 1 : dimmed ? 0.12 : bright ? 0.95 : 0.4;
+          if (glowing) {
+            emissive = color.clone();
+            emissiveIntensity = 0.12;
+          }
         }
         // Bone mode: the skeleton alone, solid.
+      } else if (detail) {
+        // The branches of the vessels and nerves, out to the fingers. They fade with the rest
+        // unless the named parts they carry on from stay bright, or their system glows.
+        visible = mode === 'organs';
+        color.set(KIND_COLORS[detail]);
+        const open = bright === null || network!.some((p) => bright.has(p));
+        if (!open || ((glow === 'vessels' || glow === 'bones') && !glowing)) {
+          // Fainter than other faded parts, as there are so many of them.
+          color = color.offsetHSL(0, -0.3, 0).lerp(background, 0.45);
+          opacity = 0.12;
+        } else if (glowing) {
+          emissive = color.clone();
+          emissiveIntensity = 0.45;
+        }
       } else if (part) {
         visible = mode === 'organs';
-        color.set(PART_COLORS[part.id] ?? KIND_COLORS[part.kind as keyof typeof KIND_COLORS]);
+        color.set(
+          PART_COLORS[part.id] ?? (part.kind === 'lymph' ? LYMPH_NODE_COLOR : KIND_COLORS[part.kind as keyof typeof KIND_COLORS]),
+        );
         if (dimmed) {
           color = color.offsetHSL(0, -0.3, 0).lerp(background, 0.45);
           opacity = 0.22;
         } else if (glowing || part.kind === 'lymph') {
-          // Lymph nodes are 4 mm beads; a little glow keeps them findable.
+          // Lymph nodes are small; a little glow keeps them findable.
           emissive = color.clone();
-          emissiveIntensity = glowing ? 0.45 : 0.3;
+          emissiveIntensity = glowing ? 0.45 : 0.18;
         }
+        // The lungs wrap around the heart, so unless they're what you're looking at they stay
+        // see-through, to show what's inside.
+        const inFocus = isSelected || id === isolated || (bright?.has(part.id) ?? false);
+        if (part.area === 'lungs' && !inFocus) opacity = Math.min(opacity, bright || glow ? 0.12 : 0.35);
       }
 
-      mesh.visible = visible;
-      material.color.copy(isSelected ? accent : color);
-      material.emissive.copy(isSelected ? accent : emissive);
-      material.emissiveIntensity = isSelected ? 0.35 : emissiveIntensity;
-      material.transparent = opacity < 1;
+      // Hidden by the user, or not among the parts shown on their own. A network of branches goes
+      // with its named parts: hidden once they all are, and shown with them on their own.
+      const userHidden = id !== null ? hidden.has(id) : network !== null && network.every((p) => hidden.has(p));
+      const inGroup = group === null || (id !== null ? group.has(id) : network !== null && network.some((p) => group.has(p)));
+      if (userHidden || !inGroup || (isolated !== null && id !== isolated)) visible = false;
+      // A peeled muscle is gone, unless it's selected: then its see-through highlight stays,
+      // a ghost of it, so you can still see where it is.
+      mesh.visible = visible && (!peeled || isSelected);
+      material.visible = !peeled;
+      material.color.copy(painted ? accent : color);
+      material.emissive.copy(painted ? accent : emissive);
+      material.emissiveIntensity = painted ? 0.35 : emissiveIntensity;
+      const tissue = tissueUniforms(material);
+      if (tissue) {
+        tissue.tendonColor.value.copy(tendonColor);
+        // A picked muscle is the accent colour from end to end, tendons and all.
+        tissue.tendonMix.value = painted ? 0 : 1;
+      }
       material.opacity = opacity;
       material.depthWrite = opacity >= 0.9;
+      const transparent = opacity < 1;
       // Only the outside of the see-through skin, so it doesn't look doubled.
-      material.side = node === 'skin' ? THREE.FrontSide : THREE.DoubleSide;
-      material.needsUpdate = true;
+      const side = node === 'skin' ? THREE.FrontSide : THREE.DoubleSide;
+      // Colors and opacity are read on every draw; these two pick the shader, which three.js
+      // then has to look up again, so only flag the materials where they change.
+      if (material.transparent !== transparent || material.side !== side) {
+        material.transparent = transparent;
+        material.side = side;
+        material.needsUpdate = true;
+      }
       // Draw see-through layers after solid ones, outermost last.
       mesh.renderOrder = node === 'skin' ? 3 : opacity < 1 ? 2 : 0;
 
       const xray = xrays.get(node);
-      if (xray) xray.visible = isSelected && visible;
+      if (xray) xray.visible = painted && visible;
     }
-    renderer.setClearColor(background, 1);
+    placeMarks(look.mode === 'bones' ? look.pain : null, accent);
+    if (look.backdrop === 'transparent') renderer.setClearColor(background, 0);
+    else renderer.setClearColor(look.backdrop ?? background, 1);
     wake();
   };
 
+  // --- Sore spots ----------------------------------------------------------------
+  /** Dots on the open area's sore spots, drawn over everything so the ones round the back show too. */
+  const marks = new THREE.Group();
+  scene.add(marks);
+  const dotGeometry = new THREE.SphereGeometry(1, 20, 14);
+  /** Each dot's spot and where it is, for taps. */
+  let dots: { id: string; position: THREE.Vector3 }[] = [];
+
+  function placeMarks(pain: PainLook | null, accent: THREE.Color) {
+    for (const child of [...marks.children]) {
+      marks.remove(child);
+      ((child as THREE.Mesh).material as THREE.Material).dispose();
+    }
+    dots = [];
+    if (!pain || !meshes.size) return;
+    const dotMaterial = (opacity: number) =>
+      new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity, depthTest: false, depthWrite: false });
+    for (const mark of pain.marks) {
+      const box = boxOf(mark.on, mark.side, mark.joint);
+      if (box.isEmpty()) continue;
+      const half = box.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+      const [x, z] = mark.facing;
+      const position = box
+        .getCenter(new THREE.Vector3())
+        .add(new THREE.Vector3(x * half.x, 0, z * half.z))
+        // Just off the bone's surface, on that side.
+        .add(new THREE.Vector3(x, 0, z).multiplyScalar(0.012))
+        .add(new THREE.Vector3(...mark.shift));
+      const picked = mark.id === pain.picked;
+      const dot = new THREE.Mesh(dotGeometry, dotMaterial(picked ? 1 : 0.8));
+      dot.position.copy(position);
+      dot.scale.setScalar(pain.dotSize * (picked ? 1.45 : 1));
+      dot.renderOrder = 21;
+      dot.raycast = () => {};
+      marks.add(dot);
+      if (picked) {
+        const halo = new THREE.Mesh(dotGeometry, dotMaterial(0.22));
+        halo.position.copy(position);
+        halo.scale.setScalar(pain.dotSize * 2.7);
+        halo.renderOrder = 20;
+        halo.raycast = () => {};
+        marks.add(halo);
+      }
+      dots.push({ id: mark.id, position });
+    }
+  }
+
+  /**
+   * The area a tap at this point on a bone belongs to: of the areas close enough, the one whose
+   * middle is nearest for its size (so a tap just above the knee is the knee, not the thigh).
+   */
+  const areaAt = (pain: PainLook, point: THREE.Vector3): string | null => {
+    let best: { id: string; score: number } | null = null;
+    for (const area of pain.areas) {
+      // The arm and leg areas are on the right side; a tap on the left one counts too.
+      const p = area.side === 'right' ? new THREE.Vector3(-Math.abs(point.x), point.y, point.z) : point;
+      const box = atLeast(boxOf(area.on, area.side, area.joint), area.size);
+      if (box.isEmpty() || box.distanceToPoint(p) > AREA_TAP_REACH) continue;
+      const score = box.getCenter(new THREE.Vector3()).distanceTo(p) / area.size;
+      if (!best || score < best.score) best = { id: area.id, score };
+    }
+    return best?.id ?? null;
+  };
+
   // --- Picking -------------------------------------------------------------------
+  /** Drawn on screen: not hidden, and not a ghost of a peeled muscle (whose material is off). */
+  const drawn = (mesh: THREE.Mesh) => mesh.visible && (mesh.material as THREE.Material).visible;
   const raycaster = new THREE.Raycaster();
-  let down: { x: number; y: number; time: number; id: number } | null = null;
-  let activePointers = 0;
+  /** The one finger on the canvas, and whether its drag has set the point to turn around yet. */
+  let down: { x: number; y: number; time: number; id: number; anchored: boolean } | null = null;
+
+  /**
+   * Moves the point the camera turns around to the middle of the body where you're looking:
+   * along the line of sight, halfway through the parts it passes through. A turn then swings
+   * around what's in the middle of the screen, not around a point that earlier pans and zooms
+   * left in front of the body, behind it, or at another height. The point only moves along the
+   * line of sight, so the view doesn't change.
+   */
+  const anchorPivot = () => {
+    applyView();
+    scene.updateMatrixWorld();
+    camera.updateMatrixWorld();
+    const sight = controls.target.clone().sub(camera.position).normalize();
+    raycaster.set(camera.position, sight);
+    const solid = [...meshes].filter(([node, mesh]) => drawn(mesh) && node !== 'skin' && node !== 'muscle-sheets');
+    const hits = raycaster.intersectObjects(
+      solid.map(([, mesh]) => mesh),
+      false,
+    );
+    if (!hits.length) return;
+    // Where the line enters the body and where it leaves, up to a body's depth further on.
+    const enter = hits[0].distance;
+    const leave = Math.min(hits[hits.length - 1].distance, enter + 0.35);
+    // Within the zoom limits, or the controls would move the camera to meet them.
+    const depth = THREE.MathUtils.clamp((enter + leave) / 2, controls.minDistance, controls.maxDistance);
+    controls.target.copy(camera.position).addScaledVector(sight, depth);
+    // Not a zoom: the camera hasn't moved.
+    lastDistance = depth;
+  };
 
   canvas.addEventListener('pointerdown', (e) => {
     activePointers++;
-    down = activePointers === 1 ? { x: e.clientX, y: e.clientY, time: performance.now(), id: e.pointerId } : null;
+    down =
+      activePointers === 1 ? { x: e.clientX, y: e.clientY, time: performance.now(), id: e.pointerId, anchored: false } : null;
     flight = null;
+    byUser = true;
     wake();
+  });
+  // Once one finger has moved far enough to be turning the body (not tapping), set the point to turn around.
+  canvas.addEventListener('pointermove', (e) => {
+    if (!down || down.anchored || e.pointerId !== down.id || activePointers !== 1) return;
+    if (Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6) return;
+    down.anchored = true;
+    anchorPivot();
   });
   const release = (e: PointerEvent) => {
     activePointers = Math.max(0, activePointers - 1);
+    // A finger held still lets the frames stop; lifting it must still report where the camera rests.
+    settling = true;
+    wake();
     const start = down;
     down = null;
     if (!start || start.id !== e.pointerId || e.type === 'pointercancel') return;
@@ -511,6 +871,22 @@ function createScene(
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
+
+  /** The last tap that missed the body, for telling a double tap. */
+  let lastMiss: { x: number; y: number; time: number } | null = null;
+  /**
+   * A tap that hit nothing to pick. Two in a row, quickly, go back to the whole body, seen from
+   * the side the camera is on: a way back from wherever turning, zooming and panning have led.
+   */
+  const missed = (x: number, y: number) => {
+    const now = performance.now();
+    const double = lastMiss !== null && now - lastMiss.time < 350 && Math.hypot(x - lastMiss.x, y - lastMiss.y) < 40;
+    lastMiss = double ? null : { x, y, time: now };
+    if (!double) return;
+    const side = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)).theta;
+    const offset = HOME_POSITION.clone().sub(HOME_TARGET).applyAxisAngle(new THREE.Vector3(0, 1, 0), side);
+    flyTo(HOME_TARGET.clone().add(offset), HOME_TARGET.clone(), 600);
+  };
 
   const pick = (clientX: number, clientY: number) => {
     if (!look) return;
@@ -522,38 +898,61 @@ function createScene(
     );
     // The compressed model keeps each part's real size in its node transform, so make sure
     // world matrices (and the camera's shape) are current even if nothing has been drawn yet.
-    const aspect = rect.width / rect.height;
-    if (Math.abs(camera.aspect - aspect) > 1e-3) {
-      camera.aspect = aspect;
-      camera.updateProjectionMatrix();
-    }
+    applyView();
     scene.updateMatrixWorld();
     camera.updateMatrixWorld();
     raycaster.setFromCamera(pointer, camera);
 
+    // Aches and pains: a dot near the tap picks its spot; a tap on a bone opens its area.
+    if (mode === 'bones' && look.pain) {
+      const tap = new THREE.Vector2(clientX - rect.left, clientY - rect.top);
+      let nearest: { id: string; distance: number } | null = null;
+      for (const dot of dots) {
+        const ndc = dot.position.clone().project(camera);
+        const screen = new THREE.Vector2(((ndc.x + 1) / 2) * rect.width, ((1 - ndc.y) / 2) * rect.height);
+        const distance = screen.distanceTo(tap);
+        if (distance <= MARK_TAP_RADIUS && (!nearest || distance < nearest.distance)) nearest = { id: dot.id, distance };
+      }
+      if (nearest) return onPick(`spot:${nearest.id}`);
+      const solid = [...meshes.values()].filter(drawn);
+      const hit = raycaster.intersectObjects(solid, false)[0];
+      if (!hit) return missed(clientX, clientY);
+      const area = areaAt(look.pain, hit.point);
+      if (area) onPick(`area:${area}`);
+      return;
+    }
+
     if (mode === 'muscles' || mode === 'bones') {
       // Everything solid blocks the tap, so tapping a bone or a gap between muscles
       // never selects a muscle on the far side of the body. In bone mode only bones are shown.
-      const solid = [...meshes.values()].filter((mesh) => mesh.visible);
+      // The thin tendon sheets on top are the exception: a tap on the IT band means the thigh muscle under it.
+      const solid = [...meshes.values()].filter((mesh) => drawn(mesh) && mesh.name !== 'muscle-sheets');
       const first = raycaster.intersectObjects(solid, false)[0];
-      const id = first ? partId(first.object.name as ModelNodeName, mode) : null;
+      if (!first) return missed(clientX, clientY);
+      const id = partId(first.object.name as ModelNodeName, mode);
       if (id) onPick(id);
       return;
     }
 
-    // Organ mode: the skin and lungs are see-through to taps. A tap that passes through faded
-    // parts (or bone) onto a part of the open area means that part. The muscle layer, when lit
-    // up, covers everything inside.
-    const visible = [...meshes].filter(([node, mesh]) => mesh.visible && node !== 'skin' && node !== 'organ-lungs');
+    // Organ mode: the skin and bones are see-through to taps. A tap that passes through faded
+    // parts onto a part of the open area means that part; on the whole body, the first part hit
+    // other than the lungs, which wrap around the heart, so a lung is what a tap on its own edge
+    // means. The muscle layer, when lit up, covers everything inside.
+    const visible = [...meshes].filter(([node, mesh]) => drawn(mesh) && node !== 'skin');
     const hits = raycaster.intersectObjects(
       visible.map(([, mesh]) => mesh),
       false,
     );
-    if (hits.length === 0 || hits[0].object.name.startsWith('muscle-')) return;
-    const parts = hits.flatMap((h) => organPart(h.object.name as ModelNodeName) ?? []);
+    if (hits.length === 0) {
+      // Off the body altogether, not just on the see-through skin between the organs.
+      const skin = meshes.get('skin');
+      if (!skin || !drawn(skin) || raycaster.intersectObject(skin, false).length === 0) missed(clientX, clientY);
+      return;
+    }
+    if (hits[0].object.name.startsWith('muscle-')) return;
+    const parts = hits.flatMap((h) => organPart(h.object.name as ModelNodeName) ?? []).filter((p) => p.kind !== 'bone');
     const bright = look.bright ? new Set(look.bright) : null;
-    const part =
-      (bright && parts.find((p) => bright.has(p.id))) ?? parts.find((p) => p.kind !== 'bone') ?? parts[0];
+    const part = (bright && parts.find((p) => bright.has(p.id))) ?? parts.find((p) => p.area !== 'lungs') ?? parts[0];
     if (part) onPick(part.id);
   };
 
@@ -574,12 +973,17 @@ function createScene(
       const point = new THREE.Vector3();
       for (const mesh of loaded) {
         const node = mesh.name as ModelNodeName;
-        mesh.material = new THREE.MeshStandardMaterial({
-          roughness: 0.5,
-          metalness: 0,
-          envMapIntensity: 0.3,
-          side: THREE.DoubleSide,
-        });
+        const layer = muscleLayer(node);
+        const bone = organPart(node)?.kind === 'bone';
+        const material = createTissueMaterial(layer !== null ? 'muscle' : bone ? 'bone' : 'plain', mesh.geometry);
+        // Where layers touch, the outer one wins the tie, so touching surfaces don't flicker.
+        const behind = layer !== null ? layer - 1 : bone ? 3 : 0;
+        if (behind > 0) {
+          material.polygonOffset = true;
+          material.polygonOffsetFactor = behind;
+          material.polygonOffsetUnits = behind;
+        }
+        mesh.material = material;
         meshes.set(node, mesh);
 
         const all = new THREE.Box3();
@@ -602,17 +1006,41 @@ function createScene(
       }
       applyLook();
       onLoaded();
+      // The starting view, as the first step to undo back to.
+      settling = true;
+      wake();
     },
     (error) => console.error('Failed to load body model', error),
   );
 
   return {
     update(next) {
+      // A camera move re-sends the selection too; only repaint when the look itself changed.
+      const key = JSON.stringify(next);
+      if (key === lookKey) return;
+      lookKey = key;
       look = next;
       applyLook();
     },
-    move(shot) {
-      if (meshes.size) move(shot);
+    move(shot, duration) {
+      if (!meshes.size) return;
+      // Report even when the camera doesn't need to move, so a change of picks still counts as a step.
+      settling = true;
+      wake();
+      move(shot, duration);
+    },
+    setInset(pixels) {
+      if (pixels === (insetSlide?.to ?? inset)) return;
+      // Before the body shows, or while the page is hidden (no animation frames), jump there.
+      if (!meshes.size || document.visibilityState !== 'visible') {
+        insetSlide = null;
+        inset = pixels;
+        applyView();
+        wake();
+        return;
+      }
+      insetSlide = { from: inset, to: pixels, start: performance.now() };
+      wake();
     },
     dispose() {
       cancelAnimationFrame(frame);
@@ -620,6 +1048,8 @@ function createScene(
       controls.dispose();
       environment.dispose();
       xrayMaterial.dispose();
+      placeMarks(null, new THREE.Color());
+      dotGeometry.dispose();
       renderer.dispose();
       for (const mesh of meshes.values()) {
         mesh.geometry.dispose();
@@ -635,10 +1065,18 @@ export default function AnatomyViewer({
   selected,
   bright,
   glow,
+  pain,
+  peel,
+  hidden,
+  isolated,
+  isolatedGroup,
   camera,
+  inset,
   colors,
+  backdrop = null,
   onSelect,
   onReady,
+  onCameraSettled,
 }: AnatomyViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<SceneApi | null>(null);
@@ -650,11 +1088,12 @@ export default function AnatomyViewer({
     setLoaded(true);
     void onReady();
   });
-  const runCamera = useEffectEvent(() => sceneRef.current?.move(camera));
+  const handleSettled = useEffectEvent((pose: CameraPose, byUser: boolean) => void onCameraSettled({ pose, byUser }));
+  const runCamera = useEffectEvent(() => sceneRef.current?.move(camera, camera.duration));
 
   useEffect(() => {
     if (!containerRef.current) return;
-    const api = createScene(containerRef.current, handlePick, handleLoaded);
+    const api = createScene(containerRef.current, handlePick, handleLoaded, handleSettled);
     sceneRef.current = api;
     return () => {
       api.dispose();
@@ -663,8 +1102,12 @@ export default function AnatomyViewer({
   }, []);
 
   useEffect(() => {
-    sceneRef.current?.update({ mode, selected, bright, glow, colors });
-  }, [mode, selected, bright, glow, colors, loaded]);
+    sceneRef.current?.update({ mode, selected, bright, glow, pain, peel, hidden, isolated, isolatedGroup, colors, backdrop });
+  }, [mode, selected, bright, glow, pain, peel, hidden, isolated, isolatedGroup, colors, backdrop, loaded]);
+
+  useEffect(() => {
+    sceneRef.current?.setInset(inset);
+  }, [inset]);
 
   // Only a new command moves the camera; re-renders with the same key leave it alone.
   useEffect(() => {
@@ -676,7 +1119,7 @@ export default function AnatomyViewer({
       {IS_DOM && (
         <style>{'html,body,#root{margin:0;padding:0;height:100%;overflow:hidden;background:transparent;}'}</style>
       )}
-      <div ref={containerRef} style={{ position: 'absolute', inset: 0, background: colors.background }}>
+      <div ref={containerRef} style={{ position: 'absolute', inset: 0, background: backdrop ?? colors.background }}>
         {!loaded && (
           <div
             style={{

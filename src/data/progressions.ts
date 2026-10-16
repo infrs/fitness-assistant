@@ -22,6 +22,8 @@ export interface Ladder {
 const REPS = 'Move up a step when you can do 3 sets of 12–15 clean reps.';
 const FEW_REPS = 'Move up a step when you can do 3 sets of 8 clean reps.';
 const HOLDS = 'Move up a step when you can hold 3 × 30–45 seconds with good form.';
+const SKILL_HOLDS = 'Move up a step when you can hold 3 × 10–15 seconds with straight arms and good form.';
+const STRETCH_HOLDS = 'Move on when you can hold 60 seconds at your deepest point while breathing easily.';
 
 export const LADDERS: readonly Ladder[] = [
   {
@@ -127,8 +129,9 @@ export const LADDERS: readonly Ladder[] = [
   {
     id: 'l-sit',
     title: 'L-sit',
-    steps: ['Support_Hold', 'Tuck_L-Sit', 'L-Sit'],
+    steps: ['Support_Hold', 'Tuck_L-Sit', 'L-Sit', 'V-Sit'],
     moveOn: HOLDS,
+    tips: ['Pike compression lifts build the hip strength to raise your legs higher.'],
   },
   {
     id: 'handstand',
@@ -148,6 +151,82 @@ export const LADDERS: readonly Ladder[] = [
     title: 'Lunge',
     steps: ['Reverse_Lunge', 'Bodyweight_Walking_Lunge', 'Deficit_Reverse_Lunge', 'Dumbbell_Lunges'],
     moveOn: REPS,
+  },
+
+  // Calisthenics skills
+  {
+    id: 'handstand-balance',
+    title: 'Handstand',
+    steps: ['Wall_Walk', 'Chest-to-Wall_Handstand', 'Freestanding_Handstand'],
+    moveOn: 'Move up a step when you can hold 3 × 45–60 seconds against the wall with a straight body.',
+    tips: ['Practice a little most days: balance improves with frequent short tries more than with long sessions.'],
+  },
+  {
+    id: 'planche',
+    title: 'Planche',
+    steps: ['Planche_Lean', 'Frog_Stand', 'Tuck_Planche', 'Advanced_Tuck_Planche', 'Straddle_Planche', 'Full_Planche'],
+    moveOn: SKILL_HOLDS,
+    tips: [
+      'Pseudo planche push-ups build the same straight-arm lean with movement.',
+      'Train it 2–3 times a week when you’re fresh, at the start of a session.',
+    ],
+  },
+  {
+    id: 'front-lever',
+    title: 'Front lever',
+    steps: ['Dead_Hang', 'Tuck_Front_Lever', 'Advanced_Tuck_Front_Lever', 'Straddle_Front_Lever', 'Front_Lever'],
+    moveOn: SKILL_HOLDS,
+    tips: [
+      'From the top of a pull-up, lower yourself slowly into the hold and as far below it as you can control.',
+      'Strong pull-ups and rows make every step easier.',
+    ],
+  },
+  {
+    id: 'back-lever',
+    title: 'Back lever',
+    steps: ['Skin_the_Cat', 'German_Hang', 'Tuck_Back_Lever', 'Back_Lever'],
+    moveOn: SKILL_HOLDS,
+    tips: ['Build up the German hang slowly: it prepares your shoulders and biceps for the stretch of the back lever.'],
+  },
+  {
+    id: 'muscle-up',
+    title: 'Muscle-up',
+    steps: ['Pullups', 'Chest-to-Bar_Pull-Up', 'Straight_Bar_Dip', 'Negative_Muscle-Up', 'Muscle_Up'],
+    moveOn: FEW_REPS,
+    tips: ['Pull higher rather than harder: aim to get your chest, then your stomach, to the bar.'],
+  },
+  {
+    id: 'human-flag',
+    title: 'Human flag',
+    steps: ['Side_Plank', 'Tuck_Human_Flag', 'Human_Flag'],
+    moveOn: SKILL_HOLDS,
+    tips: ['Train both sides, and hold the side plank with your top leg raised to build the side of your body.'],
+  },
+
+  // Flexibility
+  {
+    id: 'front-split',
+    title: 'Front split',
+    steps: ['Half_Split', 'Couch_Stretch', 'Front_Split'],
+    moveOn: STRETCH_HOLDS,
+    tips: [
+      'Stretch when you’re warm, after training or a few minutes of easy movement.',
+      'Short sessions most days work better than one long session a week.',
+    ],
+  },
+  {
+    id: 'middle-split',
+    title: 'Middle split',
+    steps: ['Butterfly_Stretch', 'Pancake_Stretch', 'Middle_Split'],
+    moveOn: STRETCH_HOLDS,
+    tips: ['Cossack squats and straddle leg lifts build strength in your new range, so it lasts.'],
+  },
+  {
+    id: 'bridge',
+    title: 'Bridge',
+    steps: ['Butt_Lift_Bridge', 'Reverse_Tabletop', 'Back_Bridge'],
+    moveOn: HOLDS,
+    tips: ['Stretch the front of your shoulders and hips first, with puppy pose and the couch stretch.'],
   },
 ];
 

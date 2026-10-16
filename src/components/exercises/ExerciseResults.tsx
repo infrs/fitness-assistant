@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useMemo, useState, type ReactNode } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { memo, useDeferredValue, useMemo, useState, type ReactNode } from 'react';
+import { FlatList, Pressable, ScrollView, StyleSheet, View, type ListRenderItemInfo } from 'react-native';
 import {
   EQUIPMENT_FILTERS,
   EQUIPMENT_NAMES,
@@ -15,6 +15,7 @@ import {
 } from '../../data/exercises';
 import { MUSCLE_GROUP_BY_MUSCLE, SUB_MUSCLE_BY_ID, type SubMuscleId } from '../../data/muscles';
 import type { Level } from '../../data/types';
+import { count, dirIcon, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
 import { Chip } from '../ui/Chip';
 import { Text } from '../ui/Text';
@@ -24,6 +25,11 @@ const LEVELS = Object.keys(LEVEL_LABELS) as Level[];
 function toggled<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 }
+
+// Made once, so rows that are already showing don't redraw when only the chips above change.
+const exerciseKey = (match: ExerciseMatch) => match.exercise.id;
+const renderExercise = ({ item }: ListRenderItemInfo<ExerciseMatch>) => <ExerciseRow match={item} />;
+const RowGap = () => <View style={styles.gap} />;
 
 /**
  * The exercises for some muscles, best first, with equipment, type and level filters.
@@ -35,10 +41,10 @@ export function ExerciseResults({ muscles, header }: { muscles: SubMuscleId[]; h
   const [types, setTypes] = useState<TypeFilter[]>([]);
   const [levels, setLevels] = useState<Level[]>([]);
 
-  const results = useMemo(
-    () => findExercises({ muscles, equipment, types, levels }),
-    [muscles, equipment, types, levels],
-  );
+  // A tapped chip lights up straight away; the list catches up right after, without holding it up.
+  const query = useMemo(() => ({ muscles, equipment, types, levels }), [muscles, equipment, types, levels]);
+  const shown = useDeferredValue(query);
+  const results = useMemo(() => findExercises(shown), [shown]);
   const filtered = equipment.length + types.length + levels.length > 0;
   const topPicks = results.filter((r) => r.topPick).length;
   // Top picks and exercises that especially target the picked muscles, which come first.
@@ -47,43 +53,48 @@ export function ExerciseResults({ muscles, header }: { muscles: SubMuscleId[]; h
   const filters = (
     <View style={styles.filters}>
       {header}
-      <FilterRow label="Equipment">
+      <FilterRow label={t('Equipment')}>
         {EQUIPMENT_FILTERS.map((f) => (
           <Chip
             key={f.value}
-            label={f.label}
+            label={t(f.label)}
             color={palette.exercise}
             selected={equipment.includes(f.value)}
+            toggles
             onPress={() => setEquipment((e) => toggled(e, f.value))}
           />
         ))}
       </FilterRow>
-      <FilterRow label="Type">
+      <FilterRow label={t('Type')}>
         {TYPE_FILTERS.map((f) => (
           <Chip
             key={f.value}
-            label={f.label}
+            label={t(f.label)}
             color={palette.exercise}
             selected={types.includes(f.value)}
+            toggles
             onPress={() => setTypes((t) => toggled(t, f.value))}
           />
         ))}
       </FilterRow>
-      <FilterRow label="Level">
+      <FilterRow label={t('Level')}>
         {LEVELS.map((level) => (
           <Chip
             key={level}
-            label={LEVEL_LABELS[level]}
+            label={t(LEVEL_LABELS[level])}
             color={palette.exercise}
             selected={levels.includes(level)}
+            toggles
             onPress={() => setLevels((l) => toggled(l, level))}
           />
         ))}
       </FilterRow>
       <View style={styles.countRow}>
         <Text style={[styles.count, { color: palette.textMuted }]}>
-          {results.length} {results.length === 1 ? 'exercise' : 'exercises'}
-          {best > 0 && best < results.length && ` · ${best} best for ${muscles.length === 1 ? 'this muscle' : 'your picks'}`}
+          {count(results.length, 'exercise')}
+          {best > 0 &&
+            best < results.length &&
+            ` · ${t(shown.muscles.length === 1 ? '{n} best for this muscle' : '{n} best for your picks', { n: best })}`}
         </Text>
         {filtered && (
           <Pressable
@@ -94,29 +105,63 @@ export function ExerciseResults({ muscles, header }: { muscles: SubMuscleId[]; h
             }}
             hitSlop={8}
           >
-            <Text style={[styles.reset, { color: palette.exercise }]}>Reset filters</Text>
+            <Text style={[styles.reset, { color: palette.exercise }]}>{t('Reset filters')}</Text>
           </Pressable>
         )}
       </View>
       <Text style={[styles.explain, { color: palette.textMuted }]}>
-        {topPicks > 0 ? 'Top picks, the most effective exercises for what you chose, come first. Then ' : 'First come '}
-        exercises that especially target your muscles, then the rest of the group, with stretches last.
+        {t(
+          topPicks > 0
+            ? 'Top picks, the most effective exercises for what you chose, come first. Then exercises that especially target your muscles, then the rest of the group, with stretches last.'
+            : 'First come exercises that especially target your muscles, then the rest of the group, with stretches last.',
+        )}
       </Text>
+      {types.includes('calisthenics') && (
+        <StyleNote
+          icon="body"
+          text={t(
+            'Calisthenics is strength training with your own body weight, on the floor, a pull-up bar, rings or parallel bars. Beyond push-ups and pull-ups it builds up to skills like the handstand, muscle-up, front lever and planche: an exercise’s Progress tab shows the steps.',
+          )}
+        />
+      )}
+      {types.includes('flexibility') && (
+        <StyleNote
+          icon="leaf"
+          text={t(
+            'Flexibility work: stretches, mobility drills and strength at the end of your range. Stretch when you’re warm, ease in slowly and never into pain, and hold stretches for 30–60 seconds, most days. The Progress tab shows the steps toward the splits and the bridge.',
+          )}
+        />
+      )}
     </View>
   );
 
   return (
     <FlatList
       data={results}
-      keyExtractor={(r) => r.exercise.id}
+      keyExtractor={exerciseKey}
       ListHeaderComponent={filters}
-      renderItem={({ item }) => <ExerciseRow match={item} />}
-      ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+      renderItem={renderExercise}
+      ItemSeparatorComponent={RowGap}
+      // A few screens of rows rather than the default ~20, so a new list draws quickly.
+      initialNumToRender={8}
+      maxToRenderPerBatch={6}
+      windowSize={5}
       contentContainerStyle={styles.list}
       ListEmptyComponent={
-        <Text style={[styles.empty, { color: palette.textMuted }]}>No exercises match these filters. Try removing one.</Text>
+        <Text style={[styles.empty, { color: palette.textMuted }]}>{t('No exercises match these filters. Try removing one.')}</Text>
       }
     />
+  );
+}
+
+/** What a training style is, shown while its type chip is on. */
+function StyleNote({ icon, text }: { icon: 'body' | 'leaf'; text: string }) {
+  const palette = usePalette();
+  return (
+    <View style={[styles.note, { backgroundColor: palette.exerciseSoft }]}>
+      <Ionicons name={icon} size={16} color={palette.exercise} style={{ marginTop: 1 }} />
+      <Text style={[styles.noteText, { color: palette.text }]}>{text}</Text>
+    </View>
   );
 }
 
@@ -132,57 +177,68 @@ function FilterRow({ label, children }: { label: string; children: ReactNode }) 
   );
 }
 
-function ExerciseRow({ match }: { match: ExerciseMatch }) {
-  const palette = usePalette();
-  const { exercise, focus, topPick } = match;
-  const groups = exercise.primary.map((m) => MUSCLE_GROUP_BY_MUSCLE[m]);
-  return (
-    <Pressable
-      onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: exercise.id } })}
-      style={({ pressed }) => [
-        styles.row,
-        { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
-      ]}
-    >
-      <View style={{ flex: 1, gap: 4 }}>
-        <Text style={[styles.name, { color: palette.text }]}>{exercise.name}</Text>
-        <Text style={[styles.meta, { color: palette.textMuted }]}>
-          {EQUIPMENT_NAMES[exercise.equipment]} · {LEVEL_LABELS[exercise.level]} · {TYPE_NAMES[exercise.category]}
-        </Text>
-        <View style={styles.tags}>
-          {topPick && (
-            <View style={[styles.focusTag, { backgroundColor: palette.exerciseSoft }]}>
-              <Ionicons name="star" size={12} color={palette.exercise} />
-              <Text style={[styles.focusLabel, { color: palette.exercise }]}>Top pick</Text>
-            </View>
-          )}
-          {focus.map((id: SubMuscleId) => (
-            <View key={id} style={[styles.focusTag, { backgroundColor: palette.exercise }]}>
-              <Ionicons name="locate" size={12} color={palette.onAccent} />
-              <Text style={[styles.focusLabel, { color: palette.onAccent }]}>{SUB_MUSCLE_BY_ID[id].label}</Text>
-            </View>
-          ))}
-          {groups.map((group) => (
-            <Text key={group.id} style={[styles.tag, { backgroundColor: palette.cardPressed, color: palette.textMuted }]}>
-              {group.label}
-            </Text>
-          ))}
+/** An exercise to open. Redraws only when what it shows changes: each search makes new match objects. */
+export const ExerciseRow = memo(
+  function ExerciseRow({ match }: { match: ExerciseMatch }) {
+    const palette = usePalette();
+    const { exercise, focus, topPick } = match;
+    const groups = exercise.primary.map((m) => MUSCLE_GROUP_BY_MUSCLE[m]);
+    return (
+      <Pressable
+        onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: exercise.id } })}
+        style={({ pressed }) => [
+          styles.row,
+          { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
+        ]}
+      >
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={[styles.name, { color: palette.text }]}>{tn(exercise.name)}</Text>
+          <Text style={[styles.meta, { color: palette.textMuted }]}>
+            {t(EQUIPMENT_NAMES[exercise.equipment])} · {t(LEVEL_LABELS[exercise.level])} · {t(TYPE_NAMES[exercise.category])}
+          </Text>
+          <View style={styles.tags}>
+            {topPick && (
+              <View style={[styles.focusTag, { backgroundColor: palette.exerciseSoft }]}>
+                <Ionicons name="star" size={12} color={palette.exercise} />
+                <Text style={[styles.focusLabel, { color: palette.exercise }]}>{t('Top pick')}</Text>
+              </View>
+            )}
+            {focus.map((id: SubMuscleId) => (
+              <View key={id} style={[styles.focusTag, { backgroundColor: palette.exercise }]}>
+                <Ionicons name="locate" size={12} color={palette.onAccent} />
+                <Text style={[styles.focusLabel, { color: palette.onAccent }]}>{tn(SUB_MUSCLE_BY_ID[id].label)}</Text>
+              </View>
+            ))}
+            {groups.map((group) => (
+              <Text key={group.id} style={[styles.tag, { backgroundColor: palette.cardPressed, color: palette.textMuted }]}>
+                {tn(group.label)}
+              </Text>
+            ))}
+          </View>
         </View>
-      </View>
-      <Ionicons name="chevron-forward" size={20} color={palette.textMuted} />
-    </Pressable>
-  );
-}
+        <Ionicons name={dirIcon('chevron-forward')} size={20} color={palette.textMuted} />
+      </Pressable>
+    );
+  },
+  (a, b) =>
+    a.match.exercise === b.match.exercise &&
+    a.match.topPick === b.match.topPick &&
+    a.match.focus.join() === b.match.focus.join(),
+);
+
 
 const styles = StyleSheet.create({
   list: { padding: 16, paddingBottom: 40 },
+  gap: { height: 10 },
   filters: { gap: 14, marginBottom: 14 },
   filterLabel: { fontSize: 11, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.6 },
-  chipRow: { gap: 8, paddingRight: 16 },
+  chipRow: { gap: 8, paddingEnd: 16 },
   countRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 2 },
   count: { fontSize: 14, fontWeight: '600' },
   reset: { fontSize: 14, fontWeight: '600' },
   explain: { fontSize: 13, lineHeight: 18, marginTop: -6 },
+  note: { flexDirection: 'row', gap: 8, borderRadius: 12, padding: 12 },
+  noteText: { flex: 1, fontSize: 13, lineHeight: 19 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 14, borderWidth: 1 },
   name: { fontSize: 16, fontWeight: '700' },
   meta: { fontSize: 13 },

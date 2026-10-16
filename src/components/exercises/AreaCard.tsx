@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   hero: { height: 190 },
   // The picture fills the right part of the card, cropped top and bottom like a photo. The
   // explicit height overrides the size a bundled image otherwise takes from its file.
-  image: { position: 'absolute', top: 0, right: 0, width: '58%', height: '100%' },
+  image: { position: 'absolute', top: 0, end: 0, width: '58%', height: '100%' },
   text: { paddingHorizontal: 22, gap: 6, maxWidth: '55%' },
   // Wide enough for the longest one-word names without breaking them.
   heroText: { maxWidth: '62%' },

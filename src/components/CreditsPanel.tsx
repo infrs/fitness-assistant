@@ -2,6 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SUPPORTERS } from '../data/supporters';
 import { DISPLAY } from '../fonts';
+import { t } from '../i18n';
 import { perksOf, useSupport } from '../support/store';
 import { usePalette } from '../theme';
 import { SidePanel } from './ui/SidePanel';
@@ -63,23 +64,22 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
   const supporters = ownName && !SUPPORTERS.includes(ownName) ? [...SUPPORTERS, ownName] : SUPPORTERS;
 
   return (
-    <SidePanel open={open} onClose={onClose} title="About & credits">
-      <Text style={[styles.heading, { color: palette.text }]}>Free, offline, no account</Text>
+    <SidePanel open={open} onClose={onClose} title={t('About & credits')}>
+      <Text style={[styles.heading, { color: palette.text }]}>{t('Free, offline, no account')}</Text>
       <Text style={[styles.body, { color: palette.textMuted }]}>
-        Everything in this app works without an internet connection or sign-up, and what you save stays on this
-        phone. Color themes unlock when you watch short videos, or all at once with a supporter badge. Nothing else
-        is locked.
+        {t(
+          'Everything in this app works without an internet connection or sign-up, and what you save stays on this phone. Color themes unlock when you watch short videos, or all at once with a supporter badge. Nothing else is locked.',
+        )}
       </Text>
 
-      <Text style={[styles.heading, { color: palette.text }]}>Not medical advice</Text>
+      <Text style={[styles.heading, { color: palette.text }]}>{t('Not medical advice')}</Text>
       <Text style={[styles.body, { color: palette.textMuted }]}>
-        This app gives general fitness and nutrition information. It can&apos;t diagnose or treat anything. If you
-        think you have a deficiency, an injury or a health condition, talk to a doctor, dietitian or physiotherapist.
-        Getting more of a nutrient than you need doesn&apos;t add extra benefit, and some can be harmful in large
-        amounts.
+        {t(
+          'This app gives general fitness and nutrition information. It can’t diagnose or treat anything. If you think you have a deficiency, an injury or a health condition, talk to a doctor, dietitian or physiotherapist. Getting more of a nutrient than you need doesn’t add extra benefit, and some can be harmful in large amounts.',
+        )}
       </Text>
 
-      <Text style={[styles.heading, { color: palette.text }]}>Sources & credits</Text>
+      <Text style={[styles.heading, { color: palette.text }]}>{t('Sources & credits')}</Text>
       {CREDITS.map((credit) => (
         <Pressable
           key={credit.name}
@@ -91,9 +91,9 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
           ]}
         >
           <Text style={[styles.creditName, { color: palette.text }]}>{credit.name}</Text>
-          <Text style={[styles.body, { color: palette.textMuted }]}>{credit.use}</Text>
+          <Text style={[styles.body, { color: palette.textMuted }]}>{t(credit.use)}</Text>
           <View style={styles.creditFooter}>
-            <Text style={[styles.license, { color: palette.food }]}>{credit.license}</Text>
+            <Text style={[styles.license, { color: palette.food }]}>{t(credit.license)}</Text>
             <Text style={[styles.link, { color: palette.textMuted }]}>{credit.url.replace(/^https:\/\//, '')}</Text>
           </View>
         </Pressable>
@@ -103,7 +103,7 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
         <>
           <View style={styles.supportersHeading}>
             <MaterialCommunityIcons name={BADGES.diamond.icon} size={20} color={BADGES.diamond.color} />
-            <Text style={[styles.heading, { color: palette.text, marginTop: 0 }]}>Diamond supporters</Text>
+            <Text style={[styles.heading, { color: palette.text, marginTop: 0 }]}>{t('Diamond supporters')}</Text>
           </View>
           <Text style={[styles.body, { color: palette.text }]}>{supporters.join(' · ')}</Text>
         </>

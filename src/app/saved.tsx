@@ -8,6 +8,7 @@ import { EQUIPMENT_NAMES, getExercise, LEVEL_LABELS } from '../data/exercises';
 import { getFood, servingText } from '../data/foods';
 import { FOOD_GROUP_LABELS } from '../data/format';
 import { DISPLAY } from '../fonts';
+import { t, tn } from '../i18n';
 import { toggleSavedExercise, toggleSavedFood, useSaved } from '../saved';
 import { usePalette } from '../theme';
 
@@ -34,8 +35,8 @@ export default function Saved() {
     return [
       {
         key: id,
-        title: exercise.name,
-        meta: `${EQUIPMENT_NAMES[exercise.equipment]} · ${LEVEL_LABELS[exercise.level]}`,
+        title: tn(exercise.name),
+        meta: `${t(EQUIPMENT_NAMES[exercise.equipment])} · ${t(LEVEL_LABELS[exercise.level])}`,
         open: () => router.push({ pathname: '/exercises/[id]', params: { id } }),
         remove: () => toggleSavedExercise(id),
       },
@@ -47,8 +48,8 @@ export default function Saved() {
     return [
       {
         key: String(id),
-        title: food.name,
-        meta: `${FOOD_GROUP_LABELS[food.group]} · ${servingText(food)}`,
+        title: t(food.name),
+        meta: `${t(FOOD_GROUP_LABELS[food.group])} · ${servingText(food)}`,
         open: () => router.push({ pathname: '/foods/item/[id]', params: { id: String(id) } }),
         remove: () => toggleSavedFood(id),
       },
@@ -65,8 +66,8 @@ export default function Saved() {
         <View style={styles.tabs}>
           <Segmented
             options={[
-              { value: 'exercises', label: `Exercises · ${exercises.length}` },
-              { value: 'foods', label: `Foods · ${foods.length}` },
+              { value: 'exercises', label: `${t('Exercises')} · ${exercises.length}` },
+              { value: 'foods', label: `${t('Foods')} · ${foods.length}` },
             ]}
             value={tab}
             color={palette.exercise}
@@ -90,7 +91,7 @@ export default function Saved() {
             onPress={item.remove}
             hitSlop={10}
             accessibilityRole="button"
-            accessibilityLabel={`Remove ${item.title} from saved`}
+            accessibilityLabel={t('Remove {name} from saved', { name: item.title })}
           >
             <Ionicons name="bookmark" size={20} color={palette.text} />
           </Pressable>
@@ -101,11 +102,14 @@ export default function Saved() {
         <View style={styles.empty}>
           <Ionicons name="bookmark-outline" size={36} color={palette.textMuted} />
           <Text style={[styles.emptyTitle, { color: palette.text }]}>
-            {tab === 'exercises' ? 'No saved exercises yet' : 'No saved foods yet'}
+            {t(tab === 'exercises' ? 'No saved exercises yet' : 'No saved foods yet')}
           </Text>
           <Text style={[styles.emptyText, { color: palette.textMuted }]}>
-            Tap the bookmark at the top of any {tab === 'exercises' ? 'exercise' : 'food'} to keep it here. Saved items
-            stay on this phone and work offline.
+            {t(
+              tab === 'exercises'
+                ? 'Tap the bookmark at the top of any exercise to keep it here. Saved items stay on this phone and work offline.'
+                : 'Tap the bookmark at the top of any food to keep it here. Saved items stay on this phone and work offline.',
+            )}
           </Text>
         </View>
       }

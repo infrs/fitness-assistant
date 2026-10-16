@@ -23,6 +23,13 @@ export interface Palette {
   viewer: ViewerColors;
 }
 
+/**
+ * What's selected on the 3D body: black in the default look, pink in Sakura, and blue in every
+ * other theme, a shade lighter on dark backgrounds so it still stands out there.
+ */
+const SELECT_ON_LIGHT = '#1f6fff';
+const SELECT_ON_DARK = '#3d8bff';
+
 /** The default look: white everywhere, black type, and black for anything selected. */
 const light: Palette = {
   dark: false,
@@ -40,7 +47,7 @@ const light: Palette = {
   onAccent: '#ffffff',
   viewer: {
     background: '#ffffff',
-    muscle: '#ad3a31',
+    muscle: '#a83a46',
     muscleMuted: '#c9b9b5',
     bone: '#efe9de',
     skin: '#b4bcc4',
@@ -64,11 +71,11 @@ const blue: Palette = {
   onAccent: '#ffffff',
   viewer: {
     background: '#dfe9f5',
-    muscle: '#ad3a31',
+    muscle: '#a83a46',
     muscleMuted: '#b4a3a6',
     bone: '#efe7d8',
     skin: '#7f9fc7',
-    accent: '#ffb000',
+    accent: SELECT_ON_LIGHT,
   },
 };
 
@@ -88,11 +95,11 @@ const dark: Palette = {
   onAccent: '#ffffff',
   viewer: {
     background: '#14191e',
-    muscle: '#a8372f',
+    muscle: '#a3384a',
     muscleMuted: '#76625e',
     bone: '#d8cfbf',
     skin: '#7fa6cf',
-    accent: '#ffbd2e',
+    accent: SELECT_ON_DARK,
   },
 };
 
@@ -112,11 +119,11 @@ const forest: Palette = {
   onAccent: '#ffffff',
   viewer: {
     background: '#e4ede6',
-    muscle: '#ad3a31',
+    muscle: '#a83a46',
     muscleMuted: '#b3a39a',
     bone: '#efe7d8',
     skin: '#86b096',
-    accent: '#ffb000',
+    accent: SELECT_ON_LIGHT,
   },
 };
 
@@ -136,11 +143,11 @@ const rose: Palette = {
   onAccent: '#ffffff',
   viewer: {
     background: '#12151c',
-    muscle: '#b0434a',
+    muscle: '#ad4250',
     muscleMuted: '#75605f',
     bone: '#d9d0c4',
     skin: '#9a8fd0',
-    accent: '#ffd166',
+    accent: SELECT_ON_DARK,
   },
 };
 
@@ -160,15 +167,174 @@ const gold: Palette = {
   onAccent: '#14110a',
   viewer: {
     background: '#16130d',
-    muscle: '#a8372f',
+    muscle: '#a3384a',
     muscleMuted: '#75655a',
     bone: '#e3d6b8',
     skin: '#c9a85a',
-    accent: '#7fd6ff',
+    accent: SELECT_ON_DARK,
   },
 };
 
-export type ThemeId = 'light' | 'blue' | 'dark' | 'auto' | 'forest' | 'rose' | 'gold';
+const sunset: Palette = {
+  dark: false,
+  background: '#fff4ec',
+  card: '#ffffff',
+  cardPressed: '#fbe6d8',
+  border: '#f3d9c6',
+  text: '#2a1611',
+  textMuted: '#7a5d52',
+  exercise: '#e8573c',
+  exerciseSoft: '#fde0d6',
+  food: '#8a4fd8',
+  foodSoft: '#ece0fb',
+  anatomy: '#d9437a',
+  onAccent: '#ffffff',
+  viewer: {
+    background: '#fdebdf',
+    muscle: '#a83a46',
+    muscleMuted: '#c7aba0',
+    bone: '#f2e8da',
+    skin: '#e3a07f',
+    accent: SELECT_ON_LIGHT,
+  },
+};
+
+const ocean: Palette = {
+  dark: true,
+  background: '#071a24',
+  card: '#0d2531',
+  cardPressed: '#12303e',
+  border: '#1b3a49',
+  text: '#e8f6fa',
+  textMuted: '#8fb0bd',
+  exercise: '#22b8cf',
+  exerciseSoft: '#0f3a44',
+  food: '#4fd1a5',
+  foodSoft: '#123a33',
+  anatomy: '#8ea6ff',
+  onAccent: '#04151d',
+  viewer: {
+    background: '#0a1f2b',
+    muscle: '#ab3e4b',
+    muscleMuted: '#6c6a70',
+    bone: '#d8d2c4',
+    skin: '#5fa8c4',
+    accent: SELECT_ON_DARK,
+  },
+};
+
+/** Cherry-blossom pink everywhere: muscles, nutrients and what's selected on the body. */
+const sakura: Palette = {
+  dark: false,
+  background: '#fff0f6',
+  card: '#ffffff',
+  cardPressed: '#ffe0ee',
+  border: '#fbcfe2',
+  text: '#3b1430',
+  textMuted: '#93607f',
+  exercise: '#ec4899',
+  exerciseSoft: '#ffd6ea',
+  food: '#ec4899',
+  foodSoft: '#ffd6ea',
+  anatomy: '#f472b6',
+  onAccent: '#ffffff',
+  viewer: {
+    background: '#ffe4f0',
+    muscle: '#b23a48',
+    muscleMuted: '#e0b3c7',
+    bone: '#fbf1f4',
+    skin: '#f5a3c7',
+    accent: '#ff2e93',
+  },
+};
+
+const mocha: Palette = {
+  dark: true,
+  background: '#16100c',
+  card: '#201812',
+  cardPressed: '#2a2018',
+  border: '#3a2d22',
+  text: '#f5ece3',
+  textMuted: '#b09c8a',
+  exercise: '#e0975a',
+  exerciseSoft: '#3d2818',
+  food: '#a8c66c',
+  foodSoft: '#283219',
+  anatomy: '#c79bd6',
+  onAccent: '#1a120c',
+  viewer: {
+    background: '#1a130e',
+    muscle: '#a3384a',
+    muscleMuted: '#74615a',
+    bone: '#e3d3bb',
+    skin: '#b8875e',
+    accent: SELECT_ON_DARK,
+  },
+};
+
+const aurora: Palette = {
+  dark: true,
+  background: '#0a0e1a',
+  card: '#121828',
+  cardPressed: '#1a2134',
+  border: '#252e45',
+  text: '#eef2ff',
+  textMuted: '#98a2c0',
+  exercise: '#9d7bff',
+  exerciseSoft: '#2a2150',
+  food: '#3ee0a0',
+  foodSoft: '#123629',
+  anatomy: '#5cc8ff',
+  onAccent: '#0a0e1a',
+  viewer: {
+    background: '#0c1120',
+    muscle: '#b03f4f',
+    muscleMuted: '#66607a',
+    bone: '#dcd8e8',
+    skin: '#6fd8b0',
+    accent: SELECT_ON_DARK,
+  },
+};
+
+/** Pure black, which also saves battery on OLED screens, with neon accents. */
+const neon: Palette = {
+  dark: true,
+  background: '#000000',
+  card: '#0b0b10',
+  cardPressed: '#15151d',
+  border: '#22222e',
+  text: '#f5f5ff',
+  textMuted: '#9a9ab0',
+  exercise: '#ff2bd6',
+  exerciseSoft: '#33102c',
+  food: '#39ff88',
+  foodSoft: '#0d3020',
+  anatomy: '#00e5ff',
+  onAccent: '#000000',
+  viewer: {
+    background: '#000000',
+    muscle: '#c0304a',
+    muscleMuted: '#5e4a55',
+    bone: '#d9d4e6',
+    skin: '#b04de0',
+    accent: SELECT_ON_DARK,
+  },
+};
+
+export type ThemeId =
+  | 'light'
+  | 'blue'
+  | 'dark'
+  | 'auto'
+  | 'forest'
+  | 'rose'
+  | 'gold'
+  | 'sunset'
+  | 'ocean'
+  | 'sakura'
+  | 'mocha'
+  | 'aurora'
+  | 'neon';
 
 export interface ThemeDef {
   id: ThemeId;
@@ -188,6 +354,12 @@ export const THEMES: readonly ThemeDef[] = [
   { id: 'forest', name: 'Forest', videos: 5, palette: forest },
   { id: 'rose', name: 'Rose', videos: 8, palette: rose },
   { id: 'gold', name: 'Gold', videos: 12, palette: gold },
+  { id: 'sunset', name: 'Sunset', videos: 15, palette: sunset },
+  { id: 'ocean', name: 'Ocean', videos: 18, palette: ocean },
+  { id: 'sakura', name: 'Sakura', videos: 22, palette: sakura },
+  { id: 'mocha', name: 'Mocha', videos: 26, palette: mocha },
+  { id: 'aurora', name: 'Aurora', videos: 30, palette: aurora },
+  { id: 'neon', name: 'Neon Black', videos: 35, palette: neon },
 ];
 
 const THEME_BY_ID = Object.fromEntries(THEMES.map((t) => [t.id, t])) as Record<ThemeId, ThemeDef>;

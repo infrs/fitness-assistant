@@ -17,6 +17,7 @@ import {
 } from '../../../data/muscles';
 import { REGION_BY_ID, type RegionId } from '../../../data/regions';
 import { DISPLAY } from '../../../fonts';
+import { count, getLanguage, t, tn } from '../../../i18n';
 import { usePalette } from '../../../theme';
 
 /**
@@ -46,7 +47,7 @@ export default function TrainingArea() {
   if (!region) {
     return (
       <View style={styles.missing}>
-        <Text style={{ color: palette.textMuted }}>Unknown training area.</Text>
+        <Text style={{ color: palette.textMuted }}>{t('Unknown training area.')}</Text>
       </View>
     );
   }
@@ -62,21 +63,21 @@ export default function TrainingArea() {
   const header = (
     <View style={styles.header}>
       <AreaCard
-        title={region.label}
+        title={t(region.label)}
         image={!single && pickedGroup ? GROUP_IMAGES[pickedGroup] : REGION_IMAGES[region.id]}
-        stats={[`${total} exercises`, single ? `${muscleCount} muscles` : `${groups.length} muscle groups`]}
+        stats={[count(total, 'exercise'), single ? count(muscleCount, 'muscle') : count(groups.length, 'muscle group')]}
       />
 
       {/* The selection first: groups, then the picked group's muscles. */}
       {!single && (
         <>
-          <Text style={[styles.label, { color: palette.textMuted }]}>Muscle groups</Text>
+          <Text style={[styles.label, { color: palette.textMuted }]}>{t('Muscle groups')}</Text>
           <View style={styles.chips}>
-            <Chip label="All" color={palette.exercise} selected={!pickedGroup} onPress={() => pickGroup(null)} />
+            <Chip label={t('All')} color={palette.exercise} selected={!pickedGroup} onPress={() => pickGroup(null)} />
             {groups.map((id) => (
               <Chip
                 key={id}
-                label={MUSCLE_GROUP_BY_ID[id].label}
+                label={tn(MUSCLE_GROUP_BY_ID[id].label)}
                 color={palette.exercise}
                 selected={id === pickedGroup}
                 onPress={() => pickGroup(id === pickedGroup ? null : id)}
@@ -88,14 +89,17 @@ export default function TrainingArea() {
       {group && (
         <>
           <Text style={[styles.label, { color: palette.textMuted }]}>
-            {single ? 'Muscles' : `Muscles of the ${MUSCLE_GROUP_BY_ID[group].label.toLowerCase()}`}
+            {single ? t('Muscles') : t('Muscles of the {group}', {
+                  // A name inside an English sentence is lower case; other languages keep it as it is.
+                  group: getLanguage() === 'en' ? MUSCLE_GROUP_BY_ID[group].label.toLowerCase() : tn(MUSCLE_GROUP_BY_ID[group].label),
+                })}
           </Text>
           <View style={styles.chips}>
-            <Chip label="All" color={palette.exercise} selected={!muscle} onPress={() => setMuscle(null)} />
+            <Chip label={t('All')} color={palette.exercise} selected={!muscle} onPress={() => setMuscle(null)} />
             {parts.map((part) => (
               <Chip
                 key={part.id}
-                label={part.label}
+                label={tn(part.label)}
                 color={palette.exercise}
                 selected={part.id === muscle}
                 onPress={() => setMuscle(part.id === muscle ? null : part.id)}
@@ -106,11 +110,11 @@ export default function TrainingArea() {
       )}
 
       {/* Then the general description, then the picked muscle's. */}
-      <Text style={[styles.summary, { color: palette.textMuted }]}>{about}</Text>
+      <Text style={[styles.summary, { color: palette.textMuted }]}>{t(about)}</Text>
       {picked && (
         <>
-          <Text style={[styles.muscleName, { color: palette.text }]}>{picked.label}</Text>
-          <Text style={[styles.about, { color: palette.text }]}>{MUSCLE_ABOUT[picked.id]}</Text>
+          <Text style={[styles.muscleName, { color: palette.text }]}>{tn(picked.label)}</Text>
+          <Text style={[styles.about, { color: palette.text }]}>{t(MUSCLE_ABOUT[picked.id])}</Text>
         </>
       )}
     </View>

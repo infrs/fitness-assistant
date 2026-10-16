@@ -4,15 +4,15 @@ import { useState, type ReactNode } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Chip } from '../components/ui/Chip';
 import { BADGES, SupporterBadge } from '../components/ui/SupporterBadge';
-import { Text } from '../components/ui/Text';
+import { inputFont, Text } from '../components/ui/Text';
 import { DISPLAY } from '../fonts';
+import { count, t } from '../i18n';
 import { useRewardedVideo, type VideoStatus } from '../support/ads';
 import { CREDITS_EMAIL, DIAMOND_BADGE, DIAMOND_TIPS_USD, GOLD_BADGE, GOLD_TIPS_USD, TIPS } from '../support/config';
 import { usePurchases } from '../support/purchases';
 import { getSupport, perksOf, updateSupport, useSupport } from '../support/store';
 import { isThemeUnlocked, themeColors, THEMES, usePalette, type ThemeDef } from '../theme';
 
-const videos = (n: number) => `${n} ${n === 1 ? 'video' : 'videos'}`;
 
 /** Counts a watched video, and switches to the theme it unlocked, if any. */
 function rewardVideo() {
@@ -39,7 +39,7 @@ export default function ThemesAndBadges() {
     <ScrollView contentContainerStyle={styles.content}>
       {perks.badge && <SupporterBadge badge={perks.badge} />}
 
-      <Section title="Themes">
+      <Section title={t('Themes')}>
         <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
           {THEMES.map((theme, i) => (
             <ThemeRow key={theme.id} theme={theme} first={i === 0} />
@@ -56,11 +56,11 @@ export default function ThemesAndBadges() {
         )}
       </Section>
 
-      <Section title="Supporter badges">
+      <Section title={t('Supporter badges')}>
         <BadgeCard
           badge="gold"
           price={store.price(GOLD_BADGE.id) ?? `$${GOLD_BADGE.usd}`}
-          perks={['Every theme, including Dark', 'No more share prompts', 'A gold badge on the home screen']}
+          perks={[t('Every theme, including Dark'), t('No more share prompts'), t('A gold badge on the home screen')]}
           state={support.diamond ? 'included' : support.gold ? 'owned' : 'available'}
           disabled={store.status !== 'ready'}
           onBuy={() => store.buy(GOLD_BADGE.id)}
@@ -68,7 +68,7 @@ export default function ThemesAndBadges() {
         <BadgeCard
           badge="diamond"
           price={store.price(DIAMOND_BADGE.id) ?? `$${DIAMOND_BADGE.usd}`}
-          perks={['Everything in Gold', 'Your name in the app’s credits', 'A diamond badge on the home screen']}
+          perks={[t('Everything in Gold'), t('Your name in the app’s credits'), t('A diamond badge on the home screen')]}
           state={support.diamond ? 'owned' : 'available'}
           disabled={store.status !== 'ready'}
           onBuy={() => store.buy(DIAMOND_BADGE.id)}
@@ -79,14 +79,14 @@ export default function ThemesAndBadges() {
 
       {perks.credits && <CreditsName />}
 
-      {store.error && <Text style={[styles.note, { color: palette.exercise }]}>{store.error}</Text>}
+      {store.error && <Text style={[styles.note, { color: palette.exercise }]}>{t(store.error)}</Text>}
       {store.status === 'unavailable' ? (
         <Text style={[styles.note, { color: palette.textMuted }]}>
-          Badges and tips work in the app from Google Play.
+          {t('Badges and tips work in the app from Google Play.')}
         </Text>
       ) : (
         <Pressable onPress={store.restore} disabled={store.status !== 'ready'} hitSlop={8} accessibilityRole="button">
-          <Text style={[styles.link, { color: palette.textMuted }]}>Restore purchases</Text>
+          <Text style={[styles.link, { color: palette.textMuted }]}>{t('Restore purchases')}</Text>
         </Pressable>
       )}
     </ScrollView>
@@ -112,15 +112,15 @@ function ThemeRow({ theme, first }: { theme: ThemeDef; first: boolean }) {
   const swatches = theme.palette ? [theme.palette] : [themeColors(theme, false), themeColors(theme, true)];
   const detail = !theme.palette
     ? unlocked
-      ? 'Light or Dark, following your phone'
-      : 'Follows your phone · comes with Dark'
+      ? t('Light or Dark, following your phone')
+      : t('Follows your phone · comes with Dark')
     : unlocked
       ? theme.videos === 0
-        ? 'Free'
-        : 'Unlocked'
+        ? t('Free')
+        : t('Unlocked')
       : remaining < theme.videos
-        ? `${remaining} more ${remaining === 1 ? 'video' : 'videos'}`
-        : `Unlocks after ${videos(theme.videos)}`;
+        ? t('{videos} more', { videos: count(remaining, 'video') })
+        : t('Unlocks after {videos}', { videos: count(theme.videos, 'video') });
 
   return (
     <Pressable
@@ -143,7 +143,7 @@ function ThemeRow({ theme, first }: { theme: ThemeDef; first: boolean }) {
         ))}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[styles.themeName, { color: unlocked ? palette.text : palette.textMuted }]}>{theme.name}</Text>
+        <Text style={[styles.themeName, { color: unlocked ? palette.text : palette.textMuted }]}>{t(theme.name)}</Text>
         <Text style={[styles.themeDetail, { color: palette.textMuted }]}>{detail}</Text>
       </View>
       {unlocked ? (
@@ -175,10 +175,10 @@ function VideoCard({
   const palette = usePalette();
   const remaining = next.videos - watched;
   const button: Record<VideoStatus, { label: string; onPress?: () => void }> = {
-    ready: { label: 'Watch a video', onPress: onPlay },
-    loading: { label: 'Loading a video…' },
-    failed: { label: 'No video right now · Try again', onPress: onRetry },
-    unavailable: { label: 'Videos work in the app from Google Play' },
+    ready: { label: t('Watch a video'), onPress: onPlay },
+    loading: { label: t('Loading a video…') },
+    failed: { label: t('No video right now · Try again'), onPress: onRetry },
+    unavailable: { label: t('Videos work in the app from Google Play') },
   };
   const { label, onPress } = button[status];
 
@@ -187,17 +187,19 @@ function VideoCard({
       <View style={styles.cardTop}>
         <MaterialCommunityIcons name="play-circle" size={28} color={palette.exercise} />
         <Text style={[styles.cardTitle, { color: palette.text }]}>
-          {remaining === 1 ? `Watch a video to unlock ${next.name}` : `Watch ${videos(remaining)} to unlock ${next.name}`}
+          {remaining === 1
+            ? t('Watch a video to unlock {theme}', { theme: t(next.name) })
+            : t('Watch {videos} to unlock {theme}', { videos: count(remaining, 'video'), theme: t(next.name) })}
         </Text>
       </View>
       <Text style={[styles.cardBody, { color: palette.textMuted }]}>
-        Each short video you watch to the end counts, and themes stay unlocked for good.
+        {t('Each short video you watch to the end counts, and themes stay unlocked for good.')}
       </Text>
       <View style={[styles.track, { backgroundColor: palette.card }]}>
         <View style={[styles.fill, { width: `${(watched / next.videos) * 100}%`, backgroundColor: palette.exercise }]} />
       </View>
       <Text style={[styles.progress, { color: palette.textMuted }]}>
-        {watched} of {videos(next.videos)}
+        {t('{watched} of {videos}', { watched, videos: count(next.videos, 'video') })}
       </Text>
       <Pressable
         disabled={!onPress}
@@ -213,7 +215,7 @@ function VideoCard({
       {__DEV__ && status === 'unavailable' && (
         // Videos need a development build; this lets themes be tried in Expo Go and on the web.
         <Pressable onPress={rewardVideo} hitSlop={8} accessibilityRole="button">
-          <Text style={[styles.link, { color: palette.textMuted }]}>Development only: count a video</Text>
+          <Text style={[styles.link, { color: palette.textMuted }]}>{t('Development only: count a video')}</Text>
         </Pressable>
       )}
     </View>
@@ -237,14 +239,19 @@ function BadgeCard({
 }) {
   const palette = usePalette();
   const { label, icon, color } = BADGES[badge];
-  const action = state === 'owned' ? 'You have this badge' : state === 'included' ? 'Included in Diamond' : `Get it for ${price}`;
+  const action =
+    state === 'owned'
+      ? t('You have this badge')
+      : state === 'included'
+        ? t('Included in Diamond')
+        : t('Get it for {price}', { price });
   const canBuy = state === 'available' && !disabled;
 
   return (
     <View style={[styles.card, { backgroundColor: palette.card, borderColor: color, borderWidth: 1 }]}>
       <View style={styles.cardTop}>
         <MaterialCommunityIcons name={icon} size={28} color={color} />
-        <Text style={[styles.cardTitle, { color: palette.text }]}>{label}</Text>
+        <Text style={[styles.cardTitle, { color: palette.text }]}>{t(label)}</Text>
         <Text style={[styles.price, { color }]}>{price}</Text>
       </View>
       {perks.map((perk) => (
@@ -283,10 +290,12 @@ function TipJar({
   const label = (t: (typeof TIPS)[number]) => price(t.id) ?? `$${t.usd}`;
 
   return (
-    <Section title="Tip jar">
+    <Section title={t('Tip jar')}>
       <Text style={[styles.note, { color: palette.textMuted }]}>
-        Pick any amount. Tips add up: at ${GOLD_TIPS_USD} in total you get everything in Gold, and at $
-        {DIAMOND_TIPS_USD} everything in Diamond, without the badges.
+        {t(
+          'Pick any amount. Tips add up: at {gold} in total you get everything in Gold, and at {diamond} everything in Diamond, without the badges.',
+          { gold: `$${GOLD_TIPS_USD}`, diamond: `$${DIAMOND_TIPS_USD}` },
+        )}
       </Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.amounts}>
         {TIPS.map((t) => (
@@ -303,11 +312,11 @@ function TipJar({
         ]}
       >
         <MaterialCommunityIcons name="hand-heart" size={18} color={palette.onAccent} />
-        <Text style={[styles.buttonLabel, { color: palette.onAccent }]}>Tip {label(tip)}</Text>
+        <Text style={[styles.buttonLabel, { color: palette.onAccent }]}>{t('Tip {price}', { price: label(tip) })}</Text>
       </Pressable>
       {tipsUsd > 0 && (
         <Text style={[styles.note, { color: palette.textMuted }]}>
-          You&apos;ve tipped ${tipsUsd} in total. Thank you!
+          {t('You’ve tipped {amount} in total. Thank you!', { amount: `$${tipsUsd}` })}
         </Text>
       )}
     </Section>
@@ -332,23 +341,26 @@ function CreditsName() {
   };
 
   return (
-    <Section title="Your name in the credits">
+    <Section title={t('Your name in the credits')}>
       {editing ? (
         <>
           <Text style={[styles.note, { color: palette.textMuted }]}>
-            Type the name you&apos;d like shown, then send the email that opens. It&apos;s added with the next update.
+            {t('Type the name you’d like shown, then send the email that opens. It’s added with the next update.')}
           </Text>
           <View style={styles.nameRow}>
             <TextInput
               value={name}
               onChangeText={setName}
-              placeholder="Name or nickname"
+              placeholder={t('Name or nickname')}
               placeholderTextColor={palette.textMuted}
               maxLength={40}
               autoCapitalize="words"
               returnKeyType="send"
               onSubmitEditing={send}
-              style={[styles.input, { color: palette.text, backgroundColor: palette.card, borderColor: palette.border }]}
+              style={[
+                styles.input,
+                { color: palette.text, backgroundColor: palette.card, borderColor: palette.border, fontFamily: inputFont('400') },
+              ]}
             />
             <Pressable
               disabled={!name.trim()}
@@ -359,17 +371,17 @@ function CreditsName() {
                 { backgroundColor: BADGES.diamond.color, opacity: !name.trim() ? 0.5 : pressed ? 0.85 : 1 },
               ]}
             >
-              <Text style={[styles.buttonLabel, { color: '#ffffff' }]}>Send</Text>
+              <Text style={[styles.buttonLabel, { color: '#ffffff' }]}>{t('Send')}</Text>
             </Pressable>
           </View>
         </>
       ) : (
         <View style={styles.nameRow}>
           <Text style={[styles.note, { flex: 1, color: palette.text }]}>
-            “{creditName}” is in the credits from the next update.
+            {t('“{name}” is in the credits from the next update.', { name: creditName ?? '' })}
           </Text>
           <Pressable onPress={() => setEditing(true)} hitSlop={8} accessibilityRole="button">
-            <Text style={[styles.link, { color: palette.textMuted }]}>Change</Text>
+            <Text style={[styles.link, { color: palette.textMuted }]}>{t('Change')}</Text>
           </Pressable>
         </View>
       )}
@@ -408,7 +420,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   buttonLabel: { fontSize: 15, fontWeight: '700' },
-  amounts: { gap: 8, paddingRight: 16 },
+  amounts: { gap: 8, paddingEnd: 16 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   input: { flex: 1, fontSize: 15, borderWidth: 1, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 10 },
   note: { fontSize: 14, lineHeight: 20 },

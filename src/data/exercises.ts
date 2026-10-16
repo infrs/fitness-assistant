@@ -22,19 +22,28 @@ export const EQUIPMENT_FILTERS = [
   { value: 'none', label: 'No equipment', matches: ['none'] },
   { value: 'dumbbell', label: 'Dumbbells', matches: ['dumbbell'] },
   { value: 'barbell', label: 'Barbell', matches: ['barbell'] },
+  { value: 'gym', label: 'Gym machines', matches: ['cable', 'machine'] },
   { value: 'kettlebells', label: 'Kettlebells', matches: ['kettlebells'] },
   { value: 'bands', label: 'Bands', matches: ['bands'] },
-  { value: 'gym', label: 'Gym machines', matches: ['cable', 'machine'] },
   { value: 'other', label: 'Other', matches: ['medicine ball', 'foam roll', 'other'] },
 ] as const satisfies readonly { value: string; label: string; matches: readonly Equipment[] }[];
 
 export type EquipmentFilter = (typeof EQUIPMENT_FILTERS)[number]['value'];
 
+const STRENGTH = new Set<ExerciseCategory>(['strength', 'powerlifting', 'olympic weightlifting']);
+
+/**
+ * The type chips. Calisthenics and flexibility are training styles that overlap the others:
+ * calisthenics is bodyweight strength, and flexibility is every stretch plus mobility drills
+ * and active flexibility work.
+ */
 export const TYPE_FILTERS = [
-  { value: 'strength', label: 'Strength', matches: ['strength', 'powerlifting', 'olympic weightlifting'] },
-  { value: 'stretching', label: 'Stretching', matches: ['stretching'] },
-  { value: 'cardio', label: 'Cardio', matches: ['cardio'] },
-] as const satisfies readonly { value: string; label: string; matches: readonly ExerciseCategory[] }[];
+  { value: 'strength', label: 'Strength', matches: (e: Exercise) => STRENGTH.has(e.category) },
+  { value: 'calisthenics', label: 'Calisthenics', matches: (e: Exercise) => e.tags?.includes('calisthenics') ?? false },
+  { value: 'stretching', label: 'Stretching', matches: (e: Exercise) => e.category === 'stretching' },
+  { value: 'flexibility', label: 'Flexibility', matches: (e: Exercise) => e.tags?.includes('flexibility') ?? false },
+  { value: 'cardio', label: 'Cardio', matches: (e: Exercise) => e.category === 'cardio' },
+] as const satisfies readonly { value: string; label: string; matches: (exercise: Exercise) => boolean }[];
 
 export type TypeFilter = (typeof TYPE_FILTERS)[number]['value'];
 
@@ -118,30 +127,36 @@ function oddness(exercise: Exercise): number {
 }
 
 /**
- * Exercises for the picked muscles, best first: hand-picked top exercises, then strength
- * exercises that especially target a picked muscle (e.g. incline presses for the upper
- * chest), then the rest of the group's strength exercises, then Olympic lifts, cardio and
- * stretches. Empty filter lists mean "any".
+ * Each exercise's place in A–Z order, the last tie-breaker, worked out once with a plain
+ * comparison. Sorting with localeCompare on every pick made picking a muscle take about a
+ * second on Android, where each call goes through Java.
  */
-export function findExercises({ muscles, equipment, types, levels }: ExerciseQuery): ExerciseMatch[] {
+const NAME_ORDER = new Map(
+  EXERCISES.map((exercise) => [exercise.name.toLowerCase(), exercise] as const)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([, exercise], order) => [exercise, order]),
+);
+
+type ScoredMatch = ExerciseMatch & { rank: number[] };
+
+/** The exercises for the picked muscles that pass the filters, unsorted. */
+function matchExercises({ muscles, equipment, types, levels }: ExerciseQuery): ScoredMatch[] {
   const picked = new Set(muscles);
   const groups = new Set(muscles.map((id) => MUSCLE_GROUP_BY_ID[SUB_MUSCLE_BY_ID[id].group].muscle));
   const allowedEquipment = new Set<Equipment>(
     EQUIPMENT_FILTERS.filter((f) => equipment.includes(f.value)).flatMap((f) => f.matches),
   );
-  const allowedTypes = new Set<ExerciseCategory>(
-    TYPE_FILTERS.filter((f) => types.includes(f.value)).flatMap((f) => f.matches),
-  );
+  const typeFilters = TYPE_FILTERS.filter((f) => types.includes(f.value));
   const top = topPicks(muscles);
 
-  const scored: (ExerciseMatch & { rank: number[] })[] = [];
+  const scored: ScoredMatch[] = [];
   for (const exercise of EXERCISES) {
     const focus = exercise.focus.filter((id) => picked.has(id));
     const groupHits = exercise.primary.filter((m) => groups.has(m)).length;
     const topRank = top.get(exercise.id);
     if (topRank === undefined && focus.length === 0 && groupHits === 0) continue;
     if (allowedEquipment.size && !allowedEquipment.has(exercise.equipment)) continue;
-    if (allowedTypes.size && !allowedTypes.has(exercise.category)) continue;
+    if (typeFilters.length && !typeFilters.some((f) => f.matches(exercise))) continue;
     if (levels.length && !levels.includes(exercise.level)) continue;
     const rank =
       topRank !== undefined
@@ -149,20 +164,30 @@ export function findExercises({ muscles, equipment, types, levels }: ExerciseQue
         : [tier(exercise, focus.length > 0), -(focus.length + groupHits), oddness(exercise), LEVEL_ORDER[exercise.level]];
     scored.push({ exercise, focus, topPick: topRank !== undefined, rank });
   }
-  return scored
+  return scored;
+}
+
+/**
+ * Exercises for the picked muscles, best first: hand-picked top exercises, then strength
+ * exercises that especially target a picked muscle (e.g. incline presses for the upper
+ * chest), then the rest of the group's strength exercises, then Olympic lifts, cardio and
+ * stretches. Empty filter lists mean "any".
+ */
+export function findExercises(query: ExerciseQuery): ExerciseMatch[] {
+  return matchExercises(query)
     .sort((a, b) => {
       for (let i = 0; i < Math.max(a.rank.length, b.rank.length); i++) {
         const diff = (a.rank[i] ?? 0) - (b.rank[i] ?? 0);
         if (diff !== 0) return diff;
       }
-      return a.exercise.name.localeCompare(b.exercise.name);
+      return (NAME_ORDER.get(a.exercise) ?? 0) - (NAME_ORDER.get(b.exercise) ?? 0);
     })
     .map(({ exercise, focus, topPick }) => ({ exercise, focus, topPick }));
 }
 
-/** How many exercises the picked muscles have, before filtering. */
+/** How many exercises the picked muscles have, before filtering. Counted without sorting them. */
 export function countExercises(muscles: SubMuscleId[]): number {
-  return findExercises({ muscles, equipment: [], types: [], levels: [] }).length;
+  return matchExercises({ muscles, equipment: [], types: [], levels: [] }).length;
 }
 
 export const EQUIPMENT_NAMES: Record<Equipment, string> = {

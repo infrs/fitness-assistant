@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DISPLAY } from '../fonts';
+import { t } from '../i18n';
 import { SHARE_PROMPT_DELAY_MS } from '../support/config';
 import { perksOf, useSupport } from '../support/store';
 import { usePalette } from '../theme';
@@ -15,7 +16,7 @@ function shareMessage(): string {
   const name = Constants.expoConfig?.name ?? 'Fitness Assistant';
   const pkg = Constants.expoConfig?.android?.package;
   const link = pkg ? `\nhttps://play.google.com/store/apps/details?id=${pkg}` : '';
-  return `${name} shows the best exercises for any muscle and the foods richest in any nutrient. It's free and works offline.${link}`;
+  return `${t('{name} shows the best exercises for any muscle and the foods richest in any nutrient. It’s free and works offline.', { name })}${link}`;
 }
 
 /**
@@ -50,8 +51,8 @@ export function SharePrompt() {
       accessibilityLiveRegion="polite"
     >
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[styles.title, { color: palette.text }]}>Finding this useful?</Text>
-        <Text style={[styles.body, { color: palette.textMuted }]}>Share the app with someone who&apos;d like it too.</Text>
+        <Text style={[styles.title, { color: palette.text }]}>{t('Finding this useful?')}</Text>
+        <Text style={[styles.body, { color: palette.textMuted }]}>{t('Share the app with someone who’d like it too.')}</Text>
       </View>
       <Pressable
         onPress={share}
@@ -60,9 +61,9 @@ export function SharePrompt() {
       >
         <Sheen />
         <Ionicons name="share-social" size={16} color={palette.onAccent} />
-        <Text style={[styles.shareLabel, { color: palette.onAccent }]}>Share</Text>
+        <Text style={[styles.shareLabel, { color: palette.onAccent }]}>{t('Share')}</Text>
       </Pressable>
-      <Pressable onPress={() => setClosed(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close">
+      <Pressable onPress={() => setClosed(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('Close')}>
         <Ionicons name="close" size={20} color={palette.textMuted} />
       </Pressable>
     </View>
@@ -72,8 +73,8 @@ export function SharePrompt() {
 const styles = StyleSheet.create({
   card: {
     position: 'absolute',
-    left: 12,
-    right: 12,
+    start: 12,
+    end: 12,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,

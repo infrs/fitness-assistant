@@ -7,7 +7,7 @@
 import type { GroupCamera } from './muscles';
 
 /** Body areas that have parts on the 3D body. */
-export type OrganAreaId = 'bones' | 'brain' | 'eyes' | 'thyroid' | 'heart' | 'liver' | 'digestion' | 'immunity';
+export type OrganAreaId = 'bones' | 'brain' | 'eyes' | 'thyroid' | 'heart' | 'lungs' | 'liver' | 'digestion' | 'immunity';
 
 /** Decides how a part is drawn. */
 export type OrganKind = 'organ' | 'bone' | 'artery' | 'vein' | 'nerve' | 'lymph';
@@ -92,6 +92,11 @@ export const ORGAN_PARTS = [
   { id: 'femoral_vein', area: 'heart', kind: 'vein', label: 'Femoral vein', detail: 'Main vein of the thigh' },
   { id: 'saphenous_veins', area: 'heart', kind: 'vein', label: 'Saphenous veins', detail: 'Long veins just under the skin of the leg' },
   { id: 'popliteal_tibial_veins', area: 'heart', kind: 'vein', label: 'Popliteal and tibial veins', detail: 'Drain the knee, lower leg and foot' },
+
+  // Lungs
+  { id: 'right_lung', area: 'lungs', kind: 'organ', label: 'Right lung', detail: 'Three lobes; a little larger than the left' },
+  { id: 'left_lung', area: 'lungs', kind: 'organ', label: 'Left lung', detail: 'Two lobes, with a notch that makes room for the heart' },
+  { id: 'trachea_bronchi', area: 'lungs', kind: 'organ', label: 'Trachea and bronchi', detail: 'The windpipe and the two airways it splits into' },
 
   // Liver
   { id: 'liver_right_lobe', area: 'liver', kind: 'organ', label: 'Right lobe of the liver', detail: 'Segments V to VIII, the larger part of the liver' },
@@ -187,6 +192,8 @@ export const ORGAN_PART_CAMERAS: Partial<Record<OrganPartId, GroupCamera>> = {
   femoral_vein: { azimuth: -10, frame: 'right' },
   saphenous_veins: { azimuth: 30, frame: 'right' },
   popliteal_tibial_veins: { azimuth: -160, frame: 'right' },
+
+  trachea_bronchi: { azimuth: -30, frame: 'both' },
 
   caudate_lobe: { azimuth: 160, frame: 'both' },
   esophagus: { azimuth: -70, frame: 'both' },

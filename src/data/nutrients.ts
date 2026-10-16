@@ -121,7 +121,12 @@ export interface NutrientDef {
   tips: string[];
   /** Facts worth knowing: who needs more, signs of too little, safe upper limits. */
   facts: string[];
+  /** Foods, drinks or supplements that lower how much of it you absorb when taken in the same meal. */
+  avoidWith?: { what: string; why: string }[];
 }
+
+/** Fat-soluble vitamins need some fat in the meal to be absorbed. */
+const fatFree = (why: string) => ({ what: 'Meals with no fat at all', why });
 
 export const NUTRIENTS: readonly NutrientDef[] = [
   // ---------------------------------------------------------------------------
@@ -256,6 +261,11 @@ export const NUTRIENTS: readonly NutrientDef[] = [
       'Trouble seeing at night is an early sign of too little. Worldwide, vitamin A deficiency is a leading cause of preventable blindness in children.',
       'Beta-carotene from food can’t cause a vitamin A overdose, because your body converts only what it needs. Eating lots of it can tint your skin slightly orange, which is harmless.',
     ],
+    avoidWith: [
+      fatFree(
+        'Vitamin A and beta-carotene dissolve in fat. A little oil, nuts or avocado in the meal helps you absorb much more of them.',
+      ),
+    ],
   },
   {
     key: 'thiamin',
@@ -276,6 +286,14 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     facts: [
       'Your body stores only a few weeks’ worth, so you need it regularly.',
       'Beriberi, the thiamin deficiency disease, spread in parts of Asia when polished white rice replaced brown rice.',
+    ],
+    avoidWith: [
+      { what: 'Tea and coffee', why: 'Compounds in them change thiamin into a form your body can’t use.' },
+      {
+        what: 'Raw fish and shellfish',
+        why: 'They contain thiaminase, an enzyme that breaks thiamin down. Cooking destroys the enzyme.',
+      },
+      { what: 'Alcohol', why: 'It blocks thiamin from being absorbed and stored.' },
     ],
   },
   {
@@ -376,6 +394,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
       'Its name comes from the Latin "folium", leaf, because it was first found in spinach leaves.',
       'Folic acid, the form in supplements and fortified foods, is absorbed better than the folate in food. Amounts here are adjusted for that.',
     ],
+    avoidWith: [{ what: 'Alcohol', why: 'It lowers how much folate you absorb and makes your body lose more of it.' }],
   },
   {
     key: 'vitaminB12',
@@ -440,6 +459,9 @@ export const NUTRIENTS: readonly NutrientDef[] = [
       'Mushrooms make vitamin D in UV light, much like your skin does.',
       'Too much from supplements can raise calcium to harmful levels. The upper limit for adults is 100 µg (4,000 IU) a day.',
     ],
+    avoidWith: [
+      fatFree('Vitamin D is absorbed along with fat, so foods and supplements work best in a meal that has some.'),
+    ],
   },
   {
     key: 'vitaminE',
@@ -461,6 +483,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
       'A real shortage is rare and usually comes from conditions that block fat absorption.',
       'High-dose supplements can raise the risk of bleeding, especially with blood thinners.',
     ],
+    avoidWith: [fatFree('Vitamin E dissolves in fat, and without any in the meal very little of it is absorbed.')],
   },
   {
     key: 'vitaminK',
@@ -481,6 +504,13 @@ export const NUTRIENTS: readonly NutrientDef[] = [
       'Newborns get a vitamin K shot at birth, because they’re born with very little.',
       'The "K" comes from "Koagulation", German for clotting.',
       'Bacteria in fermented foods such as natto and cheese make another form, vitamin K2.',
+    ],
+    avoidWith: [
+      fatFree('The vitamin K in leafy greens is absorbed far better with a little oil or other fat.'),
+      {
+        what: 'High-dose vitamin E supplements',
+        why: 'Large doses work against vitamin K and can raise the risk of bleeding.',
+      },
     ],
   },
   {
@@ -529,6 +559,20 @@ export const NUTRIENTS: readonly NutrientDef[] = [
       'Bone mass peaks around age 30. Calcium and exercise when you’re young help protect against osteoporosis later.',
       'Calcium-set tofu and canned sardines with their bones are rich non-dairy sources.',
     ],
+    avoidWith: [
+      {
+        what: 'Wheat bran',
+        why: 'Pure wheat bran is the only food known to lower the calcium you absorb from other foods eaten with it. Bran in bread matters much less.',
+      },
+      {
+        what: 'Spinach, rhubarb and beet greens',
+        why: 'Their oxalates lock up calcium, mostly their own, so don’t count on them for calcium.',
+      },
+      {
+        what: 'Lots of coffee',
+        why: 'Caffeine slightly lowers how much calcium you absorb. A cup or two a day makes little difference.',
+      },
+    ],
   },
   {
     key: 'phosphorus',
@@ -568,6 +612,12 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     facts: [
       'Many people get less than recommended from food.',
       'High-dose supplements can cause diarrhea. The upper limit from supplements is 350 mg a day; food doesn’t count toward it.',
+    ],
+    avoidWith: [
+      {
+        what: 'High-dose zinc supplements',
+        why: 'Very large doses of zinc, well above 100 mg a day, get in the way of magnesium absorption.',
+      },
     ],
   },
   {
@@ -637,6 +687,20 @@ export const NUTRIENTS: readonly NutrientDef[] = [
       'Too much iron is harmful. Don’t take iron supplements unless a blood test shows you need them.',
       'Iron supplements are a common cause of poisoning in young children. Keep them out of reach.',
     ],
+    avoidWith: [
+      {
+        what: 'Tea and coffee',
+        why: 'Their polyphenols can cut the iron you absorb from a meal by half or more. Have them at least an hour before or after.',
+      },
+      {
+        what: 'Milk, cheese and calcium supplements',
+        why: 'Calcium blocks both plant and animal iron when eaten at the same time.',
+      },
+      {
+        what: 'Bran and unsoaked beans or grains',
+        why: 'Their phytates bind iron. Soaking, sprouting and fermenting free more of it.',
+      },
+    ],
   },
   {
     key: 'zinc',
@@ -657,6 +721,13 @@ export const NUTRIENTS: readonly NutrientDef[] = [
       'Your body has no special zinc store, so you need some every day.',
       'Getting more than 40 mg a day for a long time, usually from supplements, can cause copper deficiency.',
     ],
+    avoidWith: [
+      {
+        what: 'Bran and unsoaked beans or grains',
+        why: 'Their phytates bind zinc. Soaking, sprouting and sourdough fermenting free more of it.',
+      },
+      { what: 'Iron supplements', why: 'Large doses of iron taken at the same time compete with zinc to be absorbed.' },
+    ],
   },
   {
     key: 'copper',
@@ -674,6 +745,12 @@ export const NUTRIENTS: readonly NutrientDef[] = [
       'High-dose zinc supplements block copper absorption.',
     ],
     facts: ['Liver is so rich in copper that one serving covers several days’ needs.'],
+    avoidWith: [
+      {
+        what: 'High-dose zinc supplements',
+        why: 'Zinc makes your gut hold on to copper, so less of it reaches your blood.',
+      },
+    ],
   },
   {
     key: 'manganese',
@@ -688,6 +765,12 @@ export const NUTRIENTS: readonly NutrientDef[] = [
       'Manganese is part of enzymes that build bone and cartilage, process carbohydrates, amino acids and cholesterol, and protect your cells from damage.',
     tips: ['Whole grains, nuts, legumes, tea and mussels are rich sources.'],
     facts: ['A shortage from food is very rare.', 'For many people, tea is one of the main sources.'],
+    avoidWith: [
+      {
+        what: 'Iron supplements',
+        why: 'Iron and manganese use the same way into your body, so a lot of iron means less manganese.',
+      },
+    ],
   },
   {
     key: 'selenium',
