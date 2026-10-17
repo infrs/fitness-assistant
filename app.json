@@ -56,5 +56,10 @@
       }
     },
     "owner": "infrss-team"
+  },
+  "react-native-google-mobile-ads": {
+    "android_app_id": "ca-app-pub-3095418526265577~1512236605",
+    "ios_app_id": "ca-app-pub-3940256099942544~1458002511",
+    "delay_app_measurement_init": true
   }
 }
