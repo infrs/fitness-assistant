@@ -14,6 +14,7 @@ import { REGIONS } from '../../data/regions';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { count, dirIcon, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
+import { useTour, useTourTarget } from '../../tour';
 
 /**
  * The training areas as cards; each opens its best exercises, then its groups and muscles.
@@ -23,6 +24,25 @@ export default function TrainingAreas() {
   const palette = usePalette();
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
+  const firstArea = useTourTarget('exercises.area');
+  useTour('exercises', [
+    {
+      key: 'search',
+      target: 'exercises.search',
+      section: 'exercise',
+      title: t('Search'),
+      text: t('Find any exercise by its name, or a muscle to see all of its exercises.'),
+    },
+    {
+      key: 'area',
+      target: 'exercises.area',
+      section: 'exercise',
+      title: t('Start from an area'),
+      text: t(
+        'Or pick an area of the body. Its best exercises come first; narrow them down to a muscle group or a single muscle, and filter them by equipment, type and level.',
+      ),
+    },
+  ]);
   const counts = useMemo(
     () =>
       Object.fromEntries(
@@ -38,6 +58,7 @@ export default function TrainingAreas() {
         onChange={setQuery}
         placeholder={t('Search {things}', { things: count(EXERCISES.length, 'exercise') })}
         accessibilityLabel={t('Search exercises')}
+        fieldRef={useTourTarget('exercises.search')}
       />
       {searching ? (
         <SearchResults query={query} />
@@ -57,7 +78,7 @@ export default function TrainingAreas() {
           }
           renderItem={({ item, index }) => {
             const muscles = item.groups.reduce((n, g) => n + subMusclesOf(g).length, 0);
-            return (
+            const card = (
               <AreaCard
                 title={t(item.label)}
                 image={REGION_IMAGES[item.id]}
@@ -69,6 +90,14 @@ export default function TrainingAreas() {
                 // One list, its areas ruled off from each other, like the lists of nutrients.
                 grouped={{ first: index === 0, last: index === REGIONS.length - 1 }}
               />
+            );
+            // The tutorial points at the first one.
+            return index === 0 ? (
+              <View ref={firstArea} collapsable={false}>
+                {card}
+              </View>
+            ) : (
+              card
             );
           }}
         />

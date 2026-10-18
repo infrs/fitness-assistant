@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CAPTION, DISPLAY } from '../fonts';
@@ -24,14 +24,18 @@ const EXAMPLE_NAMES = ['Barbell Curl', 'Biceps', 'Tennis elbow'];
  * Picks the app's language and, for any but English, whether the names of exercises, muscles,
  * bones, organs and aches follow it or stay in English. The choice applies on "Done": it redraws
  * the whole app. Mount it only while open, so it starts from the current settings each time.
+ * During the tutorial (`guide`) it says what each choice does.
  */
-export function LanguageMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function LanguageMenu({ open, guide = false, onClose }: { open: boolean; guide?: boolean; onClose: () => void }) {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const [language, setPendingLanguage] = useState<Language>(getLanguage);
   const [localNames, setLocalNames] = useState(getLocalNames);
   const directed = directionProps();
+  const scroll = useRef<ScrollView>(null);
+  /** Whether the names choice was showing, so the tutorial can scroll to it as it appears. */
+  const namesShown = useRef(language !== 'en');
 
   const done = () => {
     onClose();
@@ -55,7 +59,17 @@ export function LanguageMenu({ open, onClose }: { open: boolean; onClose: () => 
           ]}
         >
           <Text style={[styles.title, { color: palette.text }]}>{t('Language')}</Text>
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+          <ScrollView
+            ref={scroll}
+            style={styles.scroll}
+            contentContainerStyle={styles.scrollContent}
+            onContentSizeChange={() => {
+              const shown = language !== 'en';
+              if (guide && shown && !namesShown.current) scroll.current?.scrollToEnd({ animated: true });
+              namesShown.current = shown;
+            }}
+          >
+            {guide && <GuideNote text={t('Pick the language for the whole app. You can change it here any time.')} />}
             <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
               {LANGUAGES.map((value, i) => (
                 <Option
@@ -68,10 +82,32 @@ export function LanguageMenu({ open, onClose }: { open: boolean; onClose: () => 
               ))}
             </View>
 
+            {language === 'en' && guide && (
+              <GuideNote
+                text={t(
+                  'Pick any other language and you can also choose whether the names of muscles, bones and exercises follow it or stay in English.',
+                )}
+              />
+            )}
+
             {language !== 'en' && (
               <>
                 <Text style={[styles.label, { color: palette.textMuted }]}>{t('Names of exercises, muscles, bones and aches')}</Text>
-                <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
+                {guide && (
+                  <GuideNote
+                    text={t(
+                      'Keep these names in English, the way most trainers and doctors know them, or have them follow the language. The examples under each choice show the difference.',
+                    )}
+                  />
+                )}
+                <View
+                  style={[
+                    styles.list,
+                    { backgroundColor: palette.card, borderColor: palette.border },
+                    // Outlined while the tutorial points it out.
+                    guide && { borderWidth: 2, borderColor: palette.exercise },
+                  ]}
+                >
                   <Option
                     label={t('Keep in English')}
                     example={EXAMPLE_NAMES.join(' · ')}
@@ -103,6 +139,17 @@ export function LanguageMenu({ open, onClose }: { open: boolean; onClose: () => 
         </View>
       </View>
     </Modal>
+  );
+}
+
+/** What a part of the menu is for, while the tutorial runs. */
+function GuideNote({ text }: { text: string }) {
+  const palette = usePalette();
+  return (
+    <View style={[styles.guide, { backgroundColor: palette.exerciseSoft }]}>
+      <Ionicons name="information-circle" size={18} color={palette.exercise} style={{ marginTop: 1 }} />
+      <Text style={[styles.guideText, { color: palette.text }]}>{text}</Text>
+    </View>
   );
 }
 
@@ -166,6 +213,8 @@ const styles = StyleSheet.create({
   optionLabel: { fontSize: 16, fontWeight: '600' },
   example: { fontSize: 13 },
   note: { fontSize: 12, lineHeight: 17 },
+  guide: { flexDirection: 'row', gap: 8, padding: 12, borderRadius: 10 },
+  guideText: { flex: 1, fontSize: 14, lineHeight: 20 },
   done: { alignItems: 'center', paddingVertical: 12, borderRadius: 8, overflow: 'hidden', marginTop: 4 },
   doneLabel: { fontSize: 15, fontWeight: '700' },
 });

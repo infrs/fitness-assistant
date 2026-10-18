@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { JOINT_BY_ID, JOINTS, type JointId } from '../../data/joints';
 import { ORGAN_INFO, SKELETON_ABOUT } from '../../data/organInfo';
 import { isOrganPartId, ORGAN_PART_BY_ID, partsOf, type OrganPartId } from '../../data/organs';
 import {
@@ -12,13 +13,14 @@ import {
   type PainArea,
   type PainCause,
 } from '../../data/pains';
-import { DISPLAY } from '../../fonts';
+import { CAPTION, DISPLAY } from '../../fonts';
 import { dirIcon, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
-import { framePainArea, framePainSpot, framePart, home, stay } from '../anatomy/cameraCommands';
+import { frameJoint, framePainArea, framePainSpot, framePart, home, stay } from '../anatomy/cameraCommands';
 import type { CameraShot, PainLook, PainMark } from '../anatomy/parts';
 import { Chip } from '../ui/Chip';
-import { Segmented } from '../ui/Segmented';
+import type { RailOption } from '../ui/SegmentedRail';
+import { useTourTarget } from '../../tour';
 import { Text } from '../ui/Text';
 import { SheetBody, SheetHeader } from './BodySheet';
 import { PanelScroll } from './PanelScroll';
@@ -28,10 +30,16 @@ const BONES = partsOf('bones');
 
 type BoneView = 'names' | 'aches';
 
+/**
+ * Switched on the body, under the layer buttons: the bones and joints by name (labels), or where
+ * it hurts (a sore joint, drawn in assets/icons/joint-pain.svg; its PNGs are rendered from that).
+ */
 const VIEW_OPTIONS = [
-  { value: 'names', label: 'Bones' },
-  { value: 'aches', label: 'Aches & pains' },
-] as const satisfies readonly { value: BoneView; label: string }[];
+  { value: 'names', label: 'Bones & joints', icon: 'tag-text-outline' },
+  { value: 'aches', label: 'Aches & pains', icon: require('../../../assets/icons/joint-pain.png') },
+] as const satisfies readonly RailOption<BoneView>[];
+
+const isBoneView = (value: string): value is BoneView => VIEW_OPTIONS.some((option) => option.value === value);
 
 /** A side of the body as a direction on the ground: toward the body's left (inward on the right limbs), forward. */
 const FACING_VECTORS: Record<Facing, [number, number]> = {
@@ -68,16 +76,19 @@ function marksOf(area: PainArea): PainMark[] {
 }
 
 /**
- * Bones layer of the 3D body: the skeleton on its own. "Bones" teaches their names: picking a
- * bone (on the body or by its chip) flies to it and shows a card with its name, which can read
- * it aloud and lead to more about it; the bone can be shown on its own or hidden. "Aches &
- * pains" goes by where it hurts: pick an area like the knee (or tap near it), then the spot,
- * marked with a dot, to see what pain there usually means.
+ * Bones layer of the 3D body: the skeleton on its own. "Bones & joints" teaches their names:
+ * picking a bone (on the body or by its chip) flies to it and shows a card with its name, which
+ * can lead to more about it; the bone can be shown on its own or hidden. A joint opens the same
+ * way from its chip, with the bones that meet there picked out. "Aches & pains" goes by where it
+ * hurts: pick an area like the knee (or tap near it), then the spot, marked with a dot, to see
+ * what pain there usually means.
  */
 /** What the bones layer shows, has open and picked: an undo step, or what Reset goes back to. */
 export interface BoneSnapshot {
   view: BoneView;
   picked: OrganPartId | null;
+  /** The open joint; never at the same time as a picked bone. */
+  joint: JointId | null;
   areaId: string | null;
   spotId: string | null;
   /** Bones hidden from view. */
@@ -89,16 +100,19 @@ export interface BoneSnapshot {
 export function useBoneLayer(go: (shot: CameraShot) => void) {
   const [view, setView] = useState<BoneView>('names');
   const [picked, setPicked] = useState<OrganPartId | null>(null);
+  const [joint, setJoint] = useState<JointId | null>(null);
   const [areaId, setAreaId] = useState<string | null>(null);
   const [spotId, setSpotId] = useState<string | null>(null);
   const [hidden, setHidden] = useState<OrganPartId[]>([]);
   const [isolated, setIsolated] = useState(false);
   const area = areaId ? PAIN_AREA_BY_ID[areaId] : null;
   const spot = (area && area.spots.find((s) => s.id === spotId)) ?? null;
+  const openJoint = joint ? JOINT_BY_ID[joint] : null;
 
-  // Bones
+  // Bones and joints
   const toggleBone = (id: OrganPartId) => {
     setIsolated(false);
+    setJoint(null);
     if (picked === id) {
       setPicked(null);
       go(home());
@@ -108,17 +122,31 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
     }
   };
 
-  /** Shows the picked bone on its own, or everything again. The camera stays where it is. */
+  const toggleJoint = (id: JointId) => {
+    setIsolated(false);
+    setPicked(null);
+    if (joint === id) {
+      setJoint(null);
+      go(home());
+    } else {
+      setJoint(id);
+      go(frameJoint(JOINT_BY_ID[id]));
+    }
+  };
+
+  /** Shows the picked bone (or the open joint's bones) on its own, or everything again. The camera stays where it is. */
   const toggleIsolated = () => {
     setIsolated((on) => !on);
     go(stay());
   };
 
-  /** Hides the picked bone, and closes it. */
+  /** Hides the picked bone, or the open joint's bones, and closes it. */
   const hide = () => {
-    if (!picked) return;
-    setHidden((current) => [...current, picked]);
+    const bones = picked ? [picked] : openJoint ? openJoint.bones : [];
+    if (!bones.length) return;
+    setHidden((current) => [...new Set([...current, ...bones])]);
     setPicked(null);
+    setJoint(null);
     setIsolated(false);
     go(stay());
   };
@@ -155,7 +183,7 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
 
   /** Where the camera goes for what's open in a view. */
   const shot = (forView: BoneView = view): CameraShot => {
-    if (forView === 'names') return picked ? framePart(picked) : home();
+    if (forView === 'names') return picked ? framePart(picked) : openJoint ? frameJoint(openJoint) : home();
     if (!area) return home();
     return spot ? framePainSpot(area, spot) : framePainArea(area);
   };
@@ -166,7 +194,7 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
     go(shot(next));
   };
 
-  /** From a bone's page: the aches and pains around it. */
+  /** From a bone's or joint's page: the aches and pains around it. */
   const showAches = (id: string) => {
     setIsolated(false);
     setView('aches');
@@ -178,6 +206,7 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
       closeArea();
     } else {
       setPicked(null);
+      setJoint(null);
       setIsolated(false);
       go(home());
     }
@@ -194,16 +223,21 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
     }
   };
 
-  const selected = useMemo(() => (view === 'names' && picked ? [picked] : []), [view, picked]);
+  // An open joint picks out the bones that meet there.
+  const selected = useMemo(
+    () => (view !== 'names' ? [] : picked ? [picked] : joint ? [...JOINT_BY_ID[joint].bones] : []),
+    [view, picked, joint],
+  );
   const snapshot = useMemo<BoneSnapshot>(
-    () => ({ view, picked, areaId, spotId, hidden, isolated }),
-    [view, picked, areaId, spotId, hidden, isolated],
+    () => ({ view, picked, joint, areaId, spotId, hidden, isolated }),
+    [view, picked, joint, areaId, spotId, hidden, isolated],
   );
 
   /** Puts back what was shown, open and picked, without moving the camera. */
   const restore = (snap: BoneSnapshot) => {
     setView(snap.view);
     setPicked(snap.picked);
+    setJoint(snap.joint);
     setAreaId(snap.areaId);
     setSpotId(snap.spotId);
     setHidden(snap.hidden);
@@ -222,9 +256,11 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
     view,
     picked,
     pickedBone: picked ? ORGAN_PART_BY_ID[picked] : null,
+    openJoint,
     area,
     spot,
     toggleBone,
+    toggleJoint,
     openArea,
     closeArea,
     toggleSpot,
@@ -233,8 +269,8 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
     clear,
     snapshot,
     restore,
-    /** Unpicks everything and shows every bone, staying on Bones or Aches & pains. */
-    reset: () => restore({ view, picked: null, areaId: null, spotId: null, hidden: [], isolated: false }),
+    /** Unpicks everything and shows every bone, staying on Bones & joints or Aches & pains. */
+    reset: () => restore({ view, picked: null, joint: null, areaId: null, spotId: null, hidden: [], isolated: false }),
     viewer: {
       selected,
       bright: null,
@@ -242,17 +278,16 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
       pain,
       hidden,
       isolated: view === 'names' && isolated ? picked : null,
-      partTools: partTools({ picked: view === 'names' ? picked : null, isolated, hidden, toggleIsolated, hide, showHidden }),
+      isolatedGroup: view === 'names' && isolated && openJoint ? [...openJoint.bones] : null,
+      partTools: partTools({ picked: view === 'names' ? (picked ?? joint) : null, isolated, hidden, toggleIsolated, hide, showHidden }),
+      views: {
+        options: VIEW_OPTIONS.map((option) => ({ ...option, label: t(option.label) })),
+        value: view,
+        onChange: (next: string) => {
+          if (isBoneView(next)) switchView(next);
+        },
+      },
       onSelect: onBodyTap,
-      hint: t(
-        view === 'names'
-          ? picked
-            ? 'Tap it again to go back · Drag to turn'
-            : 'Tap a bone to zoom in · Drag to turn'
-          : area
-            ? 'Tap a dot to see what pain there means · Drag to turn'
-            : 'Tap where it hurts · Drag to turn',
-      ),
     },
     /** Where the camera goes when you switch back to this layer. */
     shot: () => shot(),
@@ -261,30 +296,21 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
 
 export type BoneLayer = ReturnType<typeof useBoneLayer>;
 
-
 export function BonePanel({ layer }: { layer: BoneLayer }) {
   const palette = usePalette();
-  const { view, picked, pickedBone, area } = layer;
-  const somethingOpen = view === 'names' ? picked !== null : area !== null;
+  const { view, pickedBone, openJoint, area } = layer;
+  const somethingOpen = view === 'names' ? pickedBone !== null || openJoint !== null : area !== null;
+  const openName = pickedBone ? tn(pickedBone.label) : openJoint ? tn(openJoint.label) : null;
 
   return (
     <>
       <SheetHeader>
-        {view === 'names' && pickedBone ? (
-          <PartCard
-            name={tn(pickedBone.label)}
-            onClose={layer.clear}
-          />
+        {view === 'names' && openName ? (
+          <PartCard name={openName} onClose={layer.clear} />
         ) : (
+          // Which view is open; they're switched on the body, under the layer buttons.
           <View style={styles.header}>
-            <View style={{ flex: 1 }}>
-              <Segmented
-                options={VIEW_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
-                value={view}
-                color={palette.anatomy}
-                onChange={layer.switchView}
-              />
-            </View>
+            <Text style={[styles.heading, { color: palette.text }]}>{t(view === 'names' ? 'Bones & joints' : 'Aches & pains')}</Text>
             {somethingOpen && <CloseButton onPress={layer.clear} />}
           </View>
         )}
@@ -296,27 +322,37 @@ export function BonePanel({ layer }: { layer: BoneLayer }) {
 }
 
 /**
- * The bones by name: the chips and the skeleton's description to browse, or, with a bone
- * picked, all about it (its card is in the header).
+ * The bones and joints by name: their chips and the skeleton's description to browse, or, with
+ * one open, all about it (its card is in the header).
  */
 function BoneNames({ layer }: { layer: BoneLayer }) {
   const palette = usePalette();
-  const { picked, pickedBone } = layer;
-  const achesAreaId = picked ? AREA_OF_BONE[picked] : undefined;
+  const { picked, pickedBone, openJoint } = layer;
+  const achesAreaId = picked ? AREA_OF_BONE[picked] : openJoint?.aches;
   const achesArea = achesAreaId ? PAIN_AREA_BY_ID[achesAreaId] : null;
-  const chips = pickedBone ? null : (
-    <View style={styles.chips}>
-      {BONES.map((bone) => (
-        <Chip key={bone.id} label={tn(bone.label)} color={palette.anatomy} onPress={() => layer.toggleBone(bone.id)} />
-      ))}
+  const about = pickedBone ? ORGAN_INFO[pickedBone.id].about : openJoint?.about;
+  const chipsTarget = useTourTarget('body.bone-chips');
+  const chips = about ? null : (
+    <View ref={chipsTarget} collapsable={false} style={styles.groups}>
+      <View style={styles.chips}>
+        {BONES.map((bone) => (
+          <Chip key={bone.id} label={tn(bone.label)} color={palette.anatomy} onPress={() => layer.toggleBone(bone.id)} />
+        ))}
+      </View>
+      <Text style={[styles.groupTitle, { color: palette.textMuted }]}>{t('Joints')}</Text>
+      <View style={styles.chips}>
+        {JOINTS.map((joint) => (
+          <Chip key={joint.id} label={tn(joint.label)} color={palette.anatomy} onPress={() => layer.toggleJoint(joint.id)} />
+        ))}
+      </View>
     </View>
   );
 
   return (
-    <PanelScroll section={null} picked={picked} chips={chips}>
-      {pickedBone ? (
+    <PanelScroll section={null} picked={picked ?? openJoint?.id ?? null} chips={chips}>
+      {about ? (
         <>
-          <Text style={[styles.about, { color: palette.text }]}>{t(ORGAN_INFO[pickedBone.id].about)}</Text>
+          <Text style={[styles.about, { color: palette.text }]}>{t(about)}</Text>
           {achesArea && (
             <Pressable
               onPress={() => layer.showAches(achesArea.id)}
@@ -338,7 +374,7 @@ function BoneNames({ layer }: { layer: BoneLayer }) {
         <>
           <Text style={[styles.summary, { color: palette.textMuted }]}>{t(SKELETON_ABOUT)}</Text>
           <Text style={[styles.placeholder, { color: palette.textMuted }]}>
-            {t('Tap a bone on the skeleton, or pick one above, to see what it is.')}
+            {t('Tap a bone on the skeleton, or pick a bone or joint above, to see what it is.')}
           </Text>
         </>
       )}
@@ -462,7 +498,10 @@ function Warnings({ warnings }: { warnings: string[] }) {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 36 },
+  heading: { flex: 1, fontFamily: DISPLAY, fontSize: 20 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  groups: { gap: 10 },
+  groupTitle: CAPTION,
   summary: { fontSize: 14, lineHeight: 20 },
   title: { fontFamily: DISPLAY, fontSize: 22, lineHeight: 28, marginTop: 2 },
   about: { fontSize: 15, lineHeight: 22, marginTop: -4 },

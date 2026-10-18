@@ -3,19 +3,20 @@
 // translates where it shows them, and the counted form of every noun; in content.ts, every
 // description; in names.ts, every name of a muscle, bone, organ or ache; in exercise-names.json,
 // every exercise name; in exercise-text.json, every exercise's instructions, line for line; in
-// foods.json, every food name and serving size.
+// foods.json, every food name and serving size; in cards.json, every card's title and text.
 //
 // Run with `npm run check:translations` for every language, or name some:
 // `npm run check:translations -- es fr`. --summary prints only the counts; --only=<list>
-// (interface, descriptions, names, exercise names, instructions, foods) checks one list.
+// (interface, descriptions, names, exercise names, instructions, foods, cards) checks one list.
 // It exits with an error when any text is missing.
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { CARDS } from '../src/data/cards.ts';
 import { descriptions, exerciseNames, exercises, foodWords, names } from './lib/translatable.ts';
 
 const LANGUAGES = ['ar', 'es', 'pt', 'fr', 'de', 'ja'];
-const NOUNS = ['exercise', 'muscle', 'muscle group', 'body area', 'nutrient', 'food', 'video'];
+const NOUNS = ['exercise', 'muscle', 'muscle group', 'body area', 'nutrient', 'food', 'video', 'card'];
 
 const args = process.argv.slice(2);
 const summary = args.includes('--summary');
@@ -92,6 +93,7 @@ const DATA: [file: string, properties: string[]][] = [
   ['src/data/bodyMap.ts', ['label']],
   ['src/data/macros.ts', ['label', 'detail']],
   ['src/data/nutrients.ts', ['name', 'subtitle', 'title', 'note', 'dailyNote']],
+  ['src/data/cards.ts', ['name']],
   ['src/components/CreditsPanel.tsx', ['use', 'license']],
   ['src/components/ui/SupporterBadge.tsx', ['label']],
   ['src/theme.ts', ['name']],
@@ -144,6 +146,9 @@ const exerciseNameList = new Map((await exerciseNames()).map((name) => [name, 'e
 const foodList = new Map(foodWords().map((word) => [word, 'foods']));
 
 type Instructions = Record<string, { s: string[]; t?: string[]; v?: { t: string; s: string[] }[] }>;
+type CardTexts = Record<string, { t?: string; b?: string }>;
+
+const liveCards = CARDS.filter((card) => !card.retired);
 
 /** Checks one language's lists; returns how many texts are missing. */
 async function check(language: string): Promise<number> {
@@ -153,6 +158,7 @@ async function check(language: string): Promise<number> {
   const exerciseNamesIn: Record<string, string> = json(`${dir}/exercise-names.json`);
   const foods: Record<string, string> = json(`${dir}/foods.json`);
   const instructions: Instructions = json(`${dir}/exercise-text.json`);
+  const cardTexts: CardTexts = json(`${dir}/cards.json`);
 
   /** Prints what a list lacks and what it has that nothing uses; returns how many are missing. */
   function compare(title: string, dictionary: Record<string, string>, wanted: Map<string, string>): number {
@@ -188,6 +194,19 @@ async function check(language: string): Promise<number> {
     return wrong.length;
   }
 
+  /** Cards without both a translated title and text. */
+  function compareCards(): number {
+    if (only && only !== 'cards') return 0;
+    const missing = liveCards.filter((card) => !cardTexts[card.id]?.t || !cardTexts[card.id]?.b);
+    const unused = Object.keys(cardTexts).filter((id) => !liveCards.some((card) => card.id === id));
+    if (!summary) {
+      for (const card of missing) console.log(`missing  cards: ${card.id}`);
+      for (const id of unused) console.log(`unused   cards: ${id}`);
+    }
+    console.log(`${language} cards: ${liveCards.length} cards, ${missing.length} missing, ${unused.length} unused`);
+    return missing.length;
+  }
+
   const nouns = NOUNS.filter((noun) => !ui.NOUNS?.[noun]?.other);
   for (const noun of nouns) console.log(`missing  ${dir}/ui.ts NOUNS: ${JSON.stringify(noun)}`);
 
@@ -198,7 +217,8 @@ async function check(language: string): Promise<number> {
     compare('names', NAMES, nameList) +
     compare('exercise names', exerciseNamesIn, exerciseNameList) +
     compareInstructions() +
-    compare('foods', foods, foodList)
+    compare('foods', foods, foodList) +
+    compareCards()
   );
 }
 

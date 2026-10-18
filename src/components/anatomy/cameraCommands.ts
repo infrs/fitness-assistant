@@ -14,7 +14,8 @@ import {
   type SubMuscleId,
 } from '../../data/muscles';
 import { ORGAN_PART_BY_ID, ORGAN_PART_CAMERAS, partsOf, type OrganAreaId, type OrganPartId } from '../../data/organs';
-import type { Facing, PainArea, PainSpot } from '../../data/pains';
+import type { Joint } from '../../data/joints';
+import { PAIN_AREA_BY_ID, type Facing, type PainArea, type PainSpot } from '../../data/pains';
 import type { CameraCommand, CameraPose, CameraShot } from './parts';
 
 /**
@@ -120,6 +121,13 @@ export function framePainArea(area: PainArea): PartsShot {
     azimuth: PAIN_AZIMUTHS[area.side][area.facing],
     frame: area.side,
   };
+}
+
+/** Frames a joint: as its aches and pains area does, or by its own view of the bones that meet there. */
+export function frameJoint(joint: Joint): CameraShot {
+  if (!joint.view) return framePainArea(PAIN_AREA_BY_ID[joint.aches]);
+  const { meet, size, azimuth, frame } = joint.view;
+  return { to: 'parts', ids: joint.bones, joint: meet, minSize: size, azimuth, frame };
 }
 
 /** Keeps the area framed and turns to the side its sore spot is on. */

@@ -19,6 +19,8 @@ export interface SupportState {
   orders: string[];
   /** Name sent for the credits. */
   creditName: string | null;
+  /** Saw the thank-you that asks for a name for the credits (shown once, when the credits are earned). */
+  creditsAsked: boolean;
 }
 
 const DEFAULTS: SupportState = {
@@ -29,6 +31,7 @@ const DEFAULTS: SupportState = {
   tipsUsd: 0,
   orders: [],
   creditName: null,
+  creditsAsked: false,
 };
 
 const store = createStore<SupportState>('support-v1', DEFAULTS);

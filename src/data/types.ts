@@ -46,6 +46,11 @@ export interface FoodRow {
   kcal: number | null;
   /** Amount per 100 g for each entry in `FoodsFile.nutrients`; null when USDA has no data. */
   v: (number | null)[];
+  /**
+   * Per 100 g, amino acids USDA left out, estimated from the same food's other cuts; only for
+   * judging whether its protein is complete (see CuratedFood.aminoAcidsFrom in the build).
+   */
+  aminoEstimates?: Partial<Record<NutrientKey, number>>;
 }
 
 export type Muscle =

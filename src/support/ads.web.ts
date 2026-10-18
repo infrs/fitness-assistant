@@ -3,5 +3,5 @@
 export type VideoStatus = 'unavailable' | 'loading' | 'ready' | 'failed';
 
 export function useRewardedVideo(_onReward: () => void) {
-  return { status: 'unavailable' as VideoStatus, play() {}, retry() {} };
+  return { status: 'unavailable' as VideoStatus, showing: false, play() {}, retry() {} };
 }

@@ -14,6 +14,7 @@ import { CAPTION, DISPLAY } from '../../fonts';
 import { count, dirIcon, t } from '../../i18n';
 import { useMacroTargets } from '../../profile';
 import { usePalette } from '../../theme';
+import { useTour, useTourScroll, useTourTarget } from '../../tour';
 
 /**
  * Every nutrient the body needs each day, by section; picking one lists the foods richest in
@@ -23,6 +24,31 @@ export default function NutrientList() {
   const palette = usePalette();
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
+  const firstList = useTourTarget('foods.nutrients');
+  useTour('foods', [
+    {
+      key: 'search',
+      target: 'foods.search',
+      section: 'food',
+      title: t('Search'),
+      text: t('Find any food by its name to see the nutrients in it, or a nutrient to see its foods.'),
+    },
+    {
+      key: 'macros',
+      target: 'foods.macros',
+      section: 'food',
+      title: t('Your daily needs'),
+      text: t('Fill in your body and goal once, and the app works out the calories, protein, carbs and fat you need each day.'),
+    },
+    {
+      key: 'nutrients',
+      target: 'foods.nutrients',
+      section: 'food',
+      title: t('Pick a nutrient'),
+      text: t('Each nutrient shows what it does, how much you need a day, and the foods richest in it, ranked by a realistic serving.'),
+    },
+  ]);
+  const { frame: scrollFrame, view: scrollView, onScroll } = useTourScroll('foods');
 
   return (
     <View style={{ flex: 1 }}>
@@ -31,41 +57,50 @@ export default function NutrientList() {
         onChange={setQuery}
         placeholder={t('Search {things}', { things: count(FOODS.length, 'food') })}
         accessibilityLabel={t('Search foods')}
+        fieldRef={useTourTarget('foods.search')}
       />
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-      >
-        {searching ? (
-          <SearchResults query={query} />
-        ) : (
-          <>
-            <Text style={[styles.intro, { color: palette.textMuted }]}>
-              {t('Search for a food above, or pick a nutrient to see the foods richest in it.')}
-            </Text>
-            {NUTRIENT_SECTIONS.map((section) => {
-              const nutrients = NUTRIENTS.filter((n) => n.listed === section.id);
-              return (
-                <View key={section.id} style={styles.section}>
-                  <Text style={[styles.sectionTitle, { color: palette.text }]}>{t(section.title)}</Text>
-                  {section.note && <Text style={[styles.note, { color: palette.textMuted }]}>{t(section.note)}</Text>}
-                  {section.id === 'macro' && <MacroCard />}
-                  <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
-                    {nutrients.map((nutrient, i) => (
-                      <NutrientRow key={nutrient.key} nutrient={nutrient} first={i === 0} />
-                    ))}
+      <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
+        <ScrollView
+          ref={scrollView}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
+          {searching ? (
+            <SearchResults query={query} />
+          ) : (
+            <>
+              <Text style={[styles.intro, { color: palette.textMuted }]}>
+                {t('Search for a food above, or pick a nutrient to see the foods richest in it.')}
+              </Text>
+              {NUTRIENT_SECTIONS.map((section, i) => {
+                const nutrients = NUTRIENTS.filter((n) => n.listed === section.id);
+                return (
+                  <View key={section.id} style={styles.section}>
+                    <Text style={[styles.sectionTitle, { color: palette.text }]}>{t(section.title)}</Text>
+                    {section.note && <Text style={[styles.note, { color: palette.textMuted }]}>{t(section.note)}</Text>}
+                    {section.id === 'macro' && <MacroCard />}
+                    <View
+                      ref={i === 0 ? firstList : undefined}
+                      style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}
+                    >
+                      {nutrients.map((nutrient, i) => (
+                        <NutrientRow key={nutrient.key} nutrient={nutrient} first={i === 0} />
+                      ))}
+                    </View>
                   </View>
-                </View>
-              );
-            })}
-            <Text style={[styles.footer, { color: palette.textMuted }]}>
-              {t('Daily amounts are the FDA Daily Values for adults. General information, not medical advice.')}
-            </Text>
-          </>
-        )}
-      </ScrollView>
+                );
+              })}
+              <Text style={[styles.footer, { color: palette.textMuted }]}>
+                {t('Daily amounts are the FDA Daily Values for adults. General information, not medical advice.')}
+              </Text>
+            </>
+          )}
+        </ScrollView>
+      </View>
     </View>
   );
 }
@@ -140,6 +175,7 @@ function MacroCard() {
   const targets = useMacroTargets();
   return (
     <Pressable
+      ref={useTourTarget('foods.macros')}
       onPress={() => router.push('/foods/macros')}
       accessibilityRole="button"
       style={({ pressed }) => [

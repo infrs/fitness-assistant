@@ -31,7 +31,7 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
 };
 
 /** Things the app counts, as in "12 exercises". */
-export type Noun = 'exercise' | 'muscle' | 'muscle group' | 'body area' | 'nutrient' | 'food' | 'video';
+export type Noun = 'exercise' | 'muscle' | 'muscle group' | 'body area' | 'nutrient' | 'food' | 'video' | 'card';
 
 /**
  * A noun's forms by plural category, with {n} for the number: { one: '{n} ejercicio', other:

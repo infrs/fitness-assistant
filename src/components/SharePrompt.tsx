@@ -1,21 +1,18 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import Constants from 'expo-constants';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DISPLAY } from '../fonts';
 import { t } from '../i18n';
+import { APP_NAME, STORE_LINK } from '../share';
 import { SHARE_PROMPT_DELAY_MS } from '../support/config';
 import { perksOf, useSupport } from '../support/store';
 import { usePalette } from '../theme';
 import { Text } from './ui/Text';
 
 function shareMessage(): string {
-  const name = Constants.expoConfig?.name ?? 'Fitness Assistant';
-  const pkg = Constants.expoConfig?.android?.package;
-  const link = pkg ? `\nhttps://play.google.com/store/apps/details?id=${pkg}` : '';
-  return `${t('{name} shows the best exercises for any muscle and the foods richest in any nutrient. It’s free and works offline.', { name })}${link}`;
+  return `${t('{name} shows the best exercises for any muscle and the foods richest in any nutrient. It’s free and works offline.', { name: APP_NAME })}\n${STORE_LINK}`;
 }
 
 /**

@@ -66,6 +66,8 @@ export function useViewHistory<S>(state: S, restore: (state: S, pose: CameraPose
 
   const { steps, index } = history;
   return {
+    /** Forgets every step: the next place the camera rests is the first. */
+    clear: () => setHistory({ steps: [], index: -1 }),
     canUndo: index > 0,
     canRedo: index < steps.length - 1,
     undo: () => go(-1),

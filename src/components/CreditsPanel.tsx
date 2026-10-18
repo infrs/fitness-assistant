@@ -1,10 +1,12 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SUPPORTERS } from '../data/supporters';
 import { DISPLAY } from '../fonts';
-import { t } from '../i18n';
+import { dirIcon, t } from '../i18n';
 import { perksOf, useSupport } from '../support/store';
 import { usePalette } from '../theme';
+import { replayTours } from '../tour';
 import { SidePanel } from './ui/SidePanel';
 import { BADGES } from './ui/SupporterBadge';
 import { Text } from './ui/Text';
@@ -65,10 +67,49 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
 
   return (
     <SidePanel open={open} onClose={onClose} title={t('About & credits')}>
+      {/* First, before anything else: the people who made the app possible, in the diamond badge's colours. */}
+      <View style={[styles.supporters, { borderColor: BADGES.diamond.color, backgroundColor: BADGES.diamond.color + '1f' }]}>
+        <View style={styles.supportersHeading}>
+          <MaterialCommunityIcons name={BADGES.diamond.icon} size={20} color={BADGES.diamond.color} />
+          <Text style={[styles.heading, { flex: 1, color: palette.text, marginTop: 0 }]}>{t('Names of Diamond supporters')}</Text>
+        </View>
+        {supporters.length > 0 ? (
+          <Text style={[styles.body, { color: palette.text }]}>{supporters.join(' · ')}</Text>
+        ) : (
+          <Text style={[styles.body, { color: palette.textMuted }]}>
+            {t('No names yet. A Diamond badge puts yours here in the next update.')}
+          </Text>
+        )}
+      </View>
+
+      {/* Shows the tutorial again from the start, on the home screen this panel closes to. */}
+      <Pressable
+        onPress={() => {
+          onClose();
+          replayTours();
+        }}
+        accessibilityRole="button"
+        style={({ pressed }) => [
+          styles.replay,
+          { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
+        ]}
+      >
+        <Ionicons name="help-circle-outline" size={20} color={palette.text} />
+        <Text style={[styles.replayLabel, { color: palette.text }]}>{t('Show the tutorial again')}</Text>
+        <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.textMuted} />
+      </Pressable>
+
       <Text style={[styles.heading, { color: palette.text }]}>{t('Free, offline, no account')}</Text>
       <Text style={[styles.body, { color: palette.textMuted }]}>
         {t(
-          'Everything in this app works without an internet connection or sign-up, and what you save stays on this phone. Color themes unlock when you watch short videos, or all at once with a supporter badge. Nothing else is locked.',
+          'Everything in this app works without an internet connection or sign-up, and what you save stays on this phone. Color themes unlock when you watch short videos, or all at once with a supporter badge. Each video also gives you a card of extra facts and tips, and one card is free every day. Nothing else is locked.',
+        )}
+      </Text>
+
+      <Text style={[styles.heading, { color: palette.text }]}>{t('No permissions, no notifications')}</Text>
+      <Text style={[styles.body, { color: palette.textMuted }]}>
+        {t(
+          'The app never asks for any permission: not your camera, location, contacts or files. And it never sends you notifications, so it won’t nag you.',
         )}
       </Text>
 
@@ -98,16 +139,6 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
           </View>
         </Pressable>
       ))}
-
-      {supporters.length > 0 && (
-        <>
-          <View style={styles.supportersHeading}>
-            <MaterialCommunityIcons name={BADGES.diamond.icon} size={20} color={BADGES.diamond.color} />
-            <Text style={[styles.heading, { color: palette.text, marginTop: 0 }]}>{t('Diamond supporters')}</Text>
-          </View>
-          <Text style={[styles.body, { color: palette.text }]}>{supporters.join(' · ')}</Text>
-        </>
-      )}
     </SidePanel>
   );
 }
@@ -120,5 +151,8 @@ const styles = StyleSheet.create({
   creditFooter: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 4 },
   license: { fontSize: 13, fontWeight: '700' },
   link: { fontSize: 12, flexShrink: 1, textAlign: 'right' },
-  supportersHeading: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  supporters: { borderRadius: 10, borderWidth: 1, padding: 14, gap: 6, marginTop: 4 },
+  supportersHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  replay: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 10, borderWidth: 1 },
+  replayLabel: { flex: 1, fontSize: 15, fontWeight: '600' },
 });

@@ -133,6 +133,15 @@ export const NAMES: Record<string, string> = {
   Tibia: '脛骨',
   Fibula: '腓骨',
   'Bones of the foot': '足の骨',
+  'Temporomandibular joint': '顎関節',
+  'Shoulder joint': '肩関節',
+  'Elbow joint': '肘関節',
+  'Wrist joint': '手関節',
+  'Joints of the spine': '脊椎の関節',
+  'Sacroiliac joint': '仙腸関節',
+  'Hip joint': '股関節',
+  'Knee joint': '膝関節',
+  'Ankle joint': '足関節',
 
   // --- Organs ------------------------------------------------------------------------
   'Frontal lobe': '前頭葉',

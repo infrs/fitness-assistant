@@ -30,7 +30,8 @@
     "react-native-web": "^0.21.2",
     "react-native-webview": "13.16.1",
     "react-native-worklets": "0.10.1",
-    "three": "^0.186.1"
+    "three": "^0.186.1",
+    "three-mesh-bvh": "0.9.15"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",
@@ -59,7 +60,8 @@
     "data:anatomy": "node --max-old-space-size=8192 --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-anatomy.ts",
     "data:group-images": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/render-group-images.ts",
     "data": "npm run data:fetch && npm run data:foods && npm run data:exercises",
-    "check:translations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-translations.ts"
+    "check:translations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-translations.ts",
+    "check:cards": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-cards.ts"
   },
   "private": true
 }

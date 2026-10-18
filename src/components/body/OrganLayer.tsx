@@ -12,6 +12,7 @@ import { usePalette } from '../../theme';
 import { frameArea, framePart, home, moveFor, stay, type PickedFrom } from '../anatomy/cameraCommands';
 import type { CameraShot } from '../anatomy/parts';
 import { Chip } from '../ui/Chip';
+import { useTourTarget } from '../../tour';
 import { Text } from '../ui/Text';
 import { SheetBody, SheetHeader } from './BodySheet';
 import { PanelScroll } from './PanelScroll';
@@ -174,13 +175,6 @@ export function useOrganLayer(go: (shot: CameraShot) => void) {
         group: parts.length ? { kind: 'area', isolated: areaIsolated, toggleIsolated: toggleAreaIsolated, hide: hideArea } : null,
       }),
       onSelect: onBodyTap,
-      hint: t(
-        parts.length
-          ? 'Tap a part to zoom in · Tap it again to go back'
-          : area
-            ? 'Drag to turn · Pinch to zoom'
-            : 'Tap an organ to see what it needs · Drag to turn',
-      ),
     },
     /** Where the camera goes when you switch back to this layer. */
     shot: (): CameraShot => (picked ? framePart(picked) : areaId ? frameArea(areaId) : home()),
@@ -192,9 +186,10 @@ export type OrganLayer = ReturnType<typeof useOrganLayer>;
 export function OrganPanel({ layer }: { layer: OrganLayer }) {
   const palette = usePalette();
   const { area, parts, picked, pickedPart } = layer;
+  const chipsTarget = useTourTarget('body.organ-chips');
   // Like the aches and pains: the area's parts stay listed, the picked one outlined.
   const chips = (
-    <View style={styles.chips}>
+    <View ref={chipsTarget} collapsable={false} style={styles.chips}>
       {area
         ? parts.map((part) => (
             <Chip

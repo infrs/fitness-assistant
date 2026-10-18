@@ -1,0 +1,122 @@
+{
+  "muscles-001": {
+    "t": "La brûlure n’explique pas les courbatures",
+    "b": "La brûlure d’une série difficile disparaît en quelques minutes. Les courbatures d’un ou deux jours plus tard sont un effet à part d’un effort inhabituel, et l’acide lactique n’y est pour rien."
+  },
+  "muscles-002": {
+    "t": "Les muscles ne savent que tirer",
+    "b": "Un muscle bouge un os en se raccourcissant et en tirant dessus, jamais en poussant. Les muscles travaillent donc par paires : l’un plie une articulation, son partenaire la tend."
+  },
+  "muscles-003": {
+    "t": "Va jusqu’au bout du mouvement",
+    "b": "Soulever sur toute l’amplitude du mouvement, plutôt qu’en demi-répétitions, développe en général plus de muscle, surtout aux jambes, et de la force sur tout le mouvement."
+  },
+  "muscles-004": {
+    "t": "Repose-toi plus entre les séries lourdes",
+    "b": "Pour des séries lourdes axées sur la force, deux à trois minutes de repos te permettent en général de soulever plus à la série suivante qu’un repos court."
+  },
+  "muscles-005": {
+    "t": "Le muscle ne se transforme pas en graisse",
+    "b": "Muscle et graisse sont des tissus différents : l’un ne peut pas devenir l’autre. Si tu arrêtes de t’entraîner, le muscle peut fondre et la graisse augmenter, ce qui peut y ressembler."
+  },
+  "bones-001": {
+    "t": "La masse osseuse culmine vers 30 ans",
+    "b": "On fabrique de l’os surtout pendant l’enfance et l’adolescence, et la masse osseuse culmine en général entre 25 et 30 ans environ. Ensuite, le but est de la garder."
+  },
+  "bones-002": {
+    "t": "Les os aiment un peu d’impact",
+    "b": "L’os réagit à la charge. Les activités où tes pieds portent ton poids, comme la marche rapide, les escaliers ou la danse, aident en général plus les os que la natation ou le vélo."
+  },
+  "bones-003": {
+    "t": "Faire craquer ses doigts et l’arthrose",
+    "b": "Les études comparant les personnes qui font craquer leurs doigts aux autres n’ont pas trouvé plus d’arthrose des mains. Le bruit viendrait de gaz dans le liquide de l’articulation."
+  },
+  "bones-004": {
+    "t": "Pourquoi le cartilage guérit lentement",
+    "b": "Le cartilage lisse qui tapisse tes articulations n’a pas d’irrigation sanguine propre. Il est nourri par le liquide articulaire qui l’entoure, l’une des raisons pour lesquelles il guérit lentement."
+  },
+  "bones-005": {
+    "t": "Ton plus petit os est dans l’oreille",
+    "b": "L’étrier, au fond de l’oreille moyenne, est le plus petit os du corps : environ 3 mm. Il transmet les vibrations du son à l’oreille interne."
+  },
+  "organs-001": {
+    "t": "Les reins filtrent ton sang toute la journée",
+    "b": "Tes reins filtrent plus de 100 litres de sang par jour, mais seuls un ou deux litres quittent le corps sous forme d’urine. Le reste retourne dans ton sang."
+  },
+  "organs-002": {
+    "t": "Une grande partie du goût, c’est l’odeur",
+    "b": "Ta langue ne perçoit que quelques saveurs de base. Une bonne part de ce qu’on appelle le goût vient de l’odorat, c’est pourquoi tout semble fade quand ton nez est bouché."
+  },
+  "organs-003": {
+    "t": "Baisse le volume",
+    "b": "Les cellules ciliées de l’oreille interne qui captent le son ne repoussent pas une fois abîmées. Garder ton casque sous environ 60 % du volume maximal aide à les protéger."
+  },
+  "organs-004": {
+    "t": "La règle 20-20-20 pour les écrans",
+    "b": "On cligne moins des yeux devant un écran. Toutes les 20 minutes, regarde quelque chose à environ 6 mètres (20 pieds) pendant 20 secondes pour reposer tes yeux."
+  },
+  "organs-005": {
+    "t": "La carte de la langue n’existe pas",
+    "b": "Les papilles de toute la langue perçoivent le sucré, le salé, l’acide, l’amer et l’umami. La vieille carte qui donnait une zone à chaque saveur vient d’une étude mal lue."
+  },
+  "pains-001": {
+    "t": "La douleur ne mesure pas les dégâts",
+    "b": "L’intensité d’une douleur ne correspond pas toujours à l’ampleur d’une lésion. La douleur est l’alarme protectrice du cerveau, et le stress, le manque de sommeil et l’inquiétude peuvent l’amplifier."
+  },
+  "pains-002": {
+    "t": "Le point de côté reste une énigme",
+    "b": "La douleur vive sous les côtes pendant la course est fréquente, surtout chez les plus jeunes, et passe en général quand tu ralentis. Sa cause fait encore débat."
+  },
+  "pains-003": {
+    "t": "Lève-toi toutes les demi-heures",
+    "b": "Si tu restes assis longtemps, te lever pour bouger une ou deux minutes toutes les 30 minutes environ peut aider contre la raideur du dos et de la nuque."
+  },
+  "pains-004": {
+    "t": "Monte ton écran à hauteur des yeux",
+    "b": "Règle ton écran pour que son bord supérieur soit à peu près à hauteur des yeux et à une longueur de bras, afin que ta nuque ne reste pas penchée pendant des heures."
+  },
+  "pains-005": {
+    "t": "Il n’y a pas une posture parfaite",
+    "b": "La recherche n’a pas trouvé une seule bonne façon de s’asseoir ou de se tenir debout. Changer souvent de position compte en général plus que de garder une posture pendant des heures."
+  },
+  "nutrients-001": {
+    "t": "Les légumes surgelés valent souvent les frais",
+    "b": "Les légumes sont en général surgelés peu après la récolte, si bien qu’ils gardent souvent autant de vitamines que des légumes frais restés des jours en transport et en rayon."
+  },
+  "nutrients-002": {
+    "t": "Compare les étiquettes pour 100 g",
+    "b": "Les étiquettes donnent souvent les nutriments par portion et pour 100 g. La taille des portions varie selon les marques, donc la colonne pour 100 g est la plus juste pour comparer."
+  },
+  "nutrients-003": {
+    "t": "Les ingrédients sont classés par poids",
+    "b": "Sur une étiquette, les ingrédients sont classés du plus au moins présent en poids : les premiers te disent de quoi l’aliment est surtout fait."
+  },
+  "nutrients-004": {
+    "t": "Le sel de mer n’a pas moins de sodium",
+    "b": "Le sel de mer et le sel de table contiennent à peu près autant de sodium à poids égal. Les gros cristaux tiennent juste moins dans une cuillère, ce qui peut le faire paraître plus doux."
+  },
+  "nutrients-005": {
+    "t": "Les carottes et la vision de nuit",
+    "b": "Les carottes apportent du bêta-carotène pour la vitamine A, dont les yeux ont besoin quand il fait sombre, mais en manger plus n’améliore pas une vision nocturne normale. L’idée s’est répandue pendant la Seconde Guerre mondiale."
+  },
+  "training-001": {
+    "t": "Les crunchs ne brûlent pas le ventre",
+    "b": "Ton corps puise dans les graisses de partout, pas dans le muscle que tu travailles. Les crunchs renforcent le muscle en dessous ; perdre du gras dépend de ton alimentation et de ton activité dans l’ensemble."
+  },
+  "training-002": {
+    "t": "Le sommeil fait partie de l’entraînement",
+    "b": "Les muscles se réparent et s’adaptent entre les séances, et une grande partie de ce travail se fait pendant le sommeil. La plupart des adultes ont besoin d’au moins 7 heures par nuit."
+  },
+  "training-003": {
+    "t": "Garde les longs étirements pour après",
+    "b": "Tenir des étirements une minute ou plus juste avant de soulever ou de sprinter peut réduire brièvement ta puissance. Les échauffements en mouvement, comme les balancements de jambes, conviennent en général mieux au début."
+  },
+  "training-004": {
+    "t": "Un cœur entraîné bat plus lentement au repos",
+    "b": "Quand le cardio régulier renforce ton cœur, il pompe plus de sang à chaque battement, si bien que ta fréquence cardiaque au repos baisse souvent au fil des semaines et des mois."
+  },
+  "training-005": {
+    "t": "La force vient avant le volume",
+    "b": "Pendant tes premières semaines d’entraînement, une grande partie de la force gagnée vient de ton système nerveux qui apprend à mieux utiliser le muscle. La prise de volume visible prend en général plus de temps."
+  }
+}

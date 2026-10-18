@@ -42,11 +42,13 @@ export type VideoStatus = 'unavailable' | 'loading' | 'ready' | 'failed';
 
 /**
  * A rewarded video, loaded ahead so it plays straight away. `onReward` runs only when the
- * video was watched to the end. After each video, the next one loads.
+ * video was watched to the end, and `showing` is true while a video is on screen, so a reward
+ * can be shown once the player is back. After each video, the next one loads.
  */
 export function useRewardedVideo(onReward: () => void) {
   const [status, setStatus] = useState<VideoStatus>(() => (adsSdk() ? 'loading' : 'unavailable'));
   const [attempt, setAttempt] = useState(0);
+  const [showing, setShowing] = useState(false);
   const ad = useRef<GoogleAds.RewardedAd | null>(null);
   const rewarded = useEffectEvent(onReward);
 
@@ -58,9 +60,14 @@ export function useRewardedVideo(onReward: () => void) {
     const unsubscribe = [
       next.addAdEventListener(sdk.RewardedAdEventType.LOADED, () => active && setStatus('ready')),
       next.addAdEventListener(sdk.RewardedAdEventType.EARNED_REWARD, () => rewarded()),
-      next.addAdEventListener(sdk.AdEventType.ERROR, () => active && setStatus('failed')),
+      next.addAdEventListener(sdk.AdEventType.ERROR, () => {
+        if (!active) return;
+        setStatus('failed');
+        setShowing(false);
+      }),
       next.addAdEventListener(sdk.AdEventType.CLOSED, () => {
         if (!active) return;
+        setShowing(false);
         setStatus('loading');
         setAttempt((n) => n + 1);
       }),
@@ -81,10 +88,15 @@ export function useRewardedVideo(onReward: () => void) {
 
   return {
     status,
+    showing,
     play() {
       if (status !== 'ready' || !ad.current) return;
       setStatus('loading');
-      ad.current.show().catch(() => setStatus('failed'));
+      setShowing(true);
+      ad.current.show().catch(() => {
+        setStatus('failed');
+        setShowing(false);
+      });
     },
     retry() {
       setStatus('loading');

@@ -3,13 +3,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { memo, useCallback, useDeferredValue, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { FlatList, Pressable, StyleSheet, View, type ListRenderItemInfo } from 'react-native';
+import { ShareButton } from '../../../components/ShareButton';
 import { Chip } from '../../../components/ui/Chip';
 import { Segmented } from '../../../components/ui/Segmented';
 import { Text } from '../../../components/ui/Text';
 import { BODY_AREA_BY_ID, type BodyAreaId } from '../../../data/bodyMap';
 import { hasPopular, isPopularFor, priceOf, PRICE_LABELS } from '../../../data/foodTags';
-import { rankFoods, servingText, type RankedFood } from '../../../data/foods';
-import { formatAmount, formatPercent } from '../../../data/format';
+import { rankFoods, servingText, type RankBasis, type RankedFood } from '../../../data/foods';
+import { formatAmount, formatNumber, formatPercent } from '../../../data/format';
 import { NUTRIENTS_BY_KEY, type NutrientDef, type NutrientKey } from '../../../data/nutrients';
 import { needsOf } from '../../../data/organInfo';
 import { isOrganPartId, ORGAN_PART_BY_ID } from '../../../data/organs';
@@ -17,6 +18,7 @@ import type { Diet } from '../../../data/types';
 import { CAPTION, DISPLAY, DISPLAY_ITALIC } from '../../../fonts';
 import { count, t, tn } from '../../../i18n';
 import { dailyAmountOf, useMacroTargets } from '../../../profile';
+import { APP_NAME, shareLines } from '../../../share';
 import { usePalette } from '../../../theme';
 
 const DIET_OPTIONS = [
@@ -29,7 +31,8 @@ const DIET_OPTIONS = [
 const BASIS_OPTIONS = [
   { value: 'serving', label: 'Per serving' },
   { value: '100g', label: 'Per 100 g' },
-] as const;
+  { value: '100kcal', label: 'Per 100 kcal' },
+] as const satisfies readonly { value: RankBasis; label: string }[];
 
 // Made once, so rows that are already showing don't redraw when only the buttons above change.
 const foodKey = (item: RankedFood) => String(item.food.id);
@@ -47,9 +50,13 @@ export default function NutrientFoods() {
   const reasonLabel = partReason ? part && tn(part.label) : area && t(area.label);
 
   const [diet, setDiet] = useState<Diet>('omnivore');
-  const [basis, setBasis] = useState<'serving' | '100g'>('serving');
+  const [basis, setBasis] = useState<RankBasis>('serving');
   const [affordable, setAffordable] = useState(false);
   const [popular, setPopular] = useState(false);
+  const [lowSaltSugarFat, setLowSaltSugarFat] = useState(false);
+  const [completeProtein, setCompleteProtein] = useState(false);
+  // Only on the lists where it means something: protein and its amino acids.
+  const proteinList = nutrient !== undefined && (nutrient.key === 'protein' || nutrient.category === 'aminoAcid');
   // A tapped button lights up straight away; the list catches up right after, without holding it up.
   const shownDiet = useDeferredValue(diet);
   const shownBasis = useDeferredValue(basis);
@@ -68,9 +75,11 @@ export default function NutrientFoods() {
             daily,
             affordable,
             popular,
+            lowSaltSugarFat,
+            completeProtein: proteinList && completeProtein,
           })
         : [],
-    [nutrient, shownDiet, shownBasis, daily, affordable, popular],
+    [nutrient, shownDiet, shownBasis, daily, affordable, popular, lowSaltSugarFat, proteinList, completeProtein],
   );
   const top = ranked[0]?.amount ?? 1;
   const renderFood = useCallback(
@@ -88,6 +97,16 @@ export default function NutrientFoods() {
       </View>
     );
   }
+
+  /**
+   * Shares the nutrient as a teaser: the question the page answers and why the nutrient matters,
+   * then an invitation to see the ranking in the app.
+   */
+  const share = () =>
+    shareLines(
+      [t('Which foods have the most {nutrient}?', { nutrient: t(nutrient.name) }), t(nutrient.summary)],
+      t('See the foods ranked, with what it does in your body, in {name}. It’s free on Google Play:', { name: APP_NAME }),
+    );
 
   const header = (
     <View style={styles.header}>
@@ -152,12 +171,14 @@ export default function NutrientFoods() {
           color={palette.food}
           onChange={setBasis}
         />
+        {/* One line, however many there are: they share it equally, each its icon over its name. */}
         <View style={styles.filterRow}>
           <Chip
-            label={t('Affordable')}
+            label={t('Affordability')}
             icon="pricetag"
             selected={affordable}
             toggles
+            stacked
             color={palette.food}
             accessibilityLabel={t('Only foods that usually cost little')}
             onPress={() => setAffordable((on) => !on)}
@@ -168,9 +189,32 @@ export default function NutrientFoods() {
               icon="people"
               selected={popular}
               toggles
+              stacked
               color={palette.food}
               accessibilityLabel={t('Only the foods people most often eat for this nutrient')}
               onPress={() => setPopular((on) => !on)}
+            />
+          )}
+          <Chip
+            label={t('Less salt, sugar & fat')}
+            icon="trending-down"
+            selected={lowSaltSugarFat}
+            toggles
+            stacked
+            color={palette.food}
+            accessibilityLabel={t('Only foods not high in salt, sugar or saturated fat')}
+            onPress={() => setLowSaltSugarFat((on) => !on)}
+          />
+          {proteinList && (
+            <Chip
+              label={t('Complete protein')}
+              icon="checkmark-circle"
+              selected={completeProtein}
+              toggles
+              stacked
+              color={palette.food}
+              accessibilityLabel={t('Only foods whose protein is complete')}
+              onPress={() => setCompleteProtein((on) => !on)}
             />
           )}
         </View>
@@ -188,7 +232,7 @@ export default function NutrientFoods() {
 
   return (
     <>
-      <Stack.Screen options={{ title: '' }} />
+      <Stack.Screen options={{ title: '', headerRight: () => <ShareButton onPress={share} /> }} />
       <FlatList
         data={ranked}
         keyExtractor={foodKey}
@@ -205,6 +249,11 @@ export default function NutrientFoods() {
             {t(
               'Affordable foods usually cost little per serving compared with other foods; prices vary by country and season. Popular foods are the ones people most often eat to get this nutrient.',
             )}{' '}
+            {t(
+              'Less salt, sugar & fat leaves out foods that UK food labels mark high in any of them: over 1.5 g of salt, 22.5 g of sugars or 5 g of saturated fat per 100 g (half that for drinks).',
+            )}{' '}
+            {proteinList && `${t('Complete protein.')} ${t('Its protein has every essential amino acid in the amounts your body needs.')} `}
+            {t('Per 100 kcal shows which foods give the most for their calories; foods with almost none, like black coffee, are left out.')}{' '}
             {t('Source: USDA FoodData Central. General information, not medical advice.')}
           </Text>
         }
@@ -318,7 +367,7 @@ const FoodRow = memo(
     item: RankedFood;
     rank: number;
     nutrient: NutrientDef;
-    basis: 'serving' | '100g';
+    basis: RankBasis;
     top: number;
     /** The percentage is of the user's own need rather than the Daily Value. */
     personal: boolean;
@@ -349,7 +398,12 @@ const FoodRow = memo(
                 )}
               </Text>
               <Text style={[styles.serving, { color: palette.textMuted }]}>
-                {basis === 'serving' ? servingText(food) : t('per 100 g')} · {t(PRICE_LABELS[priceOf(food)])}
+                {basis === 'serving'
+                  ? servingText(food)
+                  : basis === '100g'
+                    ? t('per 100 g')
+                    : `${t('per 100 kcal')} (${formatNumber((100 / (food.kcal ?? 100)) * 100)} ${t('g')})`}{' '}
+                · {t(PRICE_LABELS[priceOf(food)])}
               </Text>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
@@ -407,7 +461,7 @@ const styles = StyleSheet.create({
   yoursLink: { fontSize: 13, fontWeight: '700' },
   avoidNote: { fontSize: 12, lineHeight: 17 },
   controls: { gap: 10, marginTop: 6 },
-  filterRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  filterRow: { flexDirection: 'row', alignItems: 'stretch', gap: 6 },
   count: { fontSize: 13, fontWeight: '600', marginTop: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 10, borderWidth: 1 },
   rank: { width: 24, textAlign: 'center', fontSize: 14, fontWeight: '700' },

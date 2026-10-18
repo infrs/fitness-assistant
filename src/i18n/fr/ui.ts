@@ -21,8 +21,6 @@ export const UI: Record<string, string> = {
   'Pick a nutrient your body needs and see the foods richest in it.':
     'Choisis un nutriment dont ton corps a besoin et vois les aliments qui en sont les plus riches.',
   'Themes & badges': 'Thèmes et badges',
-  'Unlock color themes, including Dark, by watching short videos. Or get a supporter badge.':
-    'Débloque des thèmes de couleur, dont le thème Sombre, en regardant de courtes vidéos. Ou prends un badge de soutien.',
   '{n} of {total} themes unlocked': 'Thèmes débloqués : {n} sur {total}',
   'About, sources & credits': 'À propos, sources et crédits',
   Language: 'Langue',
@@ -150,8 +148,8 @@ export const UI: Record<string, string> = {
   '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.':
     '% = part d’une journée : de tes propres besoins selon le calculateur de macros pour les protéines, les glucides, les lipides et les fibres, et de la valeur quotidienne pour le reste.',
   '% = share of the Daily Value.': '% = part de la valeur quotidienne.',
-  'Grey percentages are of a daily limit, for nutrients to keep low. Nutrients USDA has no data for aren’t shown. Source: USDA FoodData Central (food #{id}).':
-    'Les pourcentages en gris se rapportent à une limite journalière, pour les nutriments à limiter. Les nutriments pour lesquels l’USDA n’a pas de données ne sont pas affichés. Source : USDA FoodData Central (aliment no {id}).',
+  'Grey percentages are of a daily limit, for nutrients to keep low. Source: USDA FoodData Central (food #{id}).':
+    'Les pourcentages en gris se rapportent à une limite journalière, pour les nutriments à limiter. Source : USDA FoodData Central (aliment no {id}).',
   'Complete protein.': 'Protéine complète.',
   'Its protein has every essential amino acid in the amounts your body needs.':
     'Ses protéines contiennent tous les acides aminés essentiels, dans les quantités dont ton corps a besoin.',
@@ -176,6 +174,23 @@ export const UI: Record<string, string> = {
   'Contains meat': 'Contient de la viande',
   '{foods}, highest first': '{foods}, les plus riches d’abord',
   '{foods}, richest first': '{foods}, les plus riches d’abord',
+  Affordability: 'Prix abordable',
+  'Per 100 kcal':
+    'Pour 100 kcal',
+  'per 100 kcal':
+    'pour 100 kcal',
+  'Less salt, sugar & fat':
+    'Moins de sel, sucre et gras',
+  'Only foods not high in salt, sugar or saturated fat':
+    'Seulement les aliments qui ne sont pas riches en sel, en sucre ni en graisses saturées',
+  'Complete protein':
+    'Protéine complète',
+  'Only foods whose protein is complete':
+    'Seulement les aliments à protéine complète',
+  'Less salt, sugar & fat leaves out foods that UK food labels mark high in any of them: over 1.5 g of salt, 22.5 g of sugars or 5 g of saturated fat per 100 g (half that for drinks).':
+    '« Moins de sel, sucre et gras » écarte les aliments que les étiquettes britanniques classent riches en l’un d’eux : plus de 1,5 g de sel, 22,5 g de sucres ou 5 g de graisses saturées pour 100 g (moitié moins pour les boissons).',
+  'Per 100 kcal shows which foods give the most for their calories; foods with almost none, like black coffee, are left out.':
+    '« Pour 100 kcal » montre les aliments qui apportent le plus pour leurs calories ; ceux qui n’en ont presque pas, comme le café noir, sont écartés.',
   'Source: USDA FoodData Central. General information, not medical advice.':
     'Source : USDA FoodData Central. Informations générales, pas un avis médical.',
   'What it does': 'Son rôle',
@@ -405,10 +420,10 @@ export const UI: Record<string, string> = {
   'Videos work in the app from Google Play': 'Les vidéos fonctionnent dans l’appli installée depuis Google Play',
   'Watch a video to unlock {theme}': 'Regarde une vidéo pour débloquer {theme}',
   'Watch {videos} to unlock {theme}': 'Regarde {videos} pour débloquer {theme}',
-  'Each short video you watch to the end counts, and themes stay unlocked for good.':
-    'Chaque courte vidéo regardée jusqu’au bout compte, et les thèmes restent débloqués pour de bon.',
+  'Each short video you watch to the end counts, and you get this theme permanently.':
+    'Chaque courte vidéo regardée jusqu’au bout compte, et tu obtiens ce thème de façon permanente.',
   '{watched} of {videos}': '{watched} sur {videos}',
-  'Development only: count a video': 'Développement uniquement : compter une vidéo',
+  'Test: count a video as watched': 'Test : compter une vidéo comme regardée',
   'You have this badge': 'Tu as ce badge',
   'Included in Diamond': 'Inclus dans Diamant',
   'Get it for {price}': 'L’obtenir pour {price}',
@@ -420,6 +435,11 @@ export const UI: Record<string, string> = {
   'Tip {price}': 'Donner {price}',
   'You’ve tipped {amount} in total. Thank you!': 'Tu as donné {amount} au total. Merci !',
   'Your name in the credits': 'Ton nom dans les crédits',
+  'Thank you!': 'Merci !',
+  'Your name can now go in the app’s credits. Type the name you’d like shown, then send the email that opens.':
+    'Ton nom peut maintenant figurer dans les crédits de l’appli. Saisis le nom que tu veux voir affiché, puis envoie l’e-mail qui s’ouvre.',
+  'Or email it yourself to:': 'Ou envoie-le toi-même par e-mail à :',
+  Later: 'Plus tard',
   'Type the name you’d like shown, then send the email that opens. It’s added with the next update.':
     'Saisis le nom que tu veux voir affiché, puis envoie l’e-mail qui s’ouvre. Il sera ajouté à la prochaine mise à jour.',
   'Name or nickname': 'Nom ou pseudo',
@@ -434,24 +454,28 @@ export const UI: Record<string, string> = {
   Automatic: 'Automatique',
   Forest: 'Forêt',
   Rose: 'Rose',
-  Gold: 'Or',
   Sunset: 'Coucher de soleil',
   Ocean: 'Océan',
   Sakura: 'Sakura',
   Mocha: 'Moka',
   Aurora: 'Aurore',
   'Neon Black': 'Noir néon',
+  White: 'Blanc',
+  Black: 'Noir',
 
   // --- About and credits --------------------------------------------------------------------
   'About & credits': 'À propos et crédits',
   'Free, offline, no account': 'Gratuit, hors ligne, sans compte',
-  'Everything in this app works without an internet connection or sign-up, and what you save stays on this phone. Color themes unlock when you watch short videos, or all at once with a supporter badge. Nothing else is locked.':
-    'Tout dans cette appli fonctionne sans connexion Internet ni inscription, et ce que tu enregistres reste sur ce téléphone. Les thèmes de couleur se débloquent en regardant de courtes vidéos, ou tous d’un coup avec un badge de soutien. Rien d’autre n’est verrouillé.',
+  'No permissions, no notifications': 'Aucune autorisation, aucune notification',
+  'The app never asks for any permission: not your camera, location, contacts or files. And it never sends you notifications, so it won’t nag you.':
+    'L’appli ne te demande jamais aucune autorisation : ni caméra, ni position, ni contacts, ni fichiers. Et elle ne t’envoie jamais de notifications, donc elle ne te dérangera pas.',
   'Not medical advice': 'Pas un avis médical',
   'This app gives general fitness and nutrition information. It can’t diagnose or treat anything. If you think you have a deficiency, an injury or a health condition, talk to a doctor, dietitian or physiotherapist. Getting more of a nutrient than you need doesn’t add extra benefit, and some can be harmful in large amounts.':
     'Cette appli donne des informations générales sur le fitness et la nutrition. Elle ne peut rien diagnostiquer ni soigner. Si tu penses avoir une carence, une blessure ou un problème de santé, parles-en à un médecin, un diététicien ou un kinésithérapeute. Consommer plus d’un nutriment que nécessaire n’apporte pas de bénéfice supplémentaire, et certains peuvent être nocifs en grande quantité.',
   'Sources & credits': 'Sources et crédits',
-  'Diamond supporters': 'Soutiens Diamant',
+  'Names of Diamond supporters': 'Noms des soutiens Diamant',
+  'No names yet. A Diamond badge puts yours here in the next update.':
+    'Pas encore de noms. Avec un badge Diamant, le tien apparaît ici à la prochaine mise à jour.',
   'Nutrient amounts and serving sizes.': 'Quantités de nutriments et tailles des portions.',
   'Public domain (CC0 1.0)': 'Domaine public (CC0 1.0)',
   'Exercise names, muscles, equipment and instructions.': 'Noms des exercices, muscles, matériel et instructions.',
@@ -472,6 +496,15 @@ export const UI: Record<string, string> = {
     '{name} montre les meilleurs exercices pour chaque muscle et les aliments les plus riches en chaque nutriment. C’est gratuit et ça fonctionne hors ligne.',
   'Finding this useful?': 'Tu trouves ça utile ?',
   'Share the app with someone who’d like it too.': 'Partage l’appli avec quelqu’un à qui elle plairait aussi.',
+  'What’s in {food}?': 'Que contient {food} ?',
+  'See every vitamin and mineral in a serving, and how much of your day it covers, in {name}. It’s free on Google Play:':
+    'Découvre toutes les vitamines et tous les minéraux d’une portion, et quelle part de tes besoins du jour elle couvre, dans {name}. C’est gratuit sur Google Play :',
+  'Which foods have the most {nutrient}?': 'Quels aliments contiennent le plus de {nutrient} ?',
+  'See the foods ranked, with what it does in your body, in {name}. It’s free on Google Play:':
+    'Découvre le classement des aliments, et ce que ce nutriment fait dans ton corps, dans {name}. C’est gratuit sur Google Play :',
+  'Try this exercise: {exercise}': 'Essaie cet exercice : {exercise}',
+  'See how to do it step by step, and how to make it harder as you get stronger, in {name}. It’s free on Google Play:':
+    'Découvre comment le faire étape par étape, et comment le rendre plus difficile à mesure que tu progresses, dans {name}. C’est gratuit sur Google Play :',
   Share: 'Partager',
   Close: 'Fermer',
   'Clear search': 'Effacer la recherche',
@@ -496,6 +529,8 @@ export const UI: Record<string, string> = {
   '{shown} of {total} muscle layers showing': 'Couches de muscles affichées : {shown} sur {total}',
   Isolate: 'Isoler',
   Hide: 'Masquer',
+  'Isolate part': 'Isoler la partie',
+  'Hide part': 'Masquer la partie',
   'Show all': 'Tout afficher',
   'Show hidden ({count})': 'Afficher les éléments masqués ({count})',
   'Isolate group': 'Isoler le groupe',
@@ -506,17 +541,12 @@ export const UI: Record<string, string> = {
   'Show area': 'Afficher la zone',
   'Hide the list': 'Masquer la liste',
   'Show the list': 'Afficher la liste',
-  'Tap a muscle to zoom in · Tap it again to go back': 'Touche un muscle pour zoomer · Touche-le à nouveau pour revenir',
-  'Tap a muscle group to zoom in · Drag to turn': 'Touche un groupe musculaire pour zoomer · Fais glisser pour tourner',
   '{name}: back to all muscle groups': '{name} : retour à tous les groupes musculaires',
   'Deselect all': 'Tout désélectionner',
   'Select all': 'Tout sélectionner',
   'No muscles picked yet': 'Aucun muscle choisi pour l’instant',
   'Pick a group, then its muscles': 'Choisis un groupe, puis ses muscles',
   'Show exercises': 'Voir les exercices',
-  'Tap a part to zoom in · Tap it again to go back': 'Touche une partie pour zoomer · Touche-la à nouveau pour revenir',
-  'Drag to turn · Pinch to zoom': 'Fais glisser pour tourner · Pince pour zoomer',
-  'Tap an organ to see what it needs · Drag to turn': 'Touche un organe pour voir ses besoins · Fais glisser pour tourner',
   '{name}: back to the whole body': '{name} : retour au corps entier',
   'Body areas': 'Zones du corps',
   'Tap an organ on the body, or pick an area, to see what it does and the nutrients it relies on.':
@@ -535,14 +565,11 @@ export const UI: Record<string, string> = {
   Blood: 'Sang',
   'Energy & tiredness': 'Énergie et fatigue',
   'Aches & pains': 'Douleurs',
-  'Tap it again to go back · Drag to turn': 'Touche-le à nouveau pour revenir · Fais glisser pour tourner',
-  'Tap a bone to zoom in · Drag to turn': 'Touche un os pour zoomer · Fais glisser pour tourner',
-  'Tap a dot to see what pain there means · Drag to turn':
-    'Touche un point pour voir ce que signifie une douleur à cet endroit · Fais glisser pour tourner',
-  'Tap where it hurts · Drag to turn': 'Touche là où ça fait mal · Fais glisser pour tourner',
+  'Bones & joints': 'Os et articulations',
+  Joints: 'Articulations',
   'Aches and pains: {area}': 'Douleurs : {area}',
-  'Tap a bone on the skeleton, or pick one above, to see what it is.':
-    'Touche un os sur le squelette, ou choisis-en un ci-dessus, pour voir ce que c’est.',
+  'Tap a bone on the skeleton, or pick a bone or joint above, to see what it is.':
+    'Touche un os du squelette, ou choisis un os ou une articulation ci-dessus, pour voir ce que c’est.',
   '{name}: back to all areas': '{name} : retour à toutes les zones',
   'Pick where it hurts, or tap the skeleton near it. The same joint can hurt for different reasons depending on exactly where: each area shows its sore spots, and what pain in each one usually means.':
     'Choisis où ça fait mal, ou touche le squelette à proximité. Une même articulation peut faire mal pour différentes raisons selon l’endroit exact : chaque zone montre ses points sensibles, et ce que signifie généralement une douleur à chacun d’eux.',
@@ -635,6 +662,133 @@ export const UI: Record<string, string> = {
   'Ball of the foot': 'Avant-pied',
   'Top of the foot': 'Dessus du pied',
   'Big toe joint': 'Articulation du gros orteil',
+  // Collectible cards
+  Collection: 'Collection',
+  '{found} of {cards} found': '{found} sur {cards} trouvées',
+  '{found} of {total}': '{found} sur {total}',
+  'How cards work': 'Comment marchent les cartes',
+  'Today’s free card': 'Carte gratuite du jour',
+  '{category}, card {n}, {kind}, not found yet': '{category}, carte {n}, {kind}, pas encore trouvée',
+  'Not found yet': 'Pas encore trouvée',
+  '{category}, card {n}, {kind}': '{category}, carte {n}, {kind}',
+  New: 'Nouvelle',
+  'Unlock color themes, including Dark, and collect cards by watching short videos. Or get a supporter badge.':
+    'Débloque des thèmes de couleur, dont le thème Sombre, et collectionne des cartes en regardant de courtes vidéos. Ou prends un badge de soutien.',
+  'Free card ready': 'Carte gratuite prête',
+  'New card': 'Nouvelle carte',
+  'Theme unlocked: {theme}': 'Thème débloqué : {theme}',
+  '+1 toward {theme}': '+1 vers {theme}',
+  'Watch a video for a new card': 'Regarde une vidéo pour une nouvelle carte',
+  'Each video you watch to the end gives you 1 card you don’t have yet, picked at random.':
+    'Chaque vidéo regardée jusqu’au bout te donne 1 carte que tu n’as pas encore, tirée au hasard.',
+  'Each video you watch to the end counts toward {theme} and gives you 1 card you don’t have yet, picked at random.':
+    'Chaque vidéo regardée jusqu’au bout compte pour {theme} et te donne 1 carte que tu n’as pas encore, tirée au hasard.',
+  'Source: {source}': 'Source : {source}',
+  'Collect more cards like this in {name}. It’s free on Google Play:':
+    'Collectionne d’autres cartes comme celle-ci dans {name}. C’est gratuit sur Google Play :',
+  'No. {n}': 'N° {n}',
+  'Read more: {page}': 'En savoir plus : {page}',
+  'View collection': 'Voir la collection',
+  'You’ve found every card. New cards arrive with updates.':
+    'Tu as trouvé toutes les cartes. De nouvelles arrivent avec les mises à jour.',
+  'Open the collection': 'Ouvrir la collection',
+  'Ready to open, no video needed.': 'Prête à ouvrir, sans vidéo.',
+  'Next free card': 'Prochaine carte gratuite',
+  'You’ve opened today’s card. A new one is ready every day at midnight.':
+    'Tu as ouvert la carte du jour. Une nouvelle t’attend chaque jour à minuit.',
+  'Next free card in {time}': 'Prochaine carte gratuite dans {time}',
+  'Open today’s free card': 'Ouvrir la carte gratuite du jour',
+  Open: 'Ouvrir',
+  'Every video you watch to the end gives you 1 card you don’t have yet. Each card you don’t have is equally likely.':
+    'Chaque vidéo regardée jusqu’au bout te donne 1 carte que tu n’as pas encore. Chacune de ces cartes a la même chance de sortir.',
+  'A card is given only once the whole video has played. You never get a card twice.':
+    'Une carte n’est donnée qu’une fois la vidéo entièrement lue. Tu n’obtiens jamais deux fois la même carte.',
+  'Once a day you can open a free card with no video. A new one is ready every day at midnight.':
+    'Une fois par jour, tu peux ouvrir une carte gratuite sans vidéo. Une nouvelle t’attend chaque jour à minuit.',
+  'Cards you haven’t found show their number, kind and title; their text shows once you find them.':
+    'Les cartes pas encore trouvées montrent leur numéro, leur type et leur titre ; leur texte apparaît quand tu les trouves.',
+  'Cards you haven’t found show only their number and kind until you find them.':
+    'Les cartes pas encore trouvées ne montrent que leur numéro et leur type jusqu’à ce que tu les trouves.',
+  'Your cards are kept on this phone only. Clearing the app’s data or uninstalling it removes them.':
+    'Tes cartes sont gardées sur ce téléphone uniquement. Effacer les données de l’appli ou la désinstaller les supprime.',
+  'All {cards}, by category': 'Les {cards}, par catégorie',
+  'By kind': 'Par type',
+  'A fact is something surprising, a tip is something to try, and a myth check tests a common belief.':
+    'Un fait est une chose surprenante, un conseil est une chose à essayer, et un mythe vérifié examine une idée reçue.',
+  'Everything in this app works without an internet connection or sign-up, and what you save stays on this phone. Color themes unlock when you watch short videos, or all at once with a supporter badge. Each video also gives you a card of extra facts and tips, and one card is free every day. Nothing else is locked.':
+    'Tout dans cette appli fonctionne sans connexion Internet ni inscription, et ce que tu enregistres reste sur ce téléphone. Les thèmes de couleur se débloquent en regardant de courtes vidéos, ou tous d’un coup avec un badge de soutien. Chaque vidéo te donne aussi une carte de faits et de conseils en plus, et une carte est gratuite chaque jour. Rien d’autre n’est verrouillé.',
+  'Training & recovery': 'Entraînement et récupération',
+  Fact: 'Fait',
+  Tip: 'Conseil',
+  'Myth check': 'Mythe vérifié',
+  // --- Tutorial ----------------------------------------------------------------------
+  '{n} of {total}': '{n} sur {total}',
+  Skip: 'Passer',
+  Next: 'Suivant',
+  'Choose your language': 'Choisis ta langue',
+  'Tap here to pick the language of the app.': 'Touche ici pour choisir la langue de l’appli.',
+  'A 3D body to turn and zoom. Tap its muscles to get exercises, its organs to see the nutrients they need, and its bones to learn their names and the aches around them.':
+    'Un corps en 3D à tourner et à zoomer. Touche ses muscles pour obtenir des exercices, ses organes pour voir les nutriments dont ils ont besoin, et ses os pour apprendre leurs noms et les douleurs qui les entourent.',
+  'Every exercise, by area of the body. Pick an area, a muscle group or a single muscle, and the best exercises come first. Or search for one by name.':
+    'Tous les exercices, par zone du corps. Choisis une zone, un groupe musculaire ou un seul muscle, et les meilleurs exercices viennent en premier. Ou cherches-en un par son nom.',
+  'Pick a nutrient to see the foods richest in it, or search for a food to see what’s in it. The macro calculator works out the protein, carbs and fat you need each day.':
+    'Choisis un nutriment pour voir les aliments qui en sont les plus riches, ou cherche un aliment pour voir ce qu’il contient. Le calculateur de macros calcule les protéines, les glucides et les lipides dont tu as besoin chaque jour.',
+  'Watch a short video whenever you like to unlock color themes, Dark included, and to collect cards of facts and tips. One card is free every day.':
+    'Regarde une courte vidéo quand tu veux pour débloquer des thèmes de couleur, dont Sombre, et collectionner des cartes de faits et de conseils. Une carte est gratuite chaque jour.',
+  'Pick the language for the whole app. You can change it here any time.':
+    'Choisis la langue de toute l’appli. Tu peux la changer ici à tout moment.',
+  'Pick any other language and you can also choose whether the names of muscles, bones and exercises follow it or stay in English.':
+    'Choisis une autre langue et tu pourras aussi décider si les noms des muscles, des os et des exercices la suivent ou restent en anglais.',
+  'Keep these names in English, the way most trainers and doctors know them, or have them follow the language. The examples under each choice show the difference.':
+    'Garde ces noms en anglais, comme la plupart des coachs et des médecins les connaissent, ou fais-leur suivre la langue. Les exemples sous chaque choix montrent la différence.',
+  'Show the tutorial again': 'Revoir le tutoriel',
+  'Turn it, zoom in': 'Tourne-le, zoome',
+  'A real 3D body. Try it now: turn it around, zoom in on a part, and move it.':
+    'Un vrai corps en 3D. Essaie maintenant : fais-le tourner, zoome sur une partie et déplace-le.',
+  'Drag to turn': 'Glisse pour tourner',
+  'Pinch to zoom': 'Pince pour zoomer',
+  'Two fingers to move': 'Deux doigts pour déplacer',
+  'Turn, undo, reset': 'Tourner, annuler, réinitialiser',
+  'Turn the body to face the front, the back or a side. Undo and redo each step, or reset everything to start again.':
+    'Tourne le corps vers l’avant, l’arrière ou un côté. Annule et rétablis chaque étape, ou réinitialise tout pour recommencer.',
+  'Muscles, organs, bones': 'Muscles, organes, os',
+  'Switch between the three layers of the body here.': 'Passe ici d’une des trois couches du corps à l’autre.',
+  'Pick muscles': 'Choisir des muscles',
+  'Pick a muscle group, then the exact muscles you want to work: tap them on the body, or pick them from these chips.':
+    'Choisis un groupe musculaire, puis les muscles précis que tu veux travailler : touche-les sur le corps, ou choisis-les avec ces boutons.',
+  'Get the best exercises': 'Obtenir les meilleurs exercices',
+  'Then tap Show exercises. The exercises that work your picks best come first: top picks, marked with a star, are the most effective. You can filter them by equipment, type and level.':
+    'Touche ensuite Voir les exercices. Ceux qui travaillent le mieux tes choix viennent en premier : les meilleurs choix, marqués d’une étoile, sont les plus efficaces. Tu peux les filtrer par matériel, type et niveau.',
+  'Organs and their nutrients': 'Les organes et leurs nutriments',
+  'Tap an organ, or pick an area of the body here, to see what it does and the nutrients it relies on. Each nutrient leads to the foods richest in it.':
+    'Touche un organe, ou choisis ici une zone du corps, pour voir à quoi il sert et les nutriments dont il dépend. Chaque nutriment mène aux aliments qui en sont les plus riches.',
+  'Bones and joints': 'Os et articulations',
+  'Learn the name of every bone and joint: tap one on the skeleton, or pick it from these chips, to see what it is.':
+    'Apprends le nom de chaque os et de chaque articulation : touches-en un sur le squelette, ou choisis-le avec ces boutons, pour voir ce que c’est.',
+  'Switch here to find where it hurts. Pick an area, then the sore spot, to see the names of its likely causes, how each one feels, and when to see a doctor.':
+    'Passe ici pour trouver où ça fait mal. Choisis une zone, puis le point douloureux, pour voir les noms de ses causes probables, ce que chacune fait ressentir et quand consulter un médecin.',
+  Search: 'Rechercher',
+  'Find any exercise by its name, or a muscle to see all of its exercises.':
+    'Trouve n’importe quel exercice par son nom, ou un muscle pour voir tous ses exercices.',
+  'Start from an area': 'Pars d’une zone',
+  'Or pick an area of the body. Its best exercises come first; narrow them down to a muscle group or a single muscle, and filter them by equipment, type and level.':
+    'Ou choisis une zone du corps. Ses meilleurs exercices viennent en premier ; affine jusqu’à un groupe musculaire ou un seul muscle, et filtre-les par matériel, type et niveau.',
+  'Find any food by its name to see the nutrients in it, or a nutrient to see its foods.':
+    'Trouve n’importe quel aliment par son nom pour voir ses nutriments, ou un nutriment pour voir ses aliments.',
+  'Fill in your body and goal once, and the app works out the calories, protein, carbs and fat you need each day.':
+    'Indique une fois ton corps et ton objectif, et l’appli calcule les calories, les protéines, les glucides et les lipides dont tu as besoin chaque jour.',
+  'Pick a nutrient': 'Choisis un nutriment',
+  'Each nutrient shows what it does, how much you need a day, and the foods richest in it, ranked by a realistic serving.':
+    'Chaque nutriment montre à quoi il sert, combien il t’en faut par jour et les aliments qui en sont les plus riches, classés selon une portion réaliste.',
+  'Color themes': 'Thèmes de couleur',
+  'Light is free, and every other theme unlocks for good after a few short videos. Tap an unlocked theme to use it.':
+    'Clair est gratuit, et chaque autre thème se débloque pour de bon après quelques courtes vidéos. Touche un thème débloqué pour l’utiliser.',
+  'Watch one whenever you like. Each video counts toward the next theme and gives you a card you don’t have yet.':
+    'Regardes-en une quand tu veux. Chaque vidéo compte pour le prochain thème et te donne une carte que tu n’as pas encore.',
+  'Your cards of facts, tips and myth checks. Open a free one every day, and read the ones you’ve found in your collection.':
+    'Tes cartes de faits, de conseils et de mythes vérifiés. Ouvres-en une gratuite chaque jour, et relis celles que tu as trouvées dans ta collection.',
+  'Or get a badge to unlock every theme at once and stop the share prompts.':
+    'Ou obtiens un badge pour débloquer tous les thèmes d’un coup et ne plus voir les demandes de partage.',
 };
 
 /** Counted nouns, as in "12 exercises": the form for each plural category, with {n} for the number. */
@@ -646,6 +800,7 @@ export const NOUNS = {
   nutrient: { one: '{n} nutriment', other: '{n} nutriments' },
   food: { one: '{n} aliment', other: '{n} aliments' },
   video: { one: '{n} vidéo', other: '{n} vidéos' },
+  card: { one: '{n} carte', other: '{n} cartes' },
 };
 
 /** Everyday French words for the muscle groups, by group id, so searching in French finds them. */

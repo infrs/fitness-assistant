@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { useTourTarget } from '../../tour';
 
 /**
  * The scrolling part of a body panel: the chips to pick from first, the descriptions below.
@@ -23,6 +24,8 @@ export function PanelScroll({
   const scroll = useRef<ScrollView>(null);
   const content = useRef<View>(null);
   const descriptions = useRef<View>(null);
+  // The tutorial keeps its ring on the chips inside the part of the panel that shows.
+  const panelTarget = useTourTarget('body.panel');
 
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: true });
@@ -46,7 +49,13 @@ export function PanelScroll({
   }, [picked]);
 
   return (
-    <View ref={frame} style={styles.frame}>
+    <View
+      ref={(node) => {
+        frame.current = node;
+        return panelTarget(node);
+      }}
+      style={styles.frame}
+    >
       <ScrollView ref={scroll} style={styles.frame}>
         <View ref={content} style={styles.content}>
           {chips}

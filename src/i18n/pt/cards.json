@@ -1,0 +1,122 @@
+{
+  "muscles-001": {
+    "t": "A queimação não causa a dor do dia seguinte",
+    "b": "A queimação de uma série pesada passa em minutos. A dor de um ou dois dias depois é outro efeito, de um exercício ao qual você não está acostumado, e o ácido lático não é a causa."
+  },
+  "muscles-002": {
+    "t": "Os músculos só sabem puxar",
+    "b": "Um músculo move um osso encurtando e puxando, nunca empurrando. Por isso os músculos trabalham em pares: um dobra a articulação e o parceiro a estica."
+  },
+  "muscles-003": {
+    "t": "Use a amplitude completa",
+    "b": "Treinar com a amplitude completa do movimento, em vez de meias repetições, costuma construir mais músculo, principalmente nas pernas, e força em todo o movimento."
+  },
+  "muscles-004": {
+    "t": "Descanse mais entre séries pesadas",
+    "b": "Em séries pesadas focadas em força, descansar de dois a três minutos costuma deixar você levantar mais na série seguinte do que um descanso curto."
+  },
+  "muscles-005": {
+    "t": "Músculo não vira gordura",
+    "b": "Músculo e gordura são tecidos diferentes, então um não vira o outro. Se você para de treinar, o músculo pode diminuir e a gordura aumentar, o que pode parecer isso."
+  },
+  "bones-001": {
+    "t": "A massa óssea chega ao auge por volta dos 30",
+    "b": "Você forma osso mais rápido na infância e na adolescência, e a massa óssea costuma chegar ao auge entre os 25 e os 30 anos. Depois disso, o objetivo é mantê-la."
+  },
+  "bones-002": {
+    "t": "Os ossos gostam de um pouco de impacto",
+    "b": "O osso responde à carga. Exercícios em que seus pés sustentam seu peso, como caminhada rápida, subir escadas ou dançar, costumam ajudar mais os ossos do que nadar ou pedalar."
+  },
+  "bones-003": {
+    "t": "Estalar os dedos e a artrite",
+    "b": "Estudos que compararam quem estala os dedos com quem não estala não encontraram mais artrite nas mãos. Acredita-se que o estalo seja gás no líquido da articulação."
+  },
+  "bones-004": {
+    "t": "Por que a cartilagem cicatriza devagar",
+    "b": "A cartilagem lisa que reveste suas articulações não tem irrigação sanguínea própria. Ela se nutre do líquido articular ao redor, um dos motivos de cicatrizar devagar."
+  },
+  "bones-005": {
+    "t": "Seu menor osso fica no ouvido",
+    "b": "O estribo, no fundo da orelha média, é o menor osso do corpo, com cerca de 3 mm. Ele passa as vibrações do som para a orelha interna."
+  },
+  "organs-001": {
+    "t": "Os rins filtram seu sangue o dia todo",
+    "b": "Seus rins filtram mais de 100 litros de sangue por dia, mas só um ou dois litros saem do corpo como urina. O resto volta para o sangue."
+  },
+  "organs-002": {
+    "t": "Boa parte do sabor é cheiro",
+    "b": "Sua língua capta só alguns gostos básicos. Muito do que chamamos de sabor vem do olfato, por isso a comida fica sem graça quando o nariz está entupido."
+  },
+  "organs-003": {
+    "t": "Abaixe o volume",
+    "b": "As células ciliadas da orelha interna, que captam o som, não voltam a crescer depois de danificadas. Manter os fones abaixo de cerca de 60% do volume máximo ajuda a protegê-las."
+  },
+  "organs-004": {
+    "t": "A regra 20-20-20 para telas",
+    "b": "Piscamos menos olhando para telas. A cada 20 minutos, olhe para algo a uns 6 metros (20 pés) por 20 segundos para dar um descanso aos olhos."
+  },
+  "organs-005": {
+    "t": "Não existe mapa da língua",
+    "b": "As papilas gustativas de toda a língua sentem doce, salgado, azedo, amargo e umami. O velho mapa que dava a cada gosto sua própria zona veio de um estudo mal interpretado."
+  },
+  "pains-001": {
+    "t": "Dor não mede o tamanho do dano",
+    "b": "O quanto algo dói nem sempre corresponde ao tamanho do dano. A dor é o alarme de proteção do cérebro, e estresse, sono ruim e preocupação podem aumentar o volume dele."
+  },
+  "pains-002": {
+    "t": "A dor de lado ainda é um mistério",
+    "b": "A dor aguda embaixo das costelas durante a corrida é comum, principalmente em pessoas mais jovens, e costuma aliviar quando você diminui o ritmo. A causa ainda é discutida."
+  },
+  "pains-003": {
+    "t": "Levante a cada meia hora",
+    "b": "Se você fica sentado por muito tempo, levantar e se mexer por um ou dois minutos a cada 30 minutos, mais ou menos, pode ajudar com a rigidez nas costas e no pescoço."
+  },
+  "pains-004": {
+    "t": "Coloque a tela na altura dos olhos",
+    "b": "Ajuste a tela para que a borda de cima fique mais ou menos na altura dos olhos e a cerca de um braço de distância, para o pescoço não ficar dobrado por horas."
+  },
+  "pains-005": {
+    "t": "Não existe uma postura perfeita",
+    "b": "As pesquisas não encontraram um único jeito certo de sentar ou ficar de pé. Mudar de posição com frequência costuma importar mais do que manter uma postura por horas."
+  },
+  "nutrients-001": {
+    "t": "Legumes congelados muitas vezes se igualam aos frescos",
+    "b": "Os legumes costumam ser congelados logo após a colheita, então os congelados muitas vezes têm tantas vitaminas quanto os frescos que passaram dias no transporte e nas prateleiras."
+  },
+  "nutrients-002": {
+    "t": "Compare rótulos por 100 g",
+    "b": "Os rótulos muitas vezes mostram os nutrientes por porção e por 100 g. O tamanho da porção muda de marca para marca, então a coluna por 100 g é a mais justa para comparar."
+  },
+  "nutrients-003": {
+    "t": "Os ingredientes vêm por peso",
+    "b": "Os ingredientes no rótulo vêm do que tem mais para o que tem menos em peso, então os primeiros mostram do que o alimento é feito na maior parte."
+  },
+  "nutrients-004": {
+    "t": "Sal marinho não tem menos sódio",
+    "b": "O sal marinho e o sal de cozinha têm mais ou menos o mesmo sódio por peso. Os cristais maiores só cabem menos na colher, o que pode fazer parecer mais suave."
+  },
+  "nutrients-005": {
+    "t": "Cenoura e visão noturna",
+    "b": "A cenoura fornece betacaroteno para a vitamina A, de que os olhos precisam com pouca luz, mas comer mais não melhora a visão noturna normal. A ideia se espalhou na Segunda Guerra Mundial."
+  },
+  "training-001": {
+    "t": "Abdominais não queimam a gordura da barriga",
+    "b": "Seu corpo tira gordura de todo lugar, não do músculo que você está treinando. Os abdominais fortalecem o músculo por baixo; perder gordura depende da sua alimentação e atividade no geral."
+  },
+  "training-002": {
+    "t": "Dormir faz parte do treino",
+    "b": "Os músculos se recuperam e se adaptam entre os treinos, e boa parte disso acontece enquanto você dorme. A maioria dos adultos precisa de pelo menos 7 horas por noite."
+  },
+  "training-003": {
+    "t": "Deixe os alongamentos longos para depois",
+    "b": "Segurar alongamentos por um minuto ou mais logo antes de levantar peso ou correr em velocidade pode reduzir a potência por um tempo. Aquecimentos com movimento, como balançar as pernas, costumam combinar mais com o início."
+  },
+  "training-004": {
+    "t": "Coração em forma bate mais devagar em repouso",
+    "b": "Conforme o cardio regular fortalece seu coração, ele bombeia mais sangue a cada batida, então sua frequência cardíaca em repouso costuma cair ao longo de semanas e meses."
+  },
+  "training-005": {
+    "t": "A força vem antes do tamanho",
+    "b": "Nas primeiras semanas de treino, boa parte da força que você ganha vem do seu sistema nervoso aprendendo a usar melhor o músculo. O crescimento visível costuma demorar mais."
+  }
+}

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The Themes & badges emblem: a brilliant-cut diamond with sparkles, engraved, in a medallion. Drawn in black; the app tints it. -->
+  <defs>
+    <clipPath id="facets">
+      <path d="M40 21L49 29H36Z"/>
+      <path d="M42.5 29H49L32 52Z"/>
+      <path d="M28 29L32 21L36 29Z"/>
+    </clipPath>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="1.5" height="1.5" patternTransform="rotate(45)"><path d="M0 0V1.5" stroke="#000" stroke-width="0.55"/></pattern>
+  </defs>
+  <g fill="none" stroke="#000">
+    <circle cx="32" cy="32" r="30.6" stroke-width="1.6"/>
+    <circle cx="32" cy="32" r="27.8" stroke-width="0.6"/>
+  </g>
+  <g fill="#000">
+    <circle cx="32.00" cy="2.80" r="0.55"/>
+    <circle cx="39.56" cy="3.79" r="0.55"/>
+    <circle cx="46.60" cy="6.71" r="0.55"/>
+    <circle cx="52.65" cy="11.35" r="0.55"/>
+    <circle cx="57.29" cy="17.40" r="0.55"/>
+    <circle cx="60.21" cy="24.44" r="0.55"/>
+    <circle cx="61.20" cy="32.00" r="0.55"/>
+    <circle cx="60.21" cy="39.56" r="0.55"/>
+    <circle cx="57.29" cy="46.60" r="0.55"/>
+    <circle cx="52.65" cy="52.65" r="0.55"/>
+    <circle cx="46.60" cy="57.29" r="0.55"/>
+    <circle cx="39.56" cy="60.21" r="0.55"/>
+    <circle cx="32.00" cy="61.20" r="0.55"/>
+    <circle cx="24.44" cy="60.21" r="0.55"/>
+    <circle cx="17.40" cy="57.29" r="0.55"/>
+    <circle cx="11.35" cy="52.65" r="0.55"/>
+    <circle cx="6.71" cy="46.60" r="0.55"/>
+    <circle cx="3.79" cy="39.56" r="0.55"/>
+    <circle cx="2.80" cy="32.00" r="0.55"/>
+    <circle cx="3.79" cy="24.44" r="0.55"/>
+    <circle cx="6.71" cy="17.40" r="0.55"/>
+    <circle cx="11.35" cy="11.35" r="0.55"/>
+    <circle cx="17.40" cy="6.71" r="0.55"/>
+    <circle cx="24.44" cy="3.79" r="0.55"/>
+  </g>
+  <!-- Hatching on the facets turned from the light. -->
+  <rect width="64" height="64" fill="url(#hatch)" clip-path="url(#facets)"/>
+  <g fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 21H40L49 29L32 52L15 29Z" stroke-width="1.5"/>
+    <path d="M15 29H49" stroke-width="1"/>
+    <path d="M24 21L28 29L32 21L36 29L40 21" stroke-width="0.8"/>
+    <path d="M21.5 29L32 52L28 29M36 29L32 52L42.5 29" stroke-width="0.8"/>
+  </g>
+  <!-- Sparkles. -->
+  <g fill="#000">
+    <path d="M14.6 14.2Q14.6 17.4 17.8 17.4Q14.6 17.4 14.6 20.6Q14.6 17.4 11.4 17.4Q14.6 17.4 14.6 14.2Z"/>
+    <path d="M49.6 37.6Q49.6 40 52 40Q49.6 40 49.6 42.4Q49.6 40 47.2 40Q49.6 40 49.6 37.6Z"/>
+    <path d="M47.4 10.8Q47.4 12.6 49.2 12.6Q47.4 12.6 47.4 14.4Q47.4 12.6 45.6 12.6Q47.4 12.6 47.4 10.8Z"/>
+  </g>
+</svg>

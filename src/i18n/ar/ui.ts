@@ -20,8 +20,6 @@ export const UI: Record<string, string> = {
   'Pick a nutrient your body needs and see the foods richest in it.':
     'اختر عنصرًا غذائيًا يحتاجه جسمك واطّلع على أغنى الأطعمة به.',
   'Themes & badges': 'السمات والشارات',
-  'Unlock color themes, including Dark, by watching short videos. Or get a supporter badge.':
-    'افتح سمات الألوان، ومنها السمة الداكنة، بمشاهدة مقاطع قصيرة. أو احصل على شارة داعم.',
   '{n} of {total} themes unlocked': '{n} من {total} سمة مفتوحة',
   'About, sources & credits': 'حول التطبيق والمصادر والشكر',
   Language: 'اللغة',
@@ -155,8 +153,8 @@ export const UI: Record<string, string> = {
   '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.':
     'النسبة = الحصة من يوم كامل: من احتياجك الذي حسبته حاسبة المغذيات للبروتين والكربوهيدرات والدهون والألياف، ومن القيمة اليومية لبقية العناصر.',
   '% = share of the Daily Value.': 'النسبة = الحصة من القيمة اليومية.',
-  'Grey percentages are of a daily limit, for nutrients to keep low. Nutrients USDA has no data for aren’t shown. Source: USDA FoodData Central (food #{id}).':
-    'النسب الرمادية هي من حد يومي، للعناصر التي يُفضّل التقليل منها. العناصر التي لا تتوفر لها بيانات لدى وزارة الزراعة الأمريكية لا تظهر. المصدر: USDA FoodData Central (الطعام رقم {id}).',
+  'Grey percentages are of a daily limit, for nutrients to keep low. Source: USDA FoodData Central (food #{id}).':
+    'النسب الرمادية هي من حد يومي، للعناصر التي يُفضّل التقليل منها. المصدر: USDA FoodData Central (الطعام رقم {id}).',
   'Complete protein.': 'بروتين كامل.',
   'Its protein has every essential amino acid in the amounts your body needs.':
     'يحتوي بروتينه على جميع الأحماض الأمينية الأساسية بالكميات التي يحتاجها جسمك.',
@@ -207,7 +205,23 @@ export const UI: Record<string, string> = {
   Cheap: 'رخيص',
   Moderate: 'متوسط السعر',
   Pricey: 'غالٍ',
-  Affordable: 'بسعر مناسب',
+  Affordability: 'السعر المناسب',
+  'Per 100 kcal':
+    'لكل 100 سعرة',
+  'per 100 kcal':
+    'لكل 100 سعرة',
+  'Less salt, sugar & fat':
+    'ملح وسكر ودهون أقل',
+  'Only foods not high in salt, sugar or saturated fat':
+    'الأطعمة غير المرتفعة في الملح أو السكر أو الدهون المشبعة فقط',
+  'Complete protein':
+    'بروتين كامل',
+  'Only foods whose protein is complete':
+    'الأطعمة ذات البروتين الكامل فقط',
+  'Less salt, sugar & fat leaves out foods that UK food labels mark high in any of them: over 1.5 g of salt, 22.5 g of sugars or 5 g of saturated fat per 100 g (half that for drinks).':
+    '«ملح وسكر ودهون أقل» يستبعد الأطعمة التي تصنّفها ملصقات الأغذية البريطانية مرتفعة في أيٍّ منها: أكثر من 1.5 غ ملح أو 22.5 غ سكريات أو 5 غ دهون مشبعة لكل 100 غ (ونصف ذلك للمشروبات).',
+  'Per 100 kcal shows which foods give the most for their calories; foods with almost none, like black coffee, are left out.':
+    '«لكل 100 سعرة» يبيّن الأطعمة التي تعطي أكثر مقابل سعراتها؛ وتُستبعد الأطعمة شبه الخالية من السعرات، مثل القهوة السوداء.',
   Popular: 'شائع',
   'Popular for': 'شائع للحصول على',
   'Only foods that usually cost little': 'الأطعمة التي تكون تكلفتها قليلة عادةً فقط',
@@ -408,10 +422,10 @@ export const UI: Record<string, string> = {
   'Videos work in the app from Google Play': 'المقاطع تعمل في نسخة التطبيق من Google Play',
   'Watch a video to unlock {theme}': 'شاهد مقطعًا لفتح سمة {theme}',
   'Watch {videos} to unlock {theme}': 'شاهد {videos} لفتح سمة {theme}',
-  'Each short video you watch to the end counts, and themes stay unlocked for good.':
-    'كل مقطع قصير تشاهده حتى النهاية يُحتسب، وتبقى السمات مفتوحة إلى الأبد.',
+  'Each short video you watch to the end counts, and you get this theme permanently.':
+    'كل مقطع قصير تشاهده حتى النهاية يُحتسب، وتحصل على هذه السمة بشكل دائم.',
   '{watched} of {videos}': '{watched} من {videos}',
-  'Development only: count a video': 'للتطوير فقط: احتساب مقطع',
+  'Test: count a video as watched': 'اختبار: احتساب مقطع كأنه شوهد',
   'You have this badge': 'لديك هذه الشارة',
   'Included in Diamond': 'مضمّنة في الماسية',
   'Get it for {price}': 'احصل عليها بـ{price}',
@@ -423,6 +437,11 @@ export const UI: Record<string, string> = {
   'Tip {price}': 'أكرِم بـ{price}',
   'You’ve tipped {amount} in total. Thank you!': 'قدّمت {amount} إجمالًا. شكرًا لك!',
   'Your name in the credits': 'اسمك في قائمة الشكر',
+  'Thank you!': 'شكرًا لك!',
+  'Your name can now go in the app’s credits. Type the name you’d like shown, then send the email that opens.':
+    'يمكن الآن أن يظهر اسمك في قائمة الشكر في التطبيق. اكتب الاسم الذي تريد ظهوره، ثم أرسل البريد الذي سيُفتح.',
+  'Or email it yourself to:': 'أو أرسله بنفسك بالبريد إلى:',
+  Later: 'لاحقًا',
   'Type the name you’d like shown, then send the email that opens. It’s added with the next update.':
     'اكتب الاسم الذي تريد ظهوره، ثم أرسل البريد الذي سيُفتح. سيُضاف في التحديث القادم.',
   'Name or nickname': 'الاسم أو اللقب',
@@ -437,24 +456,28 @@ export const UI: Record<string, string> = {
   Automatic: 'تلقائية',
   Forest: 'الغابة',
   Rose: 'الورد',
-  Gold: 'ذهبية',
   Sunset: 'الغروب',
   Ocean: 'المحيط',
   Sakura: 'ساكورا',
   Mocha: 'موكا',
   Aurora: 'الشفق القطبي',
   'Neon Black': 'نيون أسود',
+  White: 'بيضاء',
+  Black: 'سوداء',
 
   // --- About and credits --------------------------------------------------------------------
   'About & credits': 'حول التطبيق والمصادر',
   'Free, offline, no account': 'مجاني، دون إنترنت، دون حساب',
-  'Everything in this app works without an internet connection or sign-up, and what you save stays on this phone. Color themes unlock when you watch short videos, or all at once with a supporter badge. Nothing else is locked.':
-    'كل ما في هذا التطبيق يعمل دون اتصال بالإنترنت ودون تسجيل، وما تحفظه يبقى على هذا الهاتف. تُفتح سمات الألوان عند مشاهدة مقاطع قصيرة، أو كلها دفعة واحدة بشارة داعم. لا شيء آخر مقفل.',
+  'No permissions, no notifications': 'دون أذونات، دون إشعارات',
+  'The app never asks for any permission: not your camera, location, contacts or files. And it never sends you notifications, so it won’t nag you.':
+    'لا يطلب التطبيق أي إذن أبدًا: لا الكاميرا ولا الموقع ولا جهات الاتصال ولا الملفات. ولا يرسل لك أي إشعارات، فلن يزعجك.',
   'Not medical advice': 'ليست نصيحة طبية',
   'This app gives general fitness and nutrition information. It can’t diagnose or treat anything. If you think you have a deficiency, an injury or a health condition, talk to a doctor, dietitian or physiotherapist. Getting more of a nutrient than you need doesn’t add extra benefit, and some can be harmful in large amounts.':
     'يقدّم هذا التطبيق معلومات عامة عن اللياقة والتغذية، ولا يمكنه تشخيص أي شيء أو علاجه. إذا كنت تظن أن لديك نقصًا أو إصابة أو حالة صحية، فتحدّث مع طبيب أو أخصائي تغذية أو علاج طبيعي. الحصول على كمية من عنصر غذائي أكثر من حاجتك لا يضيف فائدة، وبعضها قد يضر بكميات كبيرة.',
   'Sources & credits': 'المصادر والشكر',
-  'Diamond supporters': 'الداعمون الماسيون',
+  'Names of Diamond supporters': 'أسماء الداعمين الماسيين',
+  'No names yet. A Diamond badge puts yours here in the next update.':
+    'لا أسماء بعد. شارة الداعم الماسي تضع اسمك هنا في التحديث التالي.',
   'Nutrient amounts and serving sizes.': 'كميات العناصر الغذائية وأحجام الحصص.',
   'Public domain (CC0 1.0)': 'ملكية عامة (CC0 1.0)',
   'Exercise names, muscles, equipment and instructions.': 'أسماء التمارين وعضلاتها ومعداتها وتعليماتها.',
@@ -475,6 +498,15 @@ export const UI: Record<string, string> = {
     'يعرض {name} أفضل التمارين لأي عضلة وأغنى الأطعمة بأي عنصر غذائي. مجاني ويعمل دون إنترنت.',
   'Finding this useful?': 'هل وجدته مفيدًا؟',
   'Share the app with someone who’d like it too.': 'شارك التطبيق مع شخص قد يعجبه أيضًا.',
+  'What’s in {food}?': 'ماذا يوجد في {food}؟',
+  'See every vitamin and mineral in a serving, and how much of your day it covers, in {name}. It’s free on Google Play:':
+    'شاهد كل الفيتامينات والمعادن في الحصة، وكم تغطي من احتياجك اليومي، في {name}. مجاني على Google Play:',
+  'Which foods have the most {nutrient}?': 'ما الأطعمة الأغنى بـ{nutrient}؟',
+  'See the foods ranked, with what it does in your body, in {name}. It’s free on Google Play:':
+    'شاهد الأطعمة مرتبة، مع ما يفعله في جسمك، في {name}. مجاني على Google Play:',
+  'Try this exercise: {exercise}': 'جرّب هذا التمرين: {exercise}',
+  'See how to do it step by step, and how to make it harder as you get stronger, in {name}. It’s free on Google Play:':
+    'شاهد طريقة أدائه خطوة بخطوة، وكيف تجعله أصعب كلما ازدادت قوتك، في {name}. مجاني على Google Play:',
   Share: 'مشاركة',
   Close: 'إغلاق',
   'Clear search': 'مسح البحث',
@@ -499,6 +531,8 @@ export const UI: Record<string, string> = {
   '{shown} of {total} muscle layers showing': 'تظهر {shown} من {total} طبقات من العضلات',
   Isolate: 'عزل',
   Hide: 'إخفاء',
+  'Isolate part': 'عزل الجزء',
+  'Hide part': 'إخفاء الجزء',
   'Show all': 'إظهار الكل',
   'Show hidden ({count})': 'إظهار المخفي ({count})',
   'Isolate group': 'عزل المجموعة',
@@ -509,17 +543,12 @@ export const UI: Record<string, string> = {
   'Show area': 'إظهار المنطقة',
   'Hide the list': 'إخفاء القائمة',
   'Show the list': 'إظهار القائمة',
-  'Tap a muscle to zoom in · Tap it again to go back': 'اضغط على عضلة للتكبير · اضغط عليها مجددًا للرجوع',
-  'Tap a muscle group to zoom in · Drag to turn': 'اضغط على مجموعة عضلية للتكبير · اسحب للتدوير',
   '{name}: back to all muscle groups': '{name}: الرجوع إلى كل المجموعات العضلية',
   'Deselect all': 'إلغاء تحديد الكل',
   'Select all': 'تحديد الكل',
   'No muscles picked yet': 'لم تختر أي عضلة بعد',
   'Pick a group, then its muscles': 'اختر مجموعة، ثم عضلاتها',
   'Show exercises': 'عرض التمارين',
-  'Tap a part to zoom in · Tap it again to go back': 'اضغط على جزء للتكبير · اضغط عليه مجددًا للرجوع',
-  'Drag to turn · Pinch to zoom': 'اسحب للتدوير · قرّب بإصبعين للتكبير',
-  'Tap an organ to see what it needs · Drag to turn': 'اضغط على عضو لترى ما يحتاجه · اسحب للتدوير',
   '{name}: back to the whole body': '{name}: الرجوع إلى الجسم كاملًا',
   'Body areas': 'مناطق الجسم',
   'Tap an organ on the body, or pick an area, to see what it does and the nutrients it relies on.':
@@ -538,12 +567,11 @@ export const UI: Record<string, string> = {
   Blood: 'الدم',
   'Energy & tiredness': 'الطاقة والتعب',
   'Aches & pains': 'الآلام والأوجاع',
-  'Tap it again to go back · Drag to turn': 'اضغط عليه مجددًا للرجوع · اسحب للتدوير',
-  'Tap a bone to zoom in · Drag to turn': 'اضغط على عظمة للتكبير · اسحب للتدوير',
-  'Tap a dot to see what pain there means · Drag to turn': 'اضغط على نقطة لترى ما يعنيه الألم هناك · اسحب للتدوير',
-  'Tap where it hurts · Drag to turn': 'اضغط حيث تشعر بالألم · اسحب للتدوير',
+  'Bones & joints': 'العظام والمفاصل',
+  Joints: 'المفاصل',
   'Aches and pains: {area}': 'الآلام والأوجاع: {area}',
-  'Tap a bone on the skeleton, or pick one above, to see what it is.': 'اضغط على عظمة في الهيكل العظمي، أو اختر واحدة من الأعلى، لتعرف ما هي.',
+  'Tap a bone on the skeleton, or pick a bone or joint above, to see what it is.':
+    'اضغط على عظمة في الهيكل العظمي، أو اختر عظمة أو مفصلًا من الأعلى، لتعرف ما هي.',
   '{name}: back to all areas': '{name}: الرجوع إلى كل المناطق',
   'Pick where it hurts, or tap the skeleton near it. The same joint can hurt for different reasons depending on exactly where: each area shows its sore spots, and what pain in each one usually means.':
     'اختر مكان الألم، أو اضغط على الهيكل العظمي بالقرب منه. قد يؤلم المفصل نفسه لأسباب مختلفة حسب الموضع بالضبط: تعرض كل منطقة نقاط الألم فيها، وما يعنيه الألم في كل منها عادةً.',
@@ -636,6 +664,132 @@ export const UI: Record<string, string> = {
   'Ball of the foot': 'مقدمة باطن القدم',
   'Top of the foot': 'ظهر القدم',
   'Big toe joint': 'مفصل إصبع القدم الكبير',
+  // Collectible cards
+  Collection: 'المجموعة',
+  '{found} of {cards} found': 'وجدتَ {found} من {cards}',
+  '{found} of {total}': '{found} من {total}',
+  'How cards work': 'كيف تعمل البطاقات',
+  'Today’s free card': 'بطاقة اليوم المجانية',
+  '{category}, card {n}, {kind}, not found yet': '{category}، البطاقة {n}، {kind}، لم يُعثر عليها بعد',
+  'Not found yet': 'لم يُعثر عليها بعد',
+  '{category}, card {n}, {kind}': '{category}، البطاقة {n}، {kind}',
+  New: 'جديدة',
+  'Unlock color themes, including Dark, and collect cards by watching short videos. Or get a supporter badge.':
+    'افتح سمات الألوان، ومنها السمة الداكنة، واجمع البطاقات بمشاهدة مقاطع قصيرة. أو احصل على شارة داعم.',
+  'Free card ready': 'بطاقة مجانية جاهزة',
+  'New card': 'بطاقة جديدة',
+  'Theme unlocked: {theme}': 'فُتحت سمة {theme}',
+  '+1 toward {theme}': '+1 نحو سمة {theme}',
+  'Watch a video for a new card': 'شاهد مقطعًا لتحصل على بطاقة جديدة',
+  'Each video you watch to the end gives you 1 card you don’t have yet, picked at random.':
+    'كل مقطع تشاهده حتى النهاية يمنحك بطاقة واحدة لا تملكها بعد، تُختار عشوائيًا.',
+  'Each video you watch to the end counts toward {theme} and gives you 1 card you don’t have yet, picked at random.':
+    'كل مقطع تشاهده حتى النهاية يُحتسب نحو سمة {theme} ويمنحك بطاقة واحدة لا تملكها بعد، تُختار عشوائيًا.',
+  'Source: {source}': 'المصدر: {source}',
+  'Collect more cards like this in {name}. It’s free on Google Play:':
+    'اجمع المزيد من البطاقات مثل هذه في {name}. التطبيق مجاني على Google Play:',
+  'No. {n}': 'رقم {n}',
+  'Read more: {page}': 'اقرأ المزيد: {page}',
+  'View collection': 'عرض المجموعة',
+  'You’ve found every card. New cards arrive with updates.': 'وجدتَ كل البطاقات. تصل بطاقات جديدة مع التحديثات.',
+  'Open the collection': 'افتح المجموعة',
+  'Ready to open, no video needed.': 'جاهزة للفتح، دون الحاجة إلى مقطع.',
+  'Next free card': 'البطاقة المجانية التالية',
+  'You’ve opened today’s card. A new one is ready every day at midnight.':
+    'فتحتَ بطاقة اليوم. تجهز بطاقة جديدة كل يوم عند منتصف الليل.',
+  'Next free card in {time}': 'البطاقة المجانية التالية بعد {time}',
+  'Open today’s free card': 'افتح بطاقة اليوم المجانية',
+  Open: 'افتح',
+  'Every video you watch to the end gives you 1 card you don’t have yet. Each card you don’t have is equally likely.':
+    'كل مقطع تشاهده حتى النهاية يمنحك بطاقة واحدة لا تملكها بعد. لكل بطاقة لا تملكها الفرصة نفسها.',
+  'A card is given only once the whole video has played. You never get a card twice.':
+    'لا تُمنح البطاقة إلا بعد عرض المقطع كاملًا. ولن تحصل على البطاقة نفسها مرتين أبدًا.',
+  'Once a day you can open a free card with no video. A new one is ready every day at midnight.':
+    'يمكنك مرة واحدة في اليوم فتح بطاقة مجانية دون مقطع. تجهز بطاقة جديدة كل يوم عند منتصف الليل.',
+  'Cards you haven’t found show their number, kind and title; their text shows once you find them.':
+    'تُظهر البطاقات التي لم تجدها بعد رقمها ونوعها وعنوانها، ويظهر نصها عندما تجدها.',
+  'Cards you haven’t found show only their number and kind until you find them.':
+    'تُظهر البطاقات التي لم تجدها بعد رقمها ونوعها فقط حتى تجدها.',
+  'Your cards are kept on this phone only. Clearing the app’s data or uninstalling it removes them.':
+    'تُحفظ بطاقاتك على هذا الهاتف فقط. ويؤدي مسح بيانات التطبيق أو إلغاء تثبيته إلى حذفها.',
+  'All {cards}, by category': '{cards} حسب الفئة',
+  'By kind': 'حسب النوع',
+  'A fact is something surprising, a tip is something to try, and a myth check tests a common belief.':
+    'المعلومة شيء مدهش، والنصيحة شيء تجرّبه، وفحص الخرافة يختبر اعتقادًا شائعًا.',
+  'Everything in this app works without an internet connection or sign-up, and what you save stays on this phone. Color themes unlock when you watch short videos, or all at once with a supporter badge. Each video also gives you a card of extra facts and tips, and one card is free every day. Nothing else is locked.':
+    'كل ما في هذا التطبيق يعمل دون اتصال بالإنترنت ودون تسجيل، وما تحفظه يبقى على هذا الهاتف. تُفتح سمات الألوان عند مشاهدة مقاطع قصيرة، أو كلها دفعة واحدة بشارة داعم. ويمنحك كل مقطع أيضًا بطاقة فيها معلومات ونصائح إضافية، وهناك بطاقة مجانية كل يوم. لا شيء آخر مقفل.',
+  'Training & recovery': 'التدريب والتعافي',
+  Fact: 'معلومة',
+  Tip: 'نصيحة',
+  'Myth check': 'فحص خرافة',
+  // --- Tutorial ----------------------------------------------------------------------
+  '{n} of {total}': '{n} من {total}',
+  Skip: 'تخطي',
+  Next: 'التالي',
+  'Choose your language': 'اختر لغتك',
+  'Tap here to pick the language of the app.': 'اضغط هنا لاختيار لغة التطبيق.',
+  'A 3D body to turn and zoom. Tap its muscles to get exercises, its organs to see the nutrients they need, and its bones to learn their names and the aches around them.':
+    'جسم ثلاثي الأبعاد تديره وتكبّره. اضغط على عضلاته لتحصل على تمارين، وعلى أعضائه لترى العناصر الغذائية التي تحتاجها، وعلى عظامه لتتعلم أسماءها والآلام من حولها.',
+  'Every exercise, by area of the body. Pick an area, a muscle group or a single muscle, and the best exercises come first. Or search for one by name.':
+    'كل التمارين، حسب منطقة الجسم. اختر منطقة أو مجموعة عضلية أو عضلة واحدة، فتظهر أفضل التمارين أولًا. أو ابحث عن تمرين باسمه.',
+  'Pick a nutrient to see the foods richest in it, or search for a food to see what’s in it. The macro calculator works out the protein, carbs and fat you need each day.':
+    'اختر عنصرًا غذائيًا لترى أغنى الأطعمة به، أو ابحث عن طعام لترى ما فيه. وتحسب حاسبة المغذيات ما تحتاجه يوميًا من البروتين والكربوهيدرات والدهون.',
+  'Watch a short video whenever you like to unlock color themes, Dark included, and to collect cards of facts and tips. One card is free every day.':
+    'شاهد مقطعًا قصيرًا متى شئت لتفتح سمات الألوان، ومنها الداكنة، ولتجمع بطاقات من المعلومات والنصائح. وبطاقة واحدة مجانية كل يوم.',
+  'Pick the language for the whole app. You can change it here any time.':
+    'اختر لغة التطبيق كله. يمكنك تغييرها من هنا في أي وقت.',
+  'Pick any other language and you can also choose whether the names of muscles, bones and exercises follow it or stay in English.':
+    'اختر أي لغة غير الإنجليزية، ويمكنك أيضًا أن تختار هل تتبعها أسماء العضلات والعظام والتمارين أم تبقى بالإنجليزية.',
+  'Keep these names in English, the way most trainers and doctors know them, or have them follow the language. The examples under each choice show the difference.':
+    'أبقِ هذه الأسماء بالإنجليزية كما يعرفها معظم المدربين والأطباء، أو اجعلها تتبع اللغة. والأمثلة تحت كل خيار توضح الفرق.',
+  'Show the tutorial again': 'عرض الشرح مرة أخرى',
+  'Turn it, zoom in': 'دوّره وكبّره',
+  'A real 3D body. Try it now: turn it around, zoom in on a part, and move it.':
+    'جسم حقيقي ثلاثي الأبعاد. جرّبه الآن: دوّره، وكبّر جزءًا منه، وحرّكه.',
+  'Drag to turn': 'اسحب للتدوير',
+  'Pinch to zoom': 'اقرص للتكبير',
+  'Two fingers to move': 'إصبعان للتحريك',
+  'Turn, undo, reset': 'تدوير، تراجع، إعادة ضبط',
+  'Turn the body to face the front, the back or a side. Undo and redo each step, or reset everything to start again.':
+    'وجّه الجسم إلى الأمام أو الخلف أو أحد الجانبين. تراجع عن كل خطوة أو أعدها، أو أعد ضبط كل شيء لتبدأ من جديد.',
+  'Muscles, organs, bones': 'العضلات والأعضاء والعظام',
+  'Switch between the three layers of the body here.': 'بدّل من هنا بين طبقات الجسم الثلاث.',
+  'Pick muscles': 'اختر العضلات',
+  'Pick a muscle group, then the exact muscles you want to work: tap them on the body, or pick them from these chips.':
+    'اختر مجموعة عضلية، ثم العضلات التي تريد تمرينها بالتحديد: اضغط عليها في الجسم، أو اخترها من هذه الأزرار.',
+  'Get the best exercises': 'احصل على أفضل التمارين',
+  'Then tap Show exercises. The exercises that work your picks best come first: top picks, marked with a star, are the most effective. You can filter them by equipment, type and level.':
+    'ثم اضغط «عرض التمارين». تظهر أولًا التمارين التي تعمل على اختياراتك أكثر من غيرها، والتمارين «الأفضل» المعلَّمة بنجمة هي الأكثر فاعلية. ويمكنك تصفيتها حسب المعدات والنوع والمستوى.',
+  'Organs and their nutrients': 'الأعضاء وعناصرها الغذائية',
+  'Tap an organ, or pick an area of the body here, to see what it does and the nutrients it relies on. Each nutrient leads to the foods richest in it.':
+    'اضغط على عضو، أو اختر منطقة من الجسم هنا، لترى وظيفته والعناصر الغذائية التي يعتمد عليها. وكل عنصر غذائي يقودك إلى أغنى الأطعمة به.',
+  'Bones and joints': 'العظام والمفاصل',
+  'Learn the name of every bone and joint: tap one on the skeleton, or pick it from these chips, to see what it is.':
+    'تعلّم اسم كل عظمة ومفصل: اضغط على أحدها في الهيكل العظمي، أو اختره من هذه الأزرار، لترى ما هو.',
+  'Switch here to find where it hurts. Pick an area, then the sore spot, to see the names of its likely causes, how each one feels, and when to see a doctor.':
+    'بدّل من هنا لتجد موضع الألم. اختر منطقة، ثم النقطة المؤلمة، لترى أسماء أسبابها المحتملة، وكيف يكون الإحساس بكل منها، ومتى تراجع الطبيب.',
+  Search: 'بحث',
+  'Find any exercise by its name, or a muscle to see all of its exercises.':
+    'ابحث عن أي تمرين باسمه، أو عن عضلة لترى كل تمارينها.',
+  'Start from an area': 'ابدأ من منطقة',
+  'Or pick an area of the body. Its best exercises come first; narrow them down to a muscle group or a single muscle, and filter them by equipment, type and level.':
+    'أو اختر منطقة من الجسم. تظهر أفضل تمارينها أولًا؛ ضيّق الاختيار إلى مجموعة عضلية أو عضلة واحدة، وصفِّها حسب المعدات والنوع والمستوى.',
+  'Find any food by its name to see the nutrients in it, or a nutrient to see its foods.':
+    'ابحث عن أي طعام باسمه لترى العناصر الغذائية فيه، أو عن عنصر غذائي لترى أطعمته.',
+  'Fill in your body and goal once, and the app works out the calories, protein, carbs and fat you need each day.':
+    'أدخل بيانات جسمك وهدفك مرة واحدة، فيحسب التطبيق ما تحتاجه يوميًا من السعرات والبروتين والكربوهيدرات والدهون.',
+  'Pick a nutrient': 'اختر عنصرًا غذائيًا',
+  'Each nutrient shows what it does, how much you need a day, and the foods richest in it, ranked by a realistic serving.':
+    'يعرض كل عنصر غذائي وظيفته، والكمية التي تحتاجها يوميًا، وأغنى الأطعمة به مرتبة حسب حصة واقعية.',
+  'Color themes': 'سمات الألوان',
+  'Light is free, and every other theme unlocks for good after a few short videos. Tap an unlocked theme to use it.':
+    'السمة الفاتحة مجانية، وكل سمة أخرى تُفتح نهائيًا بعد بضعة مقاطع قصيرة. اضغط على سمة مفتوحة لاستخدامها.',
+  'Watch one whenever you like. Each video counts toward the next theme and gives you a card you don’t have yet.':
+    'شاهد مقطعًا متى شئت. كل مقطع يُحسب للسمة التالية ويمنحك بطاقة ليست لديك بعد.',
+  'Your cards of facts, tips and myth checks. Open a free one every day, and read the ones you’ve found in your collection.':
+    'بطاقاتك من المعلومات والنصائح وفحوص الخرافات. افتح واحدة مجانية كل يوم، واقرأ ما وجدته منها في مجموعتك.',
+  'Or get a badge to unlock every theme at once and stop the share prompts.':
+    'أو احصل على شارة لتفتح كل السمات دفعة واحدة وتتوقف طلبات المشاركة.',
 };
 
 /**
@@ -656,6 +810,7 @@ export const NOUNS = {
   nutrient: { one: 'عنصر غذائي واحد', two: 'عنصران غذائيان', few: 'عناصر غذائية', many: 'عنصرًا غذائيًا', other: 'عنصر غذائي' },
   food: { one: 'طعام واحد', two: 'طعامان', few: 'أطعمة', many: 'طعامًا', other: 'طعام' },
   video: { one: 'مقطع واحد', two: 'مقطعان', few: 'مقاطع', many: 'مقطعًا', other: 'مقطع' },
+  card: { one: 'بطاقة واحدة', two: 'بطاقتان', few: 'بطاقات', many: 'بطاقةً', other: 'بطاقة' },
 };
 
 /** Everyday Arabic words for the muscle groups, so searching in Arabic finds them. */

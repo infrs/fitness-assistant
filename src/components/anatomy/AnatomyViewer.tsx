@@ -14,6 +14,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { SUB_MUSCLE_BY_ID, SUB_MUSCLES, type MuscleGroupId, type MuscleLayer, type SubMuscleId } from '../../data/muscles';
 import { ORGAN_PART_BY_ID, partsOf, type OrganAreaId, type OrganPart, type OrganPartId } from '../../data/organs';
 import { ANATOMY_MODEL_GLB_BASE64 } from './model.generated';
@@ -242,6 +243,18 @@ const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 const INSET_DURATION = 280;
 
+/**
+ * How much of what's left of a turn or pan the camera catches up in a 60th of a second. Higher
+ * follows the finger more directly and glides less after letting go.
+ */
+const DAMPING = 0.25;
+const FRAME_MS = 1000 / 60;
+
+/** While the camera moves, frames that come further apart than this (under 45 a second) lower the resolution. */
+const SLOW_FRAME_MS = 1000 / 45;
+/** The fewest pixels per CSS pixel the view drops to while it moves. */
+const MIN_MOTION_RATIO = 1;
+
 interface Look {
   mode: ViewerMode;
   selected: string[];
@@ -275,7 +288,9 @@ function createScene(
   onSettled: (pose: CameraPose, byUser: boolean) => void,
 ): SceneApi {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  /** Full sharpness, for the body at rest; see "Resolution" for while it moves. */
+  const restRatio = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(restRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 0.8;
@@ -303,7 +318,7 @@ function createScene(
   const controls = new OrbitControls(camera, canvas);
   controls.target.copy(HOME_TARGET);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.12;
+  controls.dampingFactor = DAMPING;
   controls.rotateSpeed = 0.9;
   controls.screenSpacePanning = true;
   controls.zoomToCursor = true;
@@ -314,6 +329,20 @@ function createScene(
   controls.update();
 
   const meshes = new Map<ModelNodeName, THREE.Mesh>();
+  /** How far in each solid part lies, to draw from the outside in: the muscle layers 0 to 2, then the bones, then the rest. */
+  const depthRanks = new Map<THREE.Object3D, number>();
+  // Draws the solid parts from the outside in, and within each layer the nearest first, so the
+  // depth test turns away what lies behind them before it's shaded. Left to itself, three.js
+  // draws them in the order they loaded (each has a material of its own), and once the body fills
+  // the screen most pixels were shaded several times over, layer under layer.
+  renderer.setOpaqueSort(
+    (a: THREE.RenderItem, b: THREE.RenderItem) =>
+      a.groupOrder - b.groupOrder ||
+      a.renderOrder - b.renderOrder ||
+      (depthRanks.get(a.object) ?? 4) - (depthRanks.get(b.object) ?? 4) ||
+      a.z - b.z ||
+      a.id - b.id,
+  );
   /** Each part's bounds in world space: all of it, and each side of the body (all of it if none there). */
   const bounds = new Map<ModelNodeName, { all: THREE.Box3; right: THREE.Box3; left: THREE.Box3 }>();
   /** See-through highlight drawn on top of everything, so a selected part is visible even inside others. */
@@ -334,6 +363,10 @@ function createScene(
   let frame = 0;
   let dirty = true;
   let idleFrames = 0;
+  /** When the last frame ran, or 0 once the frames have stopped. */
+  let lastTick = 0;
+  /** The camera has moved since the last frame. */
+  let moved = false;
 
   /** Camera move that orbits around the body (instead of cutting through it). */
   let flight: {
@@ -365,8 +398,45 @@ function createScene(
     byUser = false;
   };
 
+  // --- Resolution ----------------------------------------------------------------
+  // Close up, the body fills the screen and every pixel takes shading, so a phone can fall behind
+  // while the camera moves. When it does, the view drops to fewer pixels while it moves (hard to
+  // see in motion) and is back to full sharpness a moment after it stops. How far it drops is
+  // learned from how far apart the frames come, so a phone that keeps up never drops at all.
+  let motionRatio = restRatio;
+  /** The time between the last few frames drawn one after another while moving, in milliseconds. */
+  const motionGaps: number[] = [];
+  let lastMotionFrame = 0;
+  /** Frames in a row the view hasn't moved. */
+  let restFrames = 0;
+  const setRatio = (ratio: number) => {
+    if (renderer.getPixelRatio() === ratio) return;
+    renderer.setPixelRatio(ratio);
+    dirty = true;
+  };
+  /** Runs on each frame drawn while the view moves. */
+  const pace = (now: number) => {
+    if (lastMotionFrame) {
+      motionGaps.push(now - lastMotionFrame);
+      if (motionGaps.length > 8) motionGaps.shift();
+    }
+    lastMotionFrame = now;
+    if (motionGaps.length < 8 || motionRatio <= MIN_MOTION_RATIO) return;
+    // The middle of the last eight, so one slow frame (a message from the app, say) doesn't count.
+    if ([...motionGaps].sort((x, y) => x - y)[4] <= SLOW_FRAME_MS) return;
+    motionRatio = Math.max(MIN_MOTION_RATIO, motionRatio * 0.8);
+    // Judge the new size afresh.
+    motionGaps.length = 0;
+  };
+
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
+    // Damped by the time that has passed rather than by the frame, so the camera feels the same
+    // however fast the frames come.
+    const elapsed = lastTick ? Math.min(100, now - lastTick) : FRAME_MS;
+    lastTick = now;
+    controls.dampingFactor = 1 - (1 - DAMPING) ** (elapsed / FRAME_MS);
+    const sliding = insetSlide !== null;
     if (insetSlide) {
       const t = Math.min(1, (now - insetSlide.start) / INSET_DURATION);
       inset = THREE.MathUtils.lerp(insetSlide.from, insetSlide.to, easeOut(t));
@@ -398,8 +468,19 @@ function createScene(
       controls.update();
       controls.enableDamping = true;
       settling = false;
+      // Too small a step to count as moving again.
+      moved = false;
       reportPose();
     }
+    if (moved || sliding) {
+      restFrames = 0;
+      pace(now);
+      setRatio(motionRatio);
+    } else {
+      lastMotionFrame = 0;
+      if (++restFrames >= 6) setRatio(restRatio);
+    }
+    moved = false;
     if (dirty) {
       renderer.render(scene, camera);
       dirty = false;
@@ -407,6 +488,7 @@ function createScene(
     } else if (++idleFrames > 30) {
       cancelAnimationFrame(frame);
       frame = 0;
+      lastTick = 0;
     }
   };
   const wake = () => {
@@ -415,6 +497,7 @@ function createScene(
   };
   controls.addEventListener('change', () => {
     settling = true;
+    moved = true;
     wake();
   });
   // Any touch or scroll hands the camera back to the user, even mid-flight.
@@ -957,6 +1040,26 @@ function createScene(
     if (part) onPick(part.id);
   };
 
+  // A tap, and the start of every turn, sends a ray through the body. Tested against every
+  // triangle of the parts it passes, that took tens of milliseconds on a phone, a hitch before
+  // anything moved. An index of each part's triangles (a bounding volume hierarchy) brings it under
+  // a millisecond. Indexing takes a while too, so it's done a part at a time while the body is at
+  // rest, the parts on show first; until then a part is tested triangle by triangle.
+  const unindexed: THREE.Mesh[] = [];
+  let indexTimer: ReturnType<typeof setTimeout> | null = null;
+  const indexSoon = (delay = 16) => {
+    if (indexTimer === null && unindexed.length) indexTimer = setTimeout(indexNext, delay);
+  };
+  const indexNext = () => {
+    indexTimer = null;
+    // Never while frames are being drawn, or a finger is down, so it doesn't hold up a frame.
+    if (frame || activePointers > 0 || document.visibilityState !== 'visible') return indexSoon(150);
+    const shown = unindexed.findIndex(drawn);
+    const [mesh] = unindexed.splice(Math.max(0, shown), 1);
+    mesh.geometry.boundsTree = new MeshBVH(mesh.geometry);
+    indexSoon();
+  };
+
   // --- Model ---------------------------------------------------------------------
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
@@ -985,7 +1088,10 @@ function createScene(
           material.polygonOffsetUnits = behind;
         }
         mesh.material = material;
+        mesh.raycast = acceleratedRaycast;
         meshes.set(node, mesh);
+        depthRanks.set(mesh, layer !== null ? layer - 1 : bone ? 3 : 4);
+        unindexed.push(mesh);
 
         const all = new THREE.Box3();
         const right = new THREE.Box3();
@@ -1013,6 +1119,7 @@ function createScene(
       // The starting view, as the first step to undo back to.
       settling = true;
       wake();
+      indexSoon();
     },
     (error) => console.error('Failed to load body model', error),
   );
@@ -1048,6 +1155,7 @@ function createScene(
     },
     dispose() {
       cancelAnimationFrame(frame);
+      if (indexTimer !== null) clearTimeout(indexTimer);
       observer.disconnect();
       controls.dispose();
       environment.dispose();

@@ -3,6 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { memo, useDeferredValue, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SaveButton } from '../../../components/SaveButton';
+import { HeaderActions, ShareButton } from '../../../components/ShareButton';
 import { SharePrompt } from '../../../components/SharePrompt';
 import { Chip } from '../../../components/ui/Chip';
 import { Segmented } from '../../../components/ui/Segmented';
@@ -16,6 +17,7 @@ import { CAPTION, DISPLAY } from '../../../fonts';
 import { dirIcon, getLanguage, t } from '../../../i18n';
 import { dailyAmountOf, useMacroTargets } from '../../../profile';
 import { toggleSavedFood, useSaved } from '../../../saved';
+import { APP_NAME, shareLines } from '../../../share';
 import { usePalette } from '../../../theme';
 
 const BASIS_OPTIONS = [
@@ -69,7 +71,10 @@ export default function FoodDetail() {
           options={{
             title: '',
             headerRight: () => (
-              <SaveButton saved={saved.foods.includes(food.id)} onToggle={() => toggleSavedFood(food.id)} />
+              <HeaderActions>
+                <ShareButton onPress={() => shareFood(food)} />
+                <SaveButton saved={saved.foods.includes(food.id)} onToggle={() => toggleSavedFood(food.id)} />
+              </HeaderActions>
             ),
           }}
         />
@@ -114,7 +119,7 @@ export default function FoodDetail() {
               : '% = share of the Daily Value.',
           )}{' '}
           {t(
-            'Grey percentages are of a daily limit, for nutrients to keep low. Nutrients USDA has no data for aren’t shown. Source: USDA FoodData Central (food #{id}).',
+            'Grey percentages are of a daily limit, for nutrients to keep low. Source: USDA FoodData Central (food #{id}).',
             { id: food.id },
           )}
         </Text>
@@ -255,19 +260,40 @@ function ProteinQualityNote({ food }: { food: Food }) {
 const POPULAR_SHOWN = 5;
 
 /**
- * The nutrients people commonly eat this food for, each opening its list of foods: the few a
- * serving gives the most of, by share of the Daily Value. Those without one (the omega fats)
- * count as a full day, since a food is only popular for them when it's a main source.
+ * The nutrients people commonly eat this food for: the few a serving gives the most of, by share
+ * of the Daily Value. Those without one (the omega fats) count as a full day, since a food is
+ * only popular for them when it's a main source.
  */
-function PopularFor({ food }: { food: Food }) {
-  const palette = usePalette();
+function popularFor(food: Food): NutrientKey[] {
   const share = (key: NutrientKey) => {
     const { dv } = NUTRIENTS_BY_KEY[key];
     return dv ? ((food.per100g[key] ?? 0) * food.serving.grams) / 100 / dv : 1;
   };
-  const keys = popularNutrientsOf(food)
+  return popularNutrientsOf(food)
     .sort((a, b) => share(b) - share(a))
     .slice(0, POPULAR_SHOWN);
+}
+
+/**
+ * Shares the food as a teaser: its name and what it's popular for, then an invitation to see
+ * everything a serving gives in the app.
+ */
+function shareFood(food: Food) {
+  const lines = [t('What’s in {food}?', { food: t(food.name) })];
+  const popular = popularFor(food);
+  if (popular.length) lines.push(`${t('Popular for')}: ${popular.map((key) => t(NUTRIENTS_BY_KEY[key].name)).join(', ')}`);
+  shareLines(
+    lines,
+    t('See every vitamin and mineral in a serving, and how much of your day it covers, in {name}. It’s free on Google Play:', {
+      name: APP_NAME,
+    }),
+  );
+}
+
+/** What the food is popular for, each opening its list of foods. */
+function PopularFor({ food }: { food: Food }) {
+  const palette = usePalette();
+  const keys = popularFor(food);
   if (!keys.length) return null;
   return (
     <View style={styles.popular}>

@@ -12,6 +12,20 @@ const LIVE_REWARDED_AD_UNIT: string | null = 'ca-app-pub-3095418526265577/472397
 export const REWARDED_AD_UNIT = !__DEV__ && LIVE_REWARDED_AD_UNIT ? LIVE_REWARDED_AD_UNIT : TEST_REWARDED_AD_UNIT;
 
 /**
+ * Shows a button that counts a video without playing one, so testers can try the themes without
+ * tapping real ads. On in development and in builds from the `closed-testing` EAS profile (see
+ * eas.json); never in a `production` build, which is the one to publish.
+ */
+export const TEST_TOOLS = __DEV__ || process.env.EXPO_PUBLIC_TEST_TOOLS === '1';
+
+/**
+ * Whether cards not found yet show their titles in the collection (their text stays hidden until
+ * found). Off, as the owner chose: a locked card shows only its number and kind. AdMob asks that
+ * every possible random reward be easy to find; if AdMob or Google Play ever object, turn this on.
+ */
+export const SHOW_LOCKED_TITLES = false;
+
+/**
  * One-time products (Play Console → Monetize with Play → Products → One-time products), with
  * their price in US dollars. Badges are bought once and restored on reinstall; tips are
  * consumed, so they can be given again.

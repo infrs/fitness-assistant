@@ -21,11 +21,16 @@ export interface Palette {
   /** Text and icons on an accent-colored fill. */
   onAccent: string;
   viewer: ViewerColors;
+  /**
+   * The header bars and the 3D body's highlights, and the text on them, for a theme whose section
+   * colours can't carry white text (Black, where they're white). Left out, see shellColor.
+   */
+  shell?: { color: string; text: string };
 }
 
 /**
- * What's selected on the 3D body: black in the default look, pink in Sakura, and blue in every
- * other theme, a shade lighter on dark backgrounds so it still stands out there.
+ * What's selected on the 3D body: black in the default look and White, white in Black, pink in
+ * Sakura, and blue in every other theme, a shade lighter on dark backgrounds so it stands out there.
  */
 const SELECT_ON_LIGHT = '#1f6fff';
 const SELECT_ON_DARK = '#3d8bff';
@@ -57,6 +62,58 @@ const light: Palette = {
     skin: '#b4bcc4',
     accent: '#121212',
   },
+};
+
+/** The look before the atlas: white everywhere, black type, and black for anything selected. */
+const white: Palette = {
+  dark: false,
+  background: '#ffffff',
+  card: '#ffffff',
+  cardPressed: '#f4f4f2',
+  border: '#e8e8e5',
+  text: '#0b0b0b',
+  textMuted: '#6b6b67',
+  exercise: '#0b0b0b',
+  exerciseSoft: '#f4f4f2',
+  food: '#0b0b0b',
+  foodSoft: '#f4f4f2',
+  anatomy: '#0b0b0b',
+  onAccent: '#ffffff',
+  viewer: {
+    background: '#ffffff',
+    muscle: '#a83a46',
+    muscleMuted: '#c9b9b5',
+    bone: '#efe9de',
+    skin: '#b4bcc4',
+    accent: '#121212',
+  },
+};
+
+/** White turned inside out: black everywhere, white type, and white for anything selected, header bars too. */
+const black: Palette = {
+  dark: true,
+  background: '#000000',
+  card: '#000000',
+  cardPressed: '#161616',
+  border: '#2a2a28',
+  text: '#f4f4f2',
+  textMuted: '#9a9a95',
+  exercise: '#f4f4f2',
+  exerciseSoft: '#1a1a19',
+  food: '#f4f4f2',
+  foodSoft: '#1a1a19',
+  anatomy: '#f4f4f2',
+  onAccent: '#0b0b0b',
+  viewer: {
+    background: '#000000',
+    muscle: '#a3384a',
+    muscleMuted: '#5f5252',
+    // Grey rather than ivory, so a picked bone, in white, stands out from the rest.
+    bone: '#8f8a82',
+    skin: '#8a929a',
+    accent: '#f4f4f2',
+  },
+  shell: { color: '#f4f4f2', text: '#0b0b0b' },
 };
 
 const blue: Palette = {
@@ -151,30 +208,6 @@ const rose: Palette = {
     muscleMuted: '#75605f',
     bone: '#d9d0c4',
     skin: '#9a8fd0',
-    accent: SELECT_ON_DARK,
-  },
-};
-
-const gold: Palette = {
-  dark: true,
-  background: '#12100b',
-  card: '#1c1912',
-  cardPressed: '#252117',
-  border: '#352f21',
-  text: '#f4efe3',
-  textMuted: '#ab9f86',
-  exercise: '#e3b341',
-  exerciseSoft: '#3a3016',
-  food: '#8fcf6a',
-  foodSoft: '#20301a',
-  anatomy: '#8fb4e8',
-  onAccent: '#14110a',
-  viewer: {
-    background: '#16130d',
-    muscle: '#a3384a',
-    muscleMuted: '#75655a',
-    bone: '#e3d6b8',
-    skin: '#c9a85a',
     accent: SELECT_ON_DARK,
   },
 };
@@ -329,16 +362,17 @@ export type ThemeId =
   | 'light'
   | 'blue'
   | 'dark'
+  | 'white'
   | 'auto'
   | 'forest'
   | 'rose'
-  | 'gold'
   | 'sunset'
   | 'ocean'
   | 'sakura'
+  | 'neon'
   | 'mocha'
   | 'aurora'
-  | 'neon';
+  | 'black';
 
 export interface ThemeDef {
   id: ThemeId;
@@ -349,21 +383,26 @@ export interface ThemeDef {
   palette: Palette | null;
 }
 
-/** In unlock order. Gold and Diamond supporters get them all. */
+/**
+ * In unlock order, two videos apart after the first; Automatic comes with Dark, at no extra
+ * videos. Gold and Diamond supporters get them all. Someone whose saved theme is no longer here
+ * (Gold was) gets Light.
+ */
 export const THEMES: readonly ThemeDef[] = [
   { id: 'light', name: 'Light', videos: 0, palette: light },
   { id: 'blue', name: 'Blue', videos: 1, palette: blue },
   { id: 'dark', name: 'Dark', videos: 3, palette: dark },
+  { id: 'white', name: 'White', videos: 5, palette: white },
   { id: 'auto', name: 'Automatic', videos: 3, palette: null },
-  { id: 'forest', name: 'Forest', videos: 5, palette: forest },
-  { id: 'rose', name: 'Rose', videos: 8, palette: rose },
-  { id: 'gold', name: 'Gold', videos: 12, palette: gold },
-  { id: 'sunset', name: 'Sunset', videos: 15, palette: sunset },
-  { id: 'ocean', name: 'Ocean', videos: 18, palette: ocean },
-  { id: 'sakura', name: 'Sakura', videos: 22, palette: sakura },
-  { id: 'mocha', name: 'Mocha', videos: 26, palette: mocha },
-  { id: 'aurora', name: 'Aurora', videos: 30, palette: aurora },
-  { id: 'neon', name: 'Neon Black', videos: 35, palette: neon },
+  { id: 'forest', name: 'Forest', videos: 7, palette: forest },
+  { id: 'rose', name: 'Rose', videos: 9, palette: rose },
+  { id: 'sunset', name: 'Sunset', videos: 11, palette: sunset },
+  { id: 'ocean', name: 'Ocean', videos: 13, palette: ocean },
+  { id: 'sakura', name: 'Sakura', videos: 15, palette: sakura },
+  { id: 'neon', name: 'Neon Black', videos: 17, palette: neon },
+  { id: 'mocha', name: 'Mocha', videos: 19, palette: mocha },
+  { id: 'aurora', name: 'Aurora', videos: 21, palette: aurora },
+  { id: 'black', name: 'Black', videos: 23, palette: black },
 ];
 
 const THEME_BY_ID = Object.fromEntries(THEMES.map((t) => [t.id, t])) as Record<ThemeId, ThemeDef>;
@@ -387,8 +426,15 @@ export function usePalette(): Palette {
 /** The app's parts, each with its colour: the 3D body, then the exercise, food and bone sides. */
 export type Section = 'body' | 'exercise' | 'food' | 'anatomy';
 
-/** Text and icons on a section's colour, in every theme. */
-export const ON_SHELL = '#ffffff';
+/** Text and icons on a section's colour (see shellColor): white, but for a theme with its own shell. */
+export function onShell(palette: Palette): string {
+  return palette.shell?.text ?? '#ffffff';
+}
+
+/** Whether the text on the header bars is light, so the status bar's icons above them should be too. */
+export function shellTextIsLight(palette: Palette): boolean {
+  return luminance(onShell(palette)) > 0.5;
+}
 
 /** Relative luminance of a #rrggbb colour, as WCAG measures contrast. */
 function luminance(hex: string): number {
@@ -418,8 +464,9 @@ export function readableOnWhite(color: string): string {
 /**
  * A section's colour for the header bars and home blocks that carry white text, like the coloured
  * tabs on an atlas's page edges: its accent, darkened until white reads on it. The 3D body's is
- * the page's ink, or a graphite in the dark themes.
+ * the page's ink, or a graphite in the dark themes. A theme with a shell of its own uses that.
  */
 export function shellColor(palette: Palette, section: Section): string {
+  if (palette.shell) return palette.shell.color;
   return readableOnWhite(section === 'body' ? (palette.dark ? '#2b2f35' : palette.text) : palette[section]);
 }

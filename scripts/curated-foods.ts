@@ -27,6 +27,12 @@ export interface CuratedFood {
   target?: number;
   /** Explicit [label, grams] for the rare foods where USDA's portions read badly. */
   serving?: [string, number];
+  /**
+   * Exact SR Legacy descriptions of the same food in other cuts or ways of cooking, for the amino
+   * acids USDA left out of this one: estimated from them per gram of protein, and used only to
+   * judge whether its protein is complete (its page still shows USDA's own figures alone).
+   */
+  aminoAcidsFrom?: string[];
 }
 
 export const DEFAULT_DIET: Record<FoodGroup, Diet> = {
@@ -379,8 +385,32 @@ export const CURATED_FOODS: CuratedFood[] = [
     ],
     ['Beef, cured, corned beef, brisket, cooked', 'Corned beef'],
     ['Snacks, beef jerky, chopped and formed', 'Beef jerky', { target: 28 }],
-    ['Game meat, bison, separable lean only, cooked, roasted', 'Bison (roasted)'],
-    ['Game meat, deer, cooked, roasted', 'Venison (roasted)'],
+    // USDA has no tryptophan or cystine for roasted bison, nor tryptophan for roasted venison;
+    // their other cooked lean cuts have them.
+    [
+      'Game meat, bison, separable lean only, cooked, roasted',
+      'Bison (roasted)',
+      {
+        aminoAcidsFrom: [
+          'Game meat, bison, ribeye, separable lean only, 1" steak, cooked, broiled',
+          'Game meat, bison, top round, separable lean only, 1" steak, cooked, broiled',
+          'Game meat , bison, top sirloin, separable lean only, 1" steak, cooked, broiled',
+          'Game meat, bison, chuck, shoulder clod, separable lean only, cooked, braised',
+        ],
+      },
+    ],
+    [
+      'Game meat, deer, cooked, roasted',
+      'Venison (roasted)',
+      {
+        aminoAcidsFrom: [
+          'Game meat, deer, loin, separable lean only, 1" steak, cooked, broiled',
+          'Game meat, deer, shoulder clod, separable lean only, cooked, braised',
+          'Game meat, deer, tenderloin, separable lean only, cooked, broiled',
+          'Game meat, deer, top round, separable lean only, 1" steak, cooked, broiled',
+        ],
+      },
+    ],
     ['Lamb, loin, separable lean only, trimmed to 1/4" fat, choice, cooked, roasted', 'Lamb loin (roasted)'],
     ['Pork, fresh, spareribs, separable lean and fat, cooked, braised', 'Pork spareribs (braised)'],
     ['Pork, cured, ham, boneless, regular (approximately 11% fat), roasted', 'Ham (roasted)'],

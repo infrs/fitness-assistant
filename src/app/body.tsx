@@ -4,15 +4,19 @@ import { BackHandler, useWindowDimensions, View } from 'react-native';
 import { Easing, interpolate, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fitPortrait, useCapturePlayer, useCaptureSettings, type CaptureStage } from '../capture/useCapture';
-import { BodyViewer } from '../components/anatomy/BodyViewer';
-import { face, facingOf, home, useCamera } from '../components/anatomy/cameraCommands';
+import { BodyViewer, layerLabel } from '../components/anatomy/BodyViewer';
+import { face, facingOf, frameGroup, home, useCamera } from '../components/anatomy/cameraCommands';
 import type { CameraPose, CameraShot, ViewerMode } from '../components/anatomy/parts';
 import { BodySheet } from '../components/body/BodySheet';
 import { BonePanel, useBoneLayer, type BoneSnapshot } from '../components/body/BoneLayer';
 import { MusclePanel, useMuscleLayer, type MuscleSnapshot } from '../components/body/MuscleLayer';
 import { OrganPanel, useOrganLayer, type OrganSnapshot } from '../components/body/OrganLayer';
 import { useViewHistory } from '../components/body/useViewHistory';
+import { TourGestures } from '../components/tour/TourHost';
+import { subMusclesOf } from '../data/muscles';
+import { t } from '../i18n';
 import { shellColor, usePalette, type Section } from '../theme';
+import { useTour } from '../tour';
 
 const SLIDE = { duration: 280, easing: Easing.out(Easing.cubic) };
 
@@ -20,6 +24,9 @@ const SLIDE = { duration: 280, easing: Easing.out(Easing.cubic) };
 const SECTION_OF: Record<ViewerMode, Section> = { muscles: 'exercise', organs: 'food', bones: 'anatomy' };
 
 const ignoreTap = () => {};
+
+/** Picked for the tutorial, so "Show exercises" has something to show. */
+const EXAMPLE_PICKS = subMusclesOf('chest').map((muscle) => muscle.id);
 
 /** Everything undo puts back besides the camera: the layer, and what each layer has picked. */
 interface BodyState {
@@ -121,6 +128,123 @@ export default function Body() {
   };
 
   const [ready, setReady] = useState(false);
+
+  /** Gets the body ready for a step of the tutorial: the buttons showing, a layer open, the panel up or down. */
+  const show = (layer: ViewerMode, panel: boolean) => {
+    showOnlyBody(false);
+    switchLayer(layer);
+    setSheet(panel);
+  };
+  // The first time the body opens: the camera, then each layer and what it leads to.
+  const tour = useTour(
+    'body',
+    [
+      {
+        key: 'camera',
+        free: true,
+        enter: () => show('muscles', false),
+        title: t('Turn it, zoom in'),
+        text: t('A real 3D body. Try it now: turn it around, zoom in on a part, and move it.'),
+        art: (
+          <TourGestures
+            items={[
+              { icon: 'gesture-swipe-horizontal', label: t('Drag to turn') },
+              { icon: 'gesture-pinch', label: t('Pinch to zoom') },
+              { icon: 'arrow-all', label: t('Two fingers to move') },
+            ]}
+          />
+        ),
+      },
+      {
+        key: 'view-tools',
+        target: 'body.view-tools',
+        enter: () => show('muscles', false),
+        title: t('Turn, undo, reset'),
+        text: t('Turn the body to face the front, the back or a side. Undo and redo each step, or reset everything to start again.'),
+      },
+      {
+        key: 'layers',
+        target: 'body.layers',
+        enter: () => show('muscles', false),
+        title: t('Muscles, organs, bones'),
+        text: t('Switch between the three layers of the body here.'),
+      },
+      {
+        key: 'muscles',
+        target: 'body.muscle-chips',
+        within: 'body.panel',
+        section: 'exercise',
+        enter: () => {
+          show('muscles', true);
+          layers.muscles.reset();
+          go(home());
+        },
+        title: t('Pick muscles'),
+        text: t('Pick a muscle group, then the exact muscles you want to work: tap them on the body, or pick them from these chips.'),
+      },
+      {
+        key: 'exercises',
+        target: 'body.show-exercises',
+        section: 'exercise',
+        enter: () => {
+          show('muscles', true);
+          layers.muscles.restore({ ...layers.muscles.snapshot, focusGroup: 'chest', selected: EXAMPLE_PICKS, lastPicked: null });
+          go(frameGroup('chest'));
+        },
+        title: t('Get the best exercises'),
+        text: t(
+          'Then tap Show exercises. The exercises that work your picks best come first: top picks, marked with a star, are the most effective. You can filter them by equipment, type and level.',
+        ),
+      },
+      {
+        key: 'organs',
+        target: 'body.organ-chips',
+        within: 'body.panel',
+        section: 'food',
+        enter: () => show('organs', true),
+        title: t('Organs and their nutrients'),
+        text: t(
+          'Tap an organ, or pick an area of the body here, to see what it does and the nutrients it relies on. Each nutrient leads to the foods richest in it.',
+        ),
+      },
+      {
+        key: 'bones',
+        target: 'body.bone-chips',
+        within: 'body.panel',
+        section: 'anatomy',
+        enter: () => {
+          show('bones', true);
+          layers.bones.switchView('names');
+        },
+        title: t('Bones and joints'),
+        text: t('Learn the name of every bone and joint: tap one on the skeleton, or pick it from these chips, to see what it is.'),
+      },
+      {
+        key: 'aches',
+        target: 'body.views',
+        section: 'anatomy',
+        enter: () => {
+          show('bones', true);
+          layers.bones.switchView('aches');
+        },
+        title: t('Aches & pains'),
+        text: t(
+          'Switch here to find where it hurts. Pick an area, then the sore spot, to see the names of its likely causes, how each one feels, and when to see a doctor.',
+        ),
+      },
+    ],
+    {
+      enabled: ready && !capture,
+      // Back to how the body first opens, with nothing to undo.
+      onEnd: () => {
+        reset();
+        layers.bones.switchView('names');
+        setMode('muscles');
+        setSheet(false);
+        history.clear();
+      },
+    },
+  );
   const stage: CaptureStage = {
     muscles: layers.muscles,
     organs: layers.organs,
@@ -163,14 +287,16 @@ export default function Body() {
       <Stack.Screen
         options={{
           headerShown: !focus && !capture,
+          // Names the open layer: "Body Anatomy · Muscles".
+          title: `${t('Body Anatomy')} · ${t(layerLabel(mode))}`,
           headerStyle: { backgroundColor: shellColor(palette, SECTION_OF[mode]) },
           ...(capture && { contentStyle: { backgroundColor: capture.backdrop === 'transparent' ? 'transparent' : '#000' } }),
         }}
       />
       <BodyViewer
         {...layers[mode].viewer}
-        // With only the body showing, it just turns and zooms: taps don't pick anything.
-        onSelect={focus || capture ? ignoreTap : layers[mode].viewer.onSelect}
+        // With only the body showing, it just turns and zooms: taps don't pick anything. Nor during the tutorial.
+        onSelect={focus || capture || tour.running ? ignoreTap : layers[mode].viewer.onSelect}
         mode={mode}
         onModeChange={switchLayer}
         camera={camera}

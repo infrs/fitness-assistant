@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <!-- A knee from the front: the thigh bone's rounded end over the shin bone's flat top, with pain lines coming out of the joint on both sides. -->
+  <path fill="#000" d="M9.8 0.8H14.2V6.4C14.2 7.5 16.7 7.9 16.7 9.6C16.7 11.1 15.3 11.5 14.2 11.1C13.2 10.7 12.6 10.5 12 10.5C11.4 10.5 10.8 10.7 9.8 11.1C8.7 11.5 7.3 11.1 7.3 9.6C7.3 7.9 9.8 7.5 9.8 6.4Z"/>
+  <path fill="#000" d="M7.4 13.8C7.4 13.1 8.1 12.7 9 12.9C10 13.1 11 13.3 12 13.3C13 13.3 14 13.1 15 12.9C15.9 12.7 16.6 13.1 16.6 13.8C16.6 15 15.7 15.7 14.2 16.4V23.2H9.8V16.4C8.3 15.7 7.4 15 7.4 13.8Z"/>
+  <g fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round">
+    <path d="M5.3 12H2.2"/>
+    <path d="M5.5 9.2L3.1 7.6"/>
+    <path d="M5.5 14.8L3.1 16.4"/>
+    <path d="M18.7 12H21.8"/>
+    <path d="M18.5 9.2L20.9 7.6"/>
+    <path d="M18.5 14.8L20.9 16.4"/>
+  </g>
+</svg>

@@ -2201,4 +2201,24 @@ export const CONTENT: Record<string, string> = {
     '3〜4秒かけて下ろし、最もきついポイントで止めましょう。',
   'Add weight with a backpack full of books or a weight vest.':
     '本を詰めたリュックやウエイトベストで重さを足しましょう。',
+
+  // --- Joints --------------------------------------------------------------------------
+  'The jaw joint, where the lower jaw hinges on the skull just in front of each ear. It both hinges and slides forward, which lets you open wide, chew and talk, and a small disc of cartilage cushions it. It works thousands of times a day; clenching or grinding the teeth is a common reason it aches.':
+    '下あごが頭蓋骨と連なる関節で、左右の耳のすぐ前にあります。蝶番のように開閉するだけでなく前方へも滑るので、口を大きく開けたり、かんだり、話したりできます。小さな軟骨の円板がクッションになっています。1日に何千回も動くため、歯の食いしばりや歯ぎしりがよく痛みの原因になります。',
+  'A ball-and-socket joint: the rounded head of the humerus against a shallow socket on the shoulder blade. The shallow fit gives it the widest range of motion in the body, and the rotator cuff muscles hold it in place, which is why they strain so often and why the shoulder dislocates more than any other joint.':
+    '球関節で、上腕骨の丸い骨頭が肩甲骨の浅いくぼみに収まっています。はまりが浅いぶん体でいちばん広く動き、回旋筋腱板の筋肉がそれを支えています。そのため腱板は傷めやすく、肩はどの関節よりも脱臼しやすいのです。',
+  'A hinge between the humerus and the ulna, with the radius turning beside it. The hinge bends and straightens the arm; the radius rolling over the ulna turns the palm up and down. The forearm muscles’ tendons attach on either side of it, where tennis and golfer’s elbow hurt.':
+    '上腕骨と尺骨の間の蝶番関節で、そのそばで橈骨が回ります。蝶番は腕の曲げ伸ばしを、尺骨の上を回る橈骨は手のひらの向きを上下に変える動きを担います。両側に前腕の筋肉の腱が付いていて、テニス肘やゴルフ肘で痛むのはそこです。',
+  'Where the radius meets the first row of the small carpal bones. It tips the hand up, down and side to side, while turning it comes from the forearm. On the palm side, the finger tendons and a nerve to the hand pass through the narrow carpal tunnel.':
+    '橈骨が小さな手根骨の第1列と接するところです。手を上下・左右に傾けますが、手首をひねる動きは前腕が担います。手のひら側では、指の腱と手へ向かう神経が狭い手根管を通っています。',
+  'Each pair of vertebrae is joined three ways: a cushioning disc between them and two small facet joints behind. Each moves only a little, but together they let the spine bend, twist and take shocks. The discs lose water with age, one reason people get slightly shorter.':
+    '隣り合う椎骨は3か所でつながっています。間にあるクッションの椎間板と、後ろにある2つの小さな椎間関節です。一つひとつはわずかしか動きませんが、合わさることで背骨は曲がり、ねじれ、衝撃を吸収できます。椎間板は年齢とともに水分を失い、それが少し背が縮む理由の一つです。',
+  'Where the base of the spine, the sacrum, meets the hip bone on each side. It moves only a few millimeters, locking the spine into the pelvis and passing your weight down to the legs. It loosens in pregnancy, and it’s a common, often overlooked cause of low back pain.':
+    '背骨の土台である仙骨が、左右の寛骨と接するところです。数ミリしか動かず、背骨を骨盤にしっかり固定し、体重を脚へ伝えます。妊娠中にはゆるみます。腰痛のよくある原因でありながら、見落とされがちです。',
+  'A deep ball-and-socket joint: the head of the femur sits snugly in the hip bone’s socket, held by some of the strongest ligaments in the body. It carries your upper body with every step and several times your weight when you run, so it’s built for stability more than range.':
+    '深い球関節で、大腿骨の骨頭が寛骨のくぼみにぴったり収まり、体で最も強い靱帯のいくつかに支えられています。一歩ごとに上半身を支え、走るときには体重の何倍もの力を受けるため、動く範囲よりも安定性を重視したつくりです。',
+  'The largest joint in the body, where the femur rests on the tibia and the kneecap glides in front. Two crescent-shaped menisci cushion it, and four main ligaments, the ACL among them, keep the bones from sliding apart. It mostly bends and straightens, with a little twist, which is why sudden turns are hard on it.':
+    '体で最も大きな関節で、大腿骨が脛骨の上にのり、その前を膝蓋骨が滑ります。三日月形の2枚の半月板がクッションとなり、前十字靱帯を含む4本の主な靱帯が骨のずれを防ぎます。主に曲げ伸ばしをし、わずかにねじれる程度なので、急な方向転換には弱いのです。',
+  'A hinge where the ends of the tibia and fibula wrap around the talus, the top bone of the foot. It points the foot up and down; tipping it inward and outward happens in the joint just below. Its outer ligaments are the ones torn in a sprained ankle, the most common sports injury.':
+    '脛骨と腓骨の端が、足の骨のいちばん上にある距骨を包み込む蝶番関節です。足先を上げ下げする動きを担い、内側や外側へ傾ける動きはすぐ下の関節で行われます。足首の捻挫で切れるのは外側の靱帯で、捻挫は最も多いスポーツのけがです。',
 };

@@ -16,9 +16,14 @@
     "production": {
       "autoIncrement": true,
       "android": { "buildType": "app-bundle" }
+    },
+    "closed-testing": {
+      "extends": "production",
+      "env": { "EXPO_PUBLIC_TEST_TOOLS": "1" }
     }
   },
   "submit": {
-    "production": {}
+    "production": {},
+    "closed-testing": {}
   }
 }

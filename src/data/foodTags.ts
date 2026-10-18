@@ -68,6 +68,21 @@ export function isAffordable(food: Food): boolean {
 }
 
 /**
+ * Per 100 g, the amounts above which the UK's front-of-pack labels mark a food high (red) in salt,
+ * sugars or saturated fat; half that for drinks (per 100 ml, taken as 100 g). 600 mg of sodium is
+ * 1.5 g of salt. Sugars are all sugars, as on those labels (USDA doesn't separate added sugar).
+ */
+const HIGH_PER_100G = { sodium: 600, sugars: 22.5, saturatedFat: 5 } as const;
+
+/** Not high in salt, sugar or saturated fat, by the limits above; a missing figure counts as not high. */
+export function isLowInSaltSugarFat(food: Food): boolean {
+  const scale = food.group === 'drinks' ? 0.5 : 1;
+  return (Object.keys(HIGH_PER_100G) as (keyof typeof HIGH_PER_100G)[]).every(
+    (key) => (food.per100g[key] ?? 0) <= HIGH_PER_100G[key] * scale,
+  );
+}
+
+/**
  * For each nutrient, the foods people most often eat to get it: the everyday go-to sources, not
  * necessarily the richest. Chosen by hand; every name must match a food in foods.json.
  */

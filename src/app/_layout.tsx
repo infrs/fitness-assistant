@@ -3,19 +3,22 @@ import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider, usePathn
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { View } from 'react-native';
+import { loadCollection, useCollectionLoaded } from '../collection';
+import { TourHost } from '../components/tour/TourHost';
 import { arabicFamily, ARABIC_FONT_FILES, DISPLAY_BOLD, FONT_FILES, JAPANESE_FAMILY, weightOf } from '../fonts';
 import { direction, directionProps, loadLanguage, t, useLanguageLoaded, useLanguageSettings } from '../i18n';
 import { loadProfile, useProfileLoaded } from '../profile';
 import { loadSaved, useSavedLoaded } from '../saved';
 import { startPurchases } from '../support/purchases';
 import { loadSupport, useSupportLoaded } from '../support/store';
-import { ON_SHELL, shellColor, usePalette, type Section } from '../theme';
+import { onShell, shellColor, shellTextIsLight, usePalette, type Section } from '../theme';
+import { loadTour, useTourLoaded } from '../tour';
 
 export default function RootLayout() {
   const palette = usePalette();
   const base = palette.dark ? DarkTheme : DefaultTheme;
   const { language, localNames } = useLanguageSettings();
-  // Every screen but home has a header bar in its section's colour, with white icons above it.
+  // Every screen but home has a header bar in its section's colour, with icons above it to match its text.
   const home = usePathname() === '/';
   const [fontsLoaded, fontError] = useFonts(FONT_FILES);
   // The Arabic fonts load in the background, and are only waited for in Arabic.
@@ -23,12 +26,16 @@ export default function RootLayout() {
   const supportLoaded = useSupportLoaded();
   const savedLoaded = useSavedLoaded();
   const profileLoaded = useProfileLoaded();
+  const collectionLoaded = useCollectionLoaded();
   const languageLoaded = useLanguageLoaded();
+  const tourLoaded = useTourLoaded();
   const loaded =
     supportLoaded &&
     savedLoaded &&
     profileLoaded &&
+    collectionLoaded &&
     languageLoaded &&
+    tourLoaded &&
     (fontsLoaded || fontError !== null) &&
     (language !== 'ar' || arabicFontsLoaded || arabicFontError !== null);
 
@@ -36,7 +43,9 @@ export default function RootLayout() {
     loadSupport();
     loadSaved();
     loadProfile();
+    loadCollection();
     loadLanguage();
+    loadTour();
     // Credits purchases that finished while the app was closed, and restores badges after a reinstall.
     startPurchases();
   }, []);
@@ -68,11 +77,11 @@ export default function RootLayout() {
             },
           }}
         >
-          <StatusBar style={home && !palette.dark ? 'dark' : 'light'} />
+          <StatusBar style={(home ? palette.dark : shellTextIsLight(palette)) ? 'light' : 'dark'} />
           <Stack
             screenOptions={{
               headerShadowVisible: false,
-              headerTintColor: ON_SHELL,
+              headerTintColor: onShell(palette),
               headerTitleStyle:
                 language === 'ja'
                   ? { fontFamily: JAPANESE_FAMILY, fontWeight: weightOf(DISPLAY_BOLD), fontSize: 20 }
@@ -92,10 +101,13 @@ export default function RootLayout() {
             <Stack.Screen name="foods/nutrient/[key]" options={bar('food', '')} />
             <Stack.Screen name="foods/item/[id]" options={bar('food', '')} />
             <Stack.Screen name="themes" options={bar('anatomy', t('Themes & badges'))} />
+            <Stack.Screen name="collection" options={bar('anatomy', t('Collection'))} />
             <Stack.Screen name="saved" options={bar('body', t('Saved'))} />
           </Stack>
         </ThemeProvider>
       </LocaleProvider>
+      {/* The tutorial, over every screen and its header bar. */}
+      <TourHost />
     </View>
   );
 }

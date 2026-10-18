@@ -3,6 +3,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SaveButton } from '../../components/SaveButton';
+import { HeaderActions, ShareButton } from '../../components/ShareButton';
 import { SharePrompt } from '../../components/SharePrompt';
 import { Segmented } from '../../components/ui/Segmented';
 import { Text } from '../../components/ui/Text';
@@ -14,6 +15,7 @@ import { CAPTION, DISPLAY } from '../../fonts';
 import { dirIcon, t, tn } from '../../i18n';
 import { exerciseText, type ExerciseText } from '../../i18n/exerciseText';
 import { toggleSavedExercise, useSaved } from '../../saved';
+import { APP_NAME, shareLines } from '../../share';
 import { usePalette } from '../../theme';
 
 type VariationText = ExerciseText['variations'][number];
@@ -58,10 +60,13 @@ export default function ExerciseDetail() {
           options={{
             title: '',
             headerRight: () => (
-              <SaveButton
-                saved={saved.exercises.includes(exercise.id)}
-                onToggle={() => toggleSavedExercise(exercise.id)}
-              />
+              <HeaderActions>
+                <ShareButton onPress={() => shareExercise(exercise)} />
+                <SaveButton
+                  saved={saved.exercises.includes(exercise.id)}
+                  onToggle={() => toggleSavedExercise(exercise.id)}
+                />
+              </HeaderActions>
             ),
           }}
         />
@@ -98,6 +103,20 @@ export default function ExerciseDetail() {
       </ScrollView>
       <SharePrompt />
     </View>
+  );
+}
+
+/**
+ * Shares the exercise as a teaser: its name and main muscles, then an invitation to see how to do
+ * it in the app. The steps themselves stay in the app.
+ */
+function shareExercise(exercise: Exercise) {
+  const muscles = exercise.primary.map((m) => tn(MUSCLE_GROUP_BY_MUSCLE[m].label)).join(', ');
+  shareLines(
+    [t('Try this exercise: {exercise}', { exercise: tn(exercise.name) }), `${t('Main muscles')}: ${muscles}`],
+    t('See how to do it step by step, and how to make it harder as you get stronger, in {name}. It’s free on Google Play:', {
+      name: APP_NAME,
+    }),
   );
 }
 

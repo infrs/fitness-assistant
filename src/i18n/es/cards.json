@@ -1,0 +1,122 @@
+{
+  "muscles-001": {
+    "t": "El ardor no causa el dolor del día siguiente",
+    "b": "El ardor de una serie intensa se va en minutos. El dolor de uno o dos días después es un efecto aparte del ejercicio al que no estás acostumbrado, y no lo causa el ácido láctico."
+  },
+  "muscles-002": {
+    "t": "Los músculos solo pueden tirar",
+    "b": "Un músculo mueve un hueso acortándose y tirando de él, nunca empujando. Por eso los músculos trabajan en pareja: uno dobla una articulación y su compañero la estira."
+  },
+  "muscles-003": {
+    "t": "Usa todo el rango de movimiento",
+    "b": "Levantar con todo el rango de movimiento, en vez de hacer medias repeticiones, suele desarrollar más músculo, sobre todo en las piernas, y fuerza en todo el movimiento."
+  },
+  "muscles-004": {
+    "t": "Descansa más entre series pesadas",
+    "b": "En series pesadas para ganar fuerza, descansar de dos a tres minutos suele permitirte levantar más en la siguiente serie que un descanso corto."
+  },
+  "muscles-005": {
+    "t": "El músculo no se convierte en grasa",
+    "b": "El músculo y la grasa son tejidos distintos, así que uno no puede convertirse en el otro. Si dejas de entrenar, el músculo puede reducirse y la grasa aumentar, y puede parecerlo."
+  },
+  "bones-001": {
+    "t": "La masa ósea alcanza su máximo hacia los 30",
+    "b": "Formas hueso más rápido en la infancia y la adolescencia, y la masa ósea suele alcanzar su máximo entre los 25 y los 30 años. Después, el objetivo es conservarla."
+  },
+  "bones-002": {
+    "t": "A los huesos les sienta bien algo de impacto",
+    "b": "El hueso responde a la carga. El ejercicio en el que tus pies cargan tu peso, como caminar rápido, subir escaleras o bailar, suele ayudar más a los huesos que nadar o ir en bici."
+  },
+  "bones-003": {
+    "t": "Crujir los nudillos y la artritis",
+    "b": "Los estudios que comparan a quienes se crujen los nudillos con quienes no lo hacen no han encontrado más artritis en las manos. Se cree que el chasquido es gas en el líquido de la articulación."
+  },
+  "bones-004": {
+    "t": "Por qué el cartílago articular sana despacio",
+    "b": "El cartílago liso que recubre tus articulaciones no tiene riego sanguíneo propio. Se nutre del líquido articular que lo rodea, y esa es una de las razones por las que sana despacio."
+  },
+  "bones-005": {
+    "t": "Tu hueso más pequeño está en el oído",
+    "b": "El estribo, en lo profundo del oído medio, es el hueso más pequeño del cuerpo: mide unos 3 mm. Transmite las vibraciones del sonido al oído interno."
+  },
+  "organs-001": {
+    "t": "Los riñones filtran tu sangre todo el día",
+    "b": "Tus riñones filtran más de 100 litros de sangre al día, pero solo uno o dos litros salen del cuerpo como orina. El resto vuelve a tu sangre."
+  },
+  "organs-002": {
+    "t": "Gran parte del sabor es olor",
+    "b": "Tu lengua solo distingue unos pocos sabores básicos. Mucho de lo que llamamos sabor viene del olfato, por eso la comida sabe sosa cuando tienes la nariz tapada."
+  },
+  "organs-003": {
+    "t": "Baja el volumen",
+    "b": "Las células ciliadas del oído interno que captan el sonido no se regeneran si se dañan. Mantener los auriculares por debajo del 60 % del volumen máximo ayuda a protegerlas."
+  },
+  "organs-004": {
+    "t": "La regla 20-20-20 para pantallas",
+    "b": "Parpadeamos menos al mirar pantallas. Cada 20 minutos, mira algo a unos 6 metros (20 pies) durante 20 segundos para dar un descanso a tus ojos."
+  },
+  "organs-005": {
+    "t": "No existe el mapa de la lengua",
+    "b": "Las papilas gustativas de toda la lengua perciben dulce, salado, ácido, amargo y umami. El viejo mapa que daba a cada sabor su zona salió de un estudio mal interpretado."
+  },
+  "pains-001": {
+    "t": "El dolor no mide el daño",
+    "b": "Cuánto duele algo no siempre coincide con cuánto daño hay. El dolor es la alarma protectora del cerebro, y el estrés, dormir mal y la preocupación pueden subirle el volumen."
+  },
+  "pains-002": {
+    "t": "El flato sigue siendo un misterio",
+    "b": "El dolor punzante bajo las costillas al correr es común, sobre todo en personas jóvenes, y suele aliviarse al bajar el ritmo. Su causa aún se discute."
+  },
+  "pains-003": {
+    "t": "Levántate cada media hora",
+    "b": "Si pasas mucho rato sentado, levantarte y moverte uno o dos minutos cada 30 minutos más o menos puede ayudar con la rigidez de la espalda y el cuello."
+  },
+  "pains-004": {
+    "t": "Sube la pantalla a la altura de los ojos",
+    "b": "Coloca la pantalla de modo que su borde superior quede más o menos a la altura de tus ojos y a un brazo de distancia, para que tu cuello no pase horas inclinado."
+  },
+  "pains-005": {
+    "t": "No hay una única postura perfecta",
+    "b": "La investigación no ha encontrado una única forma correcta de sentarse o estar de pie. Cambiar de posición a menudo suele importar más que mantener una postura durante horas."
+  },
+  "nutrients-001": {
+    "t": "Las verduras congeladas suelen igualar a las frescas",
+    "b": "Las verduras suelen congelarse poco después de cosecharse, así que las congeladas a menudo conservan tantas vitaminas como las frescas que pasaron días en transporte y en estanterías."
+  },
+  "nutrients-002": {
+    "t": "Compara etiquetas por 100 g",
+    "b": "Las etiquetas suelen indicar los nutrientes por porción y por 100 g. El tamaño de la porción cambia según la marca, así que la columna por 100 g es la justa para comparar."
+  },
+  "nutrients-003": {
+    "t": "Los ingredientes van por peso",
+    "b": "Los ingredientes de una etiqueta van de mayor a menor peso, así que los primeros te dicen de qué está hecho sobre todo el alimento."
+  },
+  "nutrients-004": {
+    "t": "La sal marina no tiene menos sodio",
+    "b": "La sal marina y la sal de mesa tienen más o menos el mismo sodio por peso. Los cristales grandes solo caben menos en una cuchara, y por eso puede parecer más suave."
+  },
+  "nutrients-005": {
+    "t": "Las zanahorias y la visión nocturna",
+    "b": "Las zanahorias aportan betacaroteno para la vitamina A, que los ojos necesitan con poca luz, pero comer más no mejora una visión nocturna normal. La idea se difundió en la Segunda Guerra Mundial."
+  },
+  "training-001": {
+    "t": "Los abdominales no queman la grasa de la barriga",
+    "b": "Tu cuerpo toma grasa de todas partes, no del músculo que trabajas. Los abdominales fortalecen el músculo de debajo; perder grasa depende de tu alimentación y actividad en general."
+  },
+  "training-002": {
+    "t": "Dormir es parte del entrenamiento",
+    "b": "Los músculos se reparan y se adaptan entre sesiones, y buena parte de eso ocurre mientras duermes. La mayoría de los adultos necesita al menos 7 horas por noche."
+  },
+  "training-003": {
+    "t": "Deja los estiramientos largos para después",
+    "b": "Mantener estiramientos un minuto o más justo antes de levantar peso o esprintar puede restar potencia por un rato. Los calentamientos en movimiento, como balancear las piernas, suelen encajar mejor al empezar."
+  },
+  "training-004": {
+    "t": "Un corazón en forma late más despacio en reposo",
+    "b": "A medida que el cardio regular fortalece tu corazón, este bombea más sangre en cada latido, así que tu frecuencia cardiaca en reposo suele bajar con las semanas y los meses."
+  },
+  "training-005": {
+    "t": "La fuerza llega antes que el tamaño",
+    "b": "En tus primeras semanas de entrenamiento, buena parte de la fuerza que ganas viene de que tu sistema nervioso aprende a usar mejor el músculo. El crecimiento visible suele tardar más."
+  }
+}

@@ -20,6 +20,7 @@ import { usePalette } from '../../theme';
 import { frameGroup, frameMuscle, home, moveFor, stay, type PickedFrom } from '../anatomy/cameraCommands';
 import type { CameraShot } from '../anatomy/parts';
 import { Chip } from '../ui/Chip';
+import { useTourTarget } from '../../tour';
 import { Text } from '../ui/Text';
 import { SheetBody, SheetHeader } from './BodySheet';
 import { PanelScroll } from './PanelScroll';
@@ -231,7 +232,6 @@ export function useMuscleLayer(go: (shot: CameraShot) => void) {
         group: focusGroup ? { kind: 'group', isolated: groupIsolated, toggleIsolated: toggleGroupIsolated, hide: hideGroup } : null,
       }),
       onSelect: onBodyTap,
-      hint: t(focusGroup ? 'Tap a muscle to zoom in · Tap it again to go back' : 'Tap a muscle group to zoom in · Drag to turn'),
     },
     /** Where the camera goes when you switch back to this layer. */
     shot: (): CameraShot => (focusGroup ? frameGroup(focusGroup) : home()),
@@ -243,6 +243,8 @@ export type MuscleLayer = ReturnType<typeof useMuscleLayer>;
 export function MusclePanel({ layer }: { layer: MuscleLayer }) {
   const palette = usePalette();
   const { selected, focusGroup, groupMuscles, allInGroup, count: exerciseCount, info } = layer;
+  const chipsTarget = useTourTarget('body.muscle-chips');
+  const goTarget = useTourTarget('body.show-exercises');
 
   return (
     <>
@@ -278,7 +280,7 @@ export function MusclePanel({ layer }: { layer: MuscleLayer }) {
           section={focusGroup}
           picked={info?.id ?? null}
           chips={
-            <View style={styles.chips}>
+            <View ref={chipsTarget} collapsable={false} style={styles.chips}>
               {focusGroup
                 ? groupMuscles.map((muscle) => (
                     <Chip
@@ -323,6 +325,7 @@ export function MusclePanel({ layer }: { layer: MuscleLayer }) {
             </Text>
           </View>
           <Pressable
+            ref={goTarget}
             disabled={!selected.length}
             onPress={() => router.push({ pathname: '/exercises/list', params: { muscles: selected.join(',') } })}
             accessibilityRole="button"

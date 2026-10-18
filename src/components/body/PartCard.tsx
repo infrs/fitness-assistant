@@ -53,9 +53,10 @@ const groupLabels = (kind: GroupTools['kind']) =>
     : { isolate: t('Isolate area'), hide: t('Hide area'), back: t('Show area') };
 
 /**
- * The buttons floating over the body for a picked muscle, bone or organ: show it on its own, or hide it.
- * On its own, one button brings the rest back (or the rest of its group, if that's on its own).
- * With nothing picked, the same for the open group or area, and one shows the hidden parts.
+ * The buttons floating over the body, in rows of up to two. For a picked muscle, bone or organ:
+ * show it on its own, or hide it; under them the same for its open group or area, so with both
+ * there the buttons make a 2 by 2 grid. On its own, one button brings the rest back (or the rest
+ * of its group, if that's on its own). With nothing picked, a row of its own shows the hidden parts.
  */
 export function partTools({
   picked,
@@ -73,29 +74,29 @@ export function partTools({
   hide: () => void;
   showHidden: () => void;
   group?: GroupTools | null;
-}): PartTool[] {
+}): PartTool[][] {
   if (picked && isolated) {
     const label = group?.isolated ? groupLabels(group.kind).back : t('Show all');
-    return [{ key: 'all', label, icon: 'eye-outline', onPress: toggleIsolated }];
+    return [[{ key: 'all', label, icon: 'eye-outline', onPress: toggleIsolated }]];
   }
+  const rows: PartTool[][] = [];
   if (picked) {
-    return [
-      { key: 'isolate', label: t('Isolate'), icon: 'scan-outline', onPress: toggleIsolated },
-      { key: 'hide', label: t('Hide'), icon: 'eye-off-outline', onPress: hide },
-    ];
+    // Named as the part's when the group's buttons are there too.
+    rows.push([
+      { key: 'isolate', label: group ? t('Isolate part') : t('Isolate'), icon: 'scan-outline', onPress: toggleIsolated },
+      { key: 'hide', label: group ? t('Hide part') : t('Hide'), icon: 'eye-off-outline', onPress: hide },
+    ]);
+  } else if (hidden.length) {
+    rows.push([{ key: 'unhide', label: t('Show hidden ({count})', { count: hidden.length }), icon: 'eye-outline', onPress: showHidden }]);
   }
-  const tools: PartTool[] = [];
   if (group?.isolated) {
-    tools.push({ key: 'all', label: t('Show all'), icon: 'eye-outline', onPress: group.toggleIsolated });
+    rows.push([{ key: 'group-all', label: t('Show all'), icon: 'eye-outline', onPress: group.toggleIsolated }]);
   } else if (group) {
     const labels = groupLabels(group.kind);
-    tools.push(
-      { key: 'isolate', label: labels.isolate, icon: 'scan-outline', onPress: group.toggleIsolated },
-      { key: 'hide', label: labels.hide, icon: 'eye-off-outline', onPress: group.hide },
-    );
+    rows.push([
+      { key: 'group-isolate', label: labels.isolate, icon: 'scan-outline', onPress: group.toggleIsolated },
+      { key: 'group-hide', label: labels.hide, icon: 'eye-off-outline', onPress: group.hide },
+    ]);
   }
-  if (hidden.length) {
-    tools.push({ key: 'unhide', label: t('Show hidden ({count})', { count: hidden.length }), icon: 'eye-outline', onPress: showHidden });
-  }
-  return tools;
+  return rows;
 }

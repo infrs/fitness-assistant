@@ -133,6 +133,15 @@ export const NAMES: Record<string, string> = {
   Tibia: 'Tíbia',
   Fibula: 'Fíbula',
   'Bones of the foot': 'Ossos do pé',
+  'Temporomandibular joint': 'Articulação temporomandibular',
+  'Shoulder joint': 'Articulação do ombro',
+  'Elbow joint': 'Articulação do cotovelo',
+  'Wrist joint': 'Articulação do punho',
+  'Joints of the spine': 'Articulações da coluna',
+  'Sacroiliac joint': 'Articulação sacroilíaca',
+  'Hip joint': 'Articulação do quadril',
+  'Knee joint': 'Articulação do joelho',
+  'Ankle joint': 'Articulação do tornozelo',
 
   // --- Organs -------------------------------------------------------------------------
   'Frontal lobe': 'Lobo frontal',

@@ -53,6 +53,18 @@ for (const food of CURATED_FOODS) {
   resolved.push({ food, id });
 }
 
+/** The other cuts each food's missing amino acids are estimated from (see CuratedFood.aminoAcidsFrom). */
+const aminoSources = new Map<number, number[]>();
+for (const { food, id } of resolved) {
+  if (!food.aminoAcidsFrom) continue;
+  const ids = food.aminoAcidsFrom.flatMap((sr) => {
+    const source = descriptionToId.get(sr);
+    if (source === undefined) missing.push({ ...food, sr });
+    return source === undefined ? [] : [source];
+  });
+  aminoSources.set(id, ids);
+}
+
 if (missing.length > 0) {
   console.error(`\n${missing.length} curated descriptions not found in SR Legacy:\n`);
   for (const food of missing) {
@@ -66,11 +78,12 @@ if (missing.length > 0) {
 // 2. Load nutrient amounts and portions for the selected foods
 
 const wantedNutrientIds = new Set([ENERGY_KCAL_ID, ...NUTRIENTS.flatMap((n) => [...n.fdcIds, ...(n.fallbackIds ?? [])])]);
+const wantedFoodIds = new Set([...seenIds, ...[...aminoSources.values()].flat()]);
 const amounts = new Map<number, Map<number, number>>(); // fdcId -> nutrientId -> amount per 100 g
 for await (const row of readCsv(join(SR_LEGACY.dir, 'food_nutrient.csv'))) {
   const fdcId = Number(row.fdc_id);
   const nutrientId = Number(row.nutrient_id);
-  if (!seenIds.has(fdcId) || !wantedNutrientIds.has(nutrientId)) continue;
+  if (!wantedFoodIds.has(fdcId) || !wantedNutrientIds.has(nutrientId)) continue;
   let perFood = amounts.get(fdcId);
   if (!perFood) amounts.set(fdcId, (perFood = new Map()));
   perFood.set(nutrientId, Number(row.amount));
@@ -188,6 +201,37 @@ function nutrientValue(perFood: Map<number, number> | undefined, def: NutrientDe
   return value === null ? null : round(value * (def.factor ?? 1));
 }
 
+const PROTEIN = NUTRIENTS.find((n) => n.key === 'protein')!;
+const AMINO_ACIDS = NUTRIENTS.filter((n) => n.category === 'aminoAcid');
+
+const median = (values: number[]) => {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = sorted.length / 2;
+  return sorted.length % 2 ? sorted[Math.floor(middle)] : (sorted[middle - 1] + sorted[middle]) / 2;
+};
+
+/**
+ * Per 100 g of a food, the amino acids USDA left out of it: the food's protein times the median
+ * amount per gram of protein in its other cuts. A protein's make-up hardly changes with the cut
+ * or the cooking, only how much of it there is.
+ */
+function aminoEstimates(id: number): FoodRow['aminoEstimates'] {
+  const sources = aminoSources.get(id);
+  const protein = nutrientValue(amounts.get(id), PROTEIN);
+  if (!sources || !protein) return undefined;
+  const estimates: NonNullable<FoodRow['aminoEstimates']> = {};
+  for (const def of AMINO_ACIDS) {
+    if (nutrientValue(amounts.get(id), def) !== null) continue;
+    const perGram = sources.flatMap((source) => {
+      const amount = nutrientValue(amounts.get(source), def);
+      const sourceProtein = nutrientValue(amounts.get(source), PROTEIN);
+      return amount !== null && sourceProtein ? [amount / sourceProtein] : [];
+    });
+    if (perGram.length) estimates[def.key] = round(median(perGram) * protein);
+  }
+  return Object.keys(estimates).length ? estimates : undefined;
+}
+
 const foods: FoodRow[] = resolved.map(({ food, id }) => {
   const perFood = amounts.get(id);
   const kcal = perFood?.get(ENERGY_KCAL_ID);
@@ -200,6 +244,8 @@ const foods: FoodRow[] = resolved.map(({ food, id }) => {
     kcal: kcal === undefined ? null : Math.round(kcal),
     v: NUTRIENTS.map((def) => nutrientValue(perFood, def)),
   };
+  const estimates = aminoEstimates(id);
+  if (estimates) row.aminoEstimates = estimates;
   return row;
 });
 

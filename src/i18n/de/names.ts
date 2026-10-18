@@ -133,6 +133,15 @@ export const NAMES: Record<string, string> = {
   Tibia: 'Schienbein',
   Fibula: 'Wadenbein',
   'Bones of the foot': 'Fußknochen',
+  'Temporomandibular joint': 'Kiefergelenk',
+  'Shoulder joint': 'Schultergelenk',
+  'Elbow joint': 'Ellenbogengelenk',
+  'Wrist joint': 'Handgelenk',
+  'Joints of the spine': 'Gelenke der Wirbelsäule',
+  'Sacroiliac joint': 'Iliosakralgelenk',
+  'Hip joint': 'Hüftgelenk',
+  'Knee joint': 'Kniegelenk',
+  'Ankle joint': 'Sprunggelenk',
 
   // --- Organs -------------------------------------------------------------------------
   'Frontal lobe': 'Stirnlappen',

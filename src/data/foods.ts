@@ -1,8 +1,9 @@
 import { t } from '../i18n';
 import { formatNumber } from './format';
-import { isAffordable, isPopularFor } from './foodTags';
+import { isAffordable, isLowInSaltSugarFat, isPopularFor } from './foodTags';
 import raw from './foods.json';
 import { NUTRIENTS_BY_KEY, type NutrientKey } from './nutrients';
+import { proteinQuality } from './proteinQuality';
 import { DIET_ORDER, type Diet, type FoodGroup, type FoodsFile } from './types';
 
 export interface Food {
@@ -14,6 +15,8 @@ export interface Food {
   kcal: number | null;
   /** Amount per 100 g; a missing key means USDA has no data (not zero). */
   per100g: Partial<Record<NutrientKey, number>>;
+  /** Per 100 g, amino acids USDA left out, estimated from other cuts; only for judging the protein. */
+  aminoEstimates?: Partial<Record<NutrientKey, number>>;
 }
 
 const data = raw as unknown as FoodsFile;
@@ -34,6 +37,7 @@ export const FOODS: readonly Food[] = data.foods.map((row) => {
     serving: { label: row.serving[0], grams: row.serving[1] },
     kcal: row.kcal,
     per100g,
+    aminoEstimates: row.aminoEstimates,
   };
 });
 
@@ -54,17 +58,27 @@ export function fitsDiet(food: Food, diet: Diet): boolean {
   return DIET_ORDER.indexOf(food.diet) <= DIET_ORDER.indexOf(diet);
 }
 
+/** What the amounts are of: a typical serving, 100 g, or 100 kcal (the most for the calories). */
+export type RankBasis = 'serving' | '100g' | '100kcal';
+
 export interface RankOptions {
   diet?: Diet;
-  /** Rank by a typical serving (default) or per 100 g. */
-  basis?: 'serving' | '100g';
+  /** A typical serving by default. */
+  basis?: RankBasis;
   /** The day's amount the percentages are of; the nutrient's Daily Value by default. */
   daily?: number;
   /** Only foods that usually cost little per serving. */
   affordable?: boolean;
   /** Only the foods people most often eat to get this nutrient. */
   popular?: boolean;
+  /** Only foods not high in salt, sugar or saturated fat. */
+  lowSaltSugarFat?: boolean;
+  /** Only foods whose protein is complete. */
+  completeProtein?: boolean;
 }
+
+/** Below this, there's too little energy for amounts per 100 kcal to mean much (black coffee would top the potassium list). */
+const MIN_KCAL_PER_100G = 10;
 
 export interface RankedFood {
   food: Food;
@@ -81,6 +95,8 @@ export function rankFoods(nutrient: NutrientKey, options: RankOptions = {}): Ran
     daily = NUTRIENTS_BY_KEY[nutrient].dv,
     affordable = false,
     popular = false,
+    lowSaltSugarFat = false,
+    completeProtein = false,
   } = options;
   const ranked: RankedFood[] = [];
   for (const food of FOODS) {
@@ -88,7 +104,14 @@ export function rankFoods(nutrient: NutrientKey, options: RankOptions = {}): Ran
     if (per100g === undefined || per100g <= 0) continue;
     if (!fitsDiet(food, diet)) continue;
     if ((affordable && !isAffordable(food)) || (popular && !isPopularFor(food, nutrient))) continue;
-    const amount = basis === 'serving' ? (per100g * food.serving.grams) / 100 : per100g;
+    if ((lowSaltSugarFat && !isLowInSaltSugarFat(food)) || (completeProtein && !proteinQuality(food)?.complete)) continue;
+    let amount: number;
+    if (basis === '100kcal') {
+      if (food.kcal === null || food.kcal < MIN_KCAL_PER_100G) continue;
+      amount = (per100g / food.kcal) * 100;
+    } else {
+      amount = basis === 'serving' ? (per100g * food.serving.grams) / 100 : per100g;
+    }
     ranked.push({ food, amount, dvFraction: daily ? amount / daily : undefined });
   }
   return ranked.sort((a, b) => b.amount - a.amount);

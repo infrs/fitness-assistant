@@ -21,8 +21,6 @@ export const UI: Record<string, string> = {
   'Pick a nutrient your body needs and see the foods richest in it.':
     '体に必要な栄養素を選ぶと、それを最も多く含む食品がわかります。',
   'Themes & badges': 'テーマとバッジ',
-  'Unlock color themes, including Dark, by watching short videos. Or get a supporter badge.':
-    '短い動画を見て、ダークを含むカラーテーマを解放しましょう。サポーターバッジもあります。',
   '{n} of {total} themes unlocked': '{total}テーマ中{n}個を解放済み',
   'About, sources & credits': 'アプリについて・出典・クレジット',
   Language: '言語',
@@ -92,8 +90,8 @@ export const UI: Record<string, string> = {
   '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.':
     '％＝1日分に対する割合。タンパク質・炭水化物・脂質・食物繊維はマクロ計算機で出したあなたの必要量、それ以外は1日の基準値に対する割合です。',
   '% = share of the Daily Value.': '％＝1日の基準値に対する割合。',
-  'Grey percentages are of a daily limit, for nutrients to keep low. Nutrients USDA has no data for aren’t shown. Source: USDA FoodData Central (food #{id}).':
-    'グレーの％は、控えたい栄養素の1日の上限に対する割合です。USDAにデータがない栄養素は表示していません。出典：USDA FoodData Central（食品番号{id}）。',
+  'Grey percentages are of a daily limit, for nutrients to keep low. Source: USDA FoodData Central (food #{id}).':
+    'グレーの％は、控えたい栄養素の1日の上限に対する割合です。出典：USDA FoodData Central（食品番号{id}）。',
   'Protein, carbs, fat and fiber: % of your own daily needs': 'タンパク質・炭水化物・脂質・食物繊維：あなたの1日の必要量に対する％',
   '% of the standard Daily Value': '標準的な1日の基準値に対する％',
   Adjust: '調整',
@@ -117,6 +115,23 @@ export const UI: Record<string, string> = {
   'There is no official Daily Value for this nutrient.': 'この栄養素には公式の1日の基準値がありません。',
   '{foods}, highest first': '{foods}、多い順',
   '{foods}, richest first': '{foods}、多い順',
+  Affordability: '手頃な価格',
+  'Per 100 kcal':
+    '100kcalあたり',
+  'per 100 kcal':
+    '100kcalあたり',
+  'Less salt, sugar & fat':
+    '塩・糖・脂肪ひかえめ',
+  'Only foods not high in salt, sugar or saturated fat':
+    '塩分・糖分・飽和脂肪が多くない食品だけ',
+  'Complete protein':
+    '完全タンパク質',
+  'Only foods whose protein is complete':
+    'タンパク質が完全な食品だけ',
+  'Less salt, sugar & fat leaves out foods that UK food labels mark high in any of them: over 1.5 g of salt, 22.5 g of sugars or 5 g of saturated fat per 100 g (half that for drinks).':
+    '「塩・糖・脂肪ひかえめ」は、英国の食品表示でどれかが「多い」とされる食品を除きます：100gあたり塩1.5g、糖類22.5g、飽和脂肪5gを超えるもの（飲み物はその半分）。',
+  'Per 100 kcal shows which foods give the most for their calories; foods with almost none, like black coffee, are left out.':
+    '「100kcalあたり」は、カロリーのわりに多くとれる食品を示します。ブラックコーヒーのようにほとんどカロリーのないものは除きます。',
   'No foods match these filters. Try another price or diet.':
     'この条件に合う食品はありません。価格や食事タイプを変えてみてください。',
   'Prices are a rough guide to what a serving costs compared with other foods, and vary by country and season. Trending foods are ones popular in nutrition and fitness right now.':
@@ -256,10 +271,10 @@ export const UI: Record<string, string> = {
   'Videos work in the app from Google Play': '動画はGoogle Play版のアプリで利用できます',
   'Watch a video to unlock {theme}': '動画を1本見て{theme}を解放',
   'Watch {videos} to unlock {theme}': '{videos}見て{theme}を解放',
-  'Each short video you watch to the end counts, and themes stay unlocked for good.':
-    '短い動画を最後まで見るごとにカウントされ、解放したテーマはずっと使えます。',
+  'Each short video you watch to the end counts, and you get this theme permanently.':
+    '短い動画を最後まで見るごとにカウントされ、このテーマを永久に使えるようになります。',
   '{watched} of {videos}': '{videos}中{watched}本視聴',
-  'Development only: count a video': '開発用：動画を1本カウント',
+  'Test: count a video as watched': 'テスト：動画を見たことにする',
   'You have this badge': 'このバッジを持っています',
   'Included in Diamond': 'ダイヤモンドに含まれます',
   'Get it for {price}': '{price}で入手',
@@ -269,6 +284,11 @@ export const UI: Record<string, string> = {
   'Tip {price}': '{price}のチップ',
   'You’ve tipped {amount} in total. Thank you!': 'これまでのチップは合計{amount}です。ありがとうございます！',
   'Your name in the credits': 'クレジットにあなたの名前',
+  'Thank you!': 'ありがとうございます！',
+  'Your name can now go in the app’s credits. Type the name you’d like shown, then send the email that opens.':
+    'アプリのクレジットにあなたの名前を載せられるようになりました。表示したい名前を入力して、開いたメールを送信してください。',
+  'Or email it yourself to:': 'または、こちらに直接メールしてください：',
+  Later: 'あとで',
   'Type the name you’d like shown, then send the email that opens. It’s added with the next update.':
     '表示したい名前を入力して、開いたメールを送信してください。次のアップデートで追加されます。',
   'Name or nickname': '名前またはニックネーム',
@@ -283,13 +303,14 @@ export const UI: Record<string, string> = {
   Automatic: '自動',
   Forest: 'フォレスト',
   Rose: 'ローズ',
-  Gold: 'ゴールド',
   Sunset: 'サンセット',
   Ocean: 'オーシャン',
   Sakura: '桜',
   Mocha: 'モカ',
   Aurora: 'オーロラ',
   'Neon Black': 'ネオンブラック',
+  White: 'ホワイト',
+  Black: 'ブラック',
   'The purchase did not go through.': '購入できませんでした。',
   'Google Play is not available': 'Google Playを利用できません',
 
@@ -311,13 +332,9 @@ export const UI: Record<string, string> = {
   'view::Right': '右',
   'Hide the list': 'リストを隠す',
   'Show the list': 'リストを表示',
-  'Tap it again to go back · Drag to turn': 'もう一度タップで戻る・ドラッグで回転',
-  'Tap a bone to zoom in · Drag to turn': '骨をタップで拡大・ドラッグで回転',
-  'Tap a dot to see what pain there means · Drag to turn': '点をタップで痛みの意味を表示・ドラッグで回転',
-  'Tap where it hurts · Drag to turn': '痛いところをタップ・ドラッグで回転',
   'Aches and pains: {area}': '痛み：{area}',
-  'Tap a bone on the skeleton, or pick one above, to see what it is.':
-    '骨格の骨をタップするか、上で選ぶと、その骨について表示されます。',
+  'Tap a bone on the skeleton, or pick a bone or joint above, to see what it is.':
+    '骨格の骨をタップするか、上の骨や関節を選ぶと、それが何かがわかります。',
   '{name}: back to all areas': '{name}：すべての部位に戻る',
   'Pick where it hurts, or tap the skeleton near it. The same joint can hurt for different reasons depending on exactly where: each area shows its sore spots, and what pain in each one usually means.':
     '痛いところを選ぶか、その近くの骨格をタップしてください。同じ関節でも、痛む場所によって原因はさまざまです。各部位に痛みの出やすい場所と、そこが痛むときによくある意味を表示します。',
@@ -327,17 +344,12 @@ export const UI: Record<string, string> = {
   'How it feels:': '感じ方：',
   'What it means:': '考えられること：',
   'When to see a doctor': '受診の目安',
-  'Tap a muscle to zoom in · Tap it again to go back': '筋肉をタップで拡大・もう一度タップで戻る',
-  'Tap a muscle group to zoom in · Drag to turn': '部位をタップで拡大・ドラッグで回転',
   '{name}: back to all muscle groups': '{name}：すべての部位に戻る',
   'Deselect all': 'すべて解除',
   'Select all': 'すべて選択',
   'No muscles picked yet': 'まだ筋肉を選んでいません',
   'Pick a group, then its muscles': '部位を選び、次に筋肉を選択',
   'Show exercises': 'エクササイズを表示',
-  'Tap a part to zoom in · Tap it again to go back': 'パーツをタップで拡大・もう一度タップで戻る',
-  'Drag to turn · Pinch to zoom': 'ドラッグで回転・ピンチで拡大',
-  'Tap an organ to see what it needs · Drag to turn': '臓器をタップで必要な栄養を表示・ドラッグで回転',
   '{name}: back to the whole body': '{name}：全身に戻る',
   'Body areas': '体の部位',
   'Tap an organ on the body, or pick an area, to see what it does and the nutrients it relies on.':
@@ -353,21 +365,28 @@ export const UI: Record<string, string> = {
   'Show all': 'すべて表示',
   Isolate: 'これだけ表示',
   Hide: '隠す',
+  'Isolate part': 'このパーツだけ表示',
+  'Hide part': 'パーツを隠す',
   'Show hidden ({count})': '隠したものを表示（{count}）',
   Bones: '骨',
   'Aches & pains': '痛み',
+  'Bones & joints': '骨と関節',
+  Joints: '関節',
   Organs: '臓器',
 
   // --- About -------------------------------------------------------------------------
   'About & credits': 'アプリについて・クレジット',
   'Free, offline, no account': '無料・オフライン・アカウント不要',
-  'Everything in this app works without an internet connection or sign-up, and what you save stays on this phone. Color themes unlock when you watch short videos, or all at once with a supporter badge. Nothing else is locked.':
-    'このアプリはすべて、インターネット接続や登録なしで使えます。保存したものはこの端末に残ります。カラーテーマは短い動画を見るか、サポーターバッジでまとめて解放できます。それ以外に制限はありません。',
+  'No permissions, no notifications': '権限なし・通知なし',
+  'The app never asks for any permission: not your camera, location, contacts or files. And it never sends you notifications, so it won’t nag you.':
+    'このアプリは権限を一切求めません。カメラ、位置情報、連絡先、ファイルも使いません。通知も送らないので、わずらわしくありません。',
   'Not medical advice': '医療上のアドバイスではありません',
   'This app gives general fitness and nutrition information. It can’t diagnose or treat anything. If you think you have a deficiency, an injury or a health condition, talk to a doctor, dietitian or physiotherapist. Getting more of a nutrient than you need doesn’t add extra benefit, and some can be harmful in large amounts.':
     'このアプリは、フィットネスと栄養に関する一般的な情報を提供します。診断や治療はできません。栄養不足やケガ、体の不調が気になるときは、医師、管理栄養士、理学療法士に相談してください。栄養素は必要以上にとっても効果は増えず、大量にとると害になるものもあります。',
   'Sources & credits': '出典とクレジット',
-  'Diamond supporters': 'ダイヤモンドサポーター',
+  'Names of Diamond supporters': 'ダイヤモンドサポーターのお名前',
+  'No names yet. A Diamond badge puts yours here in the next update.':
+    'まだお名前はありません。ダイヤモンドバッジで、次のアップデートからあなたの名前がここに載ります。',
   'Nutrient amounts and serving sizes.': '栄養素の量と1食分の量。',
   'Public domain (CC0 1.0)': 'パブリックドメイン（CC0 1.0）',
   'Exercise names, muscles, equipment and instructions.': 'エクササイズ名、筋肉、器具、やり方。',
@@ -388,6 +407,15 @@ export const UI: Record<string, string> = {
     '{name}は、どの筋肉にも最適なエクササイズと、どの栄養素でもそれを多く含む食品がわかるアプリです。無料でオフラインでも使えます。',
   'Finding this useful?': '役に立っていますか？',
   'Share the app with someone who’d like it too.': '気に入りそうな人にアプリを共有しましょう。',
+  'What’s in {food}?': '{food}には何が含まれている？',
+  'See every vitamin and mineral in a serving, and how much of your day it covers, in {name}. It’s free on Google Play:':
+    '1食分のビタミンとミネラルすべてと、1日に必要な量のどれだけをまかなえるかは{name}で見られます。Google Playで無料：',
+  'Which foods have the most {nutrient}?': '{nutrient}が一番多い食品は？',
+  'See the foods ranked, with what it does in your body, in {name}. It’s free on Google Play:':
+    '食品のランキングと、体の中でのはたらきは{name}で見られます。Google Playで無料：',
+  'Try this exercise: {exercise}': 'このエクササイズをやってみよう：{exercise}',
+  'See how to do it step by step, and how to make it harder as you get stronger, in {name}. It’s free on Google Play:':
+    'やり方のステップと、強くなるにつれて負荷を上げる方法は{name}で見られます。Google Playで無料：',
   Share: '共有',
   'Clear search': '検索をクリア',
 
@@ -637,6 +665,125 @@ export const UI: Record<string, string> = {
   'Big toe joint': '親指の付け根',
   'Common causes to talk over with a doctor or physical therapist, not a diagnosis. See one if pain is severe, lasts more than a few weeks or keeps you from everyday things.':
     '医師や理学療法士と話し合うためのよくある原因で、診断ではありません。痛みが強い、数週間以上続く、日常生活に支障がある場合は受診してください。',
+  // Collectible cards
+  Collection: 'コレクション',
+  '{found} of {cards} found': '{cards}中{found}枚を発見',
+  '{found} of {total}': '{found}/{total}',
+  'How cards work': 'カードのしくみ',
+  'Today’s free card': '今日の無料カード',
+  '{category}, card {n}, {kind}, not found yet': '{category}、カード{n}、{kind}、未発見',
+  'Not found yet': '未発見',
+  '{category}, card {n}, {kind}': '{category}、カード{n}、{kind}',
+  New: '新着',
+  'Unlock color themes, including Dark, and collect cards by watching short videos. Or get a supporter badge.':
+    '短い動画を見て、ダークを含むカラーテーマを解放し、カードを集めましょう。サポーターバッジもあります。',
+  'Free card ready': '無料カードあり',
+  'New card': '新しいカード',
+  'Theme unlocked: {theme}': '{theme}を解放しました',
+  '+1 toward {theme}': '{theme}へ +1',
+  'Watch a video for a new card': '動画を見て新しいカードをもらう',
+  'Each video you watch to the end gives you 1 card you don’t have yet, picked at random.':
+    '動画を最後まで見るごとに、まだ持っていないカードを1枚ランダムにもらえます。',
+  'Each video you watch to the end counts toward {theme} and gives you 1 card you don’t have yet, picked at random.':
+    '動画を最後まで見るごとに{theme}へのカウントが進み、まだ持っていないカードを1枚ランダムにもらえます。',
+  'Source: {source}': '出典：{source}',
+  'Collect more cards like this in {name}. It’s free on Google Play:': '{name}でこんなカードをもっと集めよう。Google Playで無料：',
+  'No. {n}': 'No.{n}',
+  'Read more: {page}': '詳しく見る：{page}',
+  'View collection': 'コレクションを見る',
+  'You’ve found every card. New cards arrive with updates.': 'すべてのカードを見つけました。新しいカードはアップデートで追加されます。',
+  'Open the collection': 'コレクションを開く',
+  'Ready to open, no video needed.': '動画なしで開けます。',
+  'Next free card': '次の無料カード',
+  'You’ve opened today’s card. A new one is ready every day at midnight.': '今日のカードは開封済みです。毎日0時に新しいカードが届きます。',
+  'Next free card in {time}': '次の無料カードまで{time}',
+  'Open today’s free card': '今日の無料カードを開く',
+  Open: '開く',
+  'Every video you watch to the end gives you 1 card you don’t have yet. Each card you don’t have is equally likely.':
+    '動画を最後まで見るごとに、まだ持っていないカードを1枚もらえます。持っていないカードはどれも同じ確率で出ます。',
+  'A card is given only once the whole video has played. You never get a card twice.':
+    'カードがもらえるのは動画を最後まで再生したときだけです。同じカードが2回出ることはありません。',
+  'Once a day you can open a free card with no video. A new one is ready every day at midnight.':
+    '1日1回、動画なしで無料カードを開けます。毎日0時に新しいカードが届きます。',
+  'Cards you haven’t found show their number, kind and title; their text shows once you find them.':
+    '未発見のカードには番号・種類・タイトルが表示され、見つけると本文が読めます。',
+  'Cards you haven’t found show only their number and kind until you find them.': '未発見のカードは、見つけるまで番号と種類だけが表示されます。',
+  'Your cards are kept on this phone only. Clearing the app’s data or uninstalling it removes them.':
+    'カードはこの端末にだけ保存されます。アプリのデータを消去したりアンインストールしたりすると消えます。',
+  'All {cards}, by category': '全{cards}（カテゴリー別）',
+  'By kind': '種類別',
+  'A fact is something surprising, a tip is something to try, and a myth check tests a common belief.':
+    '「豆知識」は意外な事実、「ヒント」は試せること、「真偽チェック」はよくある思い込みの検証です。',
+  'Everything in this app works without an internet connection or sign-up, and what you save stays on this phone. Color themes unlock when you watch short videos, or all at once with a supporter badge. Each video also gives you a card of extra facts and tips, and one card is free every day. Nothing else is locked.':
+    'このアプリはすべて、インターネット接続や登録なしで使えます。保存したものはこの端末に残ります。カラーテーマは短い動画を見るか、サポーターバッジでまとめて解放できます。動画を見るたびに豆知識やヒントのカードももらえ、毎日1枚は無料です。それ以外に制限はありません。',
+  'Training & recovery': 'トレーニングと回復',
+  Fact: '豆知識',
+  Tip: 'ヒント',
+  'Myth check': '真偽チェック',
+  // --- Tutorial ----------------------------------------------------------------------
+  '{n} of {total}': '{n} / {total}',
+  Skip: 'スキップ',
+  Next: '次へ',
+  'Choose your language': '言語を選ぶ',
+  'Tap here to pick the language of the app.': 'ここをタップしてアプリの言語を選びます。',
+  'A 3D body to turn and zoom. Tap its muscles to get exercises, its organs to see the nutrients they need, and its bones to learn their names and the aches around them.':
+    '回転・ズームできる3Dの体です。筋肉をタップするとエクササイズ、臓器をタップすると必要な栄養素、骨をタップすると名前とその周りの痛みがわかります。',
+  'Every exercise, by area of the body. Pick an area, a muscle group or a single muscle, and the best exercises come first. Or search for one by name.':
+    '体のエリアごとのすべてのエクササイズです。エリア・部位・筋肉を1つ選ぶと、最適なエクササイズから順に表示されます。名前で検索することもできます。',
+  'Pick a nutrient to see the foods richest in it, or search for a food to see what’s in it. The macro calculator works out the protein, carbs and fat you need each day.':
+    '栄養素を選ぶとそれを最も多く含む食品が、食品を検索するとその栄養素がわかります。マクロ計算機では1日に必要なたんぱく質・炭水化物・脂質を計算できます。',
+  'Watch a short video whenever you like to unlock color themes, Dark included, and to collect cards of facts and tips. One card is free every day.':
+    '好きなときに短い動画を見ると、ダークを含むカラーテーマが解放され、豆知識やヒントのカードを集められます。カードは毎日1枚無料です。',
+  'Pick the language for the whole app. You can change it here any time.': 'アプリ全体の言語を選びます。ここでいつでも変更できます。',
+  'Pick any other language and you can also choose whether the names of muscles, bones and exercises follow it or stay in English.':
+    '英語以外の言語を選ぶと、筋肉・骨・エクササイズの名前をその言語にするか英語のままにするかも選べます。',
+  'Keep these names in English, the way most trainers and doctors know them, or have them follow the language. The examples under each choice show the difference.':
+    'これらの名前は、多くのトレーナーや医師になじみのある英語のままにするか、言語に合わせるかを選べます。各選択肢の下の例で違いがわかります。',
+  'Show the tutorial again': 'チュートリアルをもう一度見る',
+  'Turn it, zoom in': '回して、ズーム',
+  'A real 3D body. Try it now: turn it around, zoom in on a part, and move it.': '本物の3Dの体です。さっそく回したり、部位にズームしたり、動かしたりしてみましょう。',
+  'Drag to turn': 'ドラッグで回転',
+  'Pinch to zoom': 'ピンチでズーム',
+  'Two fingers to move': '2本指で移動',
+  'Turn, undo, reset': '回転・元に戻す・リセット',
+  'Turn the body to face the front, the back or a side. Undo and redo each step, or reset everything to start again.':
+    '体を正面・背面・側面に向けられます。操作を1つずつ元に戻したりやり直したりでき、リセットで最初からやり直せます。',
+  'Muscles, organs, bones': '筋肉・臓器・骨',
+  'Switch between the three layers of the body here.': 'ここで体の3つのレイヤーを切り替えます。',
+  'Pick muscles': '筋肉を選ぶ',
+  'Pick a muscle group, then the exact muscles you want to work: tap them on the body, or pick them from these chips.':
+    '部位を選んでから、鍛えたい筋肉を選びます。体の上でタップするか、これらのボタンから選んでください。',
+  'Get the best exercises': '最適なエクササイズを見る',
+  'Then tap Show exercises. The exercises that work your picks best come first: top picks, marked with a star, are the most effective. You can filter them by equipment, type and level.':
+    '次に「エクササイズを表示」をタップします。選んだ筋肉に最も効くエクササイズから順に並び、星印の「イチオシ」が最も効果的です。器具・種類・レベルで絞り込むこともできます。',
+  'Organs and their nutrients': '臓器と栄養素',
+  'Tap an organ, or pick an area of the body here, to see what it does and the nutrients it relies on. Each nutrient leads to the foods richest in it.':
+    '臓器をタップするか、ここで体の部位を選ぶと、その働きと必要な栄養素がわかります。各栄養素から、それを最も多く含む食品へ進めます。',
+  'Bones and joints': '骨と関節',
+  'Learn the name of every bone and joint: tap one on the skeleton, or pick it from these chips, to see what it is.':
+    'すべての骨と関節の名前を覚えましょう。骨格の上でタップするか、これらのボタンから選ぶと、それが何かがわかります。',
+  'Switch here to find where it hurts. Pick an area, then the sore spot, to see the names of its likely causes, how each one feels, and when to see a doctor.':
+    'ここで切り替えると、痛む場所から探せます。部位を選んでから痛む点を選ぶと、考えられる原因の名前、それぞれの感じ方、医師に相談すべきタイミングがわかります。',
+  Search: '検索',
+  'Find any exercise by its name, or a muscle to see all of its exercises.': 'エクササイズを名前で探したり、筋肉名からその筋肉のすべてのエクササイズを探したりできます。',
+  'Start from an area': 'エリアから始める',
+  'Or pick an area of the body. Its best exercises come first; narrow them down to a muscle group or a single muscle, and filter them by equipment, type and level.':
+    'または体のエリアを選びます。最適なエクササイズから順に表示され、部位や1つの筋肉まで絞り込んだり、器具・種類・レベルで絞り込んだりできます。',
+  'Find any food by its name to see the nutrients in it, or a nutrient to see its foods.':
+    '食品を名前で探すとその栄養素が、栄養素を探すとそれを含む食品がわかります。',
+  'Fill in your body and goal once, and the app works out the calories, protein, carbs and fat you need each day.':
+    '体の情報と目標を一度入力すると、1日に必要なカロリー・たんぱく質・炭水化物・脂質をアプリが計算します。',
+  'Pick a nutrient': '栄養素を選ぶ',
+  'Each nutrient shows what it does, how much you need a day, and the foods richest in it, ranked by a realistic serving.':
+    '各栄養素の働き、1日に必要な量、それを最も多く含む食品を、現実的な1食分で順位付けして表示します。',
+  'Color themes': 'カラーテーマ',
+  'Light is free, and every other theme unlocks for good after a few short videos. Tap an unlocked theme to use it.':
+    'ライトは無料で、ほかのテーマは短い動画を何本か見るとずっと使えるようになります。解放したテーマをタップすると切り替わります。',
+  'Watch one whenever you like. Each video counts toward the next theme and gives you a card you don’t have yet.':
+    '好きなときに見てください。動画1本ごとに次のテーマに近づき、まだ持っていないカードが1枚もらえます。',
+  'Your cards of facts, tips and myth checks. Open a free one every day, and read the ones you’ve found in your collection.':
+    '豆知識・ヒント・真偽チェックのカードです。毎日1枚無料で開けて、見つけたカードはコレクションで読めます。',
+  'Or get a badge to unlock every theme at once and stop the share prompts.': 'またはバッジを入手すると、すべてのテーマが一度に解放され、共有のお願いも表示されなくなります。',
 };
 
 /** Counted nouns, as in "12 exercises": the form for each plural category, with {n} for the number. */
@@ -648,6 +795,7 @@ export const NOUNS = {
   nutrient: { other: '{n}種類の栄養素' },
   food: { other: '{n}品目' },
   video: { other: '動画{n}本' },
+  card: { other: 'カード{n}枚' },
 };
 
 /** Everyday Japanese words for the muscle groups, by group id, so searching in Japanese finds them. */

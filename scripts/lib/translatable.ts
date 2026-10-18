@@ -26,7 +26,7 @@ const data = (file: string) => import(new URL(`../../src/data/${file}`, import.m
 
 /** Descriptions, by where they're from, in the order they appear in the data. */
 export async function descriptions(): Promise<Map<string, string[]>> {
-  const [nutrients, muscleInfo, muscles, organInfo, bodyMap, pains, progressions] = await Promise.all([
+  const [nutrients, muscleInfo, muscles, organInfo, bodyMap, pains, progressions, joints] = await Promise.all([
     data('nutrients.ts'),
     data('muscleInfo.ts'),
     data('muscles.ts'),
@@ -34,6 +34,7 @@ export async function descriptions(): Promise<Map<string, string[]>> {
     data('bodyMap.ts'),
     data('pains.ts'),
     data('progressions.ts'),
+    data('joints.ts'),
   ]);
   const groups = new Map<string, string[]>();
 
@@ -64,6 +65,7 @@ export async function descriptions(): Promise<Map<string, string[]>> {
       info.about,
       ...(info.needs ?? []).map((need) => need.why),
     ]),
+    ...joints.JOINTS.map((joint: { about: string }) => joint.about),
     ...bodyMap.BODY_AREAS.flatMap((area: { summary: string; note?: string; nutrients: Need[] }) => [
       area.summary,
       ...(area.note ? [area.note] : []),
@@ -132,15 +134,21 @@ export function foodWords(): string[] {
   return [...new Set<string>(foods.flatMap((f: { name: string; serving: [string, number] }) => [f.name, f.serving[0]]))];
 }
 
-/** Names of muscle groups, muscles, bones and organs, and aches and their other names. */
+/** Names of muscle groups, muscles, bones, joints and organs, and aches and their other names. */
 export async function names(): Promise<string[]> {
-  const [muscles, organs, pains] = await Promise.all([data('muscles.ts'), data('organs.ts'), data('pains.ts')]);
+  const [muscles, organs, pains, joints] = await Promise.all([
+    data('muscles.ts'),
+    data('organs.ts'),
+    data('pains.ts'),
+    data('joints.ts'),
+  ]);
   type Cause = { name: string; aka?: string };
   return [
     ...new Set<string>([
       ...muscles.MUSCLE_GROUP_INFO.map((g: { label: string }) => g.label),
       ...muscles.SUB_MUSCLES.map((m: { label: string }) => m.label),
       ...organs.ORGAN_PARTS.map((p: { label: string }) => p.label),
+      ...joints.JOINTS.map((joint: { label: string }) => joint.label),
       ...pains.PAIN_AREAS.flatMap((area: { spots: { causes: Cause[] }[] }) =>
         area.spots.flatMap((spot) => spot.causes.flatMap((cause) => [cause.name, ...(cause.aka ? [cause.aka] : [])])),
       ),
