@@ -30,7 +30,7 @@ import {
   type PainLook,
   type ViewerMode,
 } from './parts';
-import { createTissueMaterial, tissueUniforms } from './tissueShader';
+import { createTissueMaterial, setFibreDetail, tissueUniforms, type FibreDetail } from './tissueShader';
 
 export interface ViewerColors {
   background: string;
@@ -72,6 +72,11 @@ export interface AnatomyViewerProps {
    * mode, for compositing). Faded parts still fade toward `colors.background`.
    */
   backdrop?: string | null;
+  /**
+   * The theme's backdrop as a CSS background, painted behind the body and seen through the
+   * canvas, the floor's shadow on it. `backdrop` wins over it; with neither, `colors.background`.
+   */
+  page?: string | null;
   onSelect: (id: string) => Promise<void>;
   onReady: () => Promise<void>;
   /** Each time the camera comes to rest: after a command, or after the user turned, zoomed or panned it. */
@@ -250,10 +255,13 @@ const INSET_DURATION = 280;
 const DAMPING = 0.25;
 const FRAME_MS = 1000 / 60;
 
-/** While the camera moves, frames that come further apart than this (under 45 a second) lower the resolution. */
-const SLOW_FRAME_MS = 1000 / 45;
-/** The fewest pixels per CSS pixel the view drops to while it moves. */
-const MIN_MOTION_RATIO = 1;
+/**
+ * How long a frame of the body filling the screen close up may take, in milliseconds, before the
+ * muscles' fibres are drawn with fewer layers of detail. See chooseFibreDetail.
+ */
+const FRAME_BUDGET_MS = 22;
+/** Where the fibre detail this device managed is kept, to start from next time. */
+const DETAIL_KEY = 'anatomy-fibre-detail';
 
 interface Look {
   mode: ViewerMode;
@@ -267,6 +275,8 @@ interface Look {
   isolatedGroup: string[] | null;
   colors: ViewerColors;
   backdrop: string | null;
+  /** Whether a page shows through the canvas. */
+  page: boolean;
 }
 
 /** How near a tap must be to a spot's dot, in CSS pixels. */
@@ -287,10 +297,11 @@ function createScene(
   onLoaded: () => void,
   onSettled: (pose: CameraPose, byUser: boolean) => void,
 ): SceneApi {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  /** Full sharpness, for the body at rest; see "Resolution" for while it moves. */
-  const restRatio = Math.min(window.devicePixelRatio || 1, 2);
-  renderer.setPixelRatio(restRatio);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  // Always at full sharpness, moving or not. What keeps it smooth on slower devices is drawing
+  // less (closed parts drawn on their outside only, in applyLook, and chooseFibreDetail), never
+  // fewer pixels.
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 0.8;
@@ -311,6 +322,29 @@ function createScene(
   const rim = new THREE.DirectionalLight(0xffffff, 1.0);
   rim.position.set(-1.5, 1.5, -3);
   scene.add(rim);
+
+  // A soft shadow on the floor under the feet, so the body stands on the plate rather than
+  // floating: a dark patch fading out to nothing, placed once the model is in.
+  const shadowCanvas = document.createElement('canvas');
+  shadowCanvas.width = shadowCanvas.height = 128;
+  const shadowPaint = shadowCanvas.getContext('2d');
+  if (shadowPaint) {
+    const fade = shadowPaint.createRadialGradient(64, 64, 0, 64, 64, 64);
+    fade.addColorStop(0, 'rgba(0, 0, 0, 1)');
+    fade.addColorStop(0.45, 'rgba(0, 0, 0, 0.55)');
+    fade.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    shadowPaint.fillStyle = fade;
+    shadowPaint.fillRect(0, 0, 128, 128);
+  }
+  const shadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), color: 0x000000, transparent: true, opacity: 0.2, depthWrite: false }),
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.visible = false;
+  shadow.raycast = () => {};
+  scene.add(shadow);
+  let shadowPlaced = false;
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.02, 50);
   camera.position.copy(HOME_POSITION);
@@ -365,8 +399,6 @@ function createScene(
   let idleFrames = 0;
   /** When the last frame ran, or 0 once the frames have stopped. */
   let lastTick = 0;
-  /** The camera has moved since the last frame. */
-  let moved = false;
 
   /** Camera move that orbits around the body (instead of cutting through it). */
   let flight: {
@@ -398,37 +430,6 @@ function createScene(
     byUser = false;
   };
 
-  // --- Resolution ----------------------------------------------------------------
-  // Close up, the body fills the screen and every pixel takes shading, so a phone can fall behind
-  // while the camera moves. When it does, the view drops to fewer pixels while it moves (hard to
-  // see in motion) and is back to full sharpness a moment after it stops. How far it drops is
-  // learned from how far apart the frames come, so a phone that keeps up never drops at all.
-  let motionRatio = restRatio;
-  /** The time between the last few frames drawn one after another while moving, in milliseconds. */
-  const motionGaps: number[] = [];
-  let lastMotionFrame = 0;
-  /** Frames in a row the view hasn't moved. */
-  let restFrames = 0;
-  const setRatio = (ratio: number) => {
-    if (renderer.getPixelRatio() === ratio) return;
-    renderer.setPixelRatio(ratio);
-    dirty = true;
-  };
-  /** Runs on each frame drawn while the view moves. */
-  const pace = (now: number) => {
-    if (lastMotionFrame) {
-      motionGaps.push(now - lastMotionFrame);
-      if (motionGaps.length > 8) motionGaps.shift();
-    }
-    lastMotionFrame = now;
-    if (motionGaps.length < 8 || motionRatio <= MIN_MOTION_RATIO) return;
-    // The middle of the last eight, so one slow frame (a message from the app, say) doesn't count.
-    if ([...motionGaps].sort((x, y) => x - y)[4] <= SLOW_FRAME_MS) return;
-    motionRatio = Math.max(MIN_MOTION_RATIO, motionRatio * 0.8);
-    // Judge the new size afresh.
-    motionGaps.length = 0;
-  };
-
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
     // Damped by the time that has passed rather than by the frame, so the camera feels the same
@@ -436,7 +437,6 @@ function createScene(
     const elapsed = lastTick ? Math.min(100, now - lastTick) : FRAME_MS;
     lastTick = now;
     controls.dampingFactor = 1 - (1 - DAMPING) ** (elapsed / FRAME_MS);
-    const sliding = insetSlide !== null;
     if (insetSlide) {
       const t = Math.min(1, (now - insetSlide.start) / INSET_DURATION);
       inset = THREE.MathUtils.lerp(insetSlide.from, insetSlide.to, easeOut(t));
@@ -468,19 +468,8 @@ function createScene(
       controls.update();
       controls.enableDamping = true;
       settling = false;
-      // Too small a step to count as moving again.
-      moved = false;
       reportPose();
     }
-    if (moved || sliding) {
-      restFrames = 0;
-      pace(now);
-      setRatio(motionRatio);
-    } else {
-      lastMotionFrame = 0;
-      if (++restFrames >= 6) setRatio(restRatio);
-    }
-    moved = false;
     if (dirty) {
       renderer.render(scene, camera);
       dirty = false;
@@ -497,7 +486,6 @@ function createScene(
   };
   controls.addEventListener('change', () => {
     settling = true;
-    moved = true;
     wake();
   });
   // Any touch or scroll hands the camera back to the user, even mid-flight.
@@ -805,8 +793,11 @@ function createScene(
       material.opacity = opacity;
       material.depthWrite = opacity >= 0.9;
       const transparent = opacity < 1;
-      // Only the outside of the see-through skin, so it doesn't look doubled.
-      const side = node === 'skin' ? THREE.FrontSide : THREE.DoubleSide;
+      // Only the outside of the see-through skin, so it doesn't look doubled. A closed part that's
+      // solid can't show its inside either, so its inside isn't drawn; that halves the triangles
+      // drawn for most of the body, and the pixels shaded for them. See-through parts keep both
+      // sides, as their far side shows through.
+      const side = node === 'skin' || (mesh.userData.closed === true && !transparent) ? THREE.FrontSide : THREE.DoubleSide;
       // Colors and opacity are read on every draw; these two pick the shader, which three.js
       // then has to look up again, so only flag the materials where they change.
       if (material.transparent !== transparent || material.side !== side) {
@@ -821,7 +812,9 @@ function createScene(
       if (xray) xray.visible = painted && visible;
     }
     placeMarks(look.mode === 'bones' ? look.pain : null, accent);
-    if (look.backdrop === 'transparent') renderer.setClearColor(background, 0);
+    // Capture mode's backdrop is for compositing clips: no floor there.
+    shadow.visible = shadowPlaced && !look.backdrop;
+    if (look.backdrop === 'transparent' || (!look.backdrop && look.page)) renderer.setClearColor(background, 0);
     else renderer.setClearColor(look.backdrop ?? background, 1);
     wake();
   };
@@ -1060,6 +1053,84 @@ function createScene(
     indexSoon();
   };
 
+  // --- Fibre detail -----------------------------------------------------------------
+  /**
+   * Picks, once as the body loads, how many layers of fibres the muscles are drawn with: the most
+   * this device draws within FRAME_BUDGET_MS with the muscles filling the screen close up, which is
+   * the hardest view to keep smooth. It's timed on a few frames drawn while the canvas is hidden.
+   * Fewer layers lose the finest streaks; the view stays at full resolution and doesn't change
+   * while it's used. The result is kept for next time, so the check is usually just one step.
+   */
+  const chooseFibreDetail = () => {
+    const tissue = [...meshes.values()].map((mesh) => mesh.material as THREE.Material);
+    const apply = (detail: FibreDetail) => tissue.forEach((material) => setFibreDetail(material, detail));
+    let start: FibreDetail = 3;
+    try {
+      const saved = localStorage.getItem(DETAIL_KEY);
+      if (saved === '0' || saved === '1' || saved === '2' || saved === '3') start = Number(saved) as FibreDetail;
+    } catch {
+      // No storage: start from full detail.
+    }
+    // Hidden (no frames to time) or not laid out yet: use what worked last time.
+    if (document.visibilityState !== 'visible' || !container.clientWidth || !container.clientHeight) return apply(start);
+
+    const gl = renderer.getContext();
+    const position = camera.position.clone();
+    const target = controls.target.clone();
+    // Close up on the chest and shoulders, so the muscles fill the screen.
+    controls.target.set(0, 1.3, 0);
+    camera.position.set(0, 1.33, 0.6);
+    controls.update();
+    canvas.style.visibility = 'hidden';
+    /**
+     * Milliseconds per frame at a level of detail: the quickest of four, after two to warm up.
+     * The first frames after a shader changes wait for it to finish compiling, and the very first
+     * ones also upload the body to the graphics chip, so those don't count; the quickest of the rest
+     * leaves out a frame held up by something else.
+     */
+    const time = (detail: FibreDetail) => {
+      apply(detail);
+      renderer.compile(scene, camera);
+      for (let i = 0; i < 2; i++) {
+        renderer.render(scene, camera);
+        gl.finish();
+      }
+      let quickest = Infinity;
+      for (let i = 0; i < 4; i++) {
+        const before = performance.now();
+        renderer.render(scene, camera);
+        gl.finish();
+        quickest = Math.min(quickest, performance.now() - before);
+      }
+      return quickest;
+    };
+    let detail = start;
+    let ms = time(detail);
+    // Each layer of fibres costs about as much as the rest of the shading, so the time says
+    // roughly where to land; then step down until it fits.
+    if (ms > FRAME_BUDGET_MS && detail > 0) {
+      const estimate = Math.floor(((detail + 1) * FRAME_BUDGET_MS) / ms) - 1;
+      detail = THREE.MathUtils.clamp(estimate, 0, detail - 1) as FibreDetail;
+      ms = time(detail);
+      while (ms > FRAME_BUDGET_MS && detail > 0) {
+        detail = (detail - 1) as FibreDetail;
+        ms = time(detail);
+      }
+    }
+    try {
+      // With plenty to spare, try one more layer next time.
+      localStorage.setItem(DETAIL_KEY, String(ms < FRAME_BUDGET_MS / 2 && detail < 3 ? detail + 1 : detail));
+    } catch {
+      // Not kept: checked from full detail next time.
+    }
+    controls.target.copy(target);
+    camera.position.copy(position);
+    controls.update();
+    // Back to the starting view before the canvas shows again, so the close-up never flashes.
+    renderer.render(scene, camera);
+    canvas.style.visibility = '';
+  };
+
   // --- Model ---------------------------------------------------------------------
   const loader = new GLTFLoader();
   loader.setMeshoptDecoder(MeshoptDecoder);
@@ -1075,6 +1146,7 @@ function createScene(
         if ((object as THREE.Mesh).isMesh) loaded.push(object as THREE.Mesh);
       });
       const point = new THREE.Vector3();
+      const body = new THREE.Box3();
       for (const mesh of loaded) {
         const node = mesh.name as ModelNodeName;
         const layer = muscleLayer(node);
@@ -1105,6 +1177,7 @@ function createScene(
           else left.expandByPoint(point);
         }
         bounds.set(node, { all, right: right.isEmpty() ? all : right, left: left.isEmpty() ? all : left });
+        body.union(all);
 
         if (!muscleId(node) && !organPart(node)) continue;
         const xray = new THREE.Mesh(mesh.geometry, xrayMaterial);
@@ -1114,7 +1187,13 @@ function createScene(
         mesh.add(xray);
         xrays.set(node, xray);
       }
+      // The floor shadow just under the feet, a little wider than the stance.
+      const size = body.getSize(new THREE.Vector3());
+      shadow.position.set((body.min.x + body.max.x) / 2, body.min.y + 0.002, (body.min.z + body.max.z) / 2);
+      shadow.scale.set(size.x * 0.7, size.z * 1.4, 1);
+      shadowPlaced = true;
       applyLook();
+      chooseFibreDetail();
       onLoaded();
       // The starting view, as the first step to undo back to.
       settling = true;
@@ -1186,6 +1265,7 @@ export default function AnatomyViewer({
   inset,
   colors,
   backdrop = null,
+  page = null,
   onSelect,
   onReady,
   onCameraSettled,
@@ -1214,8 +1294,8 @@ export default function AnatomyViewer({
   }, []);
 
   useEffect(() => {
-    sceneRef.current?.update({ mode, selected, bright, glow, pain, peel, hidden, isolated, isolatedGroup, colors, backdrop });
-  }, [mode, selected, bright, glow, pain, peel, hidden, isolated, isolatedGroup, colors, backdrop, loaded]);
+    sceneRef.current?.update({ mode, selected, bright, glow, pain, peel, hidden, isolated, isolatedGroup, colors, backdrop, page: !!page });
+  }, [mode, selected, bright, glow, pain, peel, hidden, isolated, isolatedGroup, colors, backdrop, page, loaded]);
 
   useEffect(() => {
     sceneRef.current?.setInset(inset);
@@ -1231,7 +1311,7 @@ export default function AnatomyViewer({
       {IS_DOM && (
         <style>{'html,body,#root{margin:0;padding:0;height:100%;overflow:hidden;background:transparent;}'}</style>
       )}
-      <div ref={containerRef} style={{ position: 'absolute', inset: 0, background: backdrop ?? colors.background }}>
+      <div ref={containerRef} style={{ position: 'absolute', inset: 0, background: backdrop ?? page ?? colors.background }}>
         {!loaded && (
           <div
             style={{

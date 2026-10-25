@@ -4,7 +4,7 @@ import { memo, useDeferredValue, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SaveButton } from '../../../components/SaveButton';
 import { HeaderActions, ShareButton } from '../../../components/ShareButton';
-import { SharePrompt } from '../../../components/SharePrompt';
+import { PagePrompts } from '../../../components/PagePrompts';
 import { Chip } from '../../../components/ui/Chip';
 import { Segmented } from '../../../components/ui/Segmented';
 import { Text } from '../../../components/ui/Text';
@@ -14,7 +14,7 @@ import { DIET_LABELS, FOOD_GROUP_LABELS, formatAmount, formatNumber, formatPerce
 import { NUTRIENTS, NUTRIENTS_BY_KEY, type NutrientCategory, type NutrientDef, type NutrientKey } from '../../../data/nutrients';
 import { proteinQuality } from '../../../data/proteinQuality';
 import { CAPTION, DISPLAY } from '../../../fonts';
-import { dirIcon, getLanguage, t } from '../../../i18n';
+import { dirIcon, getLanguage, listSeparator, t } from '../../../i18n';
 import { dailyAmountOf, useMacroTargets } from '../../../profile';
 import { toggleSavedFood, useSaved } from '../../../saved';
 import { APP_NAME, shareLines } from '../../../share';
@@ -124,7 +124,7 @@ export default function FoodDetail() {
           )}
         </Text>
       </ScrollView>
-      <SharePrompt />
+      <PagePrompts />
     </View>
   );
 }
@@ -150,17 +150,21 @@ const NutrientTables = memo(function NutrientTables({ food, basis }: { food: Foo
 
   return SECTIONS.map(({ category, title, byDailyValue }) => {
     const rows = rowsFor(category, byDailyValue);
-    if (rows.length === 0) return null;
+    // Where USDA has no amino acids at all, estimates can still rate the protein: the note comes alone.
+    const rated = category === 'aminoAcid' && proteinQuality(food) !== undefined;
+    if (rows.length === 0 && !rated) return null;
     return (
       <View key={category} style={{ gap: 8 }}>
         <Text style={[styles.sectionTitle, { color: palette.text }]}>{t(title)}</Text>
         {category === 'macro' && <MacroBasis personal={targets !== null} />}
         {category === 'aminoAcid' && <ProteinQualityNote food={food} />}
-        <View style={[styles.table, { backgroundColor: palette.card, borderColor: palette.border }]}>
-          {rows.map((row, i) => (
-            <NutrientRow key={row.def.key} row={row} first={i === 0} />
-          ))}
-        </View>
+        {rows.length > 0 && (
+          <View style={[styles.table, { backgroundColor: palette.card, borderColor: palette.border }]}>
+            {rows.map((row, i) => (
+              <NutrientRow key={row.def.key} row={row} first={i === 0} />
+            ))}
+          </View>
+        )}
       </View>
     );
   });
@@ -281,7 +285,10 @@ function popularFor(food: Food): NutrientKey[] {
 function shareFood(food: Food) {
   const lines = [t('What’s in {food}?', { food: t(food.name) })];
   const popular = popularFor(food);
-  if (popular.length) lines.push(`${t('Popular for')}: ${popular.map((key) => t(NUTRIENTS_BY_KEY[key].name)).join(', ')}`);
+  if (popular.length) {
+    const nutrients = popular.map((key) => t(NUTRIENTS_BY_KEY[key].name)).join(listSeparator());
+    lines.push(t('Popular for: {nutrients}', { nutrients }));
+  }
   shareLines(
     lines,
     t('See every vitamin and mineral in a serving, and how much of your day it covers, in {name}. It’s free on Google Play:', {

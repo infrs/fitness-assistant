@@ -6,51 +6,62 @@ import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type R
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type DerivedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { backdropCss } from '../../backdrops';
 import { MUSCLE_LAYERS } from '../../data/muscles';
 import { DISPLAY_ITALIC } from '../../fonts';
 import { dirIcon, t, tc } from '../../i18n';
 import { onShell, shellColor, usePalette, type Section } from '../../theme';
 import { useTourTarget } from '../../tour';
-import { SegmentedRail, type RailOption } from '../ui/SegmentedRail';
+import { RAIL_INSET, RailButton, RailRow, RailTrack, railWidth, SegmentedRail, type RailOption } from '../ui/SegmentedRail';
 import { Text } from '../ui/Text';
 import AnatomyViewer, { type AnatomyViewerProps } from './AnatomyViewer';
 import type { BodyFacing } from './cameraCommands';
 import type { CameraCommand, CameraPose, GlowLayer, PainLook, ViewerMode } from './parts';
 
+const IN_EXPO_GO = isRunningInExpoGo();
+
 /**
- * In Expo Go only. The 3D page's first script reads its starting props from
- * `ReactNativeWebView.injectedObjectJson()`, which Expo's own WebView answers natively.
- * react-native-webview adds that function with a script of its own, only once the page has
- * loaded, or as it starts loading when there's a script to run then: this is that script.
- * Whether it lands before or after the page's own script, it fills in the props the page
- * missed (it retries until react-native-webview has added the function), and both finish
- * long before the page's main script has downloaded and reads them.
+ * In Expo Go only, the script that starts the 3D page, written into it as it starts loading. The
+ * page's first script needs the phone's OS and its starting props, which Expo's own WebView sets
+ * natively. react-native-webview was to hand them over through `injectedObjectJson()`, but the
+ * page kept starting without them ("Top OS ($$EXPO_DOM_HOST_OS) is not defined") and the body
+ * never showed, so they're written here directly, as Expo makes them: the props that are
+ * functions by name, the rest as they are. Should the page's code still have run first, it's
+ * loaded again, twice at most.
  */
-const PROPS_FOR_EXPO_GO = `(function () {
-  var tries = 0;
-  (function fill() {
-    if (typeof window.$$EXPO_DOM_HOST_OS !== 'undefined') return;
-    var bridge = window.ReactNativeWebView;
-    if (bridge && typeof bridge.injectedObjectJson === 'function') {
-      var injected = JSON.parse(bridge.injectedObjectJson());
-      window.$$EXPO_DOM_HOST_OS = injected.EXPO_DOM_HOST_OS;
-      window.$$EXPO_INITIAL_PROPS = injected.initialProps;
-    } else if (tries++ < 1000) {
-      setTimeout(fill, 10);
+function expoGoStartScript(props: AnatomyViewerProps): string {
+  const names: string[] = [];
+  const values: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(props)) {
+    if (key === 'dom') continue;
+    if (typeof value === 'function') names.push(key);
+    else if (value !== undefined) values[key] = value;
+  }
+  // U+2028 and U+2029 end a line in a script but not in JSON, so they go in as escapes.
+  const json = (value: unknown) =>
+    JSON.stringify(value).replace(new RegExp('[' + String.fromCharCode(0x2028, 0x2029) + ']', 'g'), (c) => '\\u' + c.charCodeAt(0).toString(16));
+  return `(function () {
+  var missed = typeof window.$$EXPO_DOM_HOST_OS === 'undefined' && typeof window.__r === 'function';
+  window.$$EXPO_DOM_HOST_OS = ${json(Platform.OS)};
+  window.$$EXPO_INITIAL_PROPS = ${json({ names, props: values })};
+  if (missed) {
+    var tries = Number(sessionStorage.getItem('body-start-retries') || 0);
+    if (tries < 2) {
+      sessionStorage.setItem('body-start-retries', String(tries + 1));
+      location.reload();
     }
-  })();
-})();`;
+  }
+})();
+true;`;
+}
 
 /**
  * The WebView the 3D body runs in: Expo's own DOM WebView, which every real build of the app
  * includes. Expo Go doesn't have it (opening the body there failed with a native error), so
- * there it's react-native-webview, which Expo Go does include.
+ * there it's react-native-webview, which Expo Go does include, started by expoGoStartScript.
  */
 const WEBVIEW: DOMProps = {
-  ...(isRunningInExpoGo() && {
-    useExpoDOMWebView: false,
-    injectedJavaScriptBeforeContentLoaded: PROPS_FOR_EXPO_GO,
-  }),
+  ...(IN_EXPO_GO && { useExpoDOMWebView: false }),
   style: { flex: 1, backgroundColor: 'transparent' },
   containerStyle: { flex: 1 },
   scrollEnabled: false,
@@ -68,7 +79,10 @@ const WEBVIEW: DOMProps = {
  * left every camera move on the first one.
  */
 const Viewer = memo(function Viewer(props: AnatomyViewerProps) {
-  return <AnatomyViewer {...props} />;
+  // In Expo Go, the start script holds the props the body opens with, made once, as Expo's own
+  // WebView keeps the first ones; later props reach the page as they change.
+  const [dom] = useState(() => (IN_EXPO_GO ? { ...props.dom, injectedJavaScriptBeforeContentLoaded: expoGoStartScript(props) } : props.dom));
+  return <AnatomyViewer {...props} dom={dom} />;
 });
 
 /** No parts, as one array that never changes, so the viewer doesn't see a new one on every render. */
@@ -78,9 +92,12 @@ const NO_PARTS: string[] = [];
 export interface PartTool {
   key: string;
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: ToolIcon;
   onPress: () => void;
 }
+
+/** An Ionicons glyph, or a Material Community one (the group's and area's buttons use those). */
+export type ToolIcon = { ion: keyof typeof Ionicons.glyphMap } | { mci: keyof typeof MaterialCommunityIcons.glyphMap };
 
 /** Ways to look at the open layer, switched where the muscles' layer control goes (like Bones and Aches & pains). */
 export interface LayerViews {
@@ -154,6 +171,11 @@ interface BodyViewerProps {
   cover: DerivedValue<number>;
   /** Where the panel is headed: the body centers in the space above it. */
   inset: number;
+  /**
+   * How much of the view's height the buttons take, from the ones at the top to the ones riding
+   * on the panel, with room between them: the panel should rise no further than the rest.
+   */
+  onButtonsHeight?: (height: number) => void;
   /** False leaves only the body: no buttons at all (capture mode). */
   chrome?: boolean;
   /** Painted behind the body instead of the theme's background: a color, or 'transparent'. */
@@ -165,8 +187,8 @@ interface BodyViewerProps {
 /**
  * The 3D body plus native controls layered on top of it: the layers top left (with the open
  * layer's own control under them: the muscle layers to peel, or the bones' views), "only the
- * body" top right, and bottom left reset and turning above undo and redo, with the picked part's
- * buttons beside them. The bottom ones ride just above the panel.
+ * body" top right, and bottom left reset, turning, undo and redo, with the picked part's buttons
+ * beside them. The bottom ones ride just above the panel, and are built like the layer switch.
  */
 export function BodyViewer({
   mode,
@@ -196,6 +218,7 @@ export function BodyViewer({
   onFocusChange,
   cover,
   inset,
+  onButtonsHeight,
   chrome = true,
   backdrop = null,
   onReady,
@@ -203,6 +226,11 @@ export function BodyViewer({
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const [turning, setTurning] = useState(false);
+  const [topHeight, setTopHeight] = useState(0);
+  const [bottomHeight, setBottomHeight] = useState(0);
+  useEffect(() => {
+    if (topHeight && bottomHeight) onButtonsHeight?.(EDGE + topHeight + GAP + bottomHeight + EDGE);
+  }, [topHeight, bottomHeight, onButtonsHeight]);
   const lift = useAnimatedStyle(() => ({ transform: [{ translateY: -cover.get() }] }));
   const shown = useSharedValue(focus ? 0 : 1);
   useEffect(() => {
@@ -249,6 +277,7 @@ export function BodyViewer({
         camera={camera}
         colors={palette.viewer}
         backdrop={backdrop}
+        page={backdrop ? null : backdropCss(palette.backdrop)}
         onSelect={handleSelect}
         onReady={handleReady}
         onCameraSettled={handleSettled}
@@ -262,7 +291,7 @@ export function BodyViewer({
             whole body is a plain view: on the web an animated one would stop taps reaching the body.
           */}
           <View aria-hidden={focus} style={focus ? styles.overlayOff : styles.overlay}>
-            <Animated.View style={[styles.layers, controlsFade]}>
+            <Animated.View onLayout={(event) => setTopHeight(event.nativeEvent.layout.height)} style={[styles.layers, controlsFade]}>
               {/* One group, since only one layer shows at a time; the highlight slides to the one you tap. */}
               <View ref={layersTarget} collapsable={false}>
                 <SegmentedRail
@@ -284,7 +313,7 @@ export function BodyViewer({
                 </View>
               )}
             </Animated.View>
-            <Animated.View style={[styles.topEnd, { top: 12 }, controlsFade]}>
+            <Animated.View style={[styles.topEnd, { top: EDGE }, controlsFade]}>
               <ToolButton
                 label={t('Show only the body')}
                 onPress={() => {
@@ -306,24 +335,25 @@ export function BodyViewer({
               />
             )}
 
-            {/* A plain view for the lane, so taps around the buttons still reach the body on the web. */}
+            {/*
+              Beside the bottom tools, in a track like theirs: the picked part's buttons above its
+              group's, each row as tall as one of their buttons, so the last rows line up with undo
+              and redo. A plain view for the lane, so taps around the buttons still reach the body on
+              the web.
+            */}
             {partTools && partTools.length > 0 && (
               <View style={styles.partToolsLane}>
                 <Animated.View style={[styles.partTools, lift, controlsFade]}>
-                  {partTools.map((row) => (
-                    <View key={row.map((tool) => tool.key).join()} style={styles.partToolRow}>
-                      {row.map((tool) => (
-                        <View key={tool.key} style={row.length > 1 ? styles.partToolCell : styles.partToolOnly}>
-                          <Pressable
-                            onPress={tool.onPress}
-                            accessibilityRole="button"
-                            accessibilityLabel={tool.label}
-                            style={({ pressed }) => [
-                              styles.partTool,
-                              { backgroundColor: pressed ? palette.cardPressed : palette.card + 'e6', borderColor: palette.border },
-                            ]}
-                          >
-                            <Ionicons name={tool.icon} size={16} color={palette.text} />
+                  <RailTrack style={partTools.some((row) => row.length > 1) ? styles.partTrackFull : styles.partTrackFit}>
+                    {partTools.map((row) => (
+                      <RailRow key={row.map((tool) => tool.key).join()}>
+                        {row.map((tool) => (
+                          <RailButton key={tool.key} label={tool.label} onPress={tool.onPress} wide>
+                            {'ion' in tool.icon ? (
+                              <Ionicons name={tool.icon.ion} size={18} color={palette.text} />
+                            ) : (
+                              <MaterialCommunityIcons name={tool.icon.mci} size={19} color={palette.text} />
+                            )}
                             <Text
                               numberOfLines={1}
                               adjustsFontSizeToFit
@@ -333,66 +363,71 @@ export function BodyViewer({
                             >
                               {tool.label}
                             </Text>
-                          </Pressable>
-                        </View>
-                      ))}
-                    </View>
-                  ))}
+                          </RailButton>
+                        ))}
+                      </RailRow>
+                    ))}
+                  </RailTrack>
                 </Animated.View>
               </View>
             )}
 
             {/*
-              Bottom left, one above the other: back to the start (the "restore defaults" symbol, so
-              it isn't taken for another undo), then turning, just above undo and redo. The
-              directions open beside the turn button.
+              Bottom left, in a track like the layer switch's, two by two so they take little of the
+              height the panel rises into: back to the start (the "restore defaults" symbol, so it
+              isn't taken for undo) and turning, over undo and redo. The panel rises no further than
+              where they'd meet the buttons at the top (see onButtonsHeight). The directions open
+              beside the turn button, which fills like a picked layer while they do.
             */}
             <Animated.View style={[styles.bottomStart, lift, controlsFade]}>
-              <View ref={toolsTarget} collapsable={false} style={styles.bottomStartTools}>
-                <ToolButton
-                  label={t('Reset everything')}
-                  onPress={() => {
-                    setTurning(false);
-                    onReset();
-                  }}
-                >
-                  <MaterialCommunityIcons name="backup-restore" size={24} color={palette.text} />
-                </ToolButton>
-                <View>
-                  {turning && (
-                    <FacingPicker
-                      facing={facing}
-                      accent={accent}
-                      onFace={(next) => {
+              <View ref={toolsTarget} collapsable={false} onLayout={(event) => setBottomHeight(event.nativeEvent.layout.height)}>
+                <RailTrack columns={2}>
+                  <RailRow>
+                    <RailButton
+                      label={t('Reset everything')}
+                      onPress={() => {
                         setTurning(false);
-                        onFace(next);
+                        onReset();
                       }}
-                    />
-                  )}
-                  <ToolButton
-                    label={t('Turn the body')}
-                    expanded={turning}
-                    accent={turning ? accent : undefined}
-                    onPress={() => setTurning((open) => !open)}
-                  >
-                    <MaterialCommunityIcons name="arrow-all" size={22} color={turning ? onShell(palette) : palette.text} />
-                  </ToolButton>
-                </View>
-                <View style={[styles.pill, { backgroundColor: palette.card, borderColor: palette.border }]}>
-                  <PillButton label={t('Undo')} disabled={!canUndo} onPress={onUndo}>
-                    <PillIcon name={dirIcon('arrow-undo')} disabled={!canUndo} />
-                  </PillButton>
-                  <View style={[styles.divider, { backgroundColor: palette.border }]} />
-                  <PillButton label={t('Redo')} disabled={!canRedo} onPress={onRedo}>
-                    <PillIcon name={dirIcon('arrow-redo')} disabled={!canRedo} />
-                  </PillButton>
-                </View>
+                    >
+                      <MaterialCommunityIcons name="backup-restore" size={24} color={palette.text} />
+                    </RailButton>
+                    <View>
+                      {turning && (
+                        <FacingPicker
+                          facing={facing}
+                          accent={accent}
+                          onFace={(next) => {
+                            setTurning(false);
+                            onFace(next);
+                          }}
+                        />
+                      )}
+                      <RailButton
+                        label={t('Turn the body')}
+                        expanded={turning}
+                        fill={turning ? accent : undefined}
+                        onPress={() => setTurning((open) => !open)}
+                      >
+                        <MaterialCommunityIcons name="arrow-all" size={24} color={turning ? onShell(palette) : palette.text} />
+                      </RailButton>
+                    </View>
+                  </RailRow>
+                  <RailRow>
+                    <RailButton label={t('Undo')} disabled={!canUndo} onPress={onUndo}>
+                      <MaterialCommunityIcons name={dirIcon('undo')} size={24} color={palette.text} />
+                    </RailButton>
+                    <RailButton label={t('Redo')} disabled={!canRedo} onPress={onRedo}>
+                      <MaterialCommunityIcons name={dirIcon('redo')} size={24} color={palette.text} />
+                    </RailButton>
+                  </RailRow>
+                </RailTrack>
               </View>
             </Animated.View>
           </View>
 
           <View aria-hidden={!focus} style={focus ? styles.overlay : styles.overlayOff}>
-            <Animated.View style={[styles.topEnd, { top: insets.top + 12 }, exitFade]}>
+            <Animated.View style={[styles.topEnd, { top: insets.top + EDGE }, exitFade]}>
               <ToolButton label={t('Show the buttons')} onPress={() => onFocusChange(false)} faded>
                 <MaterialCommunityIcons name="fullscreen-exit" size={24} color={palette.text} />
               </ToolButton>
@@ -404,19 +439,15 @@ export function BodyViewer({
   );
 }
 
-/** A square button over the body, like the layer buttons; filled with `accent` while what it opens is open. */
+/** A square button on its own over the body, as wide as the layer buttons' track. */
 function ToolButton({
   label,
   onPress,
-  accent,
-  expanded,
   faded = false,
   children,
 }: {
   label: string;
   onPress: () => void;
-  accent?: string;
-  expanded?: boolean;
   /** See-through, for the one button left over the body on its own. */
   faded?: boolean;
   children: ReactNode;
@@ -428,13 +459,7 @@ function ToolButton({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={expanded === undefined ? undefined : { expanded }}
-      style={({ pressed }) => [
-        styles.tool,
-        accent
-          ? { backgroundColor: accent, borderColor: accent }
-          : { backgroundColor: pressed ? palette.cardPressed : fill, borderColor: palette.border },
-      ]}
+      style={({ pressed }) => [styles.tool, { backgroundColor: pressed ? palette.cardPressed : fill, borderColor: palette.border }]}
     >
       {children}
     </Pressable>
@@ -457,13 +482,13 @@ function PeelControl({ peel, onPeel }: { peel: number; onPeel: (peel: number) =>
       <Text
         numberOfLines={1}
         adjustsFontSizeToFit
-        minimumFontScale={0.8}
+        minimumFontScale={0.7}
         maxFontSizeMultiplier={TITLE_MAX_SCALE}
         style={[styles.peelTitle, { color: palette.textMuted }]}
       >
         {t('Layers')}
       </Text>
-      <PillButton label={t('Put a muscle layer back')} wide disabled={peel === 0} onPress={() => onPeel(peel - 1)}>
+      <PillButton label={t('Put a muscle layer back')} disabled={peel === 0} onPress={() => onPeel(peel - 1)}>
         <PillIcon name="chevron-up" disabled={peel === 0} />
       </PillButton>
       <View
@@ -478,24 +503,24 @@ function PeelControl({ peel, onPeel }: { peel: number; onPeel: (peel: number) =>
           />
         ))}
       </View>
-      <PillButton label={t('Peel a muscle layer away')} wide disabled={peel === MAX_PEEL} onPress={() => onPeel(peel + 1)}>
+      <PillButton label={t('Peel a muscle layer away')} disabled={peel === MAX_PEEL} onPress={() => onPeel(peel + 1)}>
         <PillIcon name="chevron-down" disabled={peel === MAX_PEEL} />
       </PillButton>
     </View>
   );
 }
 
-/** One button of a pill-shaped group, like undo and redo. */
+/**
+ * One of the peel control's arrows: as wide as the layer buttons, a little shorter, and reaching a
+ * touch target's height with slop.
+ */
 function PillButton({
   label,
-  wide = false,
   disabled = false,
   onPress,
   children,
 }: {
   label: string;
-  /** As wide as the layer buttons, a little shorter, and reaching a touch target's height with slop. */
-  wide?: boolean;
   disabled?: boolean;
   onPress: () => void;
   /** The icon. */
@@ -509,8 +534,8 @@ function PillButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
-      hitSlop={wide ? { top: 7, bottom: 7 } : undefined}
-      style={({ pressed }) => [styles.historyButton, wide && styles.peelButton, pressed && { backgroundColor: palette.cardPressed }]}
+      hitSlop={{ top: 7, bottom: 7 }}
+      style={({ pressed }) => [styles.peelButton, pressed && { backgroundColor: palette.cardPressed }]}
     >
       {children}
     </Pressable>
@@ -589,18 +614,19 @@ function FacingPicker({
   );
 }
 
+/** Every button over the body is this size, or this wide: the tools, the layer switches, the peel control. */
 const TOOL = 44;
-/** The column of layer buttons and the peel control: a tool button, set 3 in from the group's edge. */
-const RAIL = TOOL + 8;
+/** The buttons' distance from the edges of the view, and the gap between them. */
+const EDGE = 12;
+const GAP = 8;
 /** The peel control's title grows with the phone's text size only this far, so it stays inside the column. */
 const TITLE_MAX_SCALE = 1.3;
 
 const styles = StyleSheet.create({
   container: { flex: 1, overflow: 'hidden' },
   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, pointerEvents: 'box-none' },
-  overlayOff: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, pointerEvents: 'none' },
-  layers: { position: 'absolute', start: 12, top: 12, gap: 8, pointerEvents: 'box-none' },
-  topEnd: { position: 'absolute', end: 12 },
+  overlayOff: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, pointerEvents: 'none' },  layers: { position: 'absolute', start: EDGE, top: EDGE, gap: GAP, pointerEvents: 'box-none' },
+  topEnd: { position: 'absolute', end: EDGE },
   tool: {
     width: TOOL,
     height: TOOL,
@@ -610,55 +636,35 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  // The view's buttons above undo and redo.
-  bottomStart: { position: 'absolute', start: 12, bottom: 12, pointerEvents: 'box-none' },
-  bottomStartTools: { gap: 8, alignItems: 'flex-start', pointerEvents: 'box-none' },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderRadius: 8,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  historyButton: { width: TOOL, height: TOOL - 2, alignItems: 'center', justifyContent: 'center' },
-  peel: { width: RAIL, paddingTop: 5, borderRadius: 8, borderWidth: 1, overflow: 'hidden', alignItems: 'center' },
-  peelTitle: { alignSelf: 'stretch', textAlign: 'center', paddingHorizontal: 3, fontFamily: DISPLAY_ITALIC, fontSize: 13, lineHeight: 15 },
-  peelButton: { width: '100%', height: 34 },
+  // Reset, turning, undo and redo.
+  bottomStart: { position: 'absolute', start: EDGE, bottom: EDGE, pointerEvents: 'box-none' },
+  peel: { width: TOOL, paddingTop: 5, borderRadius: 8, borderWidth: 1, overflow: 'hidden', alignItems: 'center' },
+  peelTitle: { alignSelf: 'stretch', textAlign: 'center', paddingHorizontal: 2, fontFamily: DISPLAY_ITALIC, fontSize: 12, lineHeight: 15 },
+  peelButton: { width: '100%', height: 34, alignItems: 'center', justifyContent: 'center' },
   peelBars: { gap: 3, paddingVertical: 1 },
   peelBar: { width: 20, height: 4, borderRadius: 2 },
-  divider: { width: StyleSheet.hairlineWidth, height: 22 },
-  // From beside undo and redo to the other edge.
+  // From beside the bottom tools to the other edge, its rows level with theirs.
   partToolsLane: {
     position: 'absolute',
     top: 0,
     bottom: 0,
-    start: TOOL * 2 + 20,
-    end: 12,
+    start: EDGE + railWidth(2) + GAP,
+    end: EDGE,
     justifyContent: 'flex-end',
     alignItems: 'center',
-    paddingBottom: 12,
+    paddingBottom: EDGE,
     pointerEvents: 'box-none',
   },
   // Two columns of the same width; the labels shrink a little rather than wrap when they're long.
-  // A button alone in its row is as wide as its label needs, and at least a column wide.
-  partTools: { width: '100%', maxWidth: 340, gap: 8, pointerEvents: 'box-none' },
-  partToolRow: { flexDirection: 'row', justifyContent: 'center', marginHorizontal: -4, pointerEvents: 'box-none' },
-  partToolCell: { width: '50%', paddingHorizontal: 4 },
-  partToolOnly: { minWidth: '50%', maxWidth: '100%', paddingHorizontal: 4 },
-  partTool: {
-    height: TOOL - 4,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    paddingHorizontal: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-  },
+  partTools: { width: '100%', maxWidth: 280, alignItems: 'center', pointerEvents: 'box-none' },
+  partTrackFull: { width: '100%' },
+  // A button alone is a column wide, or as wide as its label needs.
+  partTrackFit: { width: 'auto', minWidth: '50%', maxWidth: '100%' },
   partToolLabel: { flexShrink: 1, fontSize: 13, fontWeight: '600' },
+  // Beside the track, from the turn button (in its last column): past the button and the track's edge, then the gap.
   picker: {
     position: 'absolute',
-    start: TOOL + 8,
+    start: TOOL - RAIL_INSET + GAP,
     bottom: 0,
     padding: 6,
     gap: 4,

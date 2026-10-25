@@ -10,6 +10,7 @@ import {
   nextStep,
   tourScroller,
   tourTarget,
+  toursReplayed,
   useRunningTour,
   useTourScreen,
   type Measurable,
@@ -71,7 +72,7 @@ export function TourHost() {
   const step = now && screen ? screen.steps[now.index] : undefined;
   if (!now || !screen || !step || step.offstage) return null;
   const counted = screen.steps.filter((s) => !s.offstage);
-  return <Overlay id={now.id} step={step} number={counted.indexOf(step) + 1} total={counted.length} />;
+  return <Overlay key={now.id} id={now.id} step={step} number={counted.indexOf(step) + 1} total={counted.length} />;
 }
 
 /**
@@ -133,21 +134,24 @@ function Overlay({ id, step, number, total }: { id: TourId; step: TourStep; numb
         }
         const local = (r: Rect): Rect => ({ x: r.x - self.x, y: r.y - self.y, width: r.width, height: r.height });
         const rect = local(outer ? (intersect(found, outer) ?? found) : found);
-        // What's on screen: the scroll view's frame, or the screen between its bars.
-        const view = frame
-          ? local(frame)
-          : { x: 0, y: insets.top, width: self.width, height: self.height - insets.top - insets.bottom };
+        // The screen between its bars; the ring stays inside it.
+        const screen = { x: 4, y: insets.top + 2, width: self.width - 8, height: self.height - insets.top - insets.bottom - 4 };
 
-        // Once, scroll a target that's out of view up near the top of the scroll view.
-        if (scroller && !scrolled && (rect.y < view.y || rect.y + Math.min(rect.height, view.height * 0.6) > view.y + view.height)) {
-          scrolled = true;
-          last = null;
-          scroller.scrollBy(rect.y - (view.y + 24));
-          return;
+        // Once, scroll a target further down the scroll view up near its top. Tours start at the
+        // top of their screens, so nothing in the scroll view is above it; what is (like a search
+        // field over the list) isn't in it.
+        if (scroller && frame && !scrolled) {
+          const view = local(frame);
+          if (rect.y >= view.y && rect.y + Math.min(rect.height, view.height * 0.6) > view.y + view.height) {
+            scrolled = true;
+            last = null;
+            scroller.scrollBy(rect.y - (view.y + 24));
+            return;
+          }
         }
 
         const padded = { x: rect.x - PAD, y: rect.y - PAD, width: rect.width + PAD * 2, height: rect.height + PAD * 2 };
-        const shown = intersect(padded, { x: 4, y: view.y + 2, width: self.width - 8, height: view.height - 4 });
+        const shown = intersect(padded, screen);
         const settled = last !== null && near(last, rect);
         last = rect;
         setMeasured((previous) => {
@@ -175,6 +179,14 @@ function Overlay({ id, step, number, total }: { id: TourId; step: TourStep; numb
     if (visible) Animated.timing(fade, { toValue: 1, duration: 180, useNativeDriver: Platform.OS !== 'web' }).start();
     else fade.setValue(0);
   }, [visible, fade]);
+  // The dim comes in with the first card, not before it: on a slow phone, finding the target took
+  // a moment, and the screen sat dark with nothing on it. From step to step it stays.
+  const [dim] = useState(() => new Animated.Value(0));
+  const [dimmed, setDimmed] = useState(false);
+  if (visible && !dimmed) setDimmed(true);
+  useEffect(() => {
+    if (dimmed) Animated.timing(dim, { toValue: 1, duration: 180, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [dimmed, dim]);
 
   // Read out to screen readers as each step shows.
   useEffect(() => {
@@ -229,8 +241,8 @@ function Overlay({ id, step, number, total }: { id: TourId; step: TourStep; numb
       style={[styles.root, NATIVE_LTR]}
     >
       {/* The dim, in four pieces around the target so a tap on it can reach it. */}
-      {step.free ? null : ring ? (
-        <>
+      {step.free || !dimmed ? null : ring ? (
+        <Animated.View style={[styles.layer, { opacity: dim }]}>
           <Pressable {...block} style={[styles.dim, { left: 0, top: 0, width, height: ring.y }]} />
           <Pressable {...block} style={[styles.dim, { left: 0, top: ring.y + ring.height, width, bottom: 0 }]} />
           <Pressable {...block} style={[styles.dim, { left: 0, top: ring.y, width: ring.x, height: ring.height }]} />
@@ -261,9 +273,11 @@ function Overlay({ id, step, number, total }: { id: TourId; step: TourStep; numb
           >
             <View style={[styles.ring, { borderColor: accent }]} />
           </View>
-        </>
+        </Animated.View>
       ) : (
-        <Pressable {...block} style={[styles.dim, StyleSheet.absoluteFill]} />
+        <Animated.View style={[styles.layer, { opacity: dim }]}>
+          <Pressable {...block} style={[styles.dim, StyleSheet.absoluteFill]} />
+        </Animated.View>
       )}
 
       {arrow && (
@@ -304,11 +318,13 @@ function Overlay({ id, step, number, total }: { id: TourId; step: TourStep; numb
         </Text>
         <Text style={[styles.text, { color: palette.text }]}>{step.text}</Text>
         {step.art}
-        <View style={styles.actions}>
+        {/* Skip on the left and Next on the right in every language, Arabic included. */}
+        <View {...WEB_LTR} style={[styles.actions, NATIVE_LTR]}>
           <Pressable onPress={() => endTour(id)} hitSlop={10} accessibilityRole="button" style={styles.skip}>
             <Text style={[styles.skipLabel, { color: palette.textMuted }]}>{t('Skip')}</Text>
           </Pressable>
-          {!step.tap && (
+          {/* A step waiting for a tap has no Next the first time, unless the tap is optional; seen before, it can just go on. */}
+          {(!step.tap || step.optional || toursReplayed()) && (
             <Pressable
               onPress={() => nextStep(id)}
               accessibilityRole="button"
@@ -345,6 +361,8 @@ export function TourGestures({
 const styles = StyleSheet.create({
   // Taps between its pieces reach the screen. Set here, not inline: the web only takes box-none from a style sheet.
   root: { ...StyleSheet.absoluteFill, pointerEvents: 'box-none' },
+  // The dim and the ring, faded in together; taps between the pieces still reach the screen.
+  layer: { ...StyleSheet.absoluteFill, pointerEvents: 'box-none' },
   dim: { position: 'absolute', backgroundColor: DIM },
   halo: { position: 'absolute', borderRadius: 12, borderWidth: LINE, pointerEvents: 'none' },
   ring: { flex: 1, borderRadius: 10, borderWidth: LINE },

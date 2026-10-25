@@ -136,7 +136,16 @@ export interface WgerCandidate {
   variant?: 'ezbar' | 'swissball' | 'jump';
 }
 
-export type SkipReason = 'license' | 'not English' | 'off-topic' | 'no muscle' | 'short description';
+export type SkipReason = 'license' | 'not English' | 'off-topic' | 'no muscle' | 'short description' | 'wrong description';
+
+/** Text wger fills in when an importer had no description to give. */
+const PLACEHOLDER = /^Custom description created by the .* importer/i;
+/** Exercises whose description is not about the exercise, by wger id. */
+const WRONG_DESCRIPTION = new Set([
+  1717, // "Neck Extension", described as a cable triceps exercise
+  1838, // "Banded Shoulder Drills", which only point to a video
+  2639, // "Roman Chair RDLS", a note from someone whose description wouldn't save
+]);
 
 function decode(html: string): string {
   return html
@@ -149,14 +158,46 @@ function decode(html: string): string {
     .replace(/&[a-z]+;/g, ' ');
 }
 
-const tidy = (s: string) => decode(s.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').replace(/^[-•*\d.)\s]+/, '').trim();
+/**
+ * Plain text without links or translator credits, which the app can't open or doesn't need:
+ * "Start at an active hang: https://…" keeps "Start at an active hang".
+ */
+const tidy = (s: string) =>
+  decode(s.replace(/<[^>]+>/g, ' '))
+    .replace(/Translated with www\.DeepL\.com\/Translator \(free version\)/gi, ' ')
+    .replace(/[\s:]*\bhttps?:\/\/\S+[\s.]*/g, ' ')
+    // Pointers to wger's pictures, which the app doesn't show.
+    .replace(/\s*\(picture \d+\)|\s*\bSee (the )?pictures?\./gi, '')
+    // Numbers typed into a list item, as in "Get into a crawling posture.2. Draw your abdomen in".
+    .replace(/([.!?])\d+\.(?=\s)/g, '$1')
+    // Sentences written without a space between them: "toes pointed up.Repeat", "(picture 1).Keeping".
+    .replace(/([a-z)"’][.!?])(?=[A-Z(])/g, '$1 ')
+    .replace(/"([A-Z][a-z]+:)/g, '" $1')
+    .replace(/\s+/g, ' ')
+    // The space a closing tag leaves before a stop: "<em>…round forwards</em>.".
+    .replace(/ ([.,!?])(?=\s|$)/g, '$1')
+    .replace(/^[-•*\d.)\s]+/, '')
+    .trim()
+    // A stray letter typed after the last full stop: "Grab the handles on the sides.b".
+    .replace(/([.!?])[a-z]$/, '$1');
+
+/** Sentences that only point to a video, which is gone with its link. */
+const VIDEO_POINTER = /\b(click here|see the attached)\b.*\bvideo\b|\bvideo\b.*\bclick here\b/i;
+/** Where one sentence ends and the next begins: a stop and a space, but not in "i.e. 45 seconds". */
+const SENTENCE_BREAK = /(?<=[.!?])(?<!\b(?:e\.g|i\.e|etc|vs|approx)\.)\s+/;
 
 /** List items if the description has them, otherwise sentences grouped into short steps. */
 export function stepsFromHtml(html: string): string[] {
-  const items = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => tidy(m[1])).filter(Boolean);
+  const items = [...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)]
+    .map((m) => tidy(m[1]))
+    .filter((s) => s && !VIDEO_POINTER.test(s));
   if (items.length >= 2) return items;
   const text = tidy(html);
-  const sentences = text.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g)?.map((s) => s.trim()).filter(Boolean) ?? [];
+  // Splitting at breaks keeps every word, where "(e.g., your right leg)" once lost "e.g.".
+  const sentences = text
+    .split(SENTENCE_BREAK)
+    .map((s) => s.trim())
+    .filter((s) => s && !VIDEO_POINTER.test(s));
   const steps: string[] = [];
   for (const sentence of sentences) {
     const last = steps.at(-1);
@@ -193,15 +234,17 @@ export function convertWger(e: WgerExercise): WgerCandidate | SkipReason {
     (m) => !primary.includes(m),
   );
 
+  if (WRONG_DESCRIPTION.has(e.id)) return 'wrong description';
   const steps = stepsFromHtml(t.description ?? '');
-  if (steps.join(' ').length < 80) return 'short description';
+  if (steps.join(' ').length < 80 || PLACEHOLDER.test(steps.join(' '))) return 'short description';
 
   const listed = EQUIPMENT_PRIORITY.filter(([wgerName]) => e.equipment.includes(wgerName)).map(([, gear]) => gear);
   // Only a name that says so makes a move a variation; wger's equipment lists are sometimes wrong.
   const ezBarName = /\b(ez|sz)[- ]?bar\b/i.test(name);
   const ballName = /\b(swiss|stability|exercise|physio) ?ball\b/i.test(name);
   const ezBar = ezBarName || listed.includes('ezbar');
-  const ball = ballName || listed.includes('swissball');
+  // wger sometimes lists an exercise ball for a medicine ball.
+  const ball = ballName || (listed.includes('swissball') && !/medicine ball/i.test(steps.join(' ')));
   const jump = JUMP_NAME.test(name);
 
   let equipment: Equipment = (listed.find((g) => g !== 'ezbar' && g !== 'swissball') as Equipment | undefined) ?? 'other';

@@ -1,14 +1,17 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { startTransition, useEffect, useRef } from 'react';
-import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { startTransition, useEffect, useRef, type ReactNode } from 'react';
+import { Image, Pressable, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { usePalette } from '../../theme';
 
-/** Each option's square, and its icon. */
-const ITEM = 44;
+/**
+ * Each option's square, and its icon. With the padding and border the track is 44 across, as
+ * wide as the tool buttons beside it over the body.
+ */
+const ITEM = 38;
 const ICON = 24;
 /** The track's padding, and the gap between options. */
-const PAD = 3;
+const PAD = 2;
 const GAP = 2;
 const STEP = ITEM + GAP;
 
@@ -127,11 +130,83 @@ function RailIcon({ icon, color }: { icon: RailOption<string>['icon']; color: st
   return <Image source={icon} style={[styles.image, { tintColor: color }]} />;
 }
 
+/** How wide a track is with `columns` of square buttons: 44 for one, like the tool buttons. */
+export function railWidth(columns = 1): number {
+  return columns * ITEM + (columns - 1) * GAP + PAD * 2 + 2;
+}
+
+/**
+ * The rail's track for buttons that act rather than choose, so they look like the switches beside
+ * them: a column of them, or with `columns`, rows (RailRow) of that many.
+ */
+export function RailTrack({ columns = 1, style, children }: { columns?: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  const palette = usePalette();
+  return (
+    <View style={[styles.track, { width: railWidth(columns), backgroundColor: palette.card, borderColor: palette.border }, style]}>
+      {children}
+    </View>
+  );
+}
+
+/** A row in a wide RailTrack, its buttons sharing the width. */
+export function RailRow({ children }: { children: ReactNode }) {
+  return <View style={styles.row}>{children}</View>;
+}
+
+/**
+ * A button in a RailTrack, a square like the rail's options, or sharing a RailRow's width (`wide`).
+ * `fill` paints it like the rail's highlight, for a button whose menu is open.
+ */
+export function RailButton({
+  label,
+  onPress,
+  disabled = false,
+  fill,
+  expanded,
+  wide = false,
+  children,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  fill?: string;
+  expanded?: boolean;
+  wide?: boolean;
+  /** Its icon, and in a row its label; faded here while it can't be pressed. */
+  children: ReactNode;
+}) {
+  const palette = usePalette();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled, ...(expanded !== undefined && { expanded }) }}
+      style={({ pressed }) => [
+        styles.item,
+        wide ? styles.wide : styles.square,
+        fill ? { backgroundColor: fill } : pressed && { backgroundColor: palette.cardPressed },
+      ]}
+    >
+      <View style={[styles.content, disabled && styles.disabled]}>{children}</View>
+    </Pressable>
+  );
+}
+
+/** How far a RailTrack's buttons are in from its outer edge: its border and padding. */
+export const RAIL_INSET = PAD + 1;
+
 const styles = StyleSheet.create({
   image: { width: ICON, height: ICON },
-  // The options sit 3 in from the edge, so their corners follow the track's.
+  // The options sit 2 in from the edge, so their corners follow the track's.
   track: { width: ITEM + PAD * 2 + 2, padding: PAD, gap: GAP, borderRadius: 8, borderWidth: 1 },
   item: { height: ITEM, borderRadius: 5, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  row: { flexDirection: 'row', gap: GAP },
+  square: { width: ITEM },
+  wide: { flexGrow: 1, flexBasis: 0, paddingHorizontal: 8 },
+  content: { flexDirection: 'row', alignItems: 'center', gap: 5, maxWidth: '100%' },
+  disabled: { opacity: 0.3 },
   highlight: {
     position: 'absolute',
     top: PAD,

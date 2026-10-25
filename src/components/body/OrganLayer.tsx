@@ -59,12 +59,23 @@ export function useOrganLayer(go: (shot: CameraShot) => void) {
     go(moveFor(from, frameArea(id)));
   };
 
-  const closeArea = () => {
+  const leaveArea = () => {
     setAreaId(null);
     setPicked(null);
     setIsolated(false);
     setAreaIsolated(false);
+  };
+
+  /** Back to the whole body. */
+  const closeArea = () => {
+    leaveArea();
     go(home());
+  };
+
+  /** The X: closes the area and its picked part, leaving the camera where it is. */
+  const clear = () => {
+    leaveArea();
+    go(stay());
   };
 
   const pickPart = (id: OrganPartId, from: PickedFrom) => {
@@ -153,6 +164,7 @@ export function useOrganLayer(go: (shot: CameraShot) => void) {
     pickedPart,
     openArea,
     closeArea,
+    clear,
     togglePart,
     snapshot,
     restore,
@@ -220,7 +232,7 @@ export function OrganPanel({ layer }: { layer: OrganLayer }) {
               onPress={layer.closeArea}
             />
             <View style={{ flex: 1 }} />
-            <CloseButton onPress={layer.closeArea} />
+            <CloseButton onPress={layer.clear} />
           </View>
         ) : (
           <View style={styles.header}>

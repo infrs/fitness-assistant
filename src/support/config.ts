@@ -43,6 +43,14 @@ export const DIAMOND_TIPS_USD = DIAMOND_BADGE.usd;
 
 /** Where Diamond supporters send the name they want in the credits. */
 export const CREDITS_EMAIL = 'temporaldreams0@gmail.com';
+/** Where "Contact us" in About & credits sends questions and ideas: the same inbox. */
+export const CONTACT_EMAIL = CREDITS_EMAIL;
 
-/** How long someone reads a food or exercise before the share prompt shows. */
+/** How long someone reads a food, exercise or nutrient before the share prompt shows. */
 export const SHARE_PROMPT_DELAY_MS = 20_000;
+
+/** How long someone reads a food, exercise or nutrient before the offer of a video for a card shows. */
+export const CARD_OFFER_DELAY_MS = 60_000;
+
+/** The least time between two offers of a video, so reading page after page doesn't bring one each time. */
+export const CARD_OFFER_GAP_MS = 10 * 60_000;

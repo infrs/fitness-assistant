@@ -182,6 +182,8 @@ const MIRRORED: Record<string, string> = {
   'arrow-back': 'arrow-forward',
   'arrow-undo': 'arrow-redo',
   'arrow-redo': 'arrow-undo',
+  undo: 'redo',
+  redo: 'undo',
 };
 
 export function dirIcon<T extends string>(name: T): T {

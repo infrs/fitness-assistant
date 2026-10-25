@@ -77,25 +77,26 @@ export function partTools({
 }): PartTool[][] {
   if (picked && isolated) {
     const label = group?.isolated ? groupLabels(group.kind).back : t('Show all');
-    return [[{ key: 'all', label, icon: 'eye-outline', onPress: toggleIsolated }]];
+    return [[{ key: 'all', label, icon: { ion: 'eye-outline' }, onPress: toggleIsolated }]];
   }
   const rows: PartTool[][] = [];
   if (picked) {
     // Named as the part's when the group's buttons are there too.
     rows.push([
-      { key: 'isolate', label: group ? t('Isolate part') : t('Isolate'), icon: 'scan-outline', onPress: toggleIsolated },
-      { key: 'hide', label: group ? t('Hide part') : t('Hide'), icon: 'eye-off-outline', onPress: hide },
+      { key: 'isolate', label: group ? t('Isolate part') : t('Isolate'), icon: { ion: 'scan-outline' }, onPress: toggleIsolated },
+      { key: 'hide', label: group ? t('Hide part') : t('Hide'), icon: { ion: 'eye-off-outline' }, onPress: hide },
     ]);
   } else if (hidden.length) {
-    rows.push([{ key: 'unhide', label: t('Show hidden ({count})', { count: hidden.length }), icon: 'eye-outline', onPress: showHidden }]);
+    rows.push([{ key: 'unhide', label: t('Show hidden ({count})', { count: hidden.length }), icon: { ion: 'eye-outline' }, onPress: showHidden }]);
   }
+  // The group's icons are of several parts, so they don't look like the part's.
   if (group?.isolated) {
-    rows.push([{ key: 'group-all', label: t('Show all'), icon: 'eye-outline', onPress: group.toggleIsolated }]);
+    rows.push([{ key: 'group-all', label: t('Show all'), icon: { ion: 'eye-outline' }, onPress: group.toggleIsolated }]);
   } else if (group) {
     const labels = groupLabels(group.kind);
     rows.push([
-      { key: 'group-isolate', label: labels.isolate, icon: 'scan-outline', onPress: group.toggleIsolated },
-      { key: 'group-hide', label: labels.hide, icon: 'eye-off-outline', onPress: group.hide },
+      { key: 'group-isolate', label: labels.isolate, icon: { mci: 'select-group' }, onPress: group.toggleIsolated },
+      { key: 'group-hide', label: labels.hide, icon: { mci: 'layers-off-outline' }, onPress: group.hide },
     ]);
   }
   return rows;

@@ -8,7 +8,6 @@ export const UI: Record<string, string> = {
   // --- Home -------------------------------------------------------------------------
   'Saved, {n} items': '保存済み、{n}件',
   'About and credits': 'アプリについて・クレジット',
-  'What do you want to work on?': '今日はどこを鍛えますか？',
   'Pick a part of the body to train or feed, or start from a nutrient.':
     '鍛えたい・栄養をとりたい体の部位を選ぶか、栄養素から始めましょう。',
   'Body Anatomy': '人体解剖',
@@ -23,6 +22,13 @@ export const UI: Record<string, string> = {
   'Themes & badges': 'テーマとバッジ',
   '{n} of {total} themes unlocked': '{total}テーマ中{n}個を解放済み',
   'About, sources & credits': 'アプリについて・出典・クレジット',
+  // The main menu as plates, and the tabs along the bottom.
+  Plates: '図版',
+  'Key to the plates': '図版の解説',
+  Anatomy: '人体',
+  Home: 'ホーム',
+  'The tabs': 'タブ',
+  'These tabs take you to each part of the app from anywhere, and Home brings you back here.': 'これらのタブで、どこからでもアプリの各パートへ移動できます。「ホーム」でここに戻ります。',
   Language: '言語',
   'Names of exercises, muscles, bones and aches': 'エクササイズ・筋肉・骨・痛みの名前',
   'Keep in English': '英語のまま',
@@ -67,6 +73,9 @@ export const UI: Record<string, string> = {
   Easier: 'やさしい',
   'You are here': '現在地',
   Harder: 'きつい',
+  'Start position': '開始姿勢',
+  'End position': '終了姿勢',
+  'Testing pictures': 'テスト用の画像',
   'How to': 'やり方',
   Progress: 'ステップアップ',
   'Top pick': 'イチオシ',
@@ -82,7 +91,9 @@ export const UI: Record<string, string> = {
 
   // --- Foods -------------------------------------------------------------------------
   'This food could not be found.': 'この食品は見つかりませんでした。',
-  Trending: '話題',
+  Popular: '定番',
+  'Popular for': 'よく食べられる栄養素',
+  'Popular for: {nutrients}': 'よく食べられる栄養素：{nutrients}',
   'One serving: {serving}': '1食分：{serving}',
   '{kcal} kcal per serving': '1食あたり{kcal}kcal',
   '{kcal} kcal per 100 g': '100gあたり{kcal}kcal',
@@ -132,10 +143,12 @@ export const UI: Record<string, string> = {
     '「塩・糖・脂肪ひかえめ」は、英国の食品表示でどれかが「多い」とされる食品を除きます：100gあたり塩1.5g、糖類22.5g、飽和脂肪5gを超えるもの（飲み物はその半分）。',
   'Per 100 kcal shows which foods give the most for their calories; foods with almost none, like black coffee, are left out.':
     '「100kcalあたり」は、カロリーのわりに多くとれる食品を示します。ブラックコーヒーのようにほとんどカロリーのないものは除きます。',
-  'No foods match these filters. Try another price or diet.':
-    'この条件に合う食品はありません。価格や食事タイプを変えてみてください。',
-  'Prices are a rough guide to what a serving costs compared with other foods, and vary by country and season. Trending foods are ones popular in nutrition and fitness right now.':
-    '価格は1食分のおおよその目安を他の食品と比べたもので、国や季節によって変わります。「話題」は今、栄養やフィットネスの分野で人気の食品です。',
+  'Only foods that usually cost little': 'ふだん安く買える食品だけ',
+  'Only the foods people most often eat for this nutrient': 'この栄養素のためによく食べられる食品だけ',
+  'No foods match these filters. Try turning one off or picking another diet.':
+    'この条件に合う食品はありません。条件を1つ外すか、別の食事タイプを選んでみてください。',
+  'Affordable foods usually cost little per serving compared with other foods; prices vary by country and season. Popular foods are the ones people most often eat to get this nutrient.':
+    '「手頃な価格」は、ほかの食品と比べて1食分がふだん安く買える食品です。価格は国や季節によって変わります。「定番」は、この栄養素をとるためによく食べられている食品です。',
   'Source: USDA FoodData Central. General information, not medical advice.':
     '出典：USDA FoodData Central。一般的な情報であり、医療上のアドバイスではありません。',
   'What it does': '働き',
@@ -172,6 +185,43 @@ export const UI: Record<string, string> = {
   '{share}% of calories': 'カロリーの{share}%',
   '{label} in {unit}': '{label}（{unit}）',
 
+  // --- Hormones and enzymes ------------------------------------------------------------
+  'For your training': 'トレーニングのために',
+  'Nothing found here.': 'ここには何もありません。',
+  'General information, not medical advice.': '一般的な情報であり、医療上のアドバイスではありません。',
+  'Hormones & enzymes': 'ホルモンと酵素',
+  Hormones: 'ホルモン',
+  'Messengers your glands send through the blood. Food can’t push healthy levels higher, but running short of a nutrient can lower them.':
+    '腺から血液に乗って送られる伝達物質です。食事で健康な値をさらに上げることはできませんが、栄養素が不足すると下がることがあります。',
+  Enzymes: '酵素',
+  'Proteins that run your body’s chemistry. Many only work with a vitamin or mineral attached.':
+    '体の化学反応を動かすタンパク質です。多くはビタミンやミネラルがついて初めて働きます。',
+  'Thyroid hormones': '甲状腺ホルモン',
+  'T4 and T3, made by the thyroid gland': 'T4とT3、甲状腺でつくられる',
+  Insulin: 'インスリン',
+  'Made by the pancreas': '膵臓でつくられる',
+  'Cortisol and adrenaline': 'コルチゾールとアドレナリン',
+  'Made by the adrenal glands': '副腎でつくられる',
+  'Serotonin and melatonin': 'セロトニンとメラトニン',
+  'Made in the gut, the brain and the pineal gland': '腸、脳、松果体でつくられる',
+  'Vitamin D hormone': 'ビタミンDホルモン',
+  'Calcitriol, made by the skin, liver and kidneys': 'カルシトリオール、皮膚・肝臓・腎臓でつくられる',
+  'Estrogen and progesterone': 'エストロゲンとプロゲステロン',
+  'Made by the ovaries': '卵巣でつくられる',
+  Testosterone: 'テストステロン',
+  'Made by the testes, and a little by the ovaries': '精巣でつくられ、卵巣でも少しつくられる',
+  'Digestive enzymes': '消化酵素',
+  'From the mouth, stomach, pancreas and gut': '口、胃、膵臓、腸から',
+  'Energy-making enzymes': 'エネルギーをつくる酵素',
+  'In every cell': 'すべての細胞の中に',
+  'Antioxidant enzymes': '抗酸化酵素',
+  'Collagen-making enzymes': 'コラーゲンをつくる酵素',
+  'In skin, tendons, bones and blood vessels': '皮膚、腱、骨、血管の中に',
+  'Clotting enzymes': '血液凝固の酵素',
+  'Made in the liver, working in the blood': '肝臓でつくられ、血液中で働く',
+  'DNA-copying enzymes': 'DNAをコピーする酵素',
+  'In every growing cell': '増殖するすべての細胞の中に',
+
   // --- Macro calculator ---------------------------------------------------------------
   '{feet} ft {inches} in': '{feet}フィート{inches}インチ',
   'Adjust the macronutrients to your body. Fill in your details for an estimate of what you need each day.':
@@ -181,7 +231,9 @@ export const UI: Record<string, string> = {
   Sex: '性別',
   'The calorie formula is a little different for men and women.': 'カロリーの計算式は男性と女性で少し異なります。',
   Age: '年齢',
-  'This calculator is for adults, {min} to {max}.': 'この計算機は{min}〜{max}歳の成人向けです。',
+  'This calculator is for ages {min} to {max}.': 'この計算機は{min}〜{max}歳向けです。',
+  'You’re still growing, so these calories keep your weight steady: eating less to lose weight isn’t advised at your age without a doctor.': 'まだ成長期なので、このカロリーは体重を保つ量です。この年齢で、医師に相談せずに食事を減らして減量することはおすすめしません。',
+  'Worked out with the formula for teenagers, which allows for growing.': '成長を考慮した10代向けの計算式で算出しています。',
   years: '歳',
   Height: '身長',
   'Between {min} and {max}.': '{min}〜{max}の範囲で入力してください。',
@@ -252,7 +304,7 @@ export const UI: Record<string, string> = {
   Themes: 'テーマ',
   'Supporter badges': 'サポーターバッジ',
   'Every theme, including Dark': 'ダークを含むすべてのテーマ',
-  'No more share prompts': '共有のお願いを表示しない',
+  'No pop-ups asking to share or watch an ad': '共有や広告のお願いを表示しない',
   'A gold badge on the home screen': 'ホーム画面にゴールドバッジ',
   'Everything in Gold': 'ゴールドの特典すべて',
   'Your name in the app’s credits': 'アプリのクレジットにあなたの名前',
@@ -407,6 +459,10 @@ export const UI: Record<string, string> = {
     '{name}は、どの筋肉にも最適なエクササイズと、どの栄養素でもそれを多く含む食品がわかるアプリです。無料でオフラインでも使えます。',
   'Finding this useful?': '役に立っていますか？',
   'Share the app with someone who’d like it too.': '気に入りそうな人にアプリを共有しましょう。',
+  'Watch an ad': '広告を見る',
+  'Like what you’re reading?': 'この内容、気に入りましたか？',
+  'Watch a short ad and get a card you don’t have yet, with a useful fact, tip or myth check.':
+    '短い広告を見ると、まだ持っていないカードを1枚もらえます。役立つ豆知識、ヒント、真偽チェックのどれかです。',
   'What’s in {food}?': '{food}には何が含まれている？',
   'See every vitamin and mineral in a serving, and how much of your day it covers, in {name}. It’s free on Google Play:':
     '1食分のビタミンとミネラルすべてと、1日に必要な量のどれだけをまかなえるかは{name}で見られます。Google Playで無料：',
@@ -436,6 +492,12 @@ export const UI: Record<string, string> = {
   Strength: '筋トレ',
   Stretching: 'ストレッチ',
   Cardio: '有酸素',
+  Calisthenics: '自重トレ',
+  Flexibility: '柔軟性',
+  'Calisthenics is strength training with your own body weight, on the floor, a pull-up bar, rings or parallel bars. Beyond push-ups and pull-ups it builds up to skills like the handstand, muscle-up, front lever and planche: an exercise’s Progress tab shows the steps.':
+    '自重トレ（キャリステニクス）は、床、懸垂バー、リング、平行棒で自分の体重を使って行う筋トレです。腕立て伏せや懸垂の先には、逆立ち、マッスルアップ、フロントレバー、プランシェといった技があります。各エクササイズの「ステップアップ」タブで段階を確認できます。',
+  'Flexibility work: stretches, mobility drills and strength at the end of your range. Stretch when you’re warm, ease in slowly and never into pain, and hold stretches for 30–60 seconds, most days. The Progress tab shows the steps toward the splits and the bridge.':
+    '柔軟性のトレーニング：ストレッチ、可動性ドリル、可動域の端での筋力づくりです。体が温まっているときに、ゆっくり、痛みが出ない範囲で伸ばし、各ストレッチを30〜60秒、ほぼ毎日行いましょう。「ステップアップ」タブで開脚やブリッジへの段階を確認できます。',
   'Cable machine': 'ケーブルマシン',
   Machine: 'マシン',
   'Resistance bands': 'チューブ',
@@ -563,9 +625,7 @@ export const UI: Record<string, string> = {
   Vegetarian: 'ベジタリアン',
   Vegan: 'ヴィーガン',
   'Contains meat': '肉を含む',
-  'Any price': 'すべての価格',
   Cheap: '安い',
-  'Not pricey': '手頃',
   Moderate: '普通',
   Pricey: '高い',
   Vegetables: '野菜',
@@ -777,13 +837,62 @@ export const UI: Record<string, string> = {
   'Each nutrient shows what it does, how much you need a day, and the foods richest in it, ranked by a realistic serving.':
     '各栄養素の働き、1日に必要な量、それを最も多く含む食品を、現実的な1食分で順位付けして表示します。',
   'Color themes': 'カラーテーマ',
+  'Tap a locked theme to try its colors here.': 'ロックされたテーマをタップすると、ここで色を試せます。',
+  'You’re trying {theme}. It goes back to {current} when you leave this screen.': '{theme}を試しています。この画面を離れると{current}に戻ります。',
+  Stop: 'やめる',
+  // A theme as a card: all of it, or its colours, background or icon on their own.
+  'Tap a theme to use its colors and background, or mix themes with the buttons beside it: colors, background or app icon. The app icon only changes when you pick one.':
+    'テーマをタップすると色と背景が変わります。横のボタンで色・背景・アプリアイコンを選んで、テーマを組み合わせることもできます。アプリアイコンは自分で選んだときだけ変わります。',
+  'Colors: {theme}': 'カラー：{theme}',
+  'Background: {theme}': '背景：{theme}',
+  'Icon: {theme}': 'アイコン：{theme}',
+  'You’re trying the {theme} background. It goes back when you leave this screen.': '{theme}の背景を試しています。この画面を離れると元に戻ります。',
+  'Contact us': 'お問い合わせ',
+  'Questions, ideas, or something that looks wrong in the app? Write to us: we read every email.': '質問やアイデア、アプリの気になる点はありますか？メールでお知らせください。すべて読んでいます。',
+  'Email us': 'メールする',
   'Light is free, and every other theme unlocks for good after a few short videos. Tap an unlocked theme to use it.':
     'ライトは無料で、ほかのテーマは短い動画を何本か見るとずっと使えるようになります。解放したテーマをタップすると切り替わります。',
   'Watch one whenever you like. Each video counts toward the next theme and gives you a card you don’t have yet.':
     '好きなときに見てください。動画1本ごとに次のテーマに近づき、まだ持っていないカードが1枚もらえます。',
   'Your cards of facts, tips and myth checks. Open a free one every day, and read the ones you’ve found in your collection.':
     '豆知識・ヒント・真偽チェックのカードです。毎日1枚無料で開けて、見つけたカードはコレクションで読めます。',
-  'Or get a badge to unlock every theme at once and stop the share prompts.': 'またはバッジを入手すると、すべてのテーマが一度に解放され、共有のお願いも表示されなくなります。',
+  'Or get a badge to unlock every theme at once and stop the pop-ups asking to share or watch an ad.':
+    'またはバッジを入手すると、すべてのテーマが一度に解放され、共有や広告のお願いも表示されなくなります。',
+  'Mix muscle groups': '部位を組み合わせる',
+  'Pick muscles from as many groups as you like, like the chest and triceps here: each group’s chip counts its picks. Exercises that train more of them together rank higher.':
+    'いくつの部位からでも筋肉を選べます。ここでは胸と上腕三頭筋です。各部位のボタンに選んだ数が表示され、それらをまとめて鍛えるエクササイズほど上位に並びます。',
+  'How to and Progress': 'やり方とステップアップ',
+  'How to shows the muscles it works and how to do it, step by step. Progress shows how to keep getting stronger at it.':
+    '「やり方」では鍛えられる筋肉と手順を順番に、「ステップアップ」ではさらに強くなるための方法を確認できます。',
+  'Your progress': 'ステップアップのしかた',
+  'When it gets easy, look here: the harder versions to move on to, one step at a time where there are some, and other ways to make it harder.':
+    '簡単になってきたらここを見てください。次に進むより難しいバージョン（あれば一段ずつ）と、負荷を上げるほかの方法がわかります。',
+  'What this nutrient does in your body. Tap Show more for tips on getting enough of it and facts worth knowing.':
+    'この栄養素が体の中で果たす働きです。「もっと見る」をタップすると、十分にとるためのヒントや知っておきたいことが読めます。',
+  'Your diet': '食事スタイル',
+  'Vegetarian, vegan or pescatarian? Pick your diet, and only the foods that fit it are listed.':
+    'ベジタリアン、ヴィーガン、ペスカタリアン？ 食事スタイルを選ぶと、合う食品だけが表示されます。',
+  'How foods are compared': '食品の比べ方',
+  'Rank the foods by a usual serving, by 100 g, or by 100 kcal to find the ones that give the most for their calories.':
+    '1食あたり、100gあたり、100kcalあたりで順位を付けられます。100kcalあたりなら、カロリーの割に多く含む食品がわかります。',
+  Filters: '絞り込み',
+  'Narrow the list down to foods that usually cost little, the ones people eat most for this nutrient, or ones not high in salt, sugar or saturated fat. Tap a filter again to turn it off.':
+    'たいてい安い食品、この栄養素のためによく食べられている食品、塩分・糖分・飽和脂肪が多くない食品にリストを絞り込めます。もう一度タップすると解除されます。',
+  'The richest foods first': '多く含む順',
+  'Foods come ranked, the richest first, with how much of a day’s worth each one gives. Tap one to see everything in it.':
+    '食品は多く含む順に並び、それぞれで1日に必要な量のどれだけをとれるかがわかります。タップするとすべての栄養素が見られます。',
+  'Your equipment': '使える器具',
+  'Pick the equipment you have, like dumbbells here, and only the exercises you can do with it stay. You can pick more than one.':
+    'ダンベルなど、持っている器具を選ぶと、それでできるエクササイズだけが残ります。複数選べます。',
+  'The kind of training': 'トレーニングの種類',
+  'Then the kind of training you want: strength, calisthenics, stretching, flexibility or cardio.':
+    '次にトレーニングの種類を選びます。筋トレ、カリステニクス、ストレッチ、柔軟性、有酸素から選べます。',
+  'Your level': 'あなたのレベル',
+  'And your level. Here that leaves beginner strength exercises with dumbbells, still best first. Tap a chip again to turn it off.':
+    '最後にレベルです。ここではダンベルを使った初級の筋トレが、最適なものから順に残ります。もう一度タップすると解除されます。',
+  'Open an exercise': 'エクササイズを開く',
+  'Tap one to see how to do it, step by step. Its Progress tab shows how to make it harder as you get stronger.':
+    'タップするとやり方を順番に確認できます。「ステップアップ」タブでは、強くなるにつれて負荷を上げる方法がわかります。',
 };
 
 /** Counted nouns, as in "12 exercises": the form for each plural category, with {n} for the number. */

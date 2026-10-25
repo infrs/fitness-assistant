@@ -3,12 +3,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { memo, useCallback, useDeferredValue, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { FlatList, Pressable, StyleSheet, View, type ListRenderItemInfo } from 'react-native';
+import { PagePrompts } from '../../../components/PagePrompts';
 import { ShareButton } from '../../../components/ShareButton';
 import { Chip } from '../../../components/ui/Chip';
 import { Segmented } from '../../../components/ui/Segmented';
 import { Text } from '../../../components/ui/Text';
 import { BODY_AREA_BY_ID, type BodyAreaId } from '../../../data/bodyMap';
 import { hasPopular, isPopularFor, priceOf, PRICE_LABELS } from '../../../data/foodTags';
+import { HORMONE_ENZYME_BY_KEY, type HormoneEnzymeKey } from '../../../data/hormonesEnzymes';
 import { rankFoods, servingText, type RankBasis, type RankedFood } from '../../../data/foods';
 import { formatAmount, formatNumber, formatPercent } from '../../../data/format';
 import { NUTRIENTS_BY_KEY, type NutrientDef, type NutrientKey } from '../../../data/nutrients';
@@ -20,6 +22,7 @@ import { count, t, tn } from '../../../i18n';
 import { dailyAmountOf, useMacroTargets } from '../../../profile';
 import { APP_NAME, shareLines } from '../../../share';
 import { usePalette } from '../../../theme';
+import { useTour, useTourScroll, useTourTarget } from '../../../tour';
 
 const DIET_OPTIONS = [
   { value: 'omnivore', label: 'All' },
@@ -40,14 +43,20 @@ const RowGap = () => <View style={styles.gap} />;
 
 export default function NutrientFoods() {
   const palette = usePalette();
-  const params = useLocalSearchParams<{ key: string; area?: string; part?: string }>();
+  const params = useLocalSearchParams<{ key: string; area?: string; part?: string; hormoneEnzyme?: string }>();
   const nutrient: NutrientDef | undefined = NUTRIENTS_BY_KEY[params.key as NutrientKey];
   const area = params.area ? BODY_AREA_BY_ID[params.area as BodyAreaId] : undefined;
-  // Opened from a part on the 3D body: its own reason, else its area's.
+  // Opened from a part on the 3D body: its own reason, else its area's. Or from a hormone or enzyme.
   const part = params.part && isOrganPartId(params.part) ? ORGAN_PART_BY_ID[params.part] : undefined;
   const partReason = part && needsOf(part.id).find((n) => n.key === nutrient?.key)?.why;
-  const reason = partReason ?? area?.nutrients.find((n) => n.key === nutrient?.key)?.why;
-  const reasonLabel = partReason ? part && tn(part.label) : area && t(area.label);
+  const hormoneEnzyme = params.hormoneEnzyme ? HORMONE_ENZYME_BY_KEY[params.hormoneEnzyme as HormoneEnzymeKey] : undefined;
+  const hormoneEnzymeReason = hormoneEnzyme?.needs.find((n) => n.key === nutrient?.key)?.why;
+  const reason = hormoneEnzymeReason ?? partReason ?? area?.nutrients.find((n) => n.key === nutrient?.key)?.why;
+  const reasonLabel = hormoneEnzymeReason
+    ? hormoneEnzyme && t(hormoneEnzyme.name)
+    : partReason
+      ? part && tn(part.label)
+      : area && t(area.label);
 
   const [diet, setDiet] = useState<Diet>('omnivore');
   const [basis, setBasis] = useState<RankBasis>('serving');
@@ -82,13 +91,71 @@ export default function NutrientFoods() {
     [nutrient, shownDiet, shownBasis, daily, affordable, popular, lowSaltSugarFat, proteinList, completeProtein],
   );
   const top = ranked[0]?.amount ?? 1;
+  const firstFood = useTourTarget('nutrient.first');
   const renderFood = useCallback(
-    ({ item, index }: ListRenderItemInfo<RankedFood>) =>
-      nutrient ? (
-        <FoodRow item={item} rank={index + 1} nutrient={nutrient} basis={shownBasis} top={top} personal={personal} />
-      ) : null,
-    [nutrient, shownBasis, top, personal],
+    ({ item, index }: ListRenderItemInfo<RankedFood>) => {
+      if (!nutrient) return null;
+      const row = <FoodRow item={item} rank={index + 1} nutrient={nutrient} basis={shownBasis} top={top} personal={personal} />;
+      // The tutorial points at the first one.
+      return index === 0 ? (
+        <View ref={firstFood} collapsable={false}>
+          {row}
+        </View>
+      ) : (
+        row
+      );
+    },
+    [nutrient, shownBasis, top, personal, firstFood],
   );
+
+  // The first time a nutrient opens: what it does, then the buttons that sort and filter its foods.
+  useTour(
+    'nutrient',
+    [
+      {
+        key: 'about',
+        target: 'nutrient.about',
+        section: 'food',
+        title: t('What it does'),
+        text: t('What this nutrient does in your body. Tap Show more for tips on getting enough of it and facts worth knowing.'),
+      },
+      {
+        key: 'diet',
+        target: 'nutrient.diet',
+        section: 'food',
+        title: t('Your diet'),
+        text: t('Vegetarian, vegan or pescatarian? Pick your diet, and only the foods that fit it are listed.'),
+      },
+      {
+        key: 'basis',
+        target: 'nutrient.basis',
+        section: 'food',
+        title: t('How foods are compared'),
+        text: t('Rank the foods by a usual serving, by 100 g, or by 100 kcal to find the ones that give the most for their calories.'),
+      },
+      {
+        key: 'filters',
+        target: 'nutrient.filters',
+        section: 'food',
+        title: t('Filters'),
+        text: t(
+          'Narrow the list down to foods that usually cost little, the ones people eat most for this nutrient, or ones not high in salt, sugar or saturated fat. Tap a filter again to turn it off.',
+        ),
+      },
+      {
+        key: 'foods',
+        target: 'nutrient.first',
+        section: 'food',
+        title: t('The richest foods first'),
+        text: t('Foods come ranked, the richest first, with how much of a day’s worth each one gives. Tap one to see everything in it.'),
+      },
+    ],
+    { enabled: nutrient !== undefined },
+  );
+  const { frame: scrollFrame, view: scrollView, scroll } = useTourScroll('nutrient');
+  const dietTarget = useTourTarget('nutrient.diet');
+  const basisTarget = useTourTarget('nutrient.basis');
+  const filtersTarget = useTourTarget('nutrient.filters');
 
   if (!nutrient) {
     return (
@@ -159,20 +226,24 @@ export default function NutrientFoods() {
       )}
 
       <View style={styles.controls}>
-        <Segmented
-          options={DIET_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
-          value={diet}
-          color={palette.food}
-          onChange={setDiet}
-        />
-        <Segmented
-          options={BASIS_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
-          value={basis}
-          color={palette.food}
-          onChange={setBasis}
-        />
+        <View ref={dietTarget} collapsable={false}>
+          <Segmented
+            options={DIET_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
+            value={diet}
+            color={palette.food}
+            onChange={setDiet}
+          />
+        </View>
+        <View ref={basisTarget} collapsable={false}>
+          <Segmented
+            options={BASIS_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
+            value={basis}
+            color={palette.food}
+            onChange={setBasis}
+          />
+        </View>
         {/* One line, however many there are: they share it equally, each its icon over its name. */}
-        <View style={styles.filterRow}>
+        <View ref={filtersTarget} style={styles.filterRow}>
           <Chip
             label={t('Affordability')}
             icon="pricetag"
@@ -233,31 +304,36 @@ export default function NutrientFoods() {
   return (
     <>
       <Stack.Screen options={{ title: '', headerRight: () => <ShareButton onPress={share} /> }} />
-      <FlatList
-        data={ranked}
-        keyExtractor={foodKey}
-        ListHeaderComponent={header}
-        renderItem={renderFood}
-        ItemSeparatorComponent={RowGap}
-        // A few screens of rows rather than the default ~20, so a new list draws quickly.
-        initialNumToRender={8}
-        maxToRenderPerBatch={6}
-        windowSize={5}
-        contentContainerStyle={styles.list}
-        ListFooterComponent={
-          <Text style={[styles.footer, { color: palette.textMuted }]}>
-            {t(
-              'Affordable foods usually cost little per serving compared with other foods; prices vary by country and season. Popular foods are the ones people most often eat to get this nutrient.',
-            )}{' '}
-            {t(
-              'Less salt, sugar & fat leaves out foods that UK food labels mark high in any of them: over 1.5 g of salt, 22.5 g of sugars or 5 g of saturated fat per 100 g (half that for drinks).',
-            )}{' '}
-            {proteinList && `${t('Complete protein.')} ${t('Its protein has every essential amino acid in the amounts your body needs.')} `}
-            {t('Per 100 kcal shows which foods give the most for their calories; foods with almost none, like black coffee, are left out.')}{' '}
-            {t('Source: USDA FoodData Central. General information, not medical advice.')}
-          </Text>
-        }
-      />
+      <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
+        <FlatList
+          ref={scrollView}
+          {...scroll}
+          data={ranked}
+          keyExtractor={foodKey}
+          ListHeaderComponent={header}
+          renderItem={renderFood}
+          ItemSeparatorComponent={RowGap}
+          // A few screens of rows rather than the default ~20, so a new list draws quickly.
+          initialNumToRender={8}
+          maxToRenderPerBatch={6}
+          windowSize={5}
+          contentContainerStyle={styles.list}
+          ListFooterComponent={
+            <Text style={[styles.footer, { color: palette.textMuted }]}>
+              {t(
+                'Affordable foods usually cost little per serving compared with other foods; prices vary by country and season. Popular foods are the ones people most often eat to get this nutrient.',
+              )}{' '}
+              {t(
+                'Less salt, sugar & fat leaves out foods that UK food labels mark high in any of them: over 1.5 g of salt, 22.5 g of sugars or 5 g of saturated fat per 100 g (half that for drinks).',
+              )}{' '}
+              {proteinList && `${t('Complete protein.')} ${t('Its protein has every essential amino acid in the amounts your body needs.')} `}
+              {t('Per 100 kcal shows which foods give the most for their calories; foods with almost none, like black coffee, are left out.')}{' '}
+              {t('Source: USDA FoodData Central. General information, not medical advice.')}
+            </Text>
+          }
+        />
+      </View>
+      <PagePrompts />
     </>
   );
 }
@@ -271,7 +347,7 @@ function NutrientAbout({ nutrient }: { nutrient: NutrientDef }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <View style={[styles.about, { backgroundColor: palette.card, borderColor: palette.border }]}>
+    <View ref={useTourTarget('nutrient.about')} style={[styles.about, { backgroundColor: palette.card, borderColor: palette.border }]}>
       <View style={[styles.aboutBody, !open && styles.clipped]}>
         <AboutSection title={t('What it does')}>
           <Text style={[styles.aboutText, { color: palette.text }]}>{t(nutrient.about)}</Text>

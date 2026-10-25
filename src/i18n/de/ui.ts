@@ -11,7 +11,6 @@ export const UI: Record<string, string> = {
   // --- Home -------------------------------------------------------------------------
   'Saved, {n} items': 'Gespeichert, {n} Einträge',
   'About and credits': 'Info und Quellen',
-  'What do you want to work on?': 'Woran möchtest du heute arbeiten?',
   'Pick a part of the body to train or feed, or start from a nutrient.':
     'Wähle einen Körperteil, den du trainieren oder versorgen willst, oder starte bei einem Nährstoff.',
   'Body Anatomy': 'Anatomie',
@@ -26,6 +25,13 @@ export const UI: Record<string, string> = {
   'Themes & badges': 'Designs & Abzeichen',
   '{n} of {total} themes unlocked': '{n} von {total} Designs freigeschaltet',
   'About, sources & credits': 'Info, Quellen & Danksagungen',
+  // The main menu as plates, and the tabs along the bottom.
+  Plates: 'Tafeln',
+  'Key to the plates': 'Legende der Tafeln',
+  Anatomy: 'Anatomie',
+  Home: 'Start',
+  'The tabs': 'Die Tabs',
+  'These tabs take you to each part of the app from anywhere, and Home brings you back here.': 'Diese Tabs bringen dich von überall zu jedem Teil der App, und Start bringt dich hierher zurück.',
   Language: 'Sprache',
   'Names of exercises, muscles, bones and aches': 'Namen von Übungen, Muskeln, Knochen und Schmerzen',
   'Keep in English': 'Auf Englisch lassen',
@@ -76,6 +82,12 @@ export const UI: Record<string, string> = {
   Cardio: 'Cardio',
   Powerlifting: 'Kraftdreikampf',
   'Olympic lifting': 'Gewichtheben',
+  Calisthenics: 'Calisthenics',
+  Flexibility: 'Beweglichkeit',
+  'Calisthenics is strength training with your own body weight, on the floor, a pull-up bar, rings or parallel bars. Beyond push-ups and pull-ups it builds up to skills like the handstand, muscle-up, front lever and planche: an exercise’s Progress tab shows the steps.':
+    'Calisthenics ist Krafttraining mit dem eigenen Körpergewicht, am Boden, an der Klimmzugstange, an Ringen oder am Barren. Über Liegestütze und Klimmzüge hinaus führt es zu Skills wie Handstand, Muscle-up, Front Lever und Planche: Der Tab Steigern einer Übung zeigt die Schritte.',
+  'Flexibility work: stretches, mobility drills and strength at the end of your range. Stretch when you’re warm, ease in slowly and never into pain, and hold stretches for 30–60 seconds, most days. The Progress tab shows the steps toward the splits and the bridge.':
+    'Beweglichkeitstraining: Dehnungen, Mobilitätsübungen und Kraft am Ende deines Bewegungsumfangs. Dehne dich im aufgewärmten Zustand, geh langsam hinein und nie in den Schmerz, und halte Dehnungen an den meisten Tagen 30–60 Sekunden. Der Tab Steigern zeigt die Schritte zum Spagat und zur Brücke.',
   Beginner: 'Anfänger',
   Intermediate: 'Fortgeschritten',
   Advanced: 'Profi',
@@ -111,6 +123,9 @@ export const UI: Record<string, string> = {
   'Progression: {name}': 'Steigerung: {name}',
   Easier: 'Leichter',
   Harder: 'Schwerer',
+  'Start position': 'Ausgangsposition',
+  'End position': 'Endposition',
+  'Testing pictures': 'Testbilder',
   'You are here': 'Du bist hier',
 
   // --- Foods and nutrients -------------------------------------------------------------
@@ -220,16 +235,19 @@ export const UI: Record<string, string> = {
   Drinks: 'Getränke',
   'Sauces & condiments': 'Soßen & Würzmittel',
 
-  'Any price': 'Jeder Preis',
   Cheap: 'Günstig',
   Moderate: 'Mittel',
   Pricey: 'Teuer',
-  'Not pricey': 'Nicht teuer',
-  Trending: 'Im Trend',
-  'No foods match these filters. Try another price or diet.':
-    'Keine Lebensmittel passen zu diesen Filtern. Versuch einen anderen Preis oder eine andere Ernährungsweise.',
-  'Prices are a rough guide to what a serving costs compared with other foods, and vary by country and season. Trending foods are ones popular in nutrition and fitness right now.':
-    'Die Preise sind ein grober Anhaltspunkt dafür, was eine Portion im Vergleich zu anderen Lebensmitteln kostet, und schwanken je nach Land und Jahreszeit. Lebensmittel im Trend sind gerade in Ernährung und Fitness beliebt.',
+  'Popular for': 'Beliebt für',
+  'Popular for: {nutrients}': 'Beliebt für: {nutrients}',
+  Popular: 'Beliebt',
+  'Only foods that usually cost little': 'Nur Lebensmittel, die meist wenig kosten',
+  'Only the foods people most often eat for this nutrient':
+    'Nur die Lebensmittel, die für diesen Nährstoff am häufigsten gegessen werden',
+  'No foods match these filters. Try turning one off or picking another diet.':
+    'Keine Lebensmittel passen zu diesen Filtern. Schalte einen aus oder wähle eine andere Ernährungsweise.',
+  'Affordable foods usually cost little per serving compared with other foods; prices vary by country and season. Popular foods are the ones people most often eat to get this nutrient.':
+    'Günstige Lebensmittel kosten pro Portion meist wenig im Vergleich zu anderen; die Preise schwanken je nach Land und Jahreszeit. Beliebte Lebensmittel sind die, die am häufigsten gegessen werden, um diesen Nährstoff zu bekommen.',
   'Avoid in the same meal': 'Nicht in derselben Mahlzeit',
   'You don’t need to cut these out. Just have them at a different time when this nutrient matters to you.':
     'Du musst sie nicht weglassen. Iss sie einfach zu einer anderen Zeit, wenn dir dieser Nährstoff wichtig ist.',
@@ -318,6 +336,43 @@ export const UI: Record<string, string> = {
   'µg': 'µg',
   kcal: 'kcal',
 
+  // --- Hormones and enzymes ------------------------------------------------------------
+  'For your training': 'Für dein Training',
+  'Nothing found here.': 'Hier wurde nichts gefunden.',
+  'General information, not medical advice.': 'Allgemeine Informationen, keine medizinische Beratung.',
+  'Hormones & enzymes': 'Hormone & Enzyme',
+  Hormones: 'Hormone',
+  'Messengers your glands send through the blood. Food can’t push healthy levels higher, but running short of a nutrient can lower them.':
+    'Botenstoffe, die deine Drüsen über das Blut schicken. Essen kann gesunde Werte nicht weiter steigern, aber fehlt ein Nährstoff, können sie sinken.',
+  Enzymes: 'Enzyme',
+  'Proteins that run your body’s chemistry. Many only work with a vitamin or mineral attached.':
+    'Eiweiße, die die Chemie deines Körpers antreiben. Viele arbeiten nur mit einem Vitamin oder Mineralstoff als Helfer.',
+  'Thyroid hormones': 'Schilddrüsenhormone',
+  'T4 and T3, made by the thyroid gland': 'T4 und T3, gebildet von der Schilddrüse',
+  Insulin: 'Insulin',
+  'Made by the pancreas': 'Gebildet von der Bauchspeicheldrüse',
+  'Cortisol and adrenaline': 'Cortisol und Adrenalin',
+  'Made by the adrenal glands': 'Gebildet von den Nebennieren',
+  'Serotonin and melatonin': 'Serotonin und Melatonin',
+  'Made in the gut, the brain and the pineal gland': 'Gebildet im Darm, im Gehirn und in der Zirbeldrüse',
+  'Vitamin D hormone': 'Vitamin-D-Hormon',
+  'Calcitriol, made by the skin, liver and kidneys': 'Calcitriol, gebildet von Haut, Leber und Nieren',
+  'Estrogen and progesterone': 'Östrogen und Progesteron',
+  'Made by the ovaries': 'Gebildet von den Eierstöcken',
+  Testosterone: 'Testosteron',
+  'Made by the testes, and a little by the ovaries': 'Gebildet von den Hoden, etwas auch von den Eierstöcken',
+  'Digestive enzymes': 'Verdauungsenzyme',
+  'From the mouth, stomach, pancreas and gut': 'Aus Mund, Magen, Bauchspeicheldrüse und Darm',
+  'Energy-making enzymes': 'Enzyme der Energiegewinnung',
+  'In every cell': 'In jeder Zelle',
+  'Antioxidant enzymes': 'Antioxidative Enzyme',
+  'Collagen-making enzymes': 'Kollagenbildende Enzyme',
+  'In skin, tendons, bones and blood vessels': 'In Haut, Sehnen, Knochen und Blutgefäßen',
+  'Clotting enzymes': 'Gerinnungsenzyme',
+  'Made in the liver, working in the blood': 'Gebildet in der Leber, aktiv im Blut',
+  'DNA-copying enzymes': 'DNA-kopierende Enzyme',
+  'In every growing cell': 'In jeder wachsenden Zelle',
+
   // --- Macro calculator ------------------------------------------------------------------
   'Macro calculator': 'Makrorechner',
   'Adjust the macronutrients to your body. Fill in your details for an estimate of what you need each day.':
@@ -333,7 +388,9 @@ export const UI: Record<string, string> = {
     'Die Kalorienformel ist für Männer und Frauen etwas unterschiedlich.',
   Age: 'Alter',
   years: 'Jahre',
-  'This calculator is for adults, {min} to {max}.': 'Dieser Rechner ist für Erwachsene von {min} bis {max}.',
+  'This calculator is for ages {min} to {max}.': 'Dieser Rechner ist für das Alter von {min} bis {max}.',
+  'You’re still growing, so these calories keep your weight steady: eating less to lose weight isn’t advised at your age without a doctor.': 'Du bist noch im Wachstum, deshalb halten diese Kalorien dein Gewicht stabil: In deinem Alter ist weniger essen zum Abnehmen ohne Arzt nicht ratsam.',
+  'Worked out with the formula for teenagers, which allows for growing.': 'Berechnet mit der Formel für Jugendliche, die das Wachstum berücksichtigt.',
   Height: 'Größe',
   Weight: 'Gewicht',
   'Between {min} and {max}.': 'Zwischen {min} und {max}.',
@@ -404,7 +461,7 @@ export const UI: Record<string, string> = {
   Themes: 'Designs',
   'Supporter badges': 'Unterstützer-Abzeichen',
   'Every theme, including Dark': 'Alle Designs, auch Dunkel',
-  'No more share prompts': 'Keine Teilen-Hinweise mehr',
+  'No pop-ups asking to share or watch an ad': 'Keine Hinweise zum Teilen oder für Werbung mehr',
   'A gold badge on the home screen': 'Ein Gold-Abzeichen auf dem Startbildschirm',
   'Everything in Gold': 'Alles aus Gold',
   'Your name in the app’s credits': 'Dein Name in den Danksagungen der App',
@@ -499,6 +556,10 @@ export const UI: Record<string, string> = {
     '{name} zeigt dir die besten Übungen für jeden Muskel und die Lebensmittel mit dem meisten von jedem Nährstoff. Kostenlos und offline.',
   'Finding this useful?': 'Findest du das nützlich?',
   'Share the app with someone who’d like it too.': 'Teile die App mit jemandem, dem sie auch gefallen könnte.',
+  'Watch an ad': 'Werbung ansehen',
+  'Like what you’re reading?': 'Gefällt dir, was du liest?',
+  'Watch a short ad and get a card you don’t have yet, with a useful fact, tip or myth check.':
+    'Sieh dir eine kurze Werbung an und bekomm eine Karte, die du noch nicht hast, mit einem nützlichen Fakt, Tipp oder Mythos-Check.',
   'What’s in {food}?': 'Was steckt in {food}?',
   'See every vitamin and mineral in a serving, and how much of your day it covers, in {name}. It’s free on Google Play:':
     'In {name} siehst du alle Vitamine und Mineralstoffe einer Portion und wie viel deines Tagesbedarfs sie deckt. Kostenlos bei Google Play:',
@@ -783,14 +844,62 @@ export const UI: Record<string, string> = {
   'Each nutrient shows what it does, how much you need a day, and the foods richest in it, ranked by a realistic serving.':
     'Jeder Nährstoff zeigt, was er tut, wie viel du täglich brauchst und die Lebensmittel, die am meisten davon enthalten, sortiert nach einer realistischen Portion.',
   'Color themes': 'Farbdesigns',
+  'Tap a locked theme to try its colors here.': 'Tippe auf ein gesperrtes Design, um seine Farben hier auszuprobieren.',
+  'You’re trying {theme}. It goes back to {current} when you leave this screen.': 'Du probierst {theme} aus. Wenn du diesen Bildschirm verlässt, kehrt die App zu {current} zurück.',
+  Stop: 'Beenden',
+  // A theme as a card: all of it, or its colours, background or icon on their own.
+  'Tap a theme to use its colors and background, or mix themes with the buttons beside it: colors, background or app icon. The app icon only changes when you pick one.':
+    'Tippe auf ein Design, um seine Farben und seinen Hintergrund zu verwenden, oder mische Designs mit den Schaltflächen daneben: Farben, Hintergrund oder App-Symbol. Das App-Symbol ändert sich nur, wenn du eines auswählst.',
+  'Colors: {theme}': 'Farben: {theme}',
+  'Background: {theme}': 'Hintergrund: {theme}',
+  'Icon: {theme}': 'Symbol: {theme}',
+  'You’re trying the {theme} background. It goes back when you leave this screen.': 'Du probierst den Hintergrund von {theme} aus. Wenn du diesen Bildschirm verlässt, wird er zurückgesetzt.',
+  'Contact us': 'Kontakt',
+  'Questions, ideas, or something that looks wrong in the app? Write to us: we read every email.': 'Fragen, Ideen oder etwas, das in der App falsch aussieht? Schreib uns: Wir lesen jede E-Mail.',
+  'Email us': 'E-Mail schreiben',
   'Light is free, and every other theme unlocks for good after a few short videos. Tap an unlocked theme to use it.':
     'Hell ist gratis, und jedes andere Design wird nach ein paar kurzen Videos dauerhaft freigeschaltet. Tippe auf ein freigeschaltetes Design, um es zu verwenden.',
   'Watch one whenever you like. Each video counts toward the next theme and gives you a card you don’t have yet.':
     'Sieh dir eins an, wann du willst. Jedes Video zählt für das nächste Design und gibt dir eine Karte, die du noch nicht hast.',
   'Your cards of facts, tips and myth checks. Open a free one every day, and read the ones you’ve found in your collection.':
     'Deine Karten mit Fakten, Tipps und Mythos-Checks. Öffne jeden Tag eine gratis und lies die gefundenen in deiner Sammlung.',
-  'Or get a badge to unlock every theme at once and stop the share prompts.':
-    'Oder hol dir ein Abzeichen, um alle Designs auf einmal freizuschalten und keine Teilen-Hinweise mehr zu sehen.',
+  'Or get a badge to unlock every theme at once and stop the pop-ups asking to share or watch an ad.':
+    'Oder hol dir ein Abzeichen, um alle Designs auf einmal freizuschalten und keine Hinweise zum Teilen oder für Werbung mehr zu sehen.',
+  'Mix muscle groups': 'Gruppen kombinieren',
+  'Pick muscles from as many groups as you like, like the chest and triceps here: each group’s chip counts its picks. Exercises that train more of them together rank higher.':
+    'Wähle Muskeln aus beliebig vielen Gruppen, wie hier Brust und Trizeps: Die Schaltfläche jeder Gruppe zählt deine Auswahl. Übungen, die mehr davon zusammen trainieren, stehen weiter oben.',
+  'How to and Progress': 'Anleitung und Steigern',
+  'How to shows the muscles it works and how to do it, step by step. Progress shows how to keep getting stronger at it.':
+    'Anleitung zeigt die trainierten Muskeln und die Ausführung Schritt für Schritt. Steigern zeigt, wie du darin immer stärker wirst.',
+  'Your progress': 'Dein Fortschritt',
+  'When it gets easy, look here: the harder versions to move on to, one step at a time where there are some, and other ways to make it harder.':
+    'Wenn sie leicht wird, schau hier: schwerere Varianten für den nächsten Schritt, wo es welche gibt, und weitere Wege, sie schwerer zu machen.',
+  'What this nutrient does in your body. Tap Show more for tips on getting enough of it and facts worth knowing.':
+    'Was dieser Nährstoff in deinem Körper tut. Tippe auf Mehr für Tipps, wie du genug davon bekommst, und Wissenswertes.',
+  'Your diet': 'Deine Ernährung',
+  'Vegetarian, vegan or pescatarian? Pick your diet, and only the foods that fit it are listed.':
+    'Vegetarisch, vegan oder pescetarisch? Wähle deine Ernährung, und nur passende Lebensmittel werden gezeigt.',
+  'How foods are compared': 'Wie Lebensmittel verglichen werden',
+  'Rank the foods by a usual serving, by 100 g, or by 100 kcal to find the ones that give the most for their calories.':
+    'Sortiere die Lebensmittel nach einer üblichen Portion, pro 100 g oder pro 100 kcal, um die zu finden, die am meisten für ihre Kalorien liefern.',
+  Filters: 'Filter',
+  'Narrow the list down to foods that usually cost little, the ones people eat most for this nutrient, or ones not high in salt, sugar or saturated fat. Tap a filter again to turn it off.':
+    'Grenze die Liste ein: auf Lebensmittel, die meist wenig kosten, die für diesen Nährstoff am häufigsten gegessenen oder solche ohne viel Salz, Zucker oder gesättigte Fette. Tippe einen Filter erneut an, um ihn auszuschalten.',
+  'The richest foods first': 'Die reichsten zuerst',
+  'Foods come ranked, the richest first, with how much of a day’s worth each one gives. Tap one to see everything in it.':
+    'Die Lebensmittel sind sortiert, die reichsten zuerst, mit dem Anteil am Tagesbedarf, den jedes liefert. Tippe eines an, um alles zu sehen, was darin steckt.',
+  'Your equipment': 'Deine Geräte',
+  'Pick the equipment you have, like dumbbells here, and only the exercises you can do with it stay. You can pick more than one.':
+    'Wähle die Geräte, die du hast, wie hier Kurzhanteln, und es bleiben nur die Übungen, die du damit machen kannst. Du kannst mehrere wählen.',
+  'The kind of training': 'Die Trainingsart',
+  'Then the kind of training you want: strength, calisthenics, stretching, flexibility or cardio.':
+    'Dann die Art von Training, die du willst: Kraft, Calisthenics, Dehnen, Beweglichkeit oder Cardio.',
+  'Your level': 'Deine Stufe',
+  'And your level. Here that leaves beginner strength exercises with dumbbells, still best first. Tap a chip again to turn it off.':
+    'Und deine Stufe. Hier bleiben Kraftübungen für Anfänger mit Kurzhanteln, weiter die besten zuerst. Tippe eine Auswahl erneut an, um sie auszuschalten.',
+  'Open an exercise': 'Eine Übung öffnen',
+  'Tap one to see how to do it, step by step. Its Progress tab shows how to make it harder as you get stronger.':
+    'Tippe eine an, um Schritt für Schritt zu sehen, wie sie geht. Ihr Tab Steigern zeigt, wie du sie schwerer machst, wenn du stärker wirst.',
 };
 
 /** Counted nouns, as in "12 exercises": the form for each plural category, with {n} for the number. */

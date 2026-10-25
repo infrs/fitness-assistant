@@ -35,7 +35,8 @@ export type ProteinQuality =
 
 /**
  * Undefined when the food has too little protein or USDA lacks the amino acid data to tell.
- * Where USDA left an amino acid out, an estimate from the same food's other cuts stands in.
+ * Where USDA left an amino acid out or got it wrong, an estimate from the same food's other
+ * cuts stands in.
  */
 export function proteinQuality(food: Food): ProteinQuality | undefined {
   const protein = food.per100g.protein;
@@ -46,7 +47,7 @@ export function proteinQuality(food: Food): ProteinQuality | undefined {
     let mg = 0;
     let unknown = false;
     for (const part of requirement.parts) {
-      const value = food.per100g[part] ?? food.aminoEstimates?.[part];
+      const value = food.aminoEstimates?.[part] ?? food.per100g[part];
       if (value === undefined) unknown = true;
       else mg += value;
     }

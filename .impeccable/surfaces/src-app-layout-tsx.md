@@ -2,7 +2,7 @@
 version: 1
 slug: "src-app-layout-tsx"
 primary_target: "src/app/_layout.tsx"
-related_targets: ["src/app/index.tsx","src/app/body.tsx"]
+related_targets: ["src/app/(tabs)/_layout.tsx","src/app/(tabs)/body.tsx"]
 ---
 
 # Body Atlas — app-wide atlas look
@@ -20,7 +20,7 @@ OWN-WORLD: White plate paper, ink #1A1A18, and the atlas colour code doing jobs:
 
 STORY: The visitor picks a section by its colour, taps a part on the body, sees it named on the plate with a leader line and numbered in the key, then follows it to its exercises or foods.
 
-FIRST VIEWPORT: Home: "Body Atlas" set large in Old Standard, the tagline in italic beneath, then four full-width colour blocks (ink 3D body, crimson exercises, green nutrients and foods, sepia themes) with white titles, description and count; language, saved and about at the top. Body screen: header in the open layer's colour, the plate full-bleed, the icon rail and Layers control top-start, the sheet below as the plate's key.
+FIRST VIEWPORT: Home: the plate index with its numbered key, under five tabs (its own brief, src-app-tabs-index-tsx.md, replaced the colour-block home on 2026-10-24). Body screen: header in the open layer's colour, the plate full-bleed, the icon rail and Layers control top-start, the sheet below as the plate's key.
 
 SIGNATURE: When the camera comes to rest, the picked part is inked onto the plate: a dot on a point of it the camera sees, a hairline leader, its name set clear of the part on the free side. Several picked muscles get numbered markers in a column in that margin, leaders running in to their dots, numbered in the key's order so they match the numbered chips. A part hidden under others gets a hollow ring. Labels hide while the camera moves and fade in at rest (reduce-motion respected).
 

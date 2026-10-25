@@ -11,6 +11,13 @@ import * as THREE from 'three';
 
 export type TissueKind = 'muscle' | 'bone' | 'plain';
 
+/**
+ * How many layers of fibres the muscles are drawn with, from 3 (bundles, the fibres in them, and
+ * the finest streaks seen close up) down to 0 (smooth muscle, still with its tendons and creases).
+ * The fibres are most of what a muscle costs to draw, so slower devices draw fewer.
+ */
+export type FibreDetail = 0 | 1 | 2 | 3;
+
 /** Per-material values the look changes without recompiling. */
 export interface TissueUniforms {
   tendonColor: { value: THREE.Color };
@@ -126,10 +133,20 @@ const FRAGMENT_COLOR = /* glsl */ `
   vec3 fibreDirection = normalize( vFibre );
   float tendon = vShade.y;
   float pixelSize = length( fwidth( vBodyPosition ) );
-  // Bundles of fibres a few millimeters wide, and the finer fibres in them; meters⁻¹.
-  vec4 coarse = fibreOctave( vBodyPosition, fibreDirection, 140.0, 5.0, pixelSize );
-  vec4 bundles = fibreOctave( vBodyPosition, fibreDirection, 420.0, 12.0, pixelSize );
-  vec4 fine = fibreOctave( vBodyPosition + 0.37, fibreDirection, 1300.0, 30.0, pixelSize );
+  // Bundles of fibres a few millimeters wide, and the finer fibres in them; meters⁻¹. With less
+  // detail (FIBRE_DETAIL), the finest go first.
+  vec4 coarse = vec4( 0.0 );
+  vec4 bundles = vec4( 0.0 );
+  vec4 fine = vec4( 0.0 );
+  #if FIBRE_DETAIL >= 1
+    coarse = fibreOctave( vBodyPosition, fibreDirection, 140.0, 5.0, pixelSize );
+  #endif
+  #if FIBRE_DETAIL >= 2
+    bundles = fibreOctave( vBodyPosition, fibreDirection, 420.0, 12.0, pixelSize );
+  #endif
+  #if FIBRE_DETAIL >= 3
+    fine = fibreOctave( vBodyPosition + 0.37, fibreDirection, 1300.0, 30.0, pixelSize );
+  #endif
   float fibreHeight = ( coarse.x * 0.6 + bundles.x + fine.x * 0.6 ) * fibreStrength;
   // Height gradients scaled to slopes: the bumps are tenths of a millimeter high.
   vec3 fibreSlope = ( coarse.yzw * 0.0002 + bundles.yzw * 0.00011 + fine.yzw * 0.00004 ) * fibreStrength * mix( 1.0, 0.7, tendon );
@@ -222,7 +239,7 @@ export function createTissueMaterial(kind: TissueKind, geometry: THREE.BufferGeo
   };
   material.userData.tissue = uniforms;
   material.defines = {
-    ...(fibres && { USE_FIBRE: '' }),
+    ...(fibres && { USE_FIBRE: '', FIBRE_DETAIL: 3 }),
     ...(shade && { USE_SHADE: '' }),
     TISSUE_LIGHT: '',
   };
@@ -238,8 +255,16 @@ export function createTissueMaterial(kind: TissueKind, geometry: THREE.BufferGeo
     shader.fragmentShader = fragment;
   };
   // One shader program for every muscle (and one for every bone), whatever their colours.
-  material.customProgramCacheKey = () => `tissue-${kind}-${fibres}-${shade}`;
+  material.customProgramCacheKey = () => `tissue-${kind}-${fibres}-${shade}-${material.defines?.FIBRE_DETAIL ?? ''}`;
   return material;
+}
+
+/** Draws a muscle's fibres with this many layers; anything else is left as it is. */
+export function setFibreDetail(material: THREE.Material, detail: FibreDetail) {
+  const defines = (material as THREE.MeshStandardMaterial).defines;
+  if (defines?.FIBRE_DETAIL === undefined || defines.FIBRE_DETAIL === detail) return;
+  defines.FIBRE_DETAIL = detail;
+  material.needsUpdate = true;
 }
 
 /** The uniforms of a material made by createTissueMaterial, or null for a plain one. */

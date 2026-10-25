@@ -101,17 +101,24 @@ export function useMuscleLayer(go: (shot: CameraShot) => void) {
     go(moveFor(from, frameGroup(group)));
   };
 
-  const closeGroup = () => {
+  const leaveGroup = () => {
     setLastPicked(null);
     setIsolated(false);
     setGroupIsolated(false);
     setFocusGroup(null);
+  };
+
+  /** Back to all the groups, and the whole body. */
+  const closeGroup = () => {
+    leaveGroup();
     go(home());
   };
 
+  /** The X: unpicks every muscle and goes back to all the groups, leaving the camera where it is. */
   const clearAll = () => {
     setSelected([]);
-    closeGroup();
+    leaveGroup();
+    go(stay());
   };
 
   /** Shows the muscle just picked on its own, or everything again. The camera stays where it is. */

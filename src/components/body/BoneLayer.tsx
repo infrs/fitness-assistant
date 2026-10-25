@@ -14,7 +14,7 @@ import {
   type PainCause,
 } from '../../data/pains';
 import { CAPTION, DISPLAY } from '../../fonts';
-import { dirIcon, t, tn } from '../../i18n';
+import { dirIcon, getLanguage, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
 import { frameJoint, framePainArea, framePainSpot, framePart, home, stay } from '../anatomy/cameraCommands';
 import type { CameraShot, PainLook, PainMark } from '../anatomy/parts';
@@ -163,6 +163,7 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
     go(framePainArea(PAIN_AREA_BY_ID[id]));
   };
 
+  /** Back to all the areas, and the whole body. */
   const closeArea = () => {
     setAreaId(null);
     setSpotId(null);
@@ -201,15 +202,17 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
     openArea(id);
   };
 
+  /** The X: closes what's open in the view, leaving the camera where it is. */
   const clear = () => {
     if (view === 'aches') {
-      closeArea();
+      setAreaId(null);
+      setSpotId(null);
     } else {
       setPicked(null);
       setJoint(null);
       setIsolated(false);
-      go(home());
     }
+    go(stay());
   };
 
   const onBodyTap = (id: string) => {
@@ -364,7 +367,10 @@ function BoneNames({ layer }: { layer: BoneLayer }) {
             >
               <Ionicons name="medkit-outline" size={18} color={palette.anatomy} />
               <Text style={[styles.linkLabel, { color: palette.text }]}>
-                {t('Aches and pains: {area}', { area: t(achesArea.label).toLowerCase() })}
+                {t('Aches and pains: {area}', {
+                  // A name inside an English sentence is lower case; other languages keep it as it is.
+                  area: getLanguage() === 'en' ? achesArea.label.toLowerCase() : t(achesArea.label),
+                })}
               </Text>
               <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.anatomy} />
             </Pressable>

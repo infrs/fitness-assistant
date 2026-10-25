@@ -118,5 +118,485 @@
   "training-005": {
     "t": "La force vient avant le volume",
     "b": "Pendant tes premières semaines d’entraînement, une grande partie de la force gagnée vient de ton système nerveux qui apprend à mieux utiliser le muscle. La prise de volume visible prend en général plus de temps."
+  },
+  "muscles-006": {
+    "t": "Tu as plus de 600 muscles",
+    "b": "Ton corps compte plus de 600 muscles squelettiques. Ensemble, ils représentent en général environ un tiers du poids d’un adulte, un peu plus chez les hommes que chez les femmes."
+  },
+  "muscles-007": {
+    "t": "Les muscles mêlent fibres rapides et lentes",
+    "b": "Les fibres lentes résistent à la fatigue et conviennent aux efforts longs ; les fibres rapides sont puissantes mais se fatiguent vite. Le mélange varie d’un muscle à l’autre et d’une personne à l’autre."
+  },
+  "muscles-008": {
+    "t": "Le muscle perdu revient plus vite",
+    "b": "Après une longue pause, le muscle déjà construit revient en général plus vite qu’il n’a fallu pour le bâtir. Les noyaux en plus gagnés par les fibres pourraient rester : une sorte de mémoire musculaire."
+  },
+  "muscles-009": {
+    "t": "Travaille chaque muscle deux fois par semaine",
+    "b": "Entraîner chaque groupe musculaire au moins deux fois par semaine développe en général plus de muscle qu’une seule fois, et répartit l’effort sur des séances plus courtes."
+  },
+  "muscles-010": {
+    "t": "Arrête-toi une ou deux répétitions avant l’échec",
+    "b": "Une série n’a pas besoin d’aller jusqu’à ce que tu ne puisses plus faire une répétition. S’arrêter avec une à trois en réserve développe en général presque autant le muscle, et la récupération est souvent plus facile."
+  },
+  "bones-006": {
+    "t": "Les bébés ont près de 300 os",
+    "b": "Un nouveau-né a près de 300 os, dont beaucoup sont encore en partie du cartilage. En grandissant, nombre d’entre eux se soudent, et un adulte en garde 206."
+  },
+  "bones-007": {
+    "t": "Les astronautes grandissent dans l’espace",
+    "b": "Sans la gravité qui la tasse, la colonne vertébrale s’allonge : les astronautes peuvent grandir d’environ 3 % en orbite. Ils retrouvent leur taille au retour sur Terre."
+  },
+  "bones-008": {
+    "t": "La musculation aide aussi tes os",
+    "b": "Quand les muscles tirent fort sur les os, les os ont tendance à se renforcer eux aussi. La musculation avec des poids, des élastiques ou ton propre poids aide à garder des os solides, en plus de la marche."
+  },
+  "bones-009": {
+    "t": "Travaille ton équilibre",
+    "b": "Un peu d’équilibre au quotidien, comme tenir sur une jambe en te brossant les dents, en te tenant si besoin, t’aide à rester stable, et moins de chutes veut dire moins de fractures."
+  },
+  "bones-010": {
+    "t": "La course et tes genoux",
+    "b": "Les études montrent que les coureurs de loisir n’ont pas plus d’arthrose du genou ou de la hanche que les non-coureurs, et souvent moins. Des années de compétition d’élite à gros kilométrage, c’est peut-être une autre histoire."
+  },
+  "organs-006": {
+    "t": "Les cellules du goût se renouvellent en une à deux semaines",
+    "b": "Les cellules des papilles vivent environ une à deux semaines avant d’être remplacées, c’est pourquoi le goût revient vite après une brûlure de la langue."
+  },
+  "organs-007": {
+    "t": "Tes yeux voient le monde à l’envers",
+    "b": "La cornée et le cristallin projettent une image à l’envers sur la rétine, au fond de l’œil. Ton cerveau l’interprète, et le monde paraît à l’endroit."
+  },
+  "organs-008": {
+    "t": "Ralentis ta respiration pour te calmer",
+    "b": "En cas de stress, quelques minutes de respiration lente et profonde, en laissant ton ventre se soulever à l’inspiration, peuvent t’aider à retrouver ton calme."
+  },
+  "organs-009": {
+    "t": "Respire par le nez",
+    "b": "Quand tu peux, respire par le nez. Il réchauffe et humidifie l’air, et retient poussières et microbes dans son mucus avant que l’air n’atteigne tes poumons."
+  },
+  "organs-010": {
+    "t": "La pénombre n’abîme pas tes yeux",
+    "b": "Lire avec peu de lumière peut fatiguer tes yeux, mais ne les abîme pas. La gêne passe une fois qu’ils se reposent ; une bonne lumière rend juste la lecture plus confortable."
+  },
+  "pains-006": {
+    "t": "Le mal de tête du froid existe vraiment",
+    "b": "Ce mal de tête bref survient quand quelque chose de très froid touche ton palais. Il passe en général en moins d’une minute, et réchauffer ta bouche peut aider."
+  },
+  "pains-007": {
+    "t": "L’exercice peut atténuer la douleur un moment",
+    "b": "Chez la plupart des personnes en bonne santé, une séance d’exercice rend la douleur un peu moins vive pendant un moment, un effet que les chercheurs appellent hypoalgésie induite par l’exercice."
+  },
+  "pains-008": {
+    "t": "Choisis un oreiller qui garde ta nuque droite",
+    "b": "Un oreiller qui garde ta nuque dans l’axe de ta colonne, sans la pencher vers le haut ni vers le bas, peut t’aider à te réveiller sans la nuque raide."
+  },
+  "pains-009": {
+    "t": "Partage les charges lourdes en deux",
+    "b": "Porter tes courses dans deux sacs, un dans chaque main, ou un sac à dos sur les deux épaules répartit le poids et ménage en général ton dos et tes épaules."
+  },
+  "pains-010": {
+    "t": "Les crampes ne viennent pas que de la déshydratation",
+    "b": "Les études chez les sportifs montrent que ceux qui ont des crampes ne sont en général pas plus déshydratés ni en manque de sels. Des muscles fatigués qui se dérèglent semblent jouer un plus grand rôle."
+  },
+  "nutrients-006": {
+    "t": "Les calories d’une étiquette peuvent varier",
+    "b": "Aux États-Unis, un aliment emballé peut contenir jusqu’à 20 % de calories de plus que ce qu’indique l’étiquette tout en restant dans les règles."
+  },
+  "nutrients-007": {
+    "t": "L’amidon refroidi agit plus comme des fibres",
+    "b": "Cuire puis laisser refroidir des pommes de terre ou des pâtes transforme une partie de leur amidon en amidon résistant, que ton intestin traite plutôt comme des fibres. Le réchauffage en garde une partie."
+  },
+  "nutrients-008": {
+    "t": "Multicéréales ne veut pas dire complet",
+    "b": "« Multicéréales » signifie plusieurs céréales, pas forcément complètes. Cherche « complet » à côté du nom de la céréale, comme blé complet, pour savoir que le son et le germe sont gardés."
+  },
+  "nutrients-010": {
+    "t": "Le sucre roux reste du sucre",
+    "b": "Le sucre roux est surtout du sucre blanc avec un peu de mélasse. Il a à peu près autant de calories, et les minéraux de la mélasse n’y sont qu’en quantités infimes."
+  },
+  "training-006": {
+    "t": "Le repère d’activité hebdomadaire de l’OMS",
+    "b": "L’OMS conseille aux adultes 150 à 300 minutes d’activité modérée par semaine, plus du renforcement musculaire au moins deux jours. Chaque mouvement compte."
+  },
+  "training-007": {
+    "t": "Augmente la charge par petites étapes",
+    "b": "Quand tu arrives à faire une ou deux répétitions de plus que prévu, ajoute un peu de poids, environ 2 à 10 %. Les petits pas t’aident à garder une bonne technique à mesure que ta force augmente."
+  },
+  "training-008": {
+    "t": "Fais le test de la parole",
+    "b": "Pendant un effort modéré, tu peux parler mais pas chanter. Pendant un effort intense, tu ne peux dire que quelques mots avant de devoir reprendre ton souffle."
+  },
+  "training-009": {
+    "t": "Pas besoin de souffrir pour progresser",
+    "b": "L’entraînement n’a pas besoin de faire mal pour marcher. L’effort et quelques courbatures le lendemain sont normaux, mais les progrès viennent d’un défi régulier et progressif, pas de la douleur."
+  },
+  "training-010": {
+    "t": "La musculation et le gros gabarit",
+    "b": "Prendre beaucoup de muscle demande des années d’entraînement dur et ciblé, avec une alimentation à l’avenant. Pour la plupart des gens, la musculation régulière apporte surtout de la force."
+  },
+  "nutrients-009": {
+    "t": "Regarde le poids net égoutté",
+    "b": "Sur les boîtes et les bocaux, le poids net égoutté indique la quantité d’aliment sans le liquide, qui peut être bien inférieure au poids total."
+  },
+  "muscles-011": {
+    "t": "Ta langue compte huit muscles",
+    "b": "Ta langue est faite de huit muscles : quatre à l’intérieur changent sa forme et quatre ancrés à l’extérieur la déplacent, pour former les mots et pousser les aliments."
+  },
+  "muscles-012": {
+    "t": "Laisse 48 heures de récupération",
+    "b": "Laisse environ 48 heures entre deux séances intenses pour le même groupe musculaire, par exemple le haut du corps un jour et les jambes le lendemain."
+  },
+  "muscles-013": {
+    "t": "Tes muscles te réchauffent",
+    "b": "Les muscles au travail produisent une grande partie de la chaleur du corps. Frissonner, c’est tes muscles qui se contractent et se relâchent très vite, encore et encore, pour te réchauffer."
+  },
+  "muscles-014": {
+    "t": "Vise une dizaine de séries par semaine",
+    "b": "Monter progressivement à une dizaine de séries difficiles ou plus par muscle chaque semaine développe en général plus de muscle que moins, tant que tu récupères entre les séances."
+  },
+  "muscles-015": {
+    "t": "Le muscle ne pèse pas plus lourd que la graisse",
+    "b": "Un kilo de muscle pèse autant qu’un kilo de graisse. Mais le muscle est plus dense, donc le même poids prend moins de place sur ton corps."
+  },
+  "muscles-016": {
+    "t": "Descendre est plus facile que soulever",
+    "b": "Les muscles peuvent contrôler plus de poids en s’allongeant qu’ils ne peuvent en soulever en se raccourcissant, c’est pourquoi descendre une charge paraît plus facile que la monter."
+  },
+  "muscles-017": {
+    "t": "Les charges légères construisent aussi du muscle",
+    "b": "Des charges plus légères soulevées pour plus de répétitions, près de l’échec, développent en général presque autant de muscle que des lourdes. Les lourdes donnent quand même plus de force maximale."
+  },
+  "muscles-018": {
+    "t": "La deuxième fois fait moins mal",
+    "b": "Refais une séance inhabituelle une ou deux semaines plus tard, et tu auras en général beaucoup moins de courbatures. Les muscles s’adaptent vite après la première séance."
+  },
+  "muscles-019": {
+    "t": "Tiens un carnet d’entraînement",
+    "b": "Noter tes exercices, tes charges et tes répétitions permet de voir facilement tes progrès et de savoir quand ajouter un peu plus."
+  },
+  "muscles-020": {
+    "t": "S’étirer n’empêche pas les courbatures",
+    "b": "Les synthèses de la recherche montrent que s’étirer avant ou après l’effort ne réduit que très peu les courbatures du lendemain, voire pas du tout. Étire-toi plutôt pour la souplesse."
+  },
+  "muscles-021": {
+    "t": "La force se construit à tout âge",
+    "b": "À partir du milieu de la vie, le muscle a tendance à diminuer lentement à chaque décennie, mais la musculation à tout âge peut freiner cette perte et redonner de la force."
+  },
+  "muscles-022": {
+    "t": "Équilibre la poussée et la traction",
+    "b": "Associe les exercices de poussée à des exercices de tirage, comme les développés avec les rowings, pour garder en équilibre les muscles des deux côtés des épaules et du dos."
+  },
+  "muscles-023": {
+    "t": "Les muscles du visage tirent sur la peau",
+    "b": "Beaucoup de muscles de ton visage s’attachent à la peau et pas seulement à l’os : c’est ainsi qu’ils la tirent pour former sourires, froncements et toutes les autres expressions."
+  },
+  "muscles-024": {
+    "t": "Les grands mouvements d’abord",
+    "b": "Fais en début de séance, quand tu as le plus d’énergie, les exercices qui sollicitent plusieurs grands muscles, comme les squats ou les rowings, et garde les mouvements à une articulation pour la fin."
+  },
+  "muscles-025": {
+    "t": "Le muscle n’est pas une chaudière à calories",
+    "b": "Au repos, un kilo de muscle brûle environ 13 calories par jour, contre environ 4,5 pour un kilo de graisse. Le muscle aide de bien des façons, mais ce n’est pas une chaudière."
+  },
+  "bones-011": {
+    "t": "L’os, c’est des protéines et des minéraux",
+    "b": "L’os mêle du collagène, une protéine qui lui donne un peu de souplesse, et des minéraux de phosphate de calcium qui le rendent dur : il est solide sans être cassant."
+  },
+  "bones-012": {
+    "t": "Des cuisses solides aident tes genoux",
+    "b": "Des muscles des cuisses et des hanches solides stabilisent tes genoux et partagent leur charge, c’est pourquoi la plupart des programmes d’exercices pour le genou les ciblent."
+  },
+  "bones-013": {
+    "t": "Les os sont alvéolés à l’intérieur",
+    "b": "Les extrémités des os longs sont remplies d’os spongieux, un réseau alvéolé de minuscules travées qui les garde solides mais bien plus légers que de l’os plein."
+  },
+  "bones-014": {
+    "t": "Atterris en douceur",
+    "b": "Quand tu sautes, atterris en douceur, genoux fléchis, pour que tes muscles absorbent davantage le choc et tes articulations moins."
+  },
+  "bones-015": {
+    "t": "Les « désarticulés » n’ont pas d’articulations en plus",
+    "b": "Les personnes qu’on dit « désarticulées » n’ont pas d’articulations en plus. Leurs ligaments sont plus lâches ou leurs articulations permettent plus de mouvement : on parle d’hypermobilité."
+  },
+  "bones-016": {
+    "t": "Un os qui ne touche aucun autre os",
+    "b": "L’os hyoïde, un petit os en forme de U dans le cou, est le seul os qui ne s’articule avec aucun autre. Muscles et ligaments le maintiennent pour la déglutition et la parole."
+  },
+  "bones-017": {
+    "t": "Bouge tes articulations chaque jour",
+    "b": "Faire bouger chaque jour tes articulations sur toute leur amplitude confortable, avec des rotations d’épaules et de chevilles par exemple, aide à les garder souples."
+  },
+  "bones-018": {
+    "t": "Pourquoi on arrête de grandir",
+    "b": "Les os s’allongent au niveau des cartilages de croissance, près de leurs extrémités. Quand ils se ferment, en général à la fin de l’adolescence ou au début de la vingtaine, on arrête de grandir."
+  },
+  "bones-019": {
+    "t": "Moins d’impact quand les articulations protestent",
+    "b": "Si les chocs gênent tes genoux ou tes hanches, la natation, le vélo et l’aquagym te permettent de rester en mouvement avec moins de charge sur les articulations."
+  },
+  "bones-020": {
+    "t": "Les squats et tes genoux",
+    "b": "Les squats bien exécutés ne sont pas mauvais pour des genoux en bonne santé. Les études montrent que le genou supporte bien la charge et que les squats renforcent les muscles qui le soutiennent."
+  },
+  "bones-021": {
+    "t": "Les os cassés se reconstruisent",
+    "b": "Un os cassé se répare tout seul : un cal mou se forme sur la fracture et durcit lentement en os neuf en quelques semaines."
+  },
+  "bones-022": {
+    "t": "Garde les charges lourdes près de toi",
+    "b": "Tiens les objets lourds près du corps et tourne avec les pieds plutôt qu’en vrillant le dos. Plus une charge est loin de toi, plus elle est dure à porter."
+  },
+  "bones-023": {
+    "t": "Ton pouce est en selle",
+    "b": "L’articulation à la base de ton pouce est une articulation en selle, comme deux selles emboîtées. Elle permet au pouce de pivoter pour toucher le bout de chaque doigt."
+  },
+  "bones-024": {
+    "t": "Fais travailler tes pieds aussi",
+    "b": "Des exercices simples, comme froisser une serviette avec les orteils, renforcent les petits muscles sous le pied qui aident à soutenir la voûte plantaire."
+  },
+  "bones-025": {
+    "t": "Les articulations ne sont pas des pièces auto",
+    "b": "Les articulations ne s’usent pas simplement à l’usage comme des pièces de voiture. Le cartilage reste en général en meilleure santé avec un mouvement régulier et modéré qu’avec trop peu."
+  },
+  "organs-011": {
+    "t": "La peau est ton plus grand organe",
+    "b": "Ta peau est ton plus grand organe : environ 1,5 à 2 mètres carrés chez l’adulte. Elle bloque les microbes, retient l’eau et aide à réguler ta température."
+  },
+  "organs-012": {
+    "t": "Laisse le cérumen tranquille",
+    "b": "Le cérumen protège tes oreilles et sort en général tout seul. Les cotons-tiges ont tendance à l’enfoncer plus loin au lieu de l’enlever."
+  },
+  "organs-013": {
+    "t": "Ce qu’est le hoquet",
+    "b": "Le hoquet est une contraction soudaine de ton diaphragme, et le « hic » vient de tes cordes vocales qui se ferment d’un coup juste après. La plupart des crises s’arrêtent seules en quelques minutes."
+  },
+  "organs-014": {
+    "t": "Crache, ne rince pas",
+    "b": "Après le brossage, crache le dentifrice mais ne rince pas à l’eau, pour que le fluor reste plus longtemps sur tes dents."
+  },
+  "organs-015": {
+    "t": "Tu utilises plus de 10 % de ton cerveau",
+    "b": "L’imagerie montre une activité dans presque tout le cerveau au fil de la journée, même pendant le sommeil. L’idée qu’on n’en utilise que 10 % est un mythe."
+  },
+  "organs-016": {
+    "t": "Tes oreilles gèrent ton équilibre",
+    "b": "En plus d’entendre, ton oreille interne perçoit l’équilibre : du liquide dans trois canaux en boucle bouge quand tu tournes la tête, c’est pourquoi tourner sur toi-même donne le vertige."
+  },
+  "organs-017": {
+    "t": "Hydrate ta peau encore humide",
+    "b": "Applique ta crème hydratante dans les minutes qui suivent le bain ou la douche, quand ta peau est encore un peu humide, pour aider à retenir l’eau."
+  },
+  "organs-018": {
+    "t": "Ton intestin a ses propres nerfs",
+    "b": "Ton intestin possède son propre réseau de plus de 100 millions de neurones, parfois appelé le deuxième cerveau, qui gère seul une grande partie de la digestion."
+  },
+  "organs-019": {
+    "t": "Des lunettes de soleil même par temps gris",
+    "b": "Porte dehors des lunettes de soleil qui bloquent 99 à 100 % des UV, même par temps nuageux, car les UV traversent les nuages."
+  },
+  "organs-020": {
+    "t": "La chaleur ne s’échappe pas surtout par la tête",
+    "b": "Tu ne perds pas l’essentiel de ta chaleur par la tête. Elle en perd à peu près en proportion de sa taille, environ un dixième de ta peau."
+  },
+  "organs-021": {
+    "t": "Pourquoi tu ne peux pas te chatouiller",
+    "b": "Tu ne peux pas te chatouiller toi-même, car ton cerveau prévoit la sensation de ton propre toucher et l’atténue : il manque la surprise qui fait marcher les chatouilles."
+  },
+  "organs-022": {
+    "t": "Lave-toi les mains 20 secondes",
+    "b": "Frotte-toi les mains au savon pendant au moins 20 secondes, à peu près le temps de fredonner deux fois « Joyeux anniversaire », avant de les rincer."
+  },
+  "organs-023": {
+    "t": "Tu fabriques un litre de salive par jour",
+    "b": "Ta bouche produit environ un litre de salive par jour, voire plus. Elle humidifie les aliments, commence à décomposer l’amidon et aide à protéger tes dents."
+  },
+  "organs-024": {
+    "t": "Prends soin de ta voix",
+    "b": "Bois de l’eau par petites gorgées tout au long de la journée et évite de crier pour couvrir le bruit. Les deux aident à ne pas forcer sur tes cordes vocales."
+  },
+  "organs-025": {
+    "t": "Le chewing-gum avalé ne reste pas des années",
+    "b": "Ton corps ne peut pas digérer le chewing-gum, mais un morceau avalé traverse en général l’intestin en quelques jours, comme d’autres choses qu’il ne décompose pas."
+  },
+  "pains-011": {
+    "t": "Pourquoi un orteil cogné fait mal deux fois",
+    "b": "La douleur vive passe par des fibres nerveuses rapides et la douleur sourde par des fibres plus lentes : c’est pourquoi un orteil cogné fait mal deux fois, un choc puis une pulsation."
+  },
+  "pains-012": {
+    "t": "Tiens un journal de la douleur",
+    "b": "Un court journal de la douleur, où tu notes quand ça fait mal et ce que tu faisais, peut t’aider à repérer des tendances et à les décrire à un professionnel de santé."
+  },
+  "pains-013": {
+    "t": "Frotter une bosse aide vraiment",
+    "b": "Frotter un coude cogné peut vraiment soulager : les signaux du toucher entrent en concurrence avec ceux de la douleur dans la moelle épinière et les atténuent."
+  },
+  "pains-014": {
+    "t": "Règle bien ta chaise",
+    "b": "Règle ta chaise pour que tes pieds reposent à plat sur le sol, que tes genoux soient à peu près à hauteur des hanches et que le bas de ton dos soit soutenu, avec un coussin si besoin."
+  },
+  "pains-015": {
+    "t": "La pluie et les articulations douloureuses",
+    "b": "Beaucoup sentent leurs articulations avant la pluie, mais une étude portant sur des millions de consultations n’a trouvé aucun lien entre les jours de pluie et les consultations pour douleurs articulaires ou de dos."
+  },
+  "pains-016": {
+    "t": "Pourquoi les coupures de papier piquent autant",
+    "b": "Les coupures de papier font plus mal que leur taille ne le laisse penser, car le bout des doigts est truffé de terminaisons nerveuses que la coupure superficielle laisse à nu."
+  },
+  "pains-017": {
+    "t": "Un oreiller entre les genoux",
+    "b": "Si le bas de ton dos te fait mal au lit, t’allonger sur le côté avec un oreiller entre les genoux peut garder tes hanches et ta colonne alignées."
+  },
+  "pains-018": {
+    "t": "L’attention monte ou baisse la douleur",
+    "b": "La douleur paraît souvent plus faible quand ton attention est ailleurs : un jeu ou une conversation prenante peut ainsi faire passer une douleur au second plan."
+  },
+  "pains-019": {
+    "t": "Garde les poignets droits",
+    "b": "Garde les poignets droits et détendus en tapant, avec le clavier assez près pour que tes coudes reposent le long du corps."
+  },
+  "pains-020": {
+    "t": "La douleur n’est pas « dans ta tête »",
+    "b": "Toute douleur est produite par le cerveau, et c’est justement ce qui la rend réelle, pas imaginaire. Dire qu’elle est « dans ta tête » passe à côté de ça."
+  },
+  "pains-021": {
+    "t": "Une douleur longue peut survivre à la blessure",
+    "b": "Quand la douleur dure des mois, le système nerveux peut devenir plus sensible, si bien qu’elle peut persister alors que les tissus ont guéri."
+  },
+  "pains-022": {
+    "t": "Fractionne les gros travaux",
+    "b": "Découper un gros travail, comme le jardinage ou le ménage, en périodes plus courtes avec des pauses laisse en général moins de douleurs que de tout faire d’un coup."
+  },
+  "pains-023": {
+    "t": "Rire pourrait aider à tolérer la douleur",
+    "b": "Dans des expériences, des personnes qui venaient de rire ensemble supportaient plus longtemps l’inconfort, peut-être grâce aux endorphines libérées par le rire."
+  },
+  "pains-024": {
+    "t": "Un lit plus ferme n’est pas toujours mieux",
+    "b": "Dans une grande étude chez des personnes souffrant du bas du dos, un matelas mi-ferme a aidé davantage qu’un matelas ferme. Un lit très dur n’est pas forcément meilleur pour le dos."
+  },
+  "pains-025": {
+    "t": "Une sangle abdominale faible et le mal de dos",
+    "b": "La recherche n’a pas montré qu’une sangle abdominale faible cause le mal de dos ; les personnes au tronc solide en souffrent aussi. Se renforcer peut quand même aider certaines à se sentir mieux."
+  },
+  "nutrients-011": {
+    "t": "La tomate cuite donne plus de lycopène",
+    "b": "Cuire les tomates, comme dans une sauce, libère davantage de lycopène, leur pigment rouge, si bien que ton corps en absorbe plus qu’avec des tomates crues."
+  },
+  "nutrients-012": {
+    "t": "« Allégé » ne dit pas tout",
+    "b": "« Allégé » veut seulement dire moins que la version habituelle, et certains produits « pauvres en graisses » ajoutent du sucre pour le goût : vérifie les graisses et les sucres sur l’étiquette."
+  },
+  "nutrients-013": {
+    "t": "L’alimentation apporte aussi de l’eau",
+    "b": "Environ un cinquième de l’eau que tu consommes chaque jour vient en général des aliments, surtout des fruits, des légumes, des soupes et des yaourts."
+  },
+  "nutrients-014": {
+    "t": "Rince les fruits et légumes, même à éplucher",
+    "b": "Rince fruits et légumes sous l’eau courante, même ceux que tu vas éplucher, pour que le couteau n’emporte pas la saleté de la peau vers l’intérieur."
+  },
+  "nutrients-015": {
+    "t": "Le café compte quand même comme boisson",
+    "b": "Le café et le thé comptent dans tes apports en liquide. La caféine fait un peu plus uriner, mais pas assez pour annuler l’eau de la boisson."
+  },
+  "nutrients-016": {
+    "t": "L’alcool est riche en calories",
+    "b": "L’alcool apporte environ 7 calories par gramme, presque autant que les graisses et près du double des protéines ou des glucides."
+  },
+  "nutrients-017": {
+    "t": "Les haricots passent mieux avec le temps",
+    "b": "Si les haricots te donnent des gaz, en manger un peu régulièrement aide souvent. Dans des études, chez la plupart des personnes qui en avaient plus au début, cela s’est calmé en quelques semaines."
+  },
+  "nutrients-018": {
+    "t": "Les fruits secs sont concentrés",
+    "b": "Le séchage retire l’eau, donc une petite poignée de raisins secs contient à peu près autant de sucre et de calories qu’une grappe de raisin bien plus grosse."
+  },
+  "nutrients-019": {
+    "t": "Convertis le sodium en sel",
+    "b": "Certaines étiquettes indiquent le sodium au lieu du sel. Pour obtenir le sel, multiplie le sodium par 2,5 : 1 g de sodium correspond à environ 2,5 g de sel."
+  },
+  "nutrients-020": {
+    "t": "Les œufs bruns ne sont pas plus sains",
+    "b": "La couleur de la coquille dépend de la race de la poule, pas de la valeur nutritive de l’œuf. Œufs bruns et blancs sont à peu près identiques à l’intérieur."
+  },
+  "nutrients-021": {
+    "t": "Le fromage affiné contient peu de lactose",
+    "b": "Les fromages durs et affinés comme le cheddar et le parmesan contiennent très peu de lactose, car l’essentiel s’écoule ou se dégrade pendant la fabrication."
+  },
+  "nutrients-022": {
+    "t": "Glisse des légumes dans tes plats",
+    "b": "Un moyen simple de manger plus de légumes est d’en ajouter aux plats que tu cuisines déjà, comme de la carotte râpée dans une sauce ou une poignée d’épinards dans une soupe."
+  },
+  "nutrients-023": {
+    "t": "Les épinards réduisent à la cuisson",
+    "b": "Les épinards crus réduisent à une fraction de leur volume à la cuisson : une cuillerée d’épinards cuits contient les nutriments d’une pile bien plus grande de feuilles crues."
+  },
+  "nutrients-024": {
+    "t": "Ce que veut dire « riche en fibres »",
+    "b": "Sur les étiquettes de nombreux pays, 6 g de fibres ou plus pour 100 g signifient « riche en fibres », et 3 g ou plus « source de fibres »."
+  },
+  "nutrients-025": {
+    "t": "Inutile d’associer les protéines végétales",
+    "b": "Inutile d’associer les protéines végétales à chaque repas. Un mélange de légumineuses, de céréales, de noix et de graines sur la journée apporte tous les acides aminés dont ton corps a besoin."
+  },
+  "training-011": {
+    "t": "Le sport aide à dormir",
+    "b": "L’exercice régulier aide en général à s’endormir plus vite et à passer plus de temps en sommeil profond."
+  },
+  "training-012": {
+    "t": "Bouge un peu les jours de repos",
+    "b": "Les jours de repos, une activité légère comme une balade tranquille ou un peu de vélo peut te laisser moins raide que de ne rien faire du tout."
+  },
+  "training-013": {
+    "t": "L’endurance s’en va plus vite que la force",
+    "b": "Après deux à quatre semaines sans entraînement, l’endurance commence en général à baisser, alors que la force tient souvent plus longtemps."
+  },
+  "training-014": {
+    "t": "Fixe-toi des objectifs mesurables",
+    "b": "Des objectifs précis, comme ajouter une répétition chaque semaine, aident en général plus à tenir que des objectifs flous comme « me remettre en forme »."
+  },
+  "training-015": {
+    "t": "Transpirer plus n’est pas mieux s’entraîner",
+    "b": "Ta transpiration dépend surtout de la chaleur, de l’humidité et de ton propre corps, pas de l’intensité de ta séance ni de la graisse brûlée."
+  },
+  "training-016": {
+    "t": "Le fractionné fait progresser plus vite",
+    "b": "Alterner des efforts très intenses et des phases plus douces peut améliorer ta forme en moins de temps qu’un effort continu, même si c’est plus dur."
+  },
+  "training-017": {
+    "t": "Lève-toi sans les mains",
+    "b": "Entraîne-toi à te lever d’une chaise sans t’aider des mains, puis à te rasseoir lentement. Cela développe la force des jambes dont tu te sers chaque jour."
+  },
+  "training-018": {
+    "t": "Des muscles chauds marchent mieux",
+    "b": "S’échauffer augmente la température des muscles, ce qui les aide à se contracter plus vite et rend les mouvements plus faciles."
+  },
+  "training-019": {
+    "t": "Reprends en douceur après une pause",
+    "b": "Après une longue pause, reprends à un niveau plus bas qu’avant et progresse sur quelques semaines plutôt que de retrouver d’un coup ton ancienne routine."
+  },
+  "training-020": {
+    "t": "10 000 pas, ce n’est pas un chiffre magique",
+    "b": "L’objectif des 10 000 pas est né d’un slogan pour un podomètre japonais des années 1960. Les études montrent que marcher aide aussi avec moins de pas, et que le bénéfice plafonne en dessous pour beaucoup de gens."
+  },
+  "training-021": {
+    "t": "On progresse dans ce qu’on travaille",
+    "b": "Ton corps s’adapte à ce que tu entraînes : soulever lourd développe la force, courir longtemps développe l’endurance. Entraîne-toi pour ce que tu veux améliorer."
+  },
+  "training-022": {
+    "t": "Choisis une activité qui te plaît",
+    "b": "On continue à bouger quand on y prend plaisir : choisis des activités que tu aimes, en solo ou à plusieurs, plutôt que celles que tu crois devoir faire."
+  },
+  "training-023": {
+    "t": "Le sport peut vite remonter le moral",
+    "b": "Beaucoup de gens sentent leur humeur s’améliorer quelques minutes après un effort modéré, et l’effet peut durer des heures."
+  },
+  "training-024": {
+    "t": "Note ton effort de 0 à 10",
+    "b": "Note ton effort de 0 à 10 : une activité modérée correspond à 5 ou 6, une activité intense à 7 ou 8. C’est un moyen rapide de doser ton rythme."
+  },
+  "training-025": {
+    "t": "Il n’y a pas de meilleure heure pour s’entraîner",
+    "b": "Les gains de muscle et de force sont en général semblables, que tu t’entraînes le matin ou le soir. Le meilleur moment est celui que tu peux tenir."
   }
 }

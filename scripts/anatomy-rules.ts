@@ -377,10 +377,124 @@ export const LYMPH_VEINS: [pattern: RegExp, vessels: number][] = [
 ];
 
 /**
+ * Tubes the source models as a wall around a hollow, an outer and an inner surface a millimeter or
+ * two apart: only the outer one is kept, capped at the ends (see scripts/lib/repairs.ts).
+ */
+export const WALLED_TUBES: ModelNodeName[] = [
+  'organ-esophagus',
+  'organ-ascending_colon',
+  'organ-transverse_colon',
+  'organ-descending_colon',
+  'organ-sigmoid_colon',
+];
+
+/**
+ * How firmly parts hold their shape where they overlap others in the source, for pushing them
+ * apart (see scripts/lib/overlaps.ts): of two overlapping parts the softer gives way, taking the
+ * other's shape where they meet, and equally firm ones meet halfway. Bones push the organs but not
+ * the vessels, which pass through them in places (the carotid canal). Parts left out stay as they
+ * are: the brain, whose lobes meet along open borders; the eyes, nested by design; the nerves,
+ * lymph nodes (moved as a whole instead) and the fine branches.
+ */
+export const FIRMNESS: Partial<Record<ModelNodeName, number>> = {
+  'organ-ribs': 10,
+  'organ-sternum': 10,
+  'organ-clavicle': 10,
+  'organ-cervical_vertebrae': 10,
+  'organ-thoracic_vertebrae': 10,
+  'organ-lumbar_vertebrae': 10,
+  'organ-sacrum_coccyx': 10,
+  'organ-hip_bone': 10,
+  // Arteries, and the windpipe with its rings of cartilage.
+  'organ-aorta': 4,
+  'organ-pulmonary_arteries': 4,
+  'organ-coronary_arteries': 4,
+  'organ-carotid_arteries': 4,
+  'organ-subclavian_axillary_arteries': 4,
+  'organ-brachial_artery': 4,
+  'organ-radial_ulnar_arteries': 4,
+  'organ-iliac_arteries': 4,
+  'organ-femoral_artery': 4,
+  'organ-popliteal_tibial_arteries': 4,
+  'organ-trachea_bronchi': 4,
+  // Veins flatten against the arteries beside them.
+  'organ-venae_cavae': 3,
+  'organ-jugular_veins': 3,
+  'organ-arm_veins': 3,
+  'organ-iliac_veins': 3,
+  'organ-femoral_vein': 3,
+  'organ-saphenous_veins': 3,
+  'organ-popliteal_tibial_veins': 3,
+  'organ-right_atrium': 2.5,
+  'organ-right_ventricle': 2.5,
+  'organ-left_atrium': 2.5,
+  'organ-left_ventricle': 2.5,
+  'organ-liver_right_lobe': 2,
+  'organ-liver_left_lobe': 2,
+  'organ-caudate_lobe': 2,
+  'organ-spleen': 2,
+  'organ-pancreas': 2,
+  'organ-thyroid_gland': 2,
+  'organ-right_lung': 1.5,
+  'organ-left_lung': 1.5,
+  'organ-thymus': 1.5,
+  'organ-esophagus': 1.5,
+  'organ-stomach': 1,
+  'organ-duodenum': 1,
+  'organ-small_intestine': 1,
+  'organ-appendix': 1,
+  'organ-ascending_colon': 1,
+  'organ-transverse_colon': 1,
+  'organ-descending_colon': 1,
+  'organ-sigmoid_colon': 1,
+  'organ-gallbladder': 1,
+};
+
+/**
+ * Parts that overlap because they join, or run into each other by design, and stay as they are.
+ * Joins at an opening (a vessel's branch, the gut's ends) are found on their own (see
+ * scripts/lib/overlaps.ts); these join where neither has one.
+ */
+export const JOINED: [ModelNodeName, ModelNodeName][] = [
+  // The gut, end to end.
+  ['organ-esophagus', 'organ-stomach'],
+  ['organ-stomach', 'organ-duodenum'],
+  ['organ-appendix', 'organ-ascending_colon'],
+  ['organ-ascending_colon', 'organ-transverse_colon'],
+  ['organ-transverse_colon', 'organ-descending_colon'],
+  ['organ-descending_colon', 'organ-sigmoid_colon'],
+  // The liver's lobes are cut from one organ.
+  ['organ-liver_right_lobe', 'organ-liver_left_lobe'],
+  ['organ-liver_right_lobe', 'organ-caudate_lobe'],
+  ['organ-liver_left_lobe', 'organ-caudate_lobe'],
+  // The airways and arteries branching inside the lungs.
+  ['organ-trachea_bronchi', 'organ-right_lung'],
+  ['organ-trachea_bronchi', 'organ-left_lung'],
+  ['organ-pulmonary_arteries', 'organ-right_lung'],
+  ['organ-pulmonary_arteries', 'organ-left_lung'],
+  // The great vessels leaving and entering the heart, and the coronary arteries leaving the aorta.
+  ['organ-left_ventricle', 'organ-aorta'],
+  ['organ-right_ventricle', 'organ-pulmonary_arteries'],
+  ['organ-right_atrium', 'organ-venae_cavae'],
+  ['organ-coronary_arteries', 'organ-aorta'],
+  // The thymus is a plate a few millimeters thick that the source runs a centimeter into the great
+  // vessels: too thin to be dented that far, so it's left lying across them.
+  ['organ-thymus', 'organ-pulmonary_arteries'],
+  ['organ-thymus', 'organ-aorta'],
+];
+
+/**
  * In the nervous file, meshes inside another mesh are overlays, except in these groups, where
  * they are the branches of the nerve they sit in.
  */
 export const NESTED_NERVE_GROUPS = /^peripheral nervous systemg$/;
+
+/**
+ * Parts made of pieces cut from one solid, the liver's lobes from its segments: welded into one
+ * closed surface, so no lines show where the pieces met, the walls between them dropped and the
+ * cracks where they didn't quite meet filled.
+ */
+export const SEGMENTED_NODES = new Set<ModelNodeName>(['organ-liver_right_lobe', 'organ-liver_left_lobe']);
 
 /**
  * Nodes made of many touching patches, welded into one surface before simplifying.

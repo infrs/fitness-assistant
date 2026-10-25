@@ -26,8 +26,9 @@ const data = (file: string) => import(new URL(`../../src/data/${file}`, import.m
 
 /** Descriptions, by where they're from, in the order they appear in the data. */
 export async function descriptions(): Promise<Map<string, string[]>> {
-  const [nutrients, muscleInfo, muscles, organInfo, bodyMap, pains, progressions, joints] = await Promise.all([
+  const [nutrients, hormonesEnzymes, muscleInfo, muscles, organInfo, bodyMap, pains, progressions, joints] = await Promise.all([
     data('nutrients.ts'),
+    data('hormonesEnzymes.ts'),
     data('muscleInfo.ts'),
     data('muscles.ts'),
     data('organInfo.ts'),
@@ -47,6 +48,20 @@ export async function descriptions(): Promise<Map<string, string[]>> {
         ...n.tips,
         ...n.facts,
         ...(n.avoidWith ?? []).flatMap((item) => [item.what, item.why]),
+      ],
+    ),
+  );
+
+  groups.set(
+    'hormones and enzymes',
+    hormonesEnzymes.HORMONES_ENZYMES.flatMap(
+      (h: { summary: string; about: string; needs: { why: string }[]; tips: string[]; facts: string[]; training?: string[] }) => [
+        h.summary,
+        h.about,
+        ...h.needs.map((need) => need.why),
+        ...h.tips,
+        ...h.facts,
+        ...(h.training ?? []),
       ],
     ),
   );

@@ -13,7 +13,7 @@
 
 import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
-import { Document, NodeIO } from '@gltf-transform/core';
+import { Document, NodeIO, type Node } from '@gltf-transform/core';
 import { EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
 import { meshopt } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
@@ -26,21 +26,28 @@ import { ORGAN_PART_BY_ID, ORGAN_PART_IDS, type OrganPartId } from '../src/data/
 import {
   BONE_GROUP_RULES,
   BONE_RULES,
+  FIRMNESS,
+  JOINED,
   LYMPH_VEINS,
   MUSCLE_RULES,
   NESTED_MUSCLES,
   NESTED_NERVE_GROUPS,
   ORGAN_GROUP_RULES,
   ORGAN_RULES,
+  SEGMENTED_NODES,
   SKIN_EXCLUDE,
   TENDON_MESHES,
   TRIMS,
+  WALLED_TUBES,
   WELDED_NODES,
   type Rule,
   type Target,
 } from './anatomy-rules.ts';
 import { blobs, centreline, lymphatics, lymphNode, seeded, tonsil, type Geometry, type LymphNodePoint } from './lib/lymphatics.ts';
+import { adjacency, vertexNormals } from './lib/mesh.ts';
+import { holesIn, indexSolid, pushOut, separate, type Solid } from './lib/overlaps.ts';
 import { ANATOMY_MODEL_OUT, Z_ANATOMY } from './lib/paths.ts';
+import { fillHoles, joinPieces, outerWall, smoothSurface } from './lib/repairs.ts';
 
 /**
  * Largest allowed deviation from the source surface after simplifying, in centimeters.
@@ -130,33 +137,6 @@ function triangleCount(mesh: THREE.Mesh): number {
   return (g.index ? g.index.count : g.attributes.position.count) / 3;
 }
 
-/** Smooth per-vertex normals: the area-weighted average of the faces around each vertex. */
-function vertexNormals(positions: Float32Array, indices: Uint32Array): Float32Array {
-  const normals = new Float32Array(positions.length);
-  const p = positions;
-  for (let t = 0; t < indices.length; t += 3) {
-    const [a, b, c] = [indices[t] * 3, indices[t + 1] * 3, indices[t + 2] * 3];
-    const [ux, uy, uz] = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]];
-    const [vx, vy, vz] = [p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]];
-    // The cross product's length is twice the face's area, which does the weighting.
-    const nx = uy * vz - uz * vy;
-    const ny = uz * vx - ux * vz;
-    const nz = ux * vy - uy * vx;
-    for (const v of [a, b, c]) {
-      normals[v] += nx;
-      normals[v + 1] += ny;
-      normals[v + 2] += nz;
-    }
-  }
-  for (let i = 0; i < normals.length; i += 3) {
-    const length = Math.hypot(normals[i], normals[i + 1], normals[i + 2]) || 1;
-    normals[i] /= length;
-    normals[i + 1] /= length;
-    normals[i + 2] /= length;
-  }
-  return normals;
-}
-
 /** The direction a mesh is longest in: the main axis of its vertices' spread. */
 function principalAxis(positions: Float32Array): THREE.Vector3 {
   const count = positions.length / 3;
@@ -186,20 +166,6 @@ function principalAxis(positions: Float32Array): THREE.Vector3 {
       .normalize();
   }
   return axis;
-}
-
-/** Neighbouring vertices of each vertex, along the triangles' edges. */
-function adjacency(vertexCount: number, indices: Uint32Array): number[][] {
-  const neighbours: number[][] = Array.from({ length: vertexCount }, () => []);
-  for (let t = 0; t < indices.length; t += 3) {
-    for (let e = 0; e < 3; e++) {
-      const a = indices[t + e];
-      const b = indices[t + ((e + 1) % 3)];
-      if (!neighbours[a].includes(b)) neighbours[a].push(b);
-      if (!neighbours[b].includes(a)) neighbours[b].push(a);
-    }
-  }
-  return neighbours;
 }
 
 /** Averages a per-vertex value with its neighbours', a few times over, to take out speckle. */
@@ -738,8 +704,73 @@ for (const [source, nested, nestedIn] of [
   );
 }
 
+// The holes in the small intestine, and the one in the stomach's front wall, are filled, and the
+// tubes modelled as a wall around a hollow keep only their outer surface (see
+// scripts/lib/repairs.ts). The intestine's two ends, where it joins the duodenum and the colon, are
+// its widest holes; they're capped, and kept as where it joins.
+for (const node of WALLED_TUBES) {
+  const pieces = buckets.get(node)!;
+  if (pieces.length !== 1) throw new Error(`Expected one mesh for ${node}, found ${pieces.length}.`);
+  const wall = outerWall(pieces[0].positions, pieces[0].indices);
+  const { positions, indices } = fillHoles(wall.positions, wall.indices, 0);
+  buckets.set(node, [{ ...pieces[0], positions, indices, normals: vertexNormals(positions, indices) }]);
+}
+const [jejunum] = buckets.get('organ-small_intestine')!;
+const intestineEnds = holesIn(jejunum.positions, jejunum.indices)
+  .sort((a, b) => b.radius - a.radius)
+  .slice(0, 2);
+for (const [node, minRadius, expected] of [
+  ['organ-small_intestine', 0, 150],
+  ['organ-stomach', 2, 1],
+] as const) {
+  const [piece] = buckets.get(node)!;
+  const { positions, indices, holes } = fillHoles(piece.positions, piece.indices, minRadius);
+  if (holes.length < expected) throw new Error(`Expected at least ${expected} holes in ${node} to fill, found ${holes.length}.`);
+  if (node === 'organ-small_intestine') smoothSurface(positions, indices, 5);
+  buckets.set(node, [{ ...piece, positions, indices, normals: vertexNormals(positions, indices) }]);
+}
+
+// Organs that cut into each other are pushed apart (see scripts/lib/overlaps.ts).
+const solidKind = (solid: Solid) => ORGAN_PART_BY_ID[solid.name.slice('organ-'.length) as OrganPartId].kind;
+const joinedPairs = new Set(JOINED.map((pair) => [...pair].sort().join(' ')));
+const solids = (Object.keys(FIRMNESS) as ModelNodeName[]).map((node) => {
+  const pieces = buckets.get(node)!;
+  const { positions, indices, normals } = concat(pieces, node);
+  const extraEnds = node === 'organ-small_intestine' ? intestineEnds : [];
+  return { pieces, solid: indexSolid({ name: node, positions, indices, normals, firmness: FIRMNESS[node]!, extraEnds }) };
+});
+console.log('Pushing apart organs that overlap…');
+const separation = separate(
+  solids.map((s) => s.solid),
+  {
+    gap: 0.1,
+    reach: 2.5,
+    rounds: 8,
+    meets: (a, b) => {
+      if (joinedPairs.has([a.name, b.name].sort().join(' '))) return false;
+      const bones = [a, b].filter((s) => solidKind(s) === 'bone').length;
+      // Bones only push organs: not each other, nor the vessels passing through them.
+      return bones === 0 || (bones === 1 && [a, b].some((s) => solidKind(s) === 'organ'));
+    },
+  },
+);
+console.log(separation.join('\n'));
+// Back into the meshes they came from.
+for (const { pieces, solid } of solids) {
+  let offset = 0;
+  buckets.set(
+    solid.name as ModelNodeName,
+    pieces.map((piece) => {
+      const positions = solid.positions.slice(offset, offset + piece.positions.length);
+      offset += piece.positions.length;
+      return { ...piece, positions, normals: vertexNormals(positions, piece.indices) };
+    }),
+  );
+}
+
 // The lymphatic system: Z-Anatomy's beads become bean-shaped nodes and almond-shaped tonsils, and
-// the lymphatic vessels are drawn between them (see scripts/lib/lymphatics.ts).
+// the lymphatic vessels are drawn between them (see scripts/lib/lymphatics.ts). Nodes half inside
+// an organ are moved out of it first.
 const generatedPiece = (source: string, { positions, indices }: Geometry): Piece => ({
   source,
   positions,
@@ -748,9 +779,11 @@ const generatedPiece = (source: string, { positions, indices }: Geometry): Piece
   generated: true,
 });
 const lymphNodes: LymphNodePoint[] = [];
+let movedNodes = 0;
 for (const id of ORGAN_PART_IDS.filter((id) => ORGAN_PART_BY_ID[id].kind === 'lymph')) {
   const node = `organ-${id}` as const;
   const beads = (buckets.get(node) ?? []).flatMap((piece) => blobs(piece.positions, piece.indices).map((blob) => ({ ...blob, source: piece.source })));
+  movedNodes += pushOut(beads, solids.map((s) => s.solid), 0.1);
   lymphNodes.push(...beads);
   buckets.set(
     node,
@@ -785,7 +818,7 @@ buckets.set(
     venousAngles: { left, right },
   });
   buckets.set('detail-lymph', tubes.map((tube) => generatedPiece('lymphatics', tube)));
-  console.log(`Lymphatics: ${report}`);
+  console.log(`Lymphatics: ${report}; ${movedNodes} nodes moved out of the organs they were half inside`);
 }
 
 if (unmatchedMuscles.size > 0) {
@@ -819,6 +852,11 @@ for (const { node, uncover, side } of TRIMS) {
 for (const name of WELDED_NODES) {
   const pieces = buckets.get(name);
   if (pieces) buckets.set(name, [{ ...weld(pieces, name), open: name !== 'skin' }]);
+}
+// The liver's lobes are joined from its segments into one closed surface each.
+for (const name of SEGMENTED_NODES) {
+  const { positions, indices } = joinPieces(buckets.get(name)!);
+  buckets.set(name, [{ source: name, positions, indices, normals: vertexNormals(positions, indices) }]);
 }
 
 // Place the body with feet at y = 0, centered on x/z, in meters (the source is in centimeters).
@@ -911,6 +949,61 @@ for (const { name, piece, occlusion } of built) {
 // "medium" quantizes positions to 14 bits per part and normals to 10 bits (about 0.1° off),
 // which is finer than a phone screen can show.
 await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+
+/**
+ * Whether a part is a closed surface facing outward: as many triangles run each way round every
+ * edge (usually one each way; two each way where two sheets meet), so there are no holes and no
+ * triangle is turned over, and its volume is positive, so they wind outward. The
+ * viewer draws only the outside of these parts, as nothing can see their inside; open ones, or
+ * ones wound the other way, are drawn on both sides. Checked on the quantized positions the
+ * viewer gets, where the vertices either side of a seam land on the same place.
+ */
+function isClosed(node: Node): boolean {
+  const primitive = node.getMesh()!.listPrimitives()[0];
+  const positions = primitive.getAttribute('POSITION')!;
+  const indices = primitive.getIndices()!;
+  // Vertices at the same place count as one, so seams don't read as holes.
+  const ids = new Map<string, number>();
+  const point: number[] = [];
+  const at = (v: number) => {
+    positions.getElement(v, point);
+    const key = point.map((x) => Math.round(x * 1e5)).join(',');
+    let id = ids.get(key);
+    if (id === undefined) ids.set(key, (id = ids.size));
+    return id;
+  };
+  /** Each edge, with how many more triangles run along it one way than the other. */
+  const edges = new Map<string, number>();
+  let volume = 0;
+  const [a, b, c] = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  for (let t = 0; t < indices.getCount(); t += 3) {
+    const corners = [indices.getScalar(t), indices.getScalar(t + 1), indices.getScalar(t + 2)];
+    a.fromArray(positions.getElement(corners[0], []));
+    b.fromArray(positions.getElement(corners[1], []));
+    c.fromArray(positions.getElement(corners[2], []));
+    volume += a.dot(b.cross(c)) / 6;
+    const welded = corners.map(at);
+    for (let k = 0; k < 3; k++) {
+      const u = welded[k];
+      const v = welded[(k + 1) % 3];
+      const key = u < v ? `${u}_${v}` : `${v}_${u}`;
+      edges.set(key, (edges.get(key) ?? 0) + (u < v ? 1 : -1));
+    }
+  }
+  // Quantizing puts a scale in the node, which could in principle mirror the part.
+  if (volume * new THREE.Matrix4().fromArray(node.getMatrix()).determinant() <= 0) return false;
+  for (const balance of edges.values()) if (balance !== 0) return false;
+  return true;
+}
+
+// Read by the viewer as userData.closed: drawn on the outside only.
+let closedParts = 0;
+for (const node of scene.listChildren()) {
+  if (node.getMesh() && isClosed(node)) {
+    node.setExtras({ closed: true });
+    closedParts++;
+  }
+}
 const io = new NodeIO()
   .registerExtensions([EXTMeshoptCompression, KHRMeshQuantization])
   .registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
@@ -928,5 +1021,5 @@ await writeFile(
 
 console.log(`\n${report.join('\n')}`);
 console.log(
-  `\nTotal ${totalTriangles} triangles (${[...byKind].map(([kind, n]) => `${kind} ${n}`).join(', ')}), GLB ${(glb.byteLength / 1024).toFixed(0)} KB → ${ANATOMY_MODEL_OUT}`,
+  `\nTotal ${totalTriangles} triangles in ${built.length} parts, ${closedParts} of them closed (${[...byKind].map(([kind, n]) => `${kind} ${n}`).join(', ')}), GLB ${(glb.byteLength / 1024).toFixed(0)} KB → ${ANATOMY_MODEL_OUT}`,
 );

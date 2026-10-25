@@ -142,7 +142,7 @@ export const CONTENT: Record<string, string> = {
   'Processing, canning and freezing reduce it, so fresh, whole foods keep more.':
     'La transformation, la mise en conserve et la congélation le réduisent : les aliments frais et peu transformés en gardent davantage.',
   'Its name comes from the Greek "pantothen", meaning "from everywhere".':
-    'Son nom vient du grec «   pantothen », qui signifie «   de partout ».',
+    'Son nom vient du grec « pantothen », qui signifie « de partout ».',
   'Because it’s in so many foods, a real shortage is very rare.':
     'Comme il est présent dans tant d’aliments, une vraie carence est très rare.',
   'Needed to use protein, make brain messengers and keep immunity strong.':
@@ -168,7 +168,7 @@ export const CONTENT: Record<string, string> = {
   'Anyone who could become pregnant is advised to take 400 µg of folic acid a day, on top of folate from food.':
     'Il est conseillé à toute personne qui pourrait tomber enceinte de prendre 400 µg d’acide folique par jour, en plus des folates de l’alimentation.',
   'Its name comes from the Latin "folium", leaf, because it was first found in spinach leaves.':
-    'Son nom vient du latin «   folium », feuille, car on l’a d’abord trouvé dans des feuilles d’épinard.',
+    'Son nom vient du latin « folium », feuille, car on l’a d’abord trouvé dans des feuilles d’épinard.',
   'Folic acid, the form in supplements and fortified foods, is absorbed better than the folate in food. Amounts here are adjusted for that.':
     'L’acide folique, la forme présente dans les compléments et les aliments enrichis, est mieux absorbé que les folates des aliments. Les quantités indiquées ici en tiennent compte.',
   'It lowers how much folate you absorb and makes your body lose more of it.':
@@ -245,7 +245,7 @@ export const CONTENT: Record<string, string> = {
   'Newborns get a vitamin K shot at birth, because they’re born with very little.':
     'Les nouveau-nés reçoivent une injection de vitamine K à la naissance, car ils naissent avec très peu de réserves.',
   'The "K" comes from "Koagulation", German for clotting.':
-    'Le «   K » vient de «   Koagulation », «   coagulation » en allemand.',
+    'Le « K » vient de « Koagulation », « coagulation » en allemand.',
   'Bacteria in fermented foods such as natto and cheese make another form, vitamin K2.':
     'Les bactéries des aliments fermentés comme le natto et le fromage en fabriquent une autre forme, la vitamine K2.',
   'The vitamin K in leafy greens is absorbed far better with a little oil or other fat.':
@@ -423,7 +423,7 @@ export const CONTENT: Record<string, string> = {
   'Getting more than the 400 µg upper limit for a long time can make hair and nails brittle and give your breath a garlic smell.':
     'Dépasser longtemps la limite supérieure de 400 µg peut rendre les cheveux et les ongles cassants et donner à l’haleine une odeur d’ail.',
   'Mostly from animal fats and tropical oils. Too much raises LDL (“bad”) cholesterol.':
-    'Surtout dans les graisses animales et les huiles tropicales. Un excès fait monter le «   mauvais » cholestérol LDL.',
+    'Surtout dans les graisses animales et les huiles tropicales. Un excès fait monter le « mauvais » cholestérol LDL.',
   'Saturated fats are solid at room temperature. They come mostly from fatty meat, butter, cheese, and coconut and palm oil. Eating a lot of them raises LDL cholesterol, which builds up in artery walls.':
     'Les acides gras saturés sont solides à température ambiante. Ils viennent surtout de la viande grasse, du beurre, du fromage et des huiles de coco et de palme. En manger beaucoup fait monter le cholestérol LDL, qui s’accumule dans la paroi des artères.',
   'Keep it under about 10% of your calories: 20 g on a 2,000-calorie diet.':
@@ -455,9 +455,9 @@ export const CONTENT: Record<string, string> = {
   'Raises LDL and lowers HDL cholesterol. Keep it as low as possible.':
     'Fait monter le cholestérol LDL et baisser le HDL. À limiter le plus possible.',
   'Trans fats raise LDL (“bad”) cholesterol and lower HDL (“good”) cholesterol at the same time, a double hit on your heart. Most used to come from partially hydrogenated oils in margarine, shortening, and fried and baked goods.':
-    'Les acides gras trans font monter le «   mauvais » cholestérol LDL et baisser le «   bon » cholestérol HDL en même temps, un double coup pour ton cœur. Ils venaient surtout des huiles partiellement hydrogénées de la margarine, des graisses végétales, des fritures et des pâtisseries industrielles.',
+    'Les acides gras trans font monter le « mauvais » cholestérol LDL et baisser le « bon » cholestérol HDL en même temps, un double coup pour ton cœur. Ils venaient surtout des huiles partiellement hydrogénées de la margarine, des graisses végétales, des fritures et des pâtisseries industrielles.',
   'On ingredient lists, "partially hydrogenated oil" means trans fat.':
-    'Dans une liste d’ingrédients, «   huile partiellement hydrogénée » signifie acides gras trans.',
+    'Dans une liste d’ingrédients, « huile partiellement hydrogénée » signifie acides gras trans.',
   'Artificial trans fats are no longer allowed in US foods, but check imported and older products.':
     'Les acides gras trans artificiels ne sont plus autorisés dans les aliments aux États-Unis, mais vérifie les produits importés et anciens.',
   'There is no safe amount of artificial trans fat. The World Health Organization is working to remove it from food worldwide.':
@@ -640,7 +640,7 @@ export const CONTENT: Record<string, string> = {
   'About twenty muscles run from the elbow to the wrist and fingers, with more small muscles in the hand itself. Those on the palm side bend the wrist and fingers to grip; those on the back straighten them. A strong grip helps almost every pulling and carrying exercise.':
     'Une vingtaine de muscles vont du coude au poignet et aux doigts, avec d’autres petits muscles dans la main elle-même. Ceux du côté de la paume fléchissent le poignet et les doigts pour saisir ; ceux du dos les tendent. Une bonne poigne aide dans presque tous les exercices de tirage et de port de charge.',
   'The rectus abdominis, the six-pack, runs down the front of the belly, and the obliques wrap around the sides. They bend and twist the trunk, and brace it to protect the spine when you lift, push or carry. Visible abs depend more on body fat than on training.':
-    'Le grand droit, les «   tablettes de chocolat », descend sur l’avant du ventre, et les obliques entourent les côtés. Ils fléchissent et tournent le tronc, et le gainent pour protéger la colonne quand tu soulèves, pousses ou portes. Des abdos visibles dépendent plus de la masse grasse que de l’entraînement.',
+    'Le grand droit, les « tablettes de chocolat », descend sur l’avant du ventre, et les obliques entourent les côtés. Ils fléchissent et tournent le tronc, et le gainent pour protéger la colonne quand tu soulèves, pousses ou portes. Des abdos visibles dépendent plus de la masse grasse que de l’entraînement.',
   'Several layers of muscle hold up and move the head, which weighs about 5 kg. They turn, tilt and nod it, and the ones at the back and sides keep it upright all day, which is why they stiffen after hours at a screen.':
     'Plusieurs couches de muscles soutiennent et bougent la tête, qui pèse environ 5 kg. Ils la tournent, l’inclinent et la hochent, et ceux de l’arrière et des côtés la gardent droite toute la journée : c’est pourquoi ils se raidissent après des heures devant un écran.',
   'The trapezius is a large diamond-shaped muscle from the base of the skull down to the middle of the back. Its upper part runs from the neck to the shoulder and lifts the shoulders, as in a shrug or when you carry heavy bags.':
@@ -855,7 +855,7 @@ export const CONTENT: Record<string, string> = {
   'Under the biceps; makes the upper arm look thicker': 'Sous le biceps ; rend le bras plus épais',
   'Inner upper arm, near the armpit': 'Face interne du bras, près de l’aisselle',
   'Inner back of the arm; the biggest head': 'Arrière interne du bras ; le plus gros chef',
-  'Outer back of the arm, the "horseshoe"': 'Arrière externe du bras, le «   fer à cheval »',
+  'Outer back of the arm, the "horseshoe"': 'Arrière externe du bras, le « fer à cheval »',
   'Deep head, just above the elbow': 'Chef profond, juste au-dessus du coude',
   'Small muscle at the back of the elbow': 'Petit muscle à l’arrière du coude',
   'Top of the forearm; bends the elbow': 'Dessus de l’avant-bras ; fléchit le coude',
@@ -922,7 +922,7 @@ export const CONTENT: Record<string, string> = {
     'Sous le long adducteur, en haut de l’intérieur de la cuisse',
   'Middle of the front thigh; also lifts the leg': 'Milieu de l’avant de la cuisse ; lève aussi la jambe',
   'Outer front thigh': 'Avant externe de la cuisse',
-  'Inner front thigh, the "teardrop"': 'Avant interne de la cuisse, la «   goutte »',
+  'Inner front thigh, the "teardrop"': 'Avant interne de la cuisse, la « goutte »',
   'Long strap across the front of the thigh': 'Longue sangle en travers de l’avant de la cuisse',
   'Under the rectus femoris, against the thigh bone': 'Sous le droit fémoral, contre le fémur',
   'Outer hamstring': 'Ischio-jambier externe',
@@ -984,7 +984,7 @@ export const CONTENT: Record<string, string> = {
   'The shoulder blade, a flat triangle that glides over the back of the ribs. Seventeen muscles attach to it, including the rotator cuff, so it steers every movement of the shoulder.':
     'L’omoplate, un triangle plat qui glisse sur l’arrière des côtes. Dix-sept muscles s’y attachent, dont la coiffe des rotateurs : elle dirige donc chaque mouvement de l’épaule.',
   'The upper-arm bone. Its rounded head sits in a shallow socket of the shoulder blade, giving the shoulder the widest range of motion of any joint, but also the least stability. The “funny bone” is a nerve running past its elbow end.':
-    'L’os du bras. Sa tête arrondie repose dans une cavité peu profonde de l’omoplate, ce qui donne à l’épaule la plus grande amplitude de toutes les articulations, mais aussi la plus faible stabilité. Le «   petit juif » du coude est en fait un nerf qui passe près de son extrémité.',
+    'L’os du bras. Sa tête arrondie repose dans une cavité peu profonde de l’omoplate, ce qui donne à l’épaule la plus grande amplitude de toutes les articulations, mais aussi la plus faible stabilité. Le « petit juif » du coude est en fait un nerf qui passe près de son extrémité.',
   'The forearm bone on the thumb side. It rolls around the ulna so you can turn your palm up and down. Its lower end is the most often broken bone in the arm, usually from a fall onto the hand.':
     'L’os de l’avant-bras côté pouce. Il tourne autour de l’ulna pour que tu puisses tourner la paume vers le haut et vers le bas. Son extrémité inférieure est l’os du bras le plus souvent cassé, généralement après une chute sur la main.',
   'The forearm bone on the little-finger side. Its hooked upper end forms the point of the elbow and locks around the humerus like a hinge.':
@@ -994,7 +994,7 @@ export const CONTENT: Record<string, string> = {
   'Each hip bone is three bones, the ilium, ischium and pubis, that fuse by early adulthood. With the sacrum they form the pelvis, which passes the weight of your upper body to your legs. It holds a large share of your red bone marrow, where blood cells are made.':
     'Chaque os coxal est formé de trois os, l’ilium, l’ischium et le pubis, qui fusionnent au début de l’âge adulte. Avec le sacrum, ils forment le bassin, qui transmet le poids du haut du corps aux jambes. Il contient une grande part de ta moelle osseuse rouge, où sont fabriquées les cellules sanguines.',
   'The thigh bone, the longest and strongest bone in the body, about a quarter of your height. Its ball-shaped head fits deep into the hip socket. A “broken hip” is usually a break near the top of the femur, most often in older people with weak bones.':
-    'L’os de la cuisse, le plus long et le plus solide du corps, environ un quart de ta taille. Sa tête en forme de boule s’emboîte profondément dans la cavité de la hanche. Une «   fracture de la hanche » est généralement une fracture du haut du fémur, le plus souvent chez les personnes âgées aux os fragiles.',
+    'L’os de la cuisse, le plus long et le plus solide du corps, environ un quart de ta taille. Sa tête en forme de boule s’emboîte profondément dans la cavité de la hanche. Une « fracture de la hanche » est généralement une fracture du haut du fémur, le plus souvent chez les personnes âgées aux os fragiles.',
   'The kneecap is a bone that sits inside the tendon of the thigh muscles. It works like a pulley, giving them more leverage to straighten the knee, and shields the front of the joint.':
     'La rotule est un os logé dans le tendon des muscles de la cuisse. Elle fonctionne comme une poulie, leur donnant plus de levier pour tendre le genou, et protège l’avant de l’articulation.',
   'The shin bone carries almost all of your weight from the knee to the ankle. Its front edge lies just under the skin, which is why a knock to the shin hurts so much.':
@@ -1010,13 +1010,13 @@ export const CONTENT: Record<string, string> = {
   'On each side, by the ears. It processes sound, helps you understand language and recognize faces, and holds the hippocampus, which turns experiences into new memories.':
     'De chaque côté, près des oreilles. Il traite les sons, t’aide à comprendre le langage et à reconnaître les visages, et abrite l’hippocampe, qui transforme les expériences en nouveaux souvenirs.',
   'At the back of the head: the brain’s visual center. It turns the signals from your eyes into shapes, colors and movement, which is why a hard knock to the back of the head can make you “see stars”.':
-    'À l’arrière de la tête : le centre visuel du cerveau. Il transforme les signaux de tes yeux en formes, couleurs et mouvements : c’est pourquoi un coup violent à l’arrière de la tête peut te faire «   voir trente-six chandelles ».',
+    'À l’arrière de la tête : le centre visuel du cerveau. Il transforme les signaux de tes yeux en formes, couleurs et mouvements : c’est pourquoi un coup violent à l’arrière de la tête peut te faire « voir trente-six chandelles ».',
   'A ring of brain on the inner side of each half, wrapped around its center. It’s part of the limbic system, which links emotions, memory and motivation.':
     'Un anneau de cerveau sur la face interne de chaque hémisphère, enroulé autour de son centre. Il fait partie du système limbique, qui relie les émotions, la mémoire et la motivation.',
   'Folded deep inside the side of the brain, hidden under the other lobes. It senses the state of your body, like a racing heart or an empty stomach, and is involved in taste, disgust and empathy.':
     'Replié au fond du côté du cerveau, caché sous les autres lobes. Elle perçoit l’état de ton corps, comme un cœur qui s’emballe ou un estomac vide, et intervient dans le goût, le dégoût et l’empathie.',
   'The “little brain” at the back, under the main lobes. It fine-tunes movement, balance and posture, and helps you learn skills like riding a bike. It holds more than half of all the brain’s nerve cells.':
-    'Le «   petit cerveau » à l’arrière, sous les lobes principaux. Il affine le mouvement, l’équilibre et la posture, et t’aide à apprendre des gestes comme faire du vélo. Il contient plus de la moitié des cellules nerveuses du cerveau.',
+    'Le « petit cerveau » à l’arrière, sous les lobes principaux. Il affine le mouvement, l’équilibre et la posture, et t’aide à apprendre des gestes comme faire du vélo. Il contient plus de la moitié des cellules nerveuses du cerveau.',
   'Joins the brain to the spinal cord and runs what you never have to think about: breathing, heart rate, blood pressure, swallowing and sleep. Most of the nerves of the face and head start here.':
     'Relie le cerveau à la moelle épinière et gère tout ce à quoi tu n’as jamais besoin de penser : la respiration, le rythme cardiaque, la tension artérielle, la déglutition et le sommeil. La plupart des nerfs du visage et de la tête partent d’ici.',
   'A bundle of nerves about 45 cm long, protected inside the spine. It carries signals between the brain and the body, and handles fast reflexes on its own, like pulling your hand away from something hot.':
@@ -1115,7 +1115,7 @@ export const CONTENT: Record<string, string> = {
   'Provides the building blocks for collagen and elastin.':
     'Apportent les matériaux du collagène et de l’élastine.',
   'Carry oxygen-poor blood from the right ventricle to the lungs. After birth they’re the only arteries carrying blood low in oxygen: “artery” means a vessel leading away from the heart, whatever it carries.':
-    'Elles transportent le sang pauvre en oxygène du ventricule droit vers les poumons. Après la naissance, ce sont les seules artères qui transportent du sang pauvre en oxygène : «   artère » désigne un vaisseau qui part du cœur, quel que soit son contenu.',
+    'Elles transportent le sang pauvre en oxygène du ventricule droit vers les poumons. Après la naissance, ce sont les seules artères qui transportent du sang pauvre en oxygène : « artère » désigne un vaisseau qui part du cœur, quel que soit son contenu.',
   'Run up each side of the neck to supply the brain, face and scalp; you can feel their pulse beside the windpipe. Plaque building up here is a common cause of stroke.':
     'Elles montent de chaque côté du cou pour irriguer le cerveau, le visage et le cuir chevelu ; tu peux sentir leur pouls à côté de la trachée. L’accumulation de plaques à cet endroit est une cause fréquente d’AVC.',
   'The subclavian artery runs under the collarbone and becomes the axillary artery in the armpit, carrying blood to the whole arm. On the left it branches straight off the aorta; on the right, off a short trunk shared with the carotid artery.':
@@ -1429,7 +1429,7 @@ export const CONTENT: Record<string, string> = {
   'Irritation of the long biceps tendon where it runs in a groove at the front of the upper arm.':
     'Une irritation du tendon du long biceps là où il passe dans une gouttière à l’avant du bras.',
   'Deep pain with clicking, catching or a "dead arm" feeling during overhead movements like throwing.':
-    'Une douleur profonde avec des claquements, des accrochages ou une sensation de «   bras mort » pendant les mouvements au-dessus de la tête comme les lancers.',
+    'Une douleur profonde avec des claquements, des accrochages ou une sensation de « bras mort » pendant les mouvements au-dessus de la tête comme les lancers.',
   'A tear of the cartilage rim of the socket, often in throwing athletes or after a fall on an outstretched arm.':
     'Une déchirure du bourrelet de cartilage autour de la cavité, souvent chez les lanceurs ou après une chute sur le bras tendu.',
   'Deep inside the shoulder, with movement lost in every direction':
@@ -1484,7 +1484,7 @@ export const CONTENT: Record<string, string> = {
   'Tingling or numbness in the ring and little fingers, worse with the elbow bent for long, like holding a phone.':
     'Picotements ou engourdissement dans l’annulaire et l’auriculaire, pires avec le coude longtemps plié, comme en tenant un téléphone.',
   'Pressure on the nerve behind the inner elbow, the "funny bone". Keeping the elbow straighter, especially at night, helps.':
-    'Une compression du nerf derrière la partie interne du coude, le «   petit juif ». Garder le coude plus tendu, surtout la nuit, aide.',
+    'Une compression du nerf derrière la partie interne du coude, le « petit juif ». Garder le coude plus tendu, surtout la nuit, aide.',
   'Inner elbow pain when throwing hard, sometimes after a pop.':
     'Une douleur à l’intérieur du coude en lançant fort, parfois après un claquement.',
   'A strain or tear of the ligament on the inner side, mostly in throwing athletes.':
@@ -2023,21 +2023,267 @@ export const CONTENT: Record<string, string> = {
 
   // --- Joints --------------------------------------------------------------------------
   'The jaw joint, where the lower jaw hinges on the skull just in front of each ear. It both hinges and slides forward, which lets you open wide, chew and talk, and a small disc of cartilage cushions it. It works thousands of times a day; clenching or grinding the teeth is a common reason it aches.':
-    'L’articulation de la mâchoire, où la mâchoire inférieure s’articule avec le crâne juste devant chaque oreille. Elle pivote et glisse aussi vers l’avant, ce qui te permet d’ouvrir grand la bouche, de mâcher et de parler ; un petit disque de cartilage l’amortit. Elle travaille des milliers de fois par jour ; serrer ou grincer des dents est une cause fréquente de douleur.',
+    'L’articulation de la mâchoire, où la mâchoire inférieure s’articule avec le crâne juste devant chaque oreille. Elle pivote et glisse aussi vers l’avant, ce qui te permet d’ouvrir grand la bouche, de mâcher et de parler ; un petit disque de cartilage l’amortit. Elle travaille des milliers de fois par jour ; serrer ou grincer des dents est une cause fréquente de douleur.',
   'A ball-and-socket joint: the rounded head of the humerus against a shallow socket on the shoulder blade. The shallow fit gives it the widest range of motion in the body, and the rotator cuff muscles hold it in place, which is why they strain so often and why the shoulder dislocates more than any other joint.':
-    'Une articulation sphérique : la tête arrondie de l’humérus contre une cavité peu profonde de l’omoplate. Cet emboîtement peu profond lui donne la plus grande amplitude de mouvement du corps, et les muscles de la coiffe des rotateurs la maintiennent en place : c’est pourquoi ils se blessent si souvent et pourquoi l’épaule se luxe plus que toute autre articulation.',
+    'Une articulation sphérique : la tête arrondie de l’humérus contre une cavité peu profonde de l’omoplate. Cet emboîtement peu profond lui donne la plus grande amplitude de mouvement du corps, et les muscles de la coiffe des rotateurs la maintiennent en place : c’est pourquoi ils se blessent si souvent et pourquoi l’épaule se luxe plus que toute autre articulation.',
   'A hinge between the humerus and the ulna, with the radius turning beside it. The hinge bends and straightens the arm; the radius rolling over the ulna turns the palm up and down. The forearm muscles’ tendons attach on either side of it, where tennis and golfer’s elbow hurt.':
-    'Une charnière entre l’humérus et le cubitus, avec le radius qui tourne à côté. La charnière plie et tend le bras ; le radius, en roulant sur le cubitus, tourne la paume vers le haut et vers le bas. Les tendons des muscles de l’avant-bras s’y attachent de chaque côté, là où font mal le tennis-elbow et le golf-elbow.',
+    'Une charnière entre l’humérus et le cubitus, avec le radius qui tourne à côté. La charnière plie et tend le bras ; le radius, en roulant sur le cubitus, tourne la paume vers le haut et vers le bas. Les tendons des muscles de l’avant-bras s’y attachent de chaque côté, là où font mal le tennis-elbow et le golf-elbow.',
   'Where the radius meets the first row of the small carpal bones. It tips the hand up, down and side to side, while turning it comes from the forearm. On the palm side, the finger tendons and a nerve to the hand pass through the narrow carpal tunnel.':
     'Là où le radius rejoint la première rangée des petits os du carpe. Elle incline la main vers le haut, vers le bas et sur les côtés, tandis que la rotation vient de l’avant-bras. Côté paume, les tendons des doigts et un nerf de la main passent par l’étroit canal carpien.',
   'Each pair of vertebrae is joined three ways: a cushioning disc between them and two small facet joints behind. Each moves only a little, but together they let the spine bend, twist and take shocks. The discs lose water with age, one reason people get slightly shorter.':
-    'Chaque paire de vertèbres est reliée de trois façons : un disque amortisseur entre elles et deux petites articulations facettaires derrière. Chacune ne bouge qu’un peu, mais ensemble elles permettent à la colonne de se plier, de tourner et d’absorber les chocs. Les disques perdent de l’eau avec l’âge, l’une des raisons pour lesquelles on rapetisse un peu.',
+    'Chaque paire de vertèbres est reliée de trois façons : un disque amortisseur entre elles et deux petites articulations facettaires derrière. Chacune ne bouge qu’un peu, mais ensemble elles permettent à la colonne de se plier, de tourner et d’absorber les chocs. Les disques perdent de l’eau avec l’âge, l’une des raisons pour lesquelles on rapetisse un peu.',
   'Where the base of the spine, the sacrum, meets the hip bone on each side. It moves only a few millimeters, locking the spine into the pelvis and passing your weight down to the legs. It loosens in pregnancy, and it’s a common, often overlooked cause of low back pain.':
     'Là où la base de la colonne, le sacrum, rejoint l’os de la hanche de chaque côté. Elle ne bouge que de quelques millimètres, ancrant la colonne dans le bassin et transmettant ton poids aux jambes. Elle se relâche pendant la grossesse, et c’est une cause fréquente, souvent négligée, de douleur au bas du dos.',
   'A deep ball-and-socket joint: the head of the femur sits snugly in the hip bone’s socket, held by some of the strongest ligaments in the body. It carries your upper body with every step and several times your weight when you run, so it’s built for stability more than range.':
-    'Une articulation sphérique profonde : la tête du fémur s’emboîte étroitement dans la cavité de l’os de la hanche, tenue par certains des ligaments les plus solides du corps. Elle porte le haut de ton corps à chaque pas et plusieurs fois ton poids quand tu cours : elle est faite pour la stabilité plus que pour l’amplitude.',
+    'Une articulation sphérique profonde : la tête du fémur s’emboîte étroitement dans la cavité de l’os de la hanche, tenue par certains des ligaments les plus solides du corps. Elle porte le haut de ton corps à chaque pas et plusieurs fois ton poids quand tu cours : elle est faite pour la stabilité plus que pour l’amplitude.',
   'The largest joint in the body, where the femur rests on the tibia and the kneecap glides in front. Two crescent-shaped menisci cushion it, and four main ligaments, the ACL among them, keep the bones from sliding apart. It mostly bends and straightens, with a little twist, which is why sudden turns are hard on it.':
-    'La plus grande articulation du corps, où le fémur repose sur le tibia et où la rotule glisse devant. Deux ménisques en forme de croissant l’amortissent, et quatre ligaments principaux, dont le ligament croisé antérieur, empêchent les os de se déboîter. Elle se plie et s’étend surtout, avec une légère rotation : c’est pourquoi les virages brusques la malmènent.',
+    'La plus grande articulation du corps, où le fémur repose sur le tibia et où la rotule glisse devant. Deux ménisques en forme de croissant l’amortissent, et quatre ligaments principaux, dont le ligament croisé antérieur, empêchent les os de se déboîter. Elle se plie et s’étend surtout, avec une légère rotation : c’est pourquoi les virages brusques la malmènent.',
   'A hinge where the ends of the tibia and fibula wrap around the talus, the top bone of the foot. It points the foot up and down; tipping it inward and outward happens in the joint just below. Its outer ligaments are the ones torn in a sprained ankle, the most common sports injury.':
-    'Une charnière où les extrémités du tibia et du péroné enserrent le talus, l’os le plus haut du pied. Elle lève et abaisse le pied ; l’inclinaison vers l’intérieur et l’extérieur se fait dans l’articulation juste en dessous. Ses ligaments externes sont ceux qui se déchirent lors d’une entorse de la cheville, la blessure sportive la plus fréquente.',
+    'Une charnière où les extrémités du tibia et du péroné enserrent le talus, l’os le plus haut du pied. Elle lève et abaisse le pied ; l’inclinaison vers l’intérieur et l’extérieur se fait dans l’articulation juste en dessous. Ses ligaments externes sont ceux qui se déchirent lors d’une entorse de la cheville, la blessure sportive la plus fréquente.',
+  'Pike compression lifts build the hip strength to raise your legs higher.':
+    'Les relevés de compression en pike développent la force des hanches pour monter les jambes plus haut.',
+  'Move up a step when you can hold 3 × 45–60 seconds against the wall with a straight body.':
+    'Passe à l’étape suivante quand tu arrives à tenir 3 × 45–60 secondes contre le mur, le corps bien droit.',
+  'Practice a little most days: balance improves with frequent short tries more than with long sessions.':
+    'Entraîne-toi un peu la plupart des jours : l’équilibre progresse plus avec des essais courts et fréquents qu’avec de longues séances.',
+  'Move up a step when you can hold 3 × 10–15 seconds with straight arms and good form.':
+    'Passe à l’étape suivante quand tu arrives à tenir 3 × 10–15 secondes bras tendus avec une bonne technique.',
+  'Pseudo planche push-ups build the same straight-arm lean with movement.':
+    'Les pompes pseudo-planche développent la même inclinaison bras tendus, en mouvement.',
+  'Train it 2–3 times a week when you’re fresh, at the start of a session.':
+    'Travaille-le 2 à 3 fois par semaine quand tu es frais, en début de séance.',
+  'From the top of a pull-up, lower yourself slowly into the hold and as far below it as you can control.':
+    'Depuis le haut d’une traction, descends lentement dans la position tenue, puis aussi bas que tu peux contrôler.',
+  'Strong pull-ups and rows make every step easier.':
+    'Des tractions et des rowings solides rendent chaque étape plus facile.',
+  'Build up the German hang slowly: it prepares your shoulders and biceps for the stretch of the back lever.':
+    'Progresse lentement sur le German hang : il prépare tes épaules et tes biceps à l’étirement du back lever.',
+  'Pull higher rather than harder: aim to get your chest, then your stomach, to the bar.':
+    'Tire plus haut plutôt que plus fort : vise à amener ta poitrine, puis ton ventre, à la barre.',
+  'Train both sides, and hold the side plank with your top leg raised to build the side of your body.':
+    'Travaille les deux côtés, et tiens la planche latérale avec la jambe du dessus levée pour renforcer le côté de ton corps.',
+  'Move on when you can hold 60 seconds at your deepest point while breathing easily.':
+    'Passe à la suite quand tu arrives à tenir 60 secondes au plus bas en respirant tranquillement.',
+  'Stretch when you’re warm, after training or a few minutes of easy movement.':
+    'Étire-toi quand tu es échauffé, après l’entraînement ou quelques minutes de mouvement facile.',
+  'Short sessions most days work better than one long session a week.':
+    'De courtes séances la plupart des jours fonctionnent mieux qu’une longue séance par semaine.',
+  'Cossack squats and straddle leg lifts build strength in your new range, so it lasts.':
+    'Les squats cosaques et les levés de jambes en écart renforcent ta nouvelle amplitude, pour qu’elle dure.',
+  'Stretch the front of your shoulders and hips first, with puppy pose and the couch stretch.':
+    'Étire d’abord l’avant des épaules et des hanches, avec la posture du chiot et l’étirement du canapé.',
+
+  // --- Hormones and enzymes ------------------------------------------------------------
+  'Set how fast your cells use energy.': 'Règlent la vitesse à laquelle tes cellules utilisent l’énergie.',
+  'Your thyroid gland, at the front of your neck, makes T4, which your cells switch into the more active T3. Together they set how fast your body uses energy, so they affect your heart rate, body temperature, weight and mood. Each one is built from the amino acid tyrosine and iodine, which comes mainly from iodized salt, dairy and seafood.':
+    'Ta glande thyroïde, à l’avant du cou, fabrique la T4, que tes cellules transforment en T3, plus active. Ensemble, elles règlent la vitesse à laquelle ton corps utilise l’énergie, ce qui influence le rythme cardiaque, la température du corps, le poids et l’humeur. Chacune est fabriquée à partir d’un acide aminé, la tyrosine, et d’iode, qui vient surtout du sel iodé, des produits laitiers et des fruits de mer.',
+  'Each thyroid hormone is built on this amino acid. Your body makes it from phenylalanine, so enough protein covers it.':
+    'Chaque hormone thyroïdienne est construite sur cet acide aminé. Ton corps le fabrique à partir de la phénylalanine, donc assez de protéines suffit à le couvrir.',
+  'If you salt your food, use iodized salt. Sea salt and the salt in most packaged foods have little or none.':
+    'Si tu sales tes plats, utilise du sel iodé. Le sel de mer et le sel de la plupart des aliments industriels en contiennent peu ou pas.',
+  'Fish, dairy and eggs give iodine too. Seaweed has so much that eating it every day can be too much.':
+    'Le poisson, les produits laitiers et les œufs apportent aussi de l’iode. Les algues en contiennent tellement qu’en manger tous les jours peut être trop.',
+  'One or two Brazil nuts give a day’s selenium; a handful every day gives too much.':
+    'Une ou deux noix du Brésil apportent le sélénium d’une journée ; une poignée tous les jours, c’est trop.',
+  'Worldwide, lack of iodine is the most common cause of an underactive thyroid; where salt is iodized, it’s rare.':
+    'Dans le monde, le manque d’iode est la cause la plus fréquente d’une thyroïde trop lente ; là où le sel est iodé, il est rare.',
+  'Cabbage, kale and soy only slow the thyroid when iodine is already low. In normal amounts they’re fine.':
+    'Le chou, le chou kale et le soja ne ralentissent la thyroïde que si l’iode manque déjà. En quantités normales, ils ne posent pas de problème.',
+  'Moves sugar from your blood into your cells.': 'Fait passer le sucre du sang dans tes cellules.',
+  'When sugar from a meal reaches your blood, your pancreas releases insulin, which tells your muscles, liver and fat to take the sugar in, so your blood sugar comes back down. If cells stop answering it well, called insulin resistance, the pancreas has to make more and more, and type 2 diabetes can follow.':
+    'Quand le sucre d’un repas arrive dans ton sang, ton pancréas libère de l’insuline, qui dit à tes muscles, à ton foie et à tes graisses de l’absorber, et ta glycémie redescend. Si les cellules y répondent moins bien, ce qu’on appelle la résistance à l’insuline, le pancréas doit en fabriquer de plus en plus, et un diabète de type 2 peut suivre.',
+  'Helps cells answer insulin. People who get little of it are more likely to develop type 2 diabetes.':
+    'Aide les cellules à répondre à l’insuline. Les personnes qui en consomment peu ont plus de risques de développer un diabète de type 2.',
+  'Pick whole grains, beans and fruit over refined carbs, and eat carbs with protein, fat or fiber, so sugar reaches your blood more slowly.':
+    'Choisis des céréales complètes, des légumineuses et des fruits plutôt que des glucides raffinés, et mange tes glucides avec des protéines, des graisses ou des fibres, pour que le sucre arrive plus lentement dans le sang.',
+  'Fat stored around the waist makes cells answer insulin less well; losing some of it helps.':
+    'La graisse stockée autour de la taille rend les cellules moins sensibles à l’insuline ; en perdre un peu aide.',
+  'Insulin is a small protein, so it would be digested if swallowed. That’s why people with diabetes inject it.':
+    'L’insuline est une petite protéine : avalée, elle serait digérée. C’est pour ça que les personnes diabétiques se l’injectent.',
+  'Your stress hormones: they ready your body for action.':
+    'Tes hormones du stress : elles préparent ton corps à agir.',
+  'Your adrenal glands sit on top of your kidneys. In a scare or a hard workout they release adrenaline within seconds, raising your heart rate and freeing stored fuel. Cortisol works more slowly: it peaks soon after you wake, keeps your blood sugar up between meals and calms inflammation. Stress that never lets up keeps it high, which can disturb sleep and appetite.':
+    'Tes glandes surrénales sont posées sur tes reins. Lors d’une frayeur ou d’un entraînement intense, elles libèrent de l’adrénaline en quelques secondes, ce qui accélère ton cœur et libère du carburant stocké. Le cortisol agit plus lentement : il atteint son pic peu après le réveil, maintient ta glycémie entre les repas et calme l’inflammation. Un stress qui ne retombe jamais le garde élevé, ce qui peut perturber le sommeil et l’appétit.',
+  'The adrenal glands hold more vitamin C than almost any other part of the body, and use it to make noradrenaline, which becomes adrenaline.':
+    'Les glandes surrénales contiennent plus de vitamine C que presque toute autre partie du corps, et s’en servent pour fabriquer la noradrénaline, qui devient l’adrénaline.',
+  'Adrenaline is made from this amino acid. Enough protein covers it.':
+    'L’adrénaline est fabriquée à partir de cet acide aminé. Assez de protéines suffit à le couvrir.',
+  'Needed to make cortisol and the body’s other steroid hormones.':
+    'Nécessaire pour fabriquer le cortisol et les autres hormones stéroïdes du corps.',
+  'Regular sleep keeps cortisol’s daily rhythm on time. Aim for 7 to 9 hours.':
+    'Un sommeil régulier garde le rythme quotidien du cortisol à l’heure. Vise 7 à 9 heures.',
+  'Caffeine raises cortisol for a few hours, and late in the day it can cut into your sleep.':
+    'La caféine fait monter le cortisol pendant quelques heures, et en fin de journée elle peut grignoter ton sommeil.',
+  '“Adrenal fatigue” isn’t a recognized medical condition: tests don’t show the adrenal glands wearing out from stress.':
+    'La « fatigue surrénalienne » n’est pas une maladie reconnue : les examens ne montrent pas de glandes surrénales qui s’épuisent à cause du stress.',
+  'Help set your mood, appetite and sleep.': 'Aident à régler ton humeur, ton appétit et ton sommeil.',
+  'Serotonin carries signals in the brain that affect mood, appetite and sleep, though most of it is made in the gut, where it helps move food along. At night the brain’s pineal gland turns serotonin into melatonin, the hormone that tells your body it’s time to sleep. Darkness switches melatonin on, and bright light holds it back.':
+    'La sérotonine transmet dans le cerveau des signaux qui influencent l’humeur, l’appétit et le sommeil, mais la plus grande partie est fabriquée dans l’intestin, où elle aide à faire avancer les aliments. La nuit, la glande pinéale du cerveau transforme la sérotonine en mélatonine, l’hormone qui dit à ton corps qu’il est l’heure de dormir. L’obscurité déclenche la mélatonine, et la lumière vive la freine.',
+  'Both are made from this amino acid. Enough protein covers it.':
+    'Les deux sont fabriquées à partir de cet acide aminé. Assez de protéines suffit à le couvrir.',
+  'Needed by the enzyme that makes serotonin in its last step.':
+    'Nécessaire à l’enzyme qui fabrique la sérotonine lors de la dernière étape.',
+  'Get daylight in the morning, and dim screens and lights in the hour before bed, to keep melatonin on time.':
+    'Prends la lumière du jour le matin, et baisse les écrans et les lumières dans l’heure avant le coucher, pour que la mélatonine arrive à l’heure.',
+  'Protein foods through the day give your body all the tryptophan it needs.':
+    'Des aliments riches en protéines au fil de la journée donnent à ton corps tout le tryptophane dont il a besoin.',
+  'Turkey is famous for tryptophan, but it has no more than chicken or cheese. A big meal makes you sleepy for other reasons.':
+    'La dinde est célèbre pour son tryptophane, mais elle n’en a pas plus que le poulet ou le fromage. Un gros repas fait somnoler pour d’autres raisons.',
+  'Controls how much calcium you absorb.': 'Règle la quantité de calcium que tu absorbes.',
+  'Vitamin D from sunlight or food isn’t active yet. Your liver and then your kidneys turn it into calcitriol, a hormone that tells your gut to absorb calcium and phosphorus and keeps the calcium in your blood steady, for your bones, muscles and nerves.':
+    'La vitamine D venue du soleil ou des aliments n’est pas encore active. Ton foie puis tes reins la transforment en calcitriol, une hormone qui dit à ton intestin d’absorber le calcium et le phosphore, et qui garde stable le calcium de ton sang, pour tes os, tes muscles et tes nerfs.',
+  'The raw material. Your skin makes it in sunlight, and a few foods have it.':
+    'La matière première. Ta peau la fabrique au soleil, et quelques aliments en contiennent.',
+  'What the hormone helps you absorb. When too little comes in, your body takes calcium from your bones instead.':
+    'Ce que cette hormone t’aide à absorber. Quand il en arrive trop peu, ton corps puise plutôt le calcium dans tes os.',
+  'Needed by the enzymes that turn vitamin D into its active form.':
+    'Nécessaire aux enzymes qui transforment la vitamine D en sa forme active.',
+  'Far from the equator, your skin makes little vitamin D in winter, so food matters more then. Ask a doctor whether you need a supplement.':
+    'Loin de l’équateur, ta peau fabrique peu de vitamine D en hiver, donc l’alimentation compte plus à ce moment-là. Demande à un médecin si tu as besoin d’un complément.',
+  'Oily fish, egg yolks, UV-exposed mushrooms and fortified milks are among the few foods with vitamin D.':
+    'Les poissons gras, les jaunes d’œuf, les champignons exposés aux UV et les laits enrichis font partie des rares aliments qui contiennent de la vitamine D.',
+  'It’s called a vitamin, but with enough sun your body makes all it needs, which is what makes it a hormone.':
+    'On l’appelle vitamine, mais avec assez de soleil ton corps en fabrique tout ce qu’il lui faut, et c’est ce qui en fait une hormone.',
+  'Run your periods and help keep your bones strong.': 'Rythment tes règles et aident à garder tes os solides.',
+  'In the first half of each cycle, estrogen rises, building up the lining of the womb, and an egg is released. Progesterone then rises to ready the lining for a pregnancy. When no pregnancy starts, both fall and the lining is shed as your period. Estrogen also helps keep bones strong, which is why bone loss speeds up after menopause.':
+    'Dans la première moitié de chaque cycle, les œstrogènes montent et épaississent la muqueuse de l’utérus, et un ovule est libéré. La progestérone monte ensuite pour préparer cette muqueuse à une grossesse. Quand aucune grossesse ne commence, les deux chutent et la muqueuse s’évacue : ce sont tes règles. Les œstrogènes aident aussi à garder les os solides, c’est pourquoi la perte osseuse s’accélère après la ménopause.',
+  'Periods lose iron with the blood, so women who have them need 18 mg a day, more than twice what men do.':
+    'Les règles font perdre du fer avec le sang, donc les femmes qui ont leurs règles ont besoin de 18 mg par jour, plus du double des hommes.',
+  'Eaten in the same meal, it helps you absorb the iron in plant foods.':
+    'Mangée au même repas, elle t’aide à absorber le fer des aliments végétaux.',
+  'Estrogen helps keep calcium in your bones. When periods stop, from menopause or from eating too little, bones lose it faster.':
+    'Les œstrogènes aident à garder le calcium dans tes os. Quand les règles s’arrêtent, à la ménopause ou parce qu’on mange trop peu, les os le perdent plus vite.',
+  'Some studies find EPA and DHA, from oily fish, make period cramps a little milder.':
+    'Certaines études trouvent que l’EPA et le DHA des poissons gras rendent les douleurs de règles un peu moins fortes.',
+  'Eat enough for the training you do. Too few calories for hard exercise can make periods irregular or stop them, and that weakens bones.':
+    'Mange assez pour l’entraînement que tu fais. Trop peu de calories pour un effort intense peut rendre les règles irrégulières ou les arrêter, et cela fragilise les os.',
+  'Heavy periods are a common cause of low iron. If you often feel tired or out of breath, ask a doctor to check it.':
+    'Des règles abondantes sont une cause fréquente de manque de fer. Si tu ressens souvent de la fatigue ou un essoufflement, demande à un médecin de le vérifier.',
+  'Tea and coffee with a meal cut how much plant iron you absorb; have them between meals instead.':
+    'Le thé et le café pendant le repas réduisent le fer végétal que tu absorbes ; prends-les plutôt entre les repas.',
+  'Missing periods for three months or more, when you’re not pregnant, is worth seeing a doctor about.':
+    'Ne pas avoir ses règles pendant trois mois ou plus, sans être enceinte, mérite une visite chez le médecin.',
+  'Helps build muscle and bone, and drives sex drive.':
+    'Aide à construire les muscles et les os, et nourrit le désir sexuel.',
+  'Men make most of theirs in the testes; women make much smaller amounts in the ovaries and adrenal glands. It helps build muscle and bone, makes red blood cells and drives sex drive. Levels are highest in the morning and slowly fall from about age 30.':
+    'Les hommes en fabriquent la plus grande partie dans les testicules ; les femmes en fabriquent de bien plus petites quantités dans les ovaires et les glandes surrénales. Elle aide à construire les muscles et les os, à fabriquer les globules rouges, et nourrit le désir sexuel. Son taux est au plus haut le matin et baisse lentement à partir de 30 ans environ.',
+  'Helps keep testosterone at normal levels; running low on zinc lowers it.':
+    'Aide à maintenir un taux normal de testostérone ; un manque de zinc la fait baisser.',
+  'Testosterone is made from cholesterol, and very low-fat diets lower it slightly.':
+    'La testostérone est fabriquée à partir du cholestérol, et les régimes très pauvres en graisses la font légèrement baisser.',
+  'Sleep well: a week of 5-hour nights lowers it noticeably in young men.':
+    'Dors bien : une semaine de nuits de 5 heures la fait nettement baisser chez les jeunes hommes.',
+  'Extra body fat lowers it, and so do long stretches of eating far too little.':
+    'Un excès de graisse corporelle la fait baisser, tout comme de longues périodes à manger beaucoup trop peu.',
+  'Most supplements sold as testosterone boosters have no good evidence that they raise it.':
+    'La plupart des compléments vendus pour booster la testostérone n’ont pas de preuves solides qu’ils l’augmentent.',
+  'Break food down into pieces small enough to absorb.':
+    'Découpent les aliments en morceaux assez petits pour être absorbés.',
+  'Amylase in your saliva and from your pancreas breaks starch into sugars, proteases from your stomach and pancreas cut protein into amino acids, and lipase splits fat. Enzymes on the lining of the small intestine finish the job, like lactase, which splits the sugar in milk.':
+    'L’amylase de ta salive et de ton pancréas découpe l’amidon en sucres, les protéases de l’estomac et du pancréas coupent les protéines en acides aminés, et la lipase découpe les graisses. Des enzymes sur la paroi de l’intestin grêle terminent le travail, comme la lactase, qui découpe le sucre du lait.',
+  'Enzymes are proteins, built from the amino acids you eat.':
+    'Les enzymes sont des protéines, construites avec les acides aminés que tu manges.',
+  'Several of the pancreas’s protein-cutting enzymes need zinc to work.':
+    'Plusieurs enzymes du pancréas qui découpent les protéines ont besoin de zinc pour fonctionner.',
+  'Helps digestive enzymes work normally.': 'Aide les enzymes digestives à fonctionner normalement.',
+  'Chewing well gives the amylase in your saliva a head start on starch.':
+    'Bien mâcher donne une longueur d’avance à l’amylase de ta salive sur l’amidon.',
+  'If milk upsets your stomach, yogurt and hard cheeses have far less lactose, and lactose-free milk has its lactose already split by added lactase.':
+    'Si le lait te dérange l’estomac, le yaourt et les fromages à pâte dure contiennent beaucoup moins de lactose, et dans le lait sans lactose, le lactose est déjà découpé par de la lactase ajoutée.',
+  'Most adults in the world make less lactase than they did as children. It’s normal, not an allergy.':
+    'La plupart des adultes dans le monde fabriquent moins de lactase qu’enfants. C’est normal, pas une allergie.',
+  'Turn carbs, fat and protein into energy your cells can use.':
+    'Transforment les glucides, les graisses et les protéines en énergie utilisable par tes cellules.',
+  'Inside every cell, chains of enzymes break down sugar, fat and amino acids step by step and store their energy as ATP, the fuel for every movement and heartbeat. Many of these enzymes only work with a B vitamin attached, and ATP itself has to be bound to magnesium to be used.':
+    'Dans chaque cellule, des chaînes d’enzymes découpent le sucre, les graisses et les acides aminés étape par étape et stockent leur énergie sous forme d’ATP, le carburant de chaque mouvement et de chaque battement de cœur. Beaucoup de ces enzymes ne fonctionnent qu’avec une vitamine B attachée, et l’ATP lui-même doit être lié au magnésium pour être utilisé.',
+  'Part of the enzymes that turn glucose into energy.':
+    'Fait partie des enzymes qui transforment le glucose en énergie.',
+  'Becomes FAD, a helper that passes energy along the chain.':
+    'Devient le FAD, un assistant qui fait passer l’énergie le long de la chaîne.',
+  'Becomes NAD, a helper used in hundreds of energy reactions.':
+    'Devient le NAD, un assistant utilisé dans des centaines de réactions énergétiques.',
+  'Becomes coenzyme A, which feeds carbs, fat and protein into energy-making.':
+    'Devient le coenzyme A, qui fait entrer les glucides, les graisses et les protéines dans la production d’énergie.',
+  'ATP has to be bound to magnesium before cells can use it.':
+    'L’ATP doit être lié au magnésium pour que les cellules puissent l’utiliser.',
+  'Part of the enzymes in the last steps of energy-making.':
+    'Fait partie des enzymes des dernières étapes de la production d’énergie.',
+  'B vitamins aren’t stored for long, so eat a mix of whole grains, meat, fish, eggs, dairy and legumes through the week.':
+    'Les vitamines B ne sont pas stockées longtemps, donc mange au fil de la semaine un mélange de céréales complètes, viande, poisson, œufs, produits laitiers et légumineuses.',
+  'Extra B vitamins don’t give extra energy when you already get enough. They help only when you’re short.':
+    'Plus de vitamines B ne donne pas plus d’énergie quand tu en as déjà assez. Elles n’aident qu’en cas de manque.',
+  'Clear away harmful by-products before they damage cells.':
+    'Éliminent les sous-produits nocifs avant qu’ils abîment les cellules.',
+  'Making energy creates reactive molecules that can damage cells. Your own enzymes, superoxide dismutase, glutathione peroxidase and catalase, neutralize most of them, and each has a mineral at its core.':
+    'Produire de l’énergie crée des molécules réactives qui peuvent abîmer les cellules. Tes propres enzymes, la superoxyde dismutase, la glutathion peroxydase et la catalase, neutralisent la plupart d’entre elles, et chacune a un minéral en son cœur.',
+  'The core of glutathione peroxidase.': 'Le cœur de la glutathion peroxydase.',
+  'Part of superoxide dismutase, together with copper.': 'Fait partie de la superoxyde dismutase, avec le cuivre.',
+  'Part of superoxide dismutase, together with zinc.': 'Fait partie de la superoxyde dismutase, avec le zinc.',
+  'The core of the superoxide dismutase inside your mitochondria.':
+    'Le cœur de la superoxyde dismutase à l’intérieur de tes mitochondries.',
+  'The core of catalase, which breaks down hydrogen peroxide.':
+    'Le cœur de la catalase, qui décompose le peroxyde d’hydrogène.',
+  'Nuts, seeds, whole grains, shellfish and legumes give zinc, copper and manganese; seafood, eggs and Brazil nuts give selenium.':
+    'Les noix, les graines, les céréales complètes, les fruits de mer et les légumineuses apportent zinc, cuivre et manganèse ; les produits de la mer, les œufs et les noix du Brésil apportent du sélénium.',
+  'High-dose antioxidant pills haven’t been shown to protect health, and in some trials they raised risks.':
+    'Les pilules d’antioxydants à fortes doses n’ont pas montré qu’elles protègent la santé, et dans certains essais elles ont augmenté des risques.',
+  'Build the collagen that holds your body together.': 'Fabriquent le collagène qui tient ton corps ensemble.',
+  'Collagen is the most common protein in your body, the rope that holds skin, tendons, ligaments, bones and blood vessels together. Enzymes twist and link its strands to make them strong, and they need vitamin C, iron and copper to do it.':
+    'Le collagène est la protéine la plus abondante de ton corps, la corde qui tient ensemble la peau, les tendons, les ligaments, les os et les vaisseaux sanguins. Des enzymes torsadent et relient ses brins pour les rendre solides, et elles ont besoin de vitamine C, de fer et de cuivre pour ça.',
+  'Needed by the enzymes that strengthen collagen strands. Without it, gums bleed and wounds heal slowly, the signs of scurvy.':
+    'Nécessaire aux enzymes qui renforcent les brins de collagène. Sans elle, les gencives saignent et les plaies guérissent lentement : ce sont les signes du scorbut.',
+  'Works alongside vitamin C in those same enzymes.': 'Travaille avec la vitamine C dans ces mêmes enzymes.',
+  'Needed by the enzyme that links collagen and elastin fibers together.':
+    'Nécessaire à l’enzyme qui relie entre elles les fibres de collagène et d’élastine.',
+  'Your body doesn’t store vitamin C, so have fruit or vegetables with it every day.':
+    'Ton corps ne stocke pas la vitamine C, alors mange chaque jour des fruits ou des légumes qui en contiennent.',
+  'Collagen supplements are digested into amino acids like any other protein, and your body decides where to use them.':
+    'Les compléments de collagène sont digérés en acides aminés comme n’importe quelle protéine, et ton corps décide où les utiliser.',
+  'Seal a cut by turning blood into a clot.': 'Referment une coupure en transformant le sang en caillot.',
+  'When a blood vessel is cut, a chain of clotting enzymes switches on, each one activating the next, until threads of fibrin knit a clot. Several of these enzymes only work once vitamin K has prepared them in the liver, and calcium is needed at several steps.':
+    'Quand un vaisseau sanguin est coupé, une chaîne d’enzymes de la coagulation se déclenche, chacune activant la suivante, jusqu’à ce que des fils de fibrine tissent un caillot. Plusieurs de ces enzymes ne fonctionnent qu’une fois préparées par la vitamine K dans le foie, et le calcium est nécessaire à plusieurs étapes.',
+  'Prepares several clotting enzymes so they can work.':
+    'Prépare plusieurs enzymes de la coagulation pour qu’elles puissent fonctionner.',
+  'Needed at several steps of the clotting chain.': 'Nécessaire à plusieurs étapes de la chaîne de coagulation.',
+  'Leafy greens like kale, spinach and collards are the richest sources of vitamin K.':
+    'Les légumes à feuilles comme le chou kale, les épinards et le chou cavalier sont les sources les plus riches de vitamine K.',
+  'If you take a blood thinner like warfarin, keep the vitamin K you eat steady rather than avoiding it, and follow your doctor’s advice.':
+    'Si tu prends un anticoagulant comme la warfarine, garde stable la vitamine K que tu manges plutôt que de l’éviter, et suis les conseils de ton médecin.',
+  'Copy your DNA so your body can make new cells.':
+    'Copient ton ADN pour que ton corps puisse fabriquer de nouvelles cellules.',
+  'Your body makes millions of new red blood cells every second and renews the lining of your gut every few days. For each new cell, enzymes copy all of its DNA. They need folate and vitamin B12 to make its building blocks, and zinc holds many of the proteins that read DNA in shape.':
+    'Ton corps fabrique des millions de nouveaux globules rouges chaque seconde et renouvelle la paroi de ton intestin tous les quelques jours. Pour chaque nouvelle cellule, des enzymes copient tout son ADN. Elles ont besoin de folates et de vitamine B12 pour en fabriquer les briques, et le zinc maintient la forme de nombreuses protéines qui lisent l’ADN.',
+  'Needed to make the building blocks of DNA.': 'Nécessaires pour fabriquer les briques de l’ADN.',
+  'Works with folate. Without it, folate gets stuck in a form cells can’t use.':
+    'Travaille avec les folates. Sans elle, les folates restent bloqués sous une forme que les cellules ne peuvent pas utiliser.',
+  'Holds many of the proteins that read and copy DNA in shape.':
+    'Maintient la forme de nombreuses protéines qui lisent et copient l’ADN.',
+  'If you could become pregnant, folate matters most before you know you are. Leafy greens, beans and fortified grains help, and doctors advise a supplement when planning a pregnancy.':
+    'Si tu peux tomber enceinte, les folates comptent surtout avant que tu le saches. Les légumes à feuilles, les légumineuses et les céréales enrichies aident, et les médecins conseillent un complément quand on prévoit une grossesse.',
+  'Vegans need vitamin B12 from fortified foods or a supplement, as plants don’t make it.':
+    'Les personnes véganes ont besoin de vitamine B12 issue d’aliments enrichis ou d’un complément, car les plantes n’en fabriquent pas.',
+  'Low folate or B12 makes red blood cells large and few, a kind of anemia that leaves you tired.':
+    'Trop peu de folates ou de B12 rend les globules rouges gros et peu nombreux, une forme d’anémie qui fatigue.',
+  'Protein and training build muscle; insulin mainly slows muscle breakdown, and a little above its fasting level is enough. Adding sugar to about 25 g of protein after lifting builds no extra muscle.':
+    'Les protéines et l’entraînement construisent le muscle ; l’insuline freine surtout sa dégradation, et un taux un peu au-dessus de celui à jeun suffit. Ajouter du sucre à environ 25 g de protéines après la musculation ne construit pas plus de muscle.',
+  'Carbs after training refill your muscles’ glycogen, which matters most if you train again within a day or do long, hard sessions.':
+    'Les glucides après l’entraînement remplissent à nouveau le glycogène de tes muscles, ce qui compte surtout si tu t’entraînes de nouveau dans la journée qui suit ou si tes séances sont longues et intenses.',
+  'Working muscles take in sugar even without insulin, and a session leaves them more sensitive to it for a day or two. More muscle also gives sugar more room to go.':
+    'Les muscles en action absorbent le sucre même sans insuline, et une séance les rend plus sensibles à l’insuline pendant un jour ou deux. Plus de muscle offre aussi plus de place au sucre.',
+  '“Insulin makes you fat” is overstated: with calories and protein matched, low-carb diets don’t lose more fat than higher-carb ones. Total calories decide fat gain.':
+    '« L’insuline fait grossir » est exagéré : à calories et protéines égales, les régimes pauvres en glucides ne font pas perdre plus de graisse que les autres. C’est le total des calories qui décide de la prise de gras.',
+  'Injecting insulin to build muscle is dangerous: blood sugar can fall low enough to cause seizures, coma or death. It’s also banned in sport.':
+    'S’injecter de l’insuline pour prendre du muscle est dangereux : la glycémie peut chuter au point de provoquer convulsions, coma ou mort. C’est aussi interdit dans le sport.',
+  'The cortisol rise in a hard workout is normal and brief. Studies find it doesn’t slow muscle growth; recovering between sessions is what matters.':
+    'La hausse du cortisol pendant un entraînement intense est normale et brève. Les études montrent qu’elle ne freine pas la croissance musculaire ; ce qui compte, c’est la récupération entre les séances.',
+  'In long, hard sessions of over an hour, carbs during the session blunt the cortisol rise and help keep your performance up.':
+    'Lors de séances longues et intenses de plus d’une heure, des glucides pendant la séance atténuent la hausse du cortisol et aident à maintenir tes performances.',
+  'Weeks of hard training with too little sleep, food or rest can leave you run down, with poor sleep, low mood and falling performance. A few easier days usually set it right.':
+    'Des semaines d’entraînement intense avec trop peu de sommeil, de nourriture ou de repos peuvent t’épuiser : mauvais sommeil, moral en baisse et performances qui chutent. Quelques jours plus légers suffisent en général à rétablir les choses.',
+  'Lifting raises testosterone for less than an hour, and studies find that short rise doesn’t predict who gains more muscle. Training that gets harder over time and enough protein do.':
+    'La musculation fait monter la testostérone pendant moins d’une heure, et les études montrent que cette brève hausse ne prédit pas qui prend le plus de muscle. Ce sont un entraînement qui devient plus exigeant avec le temps et assez de protéines qui comptent.',
+  'Women have far less testosterone, yet in the same programs they gain muscle at a similar rate to men, relative to their starting size.':
+    'Les femmes ont beaucoup moins de testostérone, mais avec les mêmes programmes elles prennent du muscle à un rythme proche de celui des hommes, par rapport à leur taille de départ.',
+  'Anabolic steroids push it far above normal. They can cause infertility, heart damage and mood swings, and can shut down your own production for months or for good.':
+    'Les stéroïdes anabolisants la font monter bien au-dessus de la normale. Ils peuvent causer infertilité, lésions cardiaques et sautes d’humeur, et arrêter ta propre production pendant des mois, voire pour toujours.',
 };

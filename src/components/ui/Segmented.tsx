@@ -1,6 +1,6 @@
 import { startTransition, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { isRTL } from '../../i18n';
 import { usePalette } from '../../theme';
 import { Text } from './Text';
@@ -17,16 +17,19 @@ const SLIDE = { duration: 220, easing: Easing.out(Easing.cubic) };
 const SETTLE_MS = 120;
 
 interface SegmentedProps<T extends string> {
-  options: readonly { value: T; label: string }[];
+  /** `color` is the highlight's colour on that option, when the options differ. */
+  options: readonly { value: T; label: string; color?: string }[];
   /** Null while nothing is picked yet. */
   value: T | null;
+  /** The highlight's colour, for options without one of their own. */
   color: string;
   onChange: (value: T) => void;
 }
 
 /**
- * Options side by side, with a highlight that slides to the one you tap. The slide runs on the
- * UI thread and needs no rendering, so it moves straight away, however busy the screen is.
+ * Options side by side, with a highlight that slides to the one you tap, changing colour on the
+ * way when the options have colours of their own. The slide runs on the UI thread and needs no
+ * rendering, so it moves straight away, however busy the screen is.
  */
 export function Segmented<T extends string>({ options, value, color, onChange }: SegmentedProps<T>) {
   const palette = usePalette();
@@ -38,10 +41,17 @@ export function Segmented<T extends string>({ options, value, color, onChange }:
   const segmentWidth = (inner - SPACE * (options.length - 1)) / options.length;
   const step = segmentWidth + SPACE;
 
+  const colors = options.map((option) => option.color ?? color);
+  const oneColor = colors.every((c) => c === colors[0]);
+  const stops = options.map((_, i) => i * step);
+
   const x = useSharedValue(0);
   // Options run right to left in Arabic, so the highlight moves left from the first.
   const sign = isRTL() ? -1 : 1;
-  const highlightStyle = useAnimatedStyle(() => ({ transform: [{ translateX: sign * x.get() }] }));
+  const highlightStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: sign * x.get() }],
+    backgroundColor: oneColor || step <= 0 ? colors[Math.max(0, index)] : interpolateColor(x.get(), stops, colors),
+  }));
   const labelsStyle = useAnimatedStyle(() => ({ transform: [{ translateX: -sign * x.get() }] }));
 
   /** The option the highlight is on, or sliding to. */
@@ -103,7 +113,7 @@ export function Segmented<T extends string>({ options, value, color, onChange }:
             onPress={() => press(i)}
             accessibilityRole="button"
             accessibilityState={{ selected: i === index }}
-            style={[styles.segment, filled && { backgroundColor: color, borderColor: color }]}
+            style={[styles.segment, filled && { backgroundColor: colors[i], borderColor: colors[i] }]}
           >
             <Text style={[styles.label, { color: filled ? palette.onAccent : palette.text }]}>{option.label}</Text>
           </Pressable>
@@ -114,7 +124,7 @@ export function Segmented<T extends string>({ options, value, color, onChange }:
         <Animated.View
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={[styles.highlight, { width: segmentWidth, backgroundColor: color }, highlightStyle]}
+          style={[styles.highlight, { width: segmentWidth }, highlightStyle]}
         >
           {/* The labels again in the accent's text color, sliding the other way, so the part
               under the highlight reads in that color as it moves. */}

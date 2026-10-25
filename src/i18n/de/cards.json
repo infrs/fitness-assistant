@@ -118,5 +118,485 @@
   "training-005": {
     "t": "Erst kommt die Kraft, dann die Größe",
     "b": "In den ersten Trainingswochen kommt ein Großteil deines Kraftzuwachses daher, dass dein Nervensystem lernt, den Muskel besser zu nutzen. Sichtbares Wachstum dauert meist länger."
+  },
+  "muscles-006": {
+    "t": "Du hast mehr als 600 Muskeln",
+    "b": "Dein Körper hat mehr als 600 Skelettmuskeln. Zusammen machen sie meist etwa ein Drittel des Körpergewichts eines Erwachsenen aus, bei Männern etwas mehr als bei Frauen."
+  },
+  "muscles-007": {
+    "t": "Muskeln mischen schnelle und langsame Fasern",
+    "b": "Langsame Fasern ermüden schwer und eignen sich für lange Belastungen; schnelle Fasern sind kraftvoll, ermüden aber rasch. Die Mischung ist von Muskel zu Muskel und von Mensch zu Mensch verschieden."
+  },
+  "muscles-008": {
+    "t": "Verlorene Muskeln kommen schneller zurück",
+    "b": "Nach einer langen Pause kommen einmal aufgebaute Muskeln meist schneller zurück, als ihr Aufbau gedauert hat. Zusätzliche Zellkerne in den Fasern bleiben womöglich erhalten, eine Art Muskelgedächtnis."
+  },
+  "muscles-009": {
+    "t": "Trainiere jeden Muskel zweimal pro Woche",
+    "b": "Jede Muskelgruppe mindestens zweimal pro Woche zu trainieren baut meist mehr Muskeln auf als einmal pro Woche und verteilt die Arbeit auf kürzere Einheiten."
+  },
+  "muscles-010": {
+    "t": "Hör ein bis zwei Wiederholungen vor dem Versagen auf",
+    "b": "Sätze müssen nicht gehen, bis keine Wiederholung mehr geht. Mit ein bis drei Wiederholungen Reserve aufzuhören baut meist ähnlich viel Muskel auf, und die Erholung fällt meist leichter."
+  },
+  "bones-006": {
+    "t": "Babys haben fast 300 Knochen",
+    "b": "Ein Neugeborenes hat fast 300 Knochen, viele davon noch teilweise aus Knorpel. Beim Wachsen verschmelzen viele miteinander, bis ein Erwachsener 206 hat."
+  },
+  "bones-007": {
+    "t": "Astronauten wachsen im All",
+    "b": "Ohne Schwerkraft, die auf sie drückt, dehnt sich die Wirbelsäule, sodass Astronauten im Orbit bis zu etwa 3 % größer werden können. Zurück auf der Erde schrumpfen sie wieder."
+  },
+  "bones-008": {
+    "t": "Krafttraining ist auch für die Knochen",
+    "b": "Wenn Muskeln kräftig an den Knochen ziehen, werden meist auch die Knochen stärker. Krafttraining mit Gewichten, Bändern oder dem eigenen Körpergewicht hilft, neben dem Gehen, die Knochen stark zu halten."
+  },
+  "bones-009": {
+    "t": "Übe dein Gleichgewicht",
+    "b": "Kurze Gleichgewichtsübungen, etwa auf einem Bein stehen beim Zähneputzen und dich bei Bedarf festhalten, helfen dir, sicher zu stehen, und weniger Stürze bedeuten weniger Knochenbrüche."
+  },
+  "bones-010": {
+    "t": "Laufen und deine Knie",
+    "b": "Studien finden bei Freizeitläufern nicht mehr Knie- oder Hüftarthrose als bei Menschen, die nicht laufen, oft sogar weniger. Jahrelanger Leistungssport mit sehr vielen Kilometern kann anders aussehen."
+  },
+  "organs-006": {
+    "t": "Geschmackszellen erneuern sich alle ein bis zwei Wochen",
+    "b": "Die Zellen der Geschmacksknospen leben etwa ein bis zwei Wochen, bevor neue sie ersetzen. Deshalb kommt der Geschmack bald zurück, wenn du dir die Zunge verbrannt hast."
+  },
+  "organs-007": {
+    "t": "Deine Augen sehen die Welt verkehrt herum",
+    "b": "Hornhaut und Linse werfen ein auf dem Kopf stehendes Bild auf die Netzhaut im hinteren Auge. Dein Gehirn deutet es so, dass die Welt richtig herum aussieht."
+  },
+  "organs-008": {
+    "t": "Atme langsam, um ruhiger zu werden",
+    "b": "Wenn du gestresst bist, können ein paar Minuten langsames, tiefes Atmen, bei dem sich dein Bauch beim Einatmen hebt, dir helfen, ruhiger zu werden."
+  },
+  "organs-009": {
+    "t": "Atme durch die Nase",
+    "b": "Atme, wenn du kannst, durch die Nase. Sie wärmt und befeuchtet die Luft und fängt Staub und Keime in ihrem Schleim ab, bevor die Luft deine Lunge erreicht."
+  },
+  "organs-010": {
+    "t": "Schwaches Licht ruiniert deine Augen nicht",
+    "b": "Lesen bei schlechtem Licht kann deine Augen ermüden, schadet ihnen aber nicht. Die Anstrengung vergeht, wenn du sie ausruhst; gutes Licht macht das Lesen nur angenehmer."
+  },
+  "pains-006": {
+    "t": "Hirnfrost ist echter Kopfschmerz",
+    "b": "Hirnfrost ist ein kurzer Kopfschmerz, ausgelöst, wenn etwas sehr Kaltes deinen Gaumen berührt. Er vergeht meist innerhalb einer Minute, und den Mund aufzuwärmen kann helfen."
+  },
+  "pains-007": {
+    "t": "Bewegung kann Schmerz eine Weile dämpfen",
+    "b": "Bei den meisten gesunden Menschen fühlt sich Schmerz nach einer Trainingseinheit eine Weile etwas weniger scharf an, ein Effekt, den Forscher belastungsinduzierte Hypoalgesie nennen."
+  },
+  "pains-008": {
+    "t": "Wähle ein Kissen, das dich gerade hält",
+    "b": "Ein Kissen, das deinen Nacken in einer Linie mit der Wirbelsäule hält, statt ihn nach oben oder unten zu knicken, kann helfen, ohne steifen Nacken aufzuwachen."
+  },
+  "pains-009": {
+    "t": "Teile schwere Lasten auf",
+    "b": "Einkäufe in zwei Taschen, eine in jeder Hand, oder ein Rucksack auf beiden Schultern verteilen das Gewicht gleichmäßig und sind meist schonender für Rücken und Schultern."
+  },
+  "pains-010": {
+    "t": "Krämpfe sind nicht nur Wassermangel",
+    "b": "Studien mit Sportlern zeigen, dass Menschen mit Krämpfen meist nicht stärker ausgetrocknet sind oder weniger Salze haben. Fehlzündungen müder Muskeln scheinen eine größere Rolle zu spielen."
+  },
+  "nutrients-006": {
+    "t": "Kalorienangaben dürfen abweichen",
+    "b": "In den USA darf ein verpacktes Lebensmittel bis zu 20 % mehr Kalorien haben, als auf dem Etikett steht, und trotzdem den Regeln entsprechen."
+  },
+  "nutrients-007": {
+    "t": "Abgekühlte Stärke wirkt eher wie Ballaststoff",
+    "b": "Kartoffeln oder Nudeln zu kochen und dann abzukühlen verwandelt einen Teil ihrer Stärke in resistente Stärke, die dein Darm eher wie Ballaststoffe behandelt. Aufwärmen erhält einen Teil davon."
+  },
+  "nutrients-008": {
+    "t": "Mehrkorn ist nicht immer Vollkorn",
+    "b": "„Mehrkorn“ heißt mehrere Getreidesorten, nicht unbedingt volles Korn. Achte auf „Vollkorn“ beim Getreide, etwa Weizenvollkorn, dann sind Kleie und Keim enthalten."
+  },
+  "nutrients-010": {
+    "t": "Brauner Zucker ist auch Zucker",
+    "b": "Brauner Zucker ist meist weißer Zucker mit etwas Melasse. Er hat etwa gleich viele Kalorien, und die Mineralstoffe aus der Melasse kommen nur in winzigen Mengen vor."
+  },
+  "training-006": {
+    "t": "Der Wochenrichtwert der WHO",
+    "b": "Die WHO empfiehlt Erwachsenen 150 bis 300 Minuten moderate Bewegung pro Woche, dazu an zwei oder mehr Tagen Muskelkräftigung. Jede Bewegung zählt dazu."
+  },
+  "training-007": {
+    "t": "Steigere das Gewicht in kleinen Schritten",
+    "b": "Wenn du ein bis zwei Wiederholungen mehr schaffst als geplant, nimm etwas mehr Gewicht, etwa 2 bis 10 %. Kleine Schritte helfen dir, die Technik zu halten, während du stärker wirst."
+  },
+  "training-008": {
+    "t": "Mach den Sprechtest",
+    "b": "Bei moderater Bewegung kannst du sprechen, aber nicht singen. Bei intensiver Bewegung schaffst du nur ein paar Worte, bevor du Luft holen musst."
+  },
+  "training-009": {
+    "t": "Fortschritt braucht keinen Schmerz",
+    "b": "Training muss nicht wehtun, um zu wirken. Anstrengung und etwas Muskelkater am nächsten Tag sind normal, doch Fortschritt kommt von regelmäßiger, schrittweiser Herausforderung, nicht von Schmerz."
+  },
+  "training-010": {
+    "t": "Krafttraining und Muskelberge",
+    "b": "Sehr muskulös zu werden braucht Jahre harten, gezielten Trainings und passender Ernährung. Bei den meisten Menschen macht regelmäßiges Krafttraining vor allem stärker."
+  },
+  "nutrients-009": {
+    "t": "Achte auf das Abtropfgewicht",
+    "b": "Auf Dosen und Gläsern zeigt das Abtropfgewicht, wie viel Lebensmittel du ohne die Flüssigkeit bekommst, und das kann deutlich weniger sein als das Gesamtgewicht."
+  },
+  "muscles-011": {
+    "t": "Deine Zunge besteht aus acht Muskeln",
+    "b": "Deine Zunge besteht aus acht Muskeln: Vier in ihr verändern ihre Form, vier außen verankerte bewegen sie hin und her. So kann sie Wörter formen und Essen weiterschieben."
+  },
+  "muscles-012": {
+    "t": "Gib Muskeln 48 Stunden Erholung",
+    "b": "Lass etwa 48 Stunden zwischen harten Einheiten für dieselbe Muskelgruppe, zum Beispiel indem du an einem Tag den Oberkörper und am nächsten die Beine trainierst."
+  },
+  "muscles-013": {
+    "t": "Muskeln halten dich warm",
+    "b": "Arbeitende Muskeln erzeugen einen großen Teil deiner Körperwärme. Beim Zittern spannen sich deine Muskeln schnell immer wieder an und lösen sich, um dich bei Kälte zu wärmen."
+  },
+  "muscles-014": {
+    "t": "Ziel: etwa 10 Sätze pro Woche",
+    "b": "Dich auf etwa 10 oder mehr harte Sätze pro Muskel und Woche zu steigern, baut meist mehr Muskeln auf als weniger, solange du dich zwischen den Einheiten erholen kannst."
+  },
+  "muscles-015": {
+    "t": "Muskeln sind nicht schwerer als Fett",
+    "b": "Ein Kilo Muskeln wiegt genauso viel wie ein Kilo Fett. Muskeln sind aber dichter, deshalb braucht dasselbe Gewicht an deinem Körper weniger Platz."
+  },
+  "muscles-016": {
+    "t": "Absenken ist leichter als Heben",
+    "b": "Muskeln können beim Verlängern mehr Gewicht kontrollieren, als sie beim Verkürzen heben können. Deshalb fühlt sich das Absenken eines Gewichts leichter an als das Anheben."
+  },
+  "muscles-017": {
+    "t": "Leichte Gewichte bauen auch Muskeln",
+    "b": "Leichtere Gewichte mit mehr Wiederholungen nah am Muskelversagen bauen meist ähnlich viel Muskel auf wie schwere. Schwere Gewichte bauen aber mehr Maximalkraft auf."
+  },
+  "muscles-018": {
+    "t": "Beim zweiten Mal tut es weniger weh",
+    "b": "Wiederholst du ein ungewohntes Training ein, zwei Wochen später, hast du meist deutlich weniger Muskelkater. Muskeln passen sich nach der ersten Einheit schnell an."
+  },
+  "muscles-019": {
+    "t": "Führe ein Trainingstagebuch",
+    "b": "Wenn du Übungen, Gewichte und Wiederholungen aufschreibst, siehst du deinen Fortschritt leicht und weißt, wann du bereit bist, etwas mehr zu nehmen."
+  },
+  "muscles-020": {
+    "t": "Dehnen verhindert keinen Muskelkater",
+    "b": "Forschungsübersichten zeigen, dass Dehnen vor oder nach dem Training den Muskelkater am nächsten Tag kaum oder gar nicht lindert. Dehne lieber für die Beweglichkeit."
+  },
+  "muscles-021": {
+    "t": "Kraft lässt sich in jedem Alter aufbauen",
+    "b": "Ab der Lebensmitte schrumpfen Muskeln meist langsam von Jahrzehnt zu Jahrzehnt, doch Krafttraining in jedem Alter kann den Verlust bremsen und Kraft zurückbringen."
+  },
+  "muscles-022": {
+    "t": "Gleiche Drücken mit Ziehen aus",
+    "b": "Kombiniere Drückübungen mit Zugübungen, etwa Drücken mit Rudern, damit die Muskeln auf beiden Seiten von Schultern und Rücken im Gleichgewicht bleiben."
+  },
+  "muscles-023": {
+    "t": "Gesichtsmuskeln ziehen an der Haut",
+    "b": "Viele deiner Gesichtsmuskeln setzen an der Haut an statt nur am Knochen. So ziehen sie sie zu einem Lächeln, einem Stirnrunzeln und jedem anderen Ausdruck."
+  },
+  "muscles-024": {
+    "t": "Große Übungen zuerst",
+    "b": "Mach Übungen, die mehrere große Muskeln nutzen, etwa Kniebeugen oder Rudern, früh im Training, solange du frisch bist, und kleinere Eingelenkübungen später."
+  },
+  "muscles-025": {
+    "t": "Muskeln sind kein Kalorienofen",
+    "b": "In Ruhe verbrennt ein Kilo Muskeln etwa 13 Kalorien am Tag, ein Kilo Fett etwa 4,5. Muskeln helfen auf viele Arten, aber ein Ofen sind sie nicht."
+  },
+  "bones-011": {
+    "t": "Knochen ist halb Eiweiß, halb Mineral",
+    "b": "Knochen ist eine Mischung aus Kollagen, einem Eiweiß, das ihn etwas biegsam macht, und Calciumphosphat-Mineralien, die ihn hart machen. So ist er stark, ohne spröde zu sein."
+  },
+  "bones-012": {
+    "t": "Starke Oberschenkel helfen den Knien",
+    "b": "Kräftige Oberschenkel- und Hüftmuskeln stabilisieren deine Knie und tragen einen Teil der Last. Deshalb stehen sie im Mittelpunkt der meisten Knieübungsprogramme."
+  },
+  "bones-013": {
+    "t": "Knochen sind innen wie Waben",
+    "b": "Die Enden langer Knochen sind mit Spongiosa gefüllt, einem wabenartigen Gerüst aus winzigen Bälkchen. Es hält sie stabil, aber viel leichter, als massiver Knochen wäre."
+  },
+  "bones-014": {
+    "t": "Lande weich",
+    "b": "Wenn du springst, lande weich mit gebeugten Knien, damit deine Muskeln mehr vom Aufprall abfangen und deine Gelenke weniger."
+  },
+  "bones-015": {
+    "t": "„Doppelgelenkig“ heißt nicht doppelte Gelenke",
+    "b": "Menschen, die man doppelgelenkig nennt, haben keine zusätzlichen Gelenke. Ihre Bänder sind lockerer oder ihre Gelenke so geformt, dass sie weiter beweglich sind, was man Hypermobilität nennt."
+  },
+  "bones-016": {
+    "t": "Ein Knochen berührt keinen anderen",
+    "b": "Das Zungenbein, ein kleiner U-förmiger Knochen im Hals, ist der einzige Knochen, der an keinen anderen grenzt. Muskeln und Bänder halten es fürs Schlucken und Sprechen in Position."
+  },
+  "bones-017": {
+    "t": "Bewege deine Gelenke jeden Tag",
+    "b": "Deine Gelenke jeden Tag durch ihren vollen, angenehmen Bewegungsumfang zu führen, etwa mit Schulterkreisen und Fußkreisen, hilft, sie geschmeidig zu halten."
+  },
+  "bones-018": {
+    "t": "Warum du irgendwann nicht mehr wächst",
+    "b": "Knochen wachsen an Wachstumsfugen nahe ihren Enden in die Länge. Wenn sich diese schließen, meist in den späten Teenagerjahren oder frühen Zwanzigern, wirst du nicht mehr größer."
+  },
+  "bones-019": {
+    "t": "Gelenkschonend, wenn die Gelenke murren",
+    "b": "Wenn Stöße deinen Knien oder Hüften zusetzen, halten dich Schwimmen, Radfahren und Wassergymnastik aktiv, mit weniger Belastung für die Gelenke."
+  },
+  "bones-020": {
+    "t": "Kniebeugen und deine Knie",
+    "b": "Kniebeugen mit guter Technik schaden gesunden Knien nicht. Studien zeigen, dass das Knie die Belastung gut verträgt und Kniebeugen die Muskeln kräftigen, die es stützen."
+  },
+  "bones-021": {
+    "t": "Gebrochene Knochen bauen sich neu auf",
+    "b": "Ein gebrochener Knochen repariert sich selbst: Über dem Bruch bildet sich ein weicher Kallus, der über mehrere Wochen langsam zu neuem Knochen aushärtet."
+  },
+  "bones-022": {
+    "t": "Halte Schweres nah am Körper",
+    "b": "Halte schwere Dinge nah am Körper und dreh dich mit den Füßen, statt den Rücken zu verdrehen. Je weiter eine Last von dir weg ist, desto schwerer ist sie zu tragen."
+  },
+  "bones-023": {
+    "t": "Dein Daumen sitzt im Sattel",
+    "b": "Das Gelenk an der Daumenbasis ist ein Sattelgelenk, geformt wie zwei ineinandergefügte Sättel. Dadurch kann dein Daumen herüberschwenken und jede Fingerspitze berühren."
+  },
+  "bones-024": {
+    "t": "Trainiere auch deine Füße",
+    "b": "Einfache Fußübungen, etwa ein Handtuch mit den Zehen zusammenzuraffen, kräftigen die kleinen Muskeln unter dem Fuß, die das Fußgewölbe stützen."
+  },
+  "bones-025": {
+    "t": "Gelenke sind keine Autoteile",
+    "b": "Gelenke nutzen sich nicht einfach durch Gebrauch ab wie Autoteile. Knorpel bleibt bei regelmäßiger, maßvoller Bewegung meist gesünder als bei zu wenig."
+  },
+  "organs-011": {
+    "t": "Die Haut ist dein größtes Organ",
+    "b": "Deine Haut ist dein größtes Organ und bedeckt bei Erwachsenen etwa 1,5 bis 2 Quadratmeter. Sie hält Keime draußen, Wasser drinnen und hilft, deine Temperatur zu regeln."
+  },
+  "organs-012": {
+    "t": "Lass das Ohrenschmalz in Ruhe",
+    "b": "Ohrenschmalz schützt deine Ohren und wandert meist von selbst nach draußen. Wattestäbchen schieben es eher tiefer hinein, statt es zu entfernen."
+  },
+  "organs-013": {
+    "t": "Was ein Schluckauf ist",
+    "b": "Ein Schluckauf ist ein plötzliches Zusammenziehen deines Zwerchfells, und das „Hick“ entsteht, wenn sich deine Stimmbänder einen Augenblick später schlagartig schließen. Meist hört er nach wenigen Minuten von selbst auf."
+  },
+  "organs-014": {
+    "t": "Ausspucken, nicht ausspülen",
+    "b": "Spuck nach dem Zähneputzen die Zahnpasta aus, spül aber nicht mit Wasser nach, damit das Fluorid länger auf deinen Zähnen bleibt."
+  },
+  "organs-015": {
+    "t": "Du nutzt mehr als 10 % deines Gehirns",
+    "b": "Hirnscans zeigen über den Tag Aktivität in fast dem ganzen Gehirn, sogar im Schlaf. Die Vorstellung, wir nutzten nur 10 % davon, ist ein Mythos."
+  },
+  "organs-016": {
+    "t": "Deine Ohren halten dich im Gleichgewicht",
+    "b": "Neben dem Hören spürt dein Innenohr das Gleichgewicht: Flüssigkeit in drei Bogengängen bewegt sich, wenn du den Kopf drehst. Deshalb wird dir beim Drehen schwindlig."
+  },
+  "organs-017": {
+    "t": "Creme dich ein, solange die Haut feucht ist",
+    "b": "Trag die Feuchtigkeitscreme wenige Minuten nach dem Baden oder Duschen auf, solange die Haut noch etwas feucht ist. So bleibt mehr Wasser in der Haut."
+  },
+  "organs-018": {
+    "t": "Dein Darm hat eigene Nerven",
+    "b": "Dein Darm hat ein eigenes Netz aus mehr als 100 Millionen Nervenzellen, manchmal das zweite Gehirn genannt, das einen Großteil der Verdauung selbst steuert."
+  },
+  "organs-019": {
+    "t": "Sonnenbrille auch bei Wolken",
+    "b": "Trag draußen eine Sonnenbrille, die 99 bis 100 % des UV-Lichts abhält, auch an bewölkten Tagen, denn UV-Strahlung dringt durch Wolken."
+  },
+  "organs-020": {
+    "t": "Die meiste Wärme geht nicht über den Kopf",
+    "b": "Du verlierst nicht den Großteil deiner Körperwärme über den Kopf. Er gibt etwa so viel Wärme ab, wie seiner Größe entspricht, rund ein Zehntel deiner Haut."
+  },
+  "organs-021": {
+    "t": "Warum du dich nicht selbst kitzeln kannst",
+    "b": "Du kannst dich nicht selbst kitzeln, weil dein Gehirn das Gefühl deiner eigenen Berührung vorhersagt und dämpft. Es fehlt die Überraschung, die Kitzeln ausmacht."
+  },
+  "organs-022": {
+    "t": "Wasch deine Hände 20 Sekunden lang",
+    "b": "Reib deine Hände mindestens 20 Sekunden mit Seife ein, etwa so lange, wie du zweimal „Happy Birthday“ summst, bevor du sie abspülst."
+  },
+  "organs-023": {
+    "t": "Du bildest etwa einen Liter Speichel am Tag",
+    "b": "Dein Mund bildet etwa einen Liter Speichel am Tag oder mehr. Er befeuchtet das Essen, beginnt Stärke aufzuspalten und hilft, deine Zähne zu schützen."
+  },
+  "organs-024": {
+    "t": "Pass auf deine Stimme auf",
+    "b": "Trink über den Tag verteilt Wasser und versuch, nicht gegen lauten Lärm anzuschreien. Beides hilft, deine Stimmbänder nicht zu überlasten."
+  },
+  "organs-025": {
+    "t": "Verschluckter Kaugummi bleibt nicht jahrelang",
+    "b": "Dein Körper kann Kaugummi nicht verdauen, doch ein verschlucktes Stück wandert meist innerhalb weniger Tage durch den Darm, wie anderes, das er nicht zerlegen kann."
+  },
+  "pains-011": {
+    "t": "Warum ein gestoßener Zeh zweimal wehtut",
+    "b": "Scharfer Schmerz läuft über schnelle Nervenfasern, dumpfer, ziehender über langsamere. Deshalb tut ein gestoßener Zeh zweimal weh: erst ein Stich, dann ein Pochen."
+  },
+  "pains-012": {
+    "t": "Führe ein Schmerztagebuch",
+    "b": "Ein kurzes Schmerztagebuch, in dem du notierst, wann es wehtut und was du gerade getan hast, hilft dir, Muster zu erkennen und sie Fachleuten zu beschreiben."
+  },
+  "pains-013": {
+    "t": "Reiben hilft wirklich",
+    "b": "Einen gestoßenen Ellbogen zu reiben kann den Schmerz wirklich lindern: Berührungssignale konkurrieren im Rückenmark mit Schmerzsignalen und dämpfen sie."
+  },
+  "pains-014": {
+    "t": "Stell deinen Stuhl richtig ein",
+    "b": "Stell deinen Stuhl so ein, dass deine Füße flach auf dem Boden stehen, die Knie etwa auf Hüfthöhe sind und dein unterer Rücken gestützt ist, bei Bedarf mit einem Kissen."
+  },
+  "pains-015": {
+    "t": "Regen und schmerzende Gelenke",
+    "b": "Viele spüren ihre Gelenke vor Regen, doch eine Studie mit Millionen Arztbesuchen fand keinen Zusammenhang zwischen Regentagen und Besuchen wegen Gelenk- oder Rückenschmerzen."
+  },
+  "pains-016": {
+    "t": "Warum Papierschnitte so brennen",
+    "b": "Papierschnitte tun mehr weh, als ihre Größe vermuten lässt, weil Fingerkuppen voller Nervenenden sind und der flache Schnitt sie freilegt."
+  },
+  "pains-017": {
+    "t": "Ein Kissen zwischen die Knie",
+    "b": "Wenn dein unterer Rücken im Bett schmerzt, kann es helfen, auf der Seite zu liegen und ein Kissen zwischen die Knie zu legen. So bleiben Hüften und Wirbelsäule in einer Linie."
+  },
+  "pains-018": {
+    "t": "Aufmerksamkeit dreht Schmerz lauter oder leiser",
+    "b": "Schmerz fühlt sich oft schwächer an, wenn deine Aufmerksamkeit woanders ist. Deshalb kann ein fesselndes Spiel oder Gespräch einen Schmerz in den Hintergrund rücken."
+  },
+  "pains-019": {
+    "t": "Halte die Handgelenke gerade",
+    "b": "Halte die Handgelenke beim Tippen gerade und locker, mit der Tastatur so nah, dass deine Ellbogen nahe am Körper ruhen können."
+  },
+  "pains-020": {
+    "t": "Schmerz ist nicht „nur Einbildung“",
+    "b": "Jeder Schmerz entsteht im Gehirn, und gerade das macht ihn echt, nicht eingebildet. Wer sagt, Schmerz sei „nur im Kopf“, übersieht genau das."
+  },
+  "pains-021": {
+    "t": "Langer Schmerz kann die Verletzung überdauern",
+    "b": "Wenn Schmerz monatelang anhält, kann das Nervensystem empfindlicher werden. Dann kann der Schmerz weitergehen, obwohl das Gewebe selbst schon verheilt ist."
+  },
+  "pains-022": {
+    "t": "Teile große Arbeiten ein",
+    "b": "Eine große Arbeit wie Gartenarbeit oder Putzen in kürzere Abschnitte mit Pausen aufzuteilen, hinterlässt meist weniger Schmerzen, als alles auf einmal zu erledigen."
+  },
+  "pains-023": {
+    "t": "Lachen kann Schmerz erträglicher machen",
+    "b": "In Experimenten hielten Menschen, die gerade zusammen gelacht hatten, Unbehagen länger aus, möglicherweise dank der Endorphine, die beim Lachen frei werden."
+  },
+  "pains-024": {
+    "t": "Härtere Matratzen sind nicht immer besser",
+    "b": "In einer großen Studie mit Menschen mit Kreuzschmerzen half eine mittelfeste Matratze mehr als eine feste. Ein sehr hartes Bett ist nicht automatisch besser für den Rücken."
+  },
+  "pains-025": {
+    "t": "Schwache Körpermitte und Rückenschmerzen",
+    "b": "Die Forschung hat nicht gezeigt, dass eine schwache Rumpfmuskulatur Rückenschmerzen verursacht; auch Menschen mit starker Mitte bekommen sie. Kräftigung kann manchen trotzdem helfen, sich besser zu fühlen."
+  },
+  "nutrients-011": {
+    "t": "Gekochte Tomaten liefern mehr Lycopin",
+    "b": "Tomaten zu kochen, etwa für eine Soße, setzt mehr von ihrem Lycopin frei, dem roten Farbstoff. So nimmt dein Körper mehr davon auf als aus rohen Tomaten."
+  },
+  "nutrients-012": {
+    "t": "„Light“ sagt nicht alles",
+    "b": "„Light“ heißt nur weniger als die übliche Version, und manche „fettarmen“ Produkte enthalten für den Geschmack mehr Zucker. Prüf also Fett und Zucker auf dem Etikett."
+  },
+  "nutrients-013": {
+    "t": "Auch Essen liefert Wasser",
+    "b": "Etwa ein Fünftel des Wassers, das du täglich aufnimmst, stammt meist aus dem Essen, vor allem aus Obst, Gemüse, Suppen und Joghurt."
+  },
+  "nutrients-014": {
+    "t": "Wasch Obst und Gemüse, auch zum Schälen",
+    "b": "Spül Obst und Gemüse unter fließendem Wasser ab, auch wenn du es schälst, damit das Messer keinen Schmutz von der Schale nach innen trägt."
+  },
+  "nutrients-015": {
+    "t": "Kaffee zählt trotzdem als Getränk",
+    "b": "Kaffee und Tee zählen zu deiner täglichen Trinkmenge. Koffein lässt dich etwas mehr Wasser lassen, aber nicht so viel, dass es das Wasser im Getränk aufhebt."
+  },
+  "nutrients-016": {
+    "t": "Alkohol ist reich an Kalorien",
+    "b": "Alkohol hat etwa 7 Kalorien pro Gramm, fast so viele wie Fett und fast doppelt so viele wie Eiweiß oder Kohlenhydrate."
+  },
+  "nutrients-017": {
+    "t": "Bohnen werden mit der Zeit bekömmlicher",
+    "b": "Wenn Bohnen dir Blähungen machen, hilft es oft, regelmäßig kleine Mengen zu essen. In Studien legten sich die Blähungen bei den meisten, die anfangs mehr hatten, innerhalb weniger Wochen."
+  },
+  "nutrients-018": {
+    "t": "Trockenobst ist konzentriert",
+    "b": "Beim Trocknen geht Wasser verloren, deshalb hat eine kleine Handvoll Rosinen etwa so viel Zucker und Kalorien wie eine viel größere Traube Weintrauben."
+  },
+  "nutrients-019": {
+    "t": "Rechne Natrium in Salz um",
+    "b": "Manche Etiketten nennen Natrium statt Salz. Für die Salzmenge nimmst du das Natrium mal 2,5: 1 g Natrium entspricht etwa 2,5 g Salz."
+  },
+  "nutrients-020": {
+    "t": "Braune Eier sind nicht gesünder",
+    "b": "Die Schalenfarbe hängt von der Hühnerrasse ab, nicht davon, wie nahrhaft das Ei ist. Braune und weiße Eier sind innen weitgehend gleich."
+  },
+  "nutrients-021": {
+    "t": "Gereifter Käse hat wenig Laktose",
+    "b": "Harte, gereifte Käse wie Cheddar und Parmesan enthalten sehr wenig Laktose, weil das meiste bei der Herstellung abfließt oder abgebaut wird."
+  },
+  "nutrients-022": {
+    "t": "Schmuggle Gemüse in dein Essen",
+    "b": "Ein einfacher Weg zu mehr Gemüse: Gib es in Gerichte, die du sowieso kochst, etwa geriebene Karotte in die Soße oder eine Handvoll Spinat in die Suppe."
+  },
+  "nutrients-023": {
+    "t": "Spinat schrumpft beim Kochen",
+    "b": "Roher Spinat schrumpft beim Kochen auf einen Bruchteil seiner Größe. Ein Löffel gekochter Spinat enthält deshalb die Nährstoffe eines viel größeren Bergs roher Blätter."
+  },
+  "nutrients-024": {
+    "t": "Was „ballaststoffreich“ bedeutet",
+    "b": "Auf Etiketten gilt in vielen Ländern ein Lebensmittel mit 6 g oder mehr Ballaststoffen pro 100 g als ballaststoffreich, mit 3 g oder mehr als Ballaststoffquelle."
+  },
+  "nutrients-025": {
+    "t": "Pflanzliches Eiweiß muss nicht kombiniert werden",
+    "b": "Pflanzliches Eiweiß muss nicht bei jeder Mahlzeit kombiniert werden. Eine Mischung aus Bohnen, Getreide, Nüssen und Samen über den Tag liefert alle Aminosäuren, die dein Körper braucht."
+  },
+  "training-011": {
+    "t": "Bewegung hilft beim Schlafen",
+    "b": "Regelmäßige Bewegung hilft meist, schneller einzuschlafen und mehr von der Nacht im Tiefschlaf zu verbringen."
+  },
+  "training-012": {
+    "t": "Bleib an Ruhetagen leicht aktiv",
+    "b": "An Ruhetagen kann leichte Bewegung wie ein lockerer Spaziergang oder gemütliches Radfahren dafür sorgen, dass du dich weniger steif fühlst, als wenn du gar nichts tust."
+  },
+  "training-013": {
+    "t": "Ausdauer schwindet schneller als Kraft",
+    "b": "Nach zwei bis vier Wochen ohne Training beginnt die Ausdauer meist nachzulassen, während die Kraft oft länger erhalten bleibt."
+  },
+  "training-014": {
+    "t": "Setz dir messbare Ziele",
+    "b": "Konkrete Ziele wie eine Wiederholung mehr pro Woche halten dich meist besser bei der Stange als vage Ziele wie „fitter werden“."
+  },
+  "training-015": {
+    "t": "Mehr Schweiß heißt nicht besseres Training",
+    "b": "Wie viel du schwitzt, hängt vor allem von Hitze, Luftfeuchtigkeit und deinem Körper ab, nicht davon, wie hart du trainiert oder wie viel Fett du verbrannt hast."
+  },
+  "training-016": {
+    "t": "Intervalle machen schneller fit",
+    "b": "Der Wechsel zwischen sehr harten Belastungsphasen und ruhigeren Abschnitten kann die Fitness in weniger Zeit steigern als gleichmäßiges Training, fühlt sich aber härter an."
+  },
+  "training-017": {
+    "t": "Steh ohne Hände auf",
+    "b": "Übe, ohne Hilfe der Hände von einem Stuhl aufzustehen und dich langsam wieder hinzusetzen. Das baut die Beinkraft auf, die du jeden Tag brauchst."
+  },
+  "training-018": {
+    "t": "Warme Muskeln arbeiten besser",
+    "b": "Aufwärmen erhöht die Temperatur deiner Muskeln. Dadurch ziehen sie sich schneller zusammen und Bewegungen fühlen sich leichter an."
+  },
+  "training-019": {
+    "t": "Steig nach einer Pause sanft wieder ein",
+    "b": "Fang nach einer langen Pause auf niedrigerem Niveau wieder an und steigere dich über ein paar Wochen, statt direkt in dein altes Programm zu springen."
+  },
+  "training-020": {
+    "t": "10.000 Schritte sind keine Zauberzahl",
+    "b": "Das Ziel von 10.000 Schritten begann als Werbespruch für einen Schrittzähler im Japan der 1960er. Studien zeigen, dass Gehen auch mit weniger Schritten hilft und der Nutzen bei vielen schon darunter abflacht."
+  },
+  "training-021": {
+    "t": "Du wirst besser in dem, was du trainierst",
+    "b": "Dein Körper passt sich an das an, was du trainierst: schweres Heben baut Kraft auf, lange Läufe bauen Ausdauer auf. Trainiere das, was du verbessern willst."
+  },
+  "training-022": {
+    "t": "Wähl Bewegung, die dir Spaß macht",
+    "b": "Menschen bleiben dran, wenn ihnen Bewegung Spaß macht. Wähl also Aktivitäten, die du magst, allein oder mit anderen, statt solche, die du glaubst machen zu müssen."
+  },
+  "training-023": {
+    "t": "Bewegung hebt schnell die Stimmung",
+    "b": "Viele spüren schon wenige Minuten nach moderater Bewegung bessere Laune, und der Effekt kann stundenlang anhalten."
+  },
+  "training-024": {
+    "t": "Bewerte deine Anstrengung von 0 bis 10",
+    "b": "Bewerte deine Anstrengung von 0 bis 10: Moderate Bewegung fühlt sich wie eine 5 oder 6 an, intensive wie eine 7 oder 8. So kannst du dein Tempo schnell einschätzen."
+  },
+  "training-025": {
+    "t": "Es gibt keine beste Trainingszeit",
+    "b": "Muskel- und Kraftzuwachs sind meist ähnlich, ob du morgens oder abends trainierst. Die beste Zeit ist die, die du durchhältst."
   }
 }

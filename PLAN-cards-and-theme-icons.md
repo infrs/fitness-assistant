@@ -64,7 +64,7 @@ Kickoff message to paste into the new session:
 - The player **picks a category** before a video, with "Surprise me" as the default.
 - **Every video does both**: +1 toward the next theme *and* 1 new card.
 - Theme-matched icon is an **opt-in switch, default off**.
-- Alternate icons are **flat** (ring and "A" in theme colours on a solid background), not the scene artwork.
+- Alternate icons are **flat** (the default icon's ring and "A" in theme colours on a solid background).
 - Unfound cards also hide their **kind and any preview**, not only the title (the owner said "titles"; this is the previous session's extension to keep the surprise).
 - The Themes & badges panel shows a **summary** of the collection and opens the **full list on its own screen**, because the panel is already long. If the owner wants the full list inline on the panel, put it there instead.
 
@@ -296,7 +296,9 @@ Also update the **privacy policy** in the separate repo `infrs/infrs.github.io` 
 
 ### 4.1 What
 
-When the player picks a theme, the home-screen icon can change to a matching version, **opt-in** through a switch ("Match the app icon to my theme", default off). Reason for opt-in: on Android, changing the icon makes the launcher refresh, and some launchers briefly close the app, move the shortcut or drop it.
+**Built 2026-10-25, waiting for a phone test (4.6).** The icon in use (`iconInUse` in `src/appIcons.ts`: the one picked with a theme's Icon button on the Themes screen, else the default, Light's) goes on the phone's home screen and on the start screen. Changing theme never changes the icon, only its colours and background (owner's call, 2026-10-25). The opt-in switch proposed earlier (default off) was not built: the owner asked for the icon to follow the themes on the next build. If testing shows launchers dropping or moving the shortcut too often, add the switch: on Android, changing the icon makes the launcher refresh, and some launchers briefly close the app, move the shortcut or drop it.
+
+The start screen follows the icon on every phone (owner's call, 2026-10-25): the native splash is built in with the default icon (crimson), so `src/components/StartScreen.tsx` takes over from it as soon as JavaScript runs, with the icon in use's plate on its ink, the same size and place, for at least 0.7 s and until the app is loaded, then fades out. Other icons therefore show a moment of crimson first.
 
 ### 4.2 How it works
 
@@ -307,11 +309,11 @@ Android switches icons by enabling one `activity-alias` in the manifest and disa
 - Icons are 1024x1024 PNG. The config plugin needs a native rebuild: **Expo Go cannot run it**; use a development build or an EAS build.
 - Its docs show only a foreground image and a background colour per Android icon, so the alternate icons probably will not get Android 13 "themed icon" (monochrome) variants; the default icon keeps its own.
 
-**First step, before building any art:** install it with `npx expo install expo-alternate-app-icons`, then check it works with this project (Expo 57, React Native 0.86): run `npx expo prebuild --platform android --no-install` in a **scratch copy** of the repo (never in the real tree: `android/` is generated and must not be committed), look at the generated `AndroidManifest.xml` for the aliases and for exactly one launcher entry, then discard the copy. If it does not work, stop and report; fallbacks are a small local config plugin plus native module (more work) or dropping the feature.
+Checked 2026-10-25: installed 8.0.0; `npx expo prebuild --platform android --no-install` in a scratch copy gave `.MainActivity` as the one enabled launcher entry and twelve disabled aliases (`.MainActivityBlue` …), each with its own adaptive icon and `iconBackground<Name>` colour. Its Android module enables the new alias and disables the running one with `DONT_KILL_APP`. Its JavaScript entry throws without the native module (Expo Go), so the app reaches the module through `requireOptionalNativeModule` instead (`src/phoneIcon.ts`).
 
 ### 4.3 Icon set
 
-The default (scene) icon stays as it is, for the Light and Automatic themes. Twelve alternates:
+The default icon is a figure flexing on an open book in the atlas crimson `#9E1B32`, on a white plate inside a crimson edge (owner's pick, 2026-10-25). `npm run app-icon` (`scripts/build-app-icon.ts`) builds it from `assets/store/icon-art.webp`. The earlier gold "A" in a ring on black is kept in `assets/store/gold-a/`, with its renders `assets/store/icon-source.webp` and `icon-alt-ring-only.webp`. The default stays for the Light and Automatic themes. Twelve alternates, which are recolours of the same plate and drawing:
 
 | Theme id | Icon name | Notes |
 |---|---|---|
@@ -330,29 +332,16 @@ The default (scene) icon stays as it is, for the Light and Automatic themes. Twe
 
 ### 4.4 Making the artwork (script, not by hand)
 
-Add `scripts/build-theme-icons.ts` (use `sharp`; it is only installed as a transitive dependency today, so add it as a dev dependency). It reads `assets/store/icon-alt-ring-only.webp` (the gold "A" in a ring on black, 1254x1254; check that `assets/store/` is committed, it may still be untracked) and, per theme, writes `assets/theme-icons/<id>-foreground.png` (1024x1024, transparent) and `assets/theme-icons/<id>.png` (1024x1024, opaque, for iOS).
+Done: `npm run app-icon` (`scripts/build-app-icon.ts`, using `sharp`, a transitive dependency) writes, per theme, `assets/theme-icons/<id>-foreground.png` and `<id>.png` (the alternate icons), `<id>-tile.png` (the Themes screen) and `<id>-start.png` (the start screen).
+- The drawing is lifted off its paper as ink coverage (from the green channel), so it can be laid down in any colour.
+- The foreground is a round plate of radius 34dp (of the 108dp layer) with the drawing inside 33.2dp; the background layer is the ink colour. Launchers cut the background to their own shape, which gives the icon its coloured edge on every shape. A drawn ring can't follow the launcher's shape, so don't add one.
+- Colours: each theme's `plate` (its page colour) and `ink` (its accent) in `APP_ICONS`, `src/appIcons.ts`, which the script reads. It fails if those ids differ from `THEMES`, if app.json's default icon and splash colours aren't Light's ink, or if app.json's alternate icon list doesn't match. It warns under 3:1 ink on plate.
 
-Recipe that worked for the default icon:
-- Matte the metal from the black background: alpha = smoothstep(26, 52, max(r, g, b)). Keep the original colours where alpha is 1.
-- In that render the ring's bounding box is x 205 to 1044, y 191 to 1023: diameter 835.5, centre (624.5, 607). Recentre the ring on the canvas and scale it to about **600 px on a 1024 canvas** (Android's safe circle is about 626 px).
-- Recolour per theme with a gradient map: luminance to a ramp built from the theme's accent (dark shade, mid, light tint). Background = a solid colour from the theme's palette. Check that ring-to-background contrast is at least 3:1 (White and Black need an ink ring or a light ring, not a coloured one).
-- Colour source: `src/theme.ts` imports React Native, so Node scripts cannot import it. Keep a small id-to-colours map in the script and add a check that fails if the ids in `THEMES` ever differ from the map.
-- Keep each foreground small (flat, a few hundred KB at most). Do **not** use the scene artwork for alternates: it would add megabytes per icon.
-
-Make a contact sheet of all twelve under circle and squircle masks at 192, 96 and 48 px, and show it to the owner for approval before wiring anything.
+The contact sheet was shown to the owner on 2026-10-25.
 
 ### 4.5 Config and runtime
 
-`app.json`:
-
-```json
-["expo-alternate-app-icons", [
-  { "name": "Blue", "ios": "./assets/theme-icons/blue.png",
-    "android": { "foregroundImage": "./assets/theme-icons/blue-foreground.png", "backgroundColor": "#xxxxxx" } }
-]]
-```
-
-(one entry per icon). Add `iconFollowsTheme: boolean` (default false) to `SupportState` in `src/support/store.ts` and a row in the Themes screen, shown only when `supportsAlternateIcons` is true. When the switch is on, setting the theme calls `setAlternateAppIcon(nameFor(themeId))` only if it differs from `getAppIconName()`; turning it off calls `resetAppIcon()`. Wrap calls in try/catch; never block the theme change on the icon. Map `auto` and `light` to the default icon.
+As built: app.json lists the twelve alternates under `expo-alternate-app-icons` (name = theme id in PascalCase, Android background = the theme's ink). `usePhoneIcon` in `src/phoneIcon.ts`, called from `src/app/_layout.tsx` once the saved choice is loaded, sets the icon in use only if it differs from `getAppIconName()`: on Android when the app goes to the background (swapping the running launcher entry can close the app), on iOS straight away. Light and Automatic map to the default icon; errors are swallowed and retried the next time.
 
 ### 4.6 Test matrix (needs a real phone: this environment has no adb or emulator)
 

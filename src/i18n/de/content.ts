@@ -2168,6 +2168,38 @@ export const CONTENT: Record<string, string> = {
     'Geh eine Stufe weiter, wenn du 3 Sätze mit 20 langsamen Wiederholungen schaffst.',
   'Pause for 2 seconds at the top and at the bottom of every rep.':
     'Halte oben und unten bei jeder Wiederholung 2 Sekunden inne.',
+  'Pike compression lifts build the hip strength to raise your legs higher.':
+    'Pike Compression Lifts bauen die Hüftkraft auf, mit der du die Beine höher hebst.',
+  'Move up a step when you can hold 3 × 45–60 seconds against the wall with a straight body.':
+    'Geh eine Stufe weiter, wenn du 3 × 45–60 Sekunden mit geradem Körper an der Wand halten kannst.',
+  'Practice a little most days: balance improves with frequent short tries more than with long sessions.':
+    'Übe an den meisten Tagen ein bisschen: Das Gleichgewicht wird mit häufigen kurzen Versuchen besser als mit langen Einheiten.',
+  'Move up a step when you can hold 3 × 10–15 seconds with straight arms and good form.':
+    'Geh eine Stufe weiter, wenn du 3 × 10–15 Sekunden mit gestreckten Armen und guter Form halten kannst.',
+  'Pseudo planche push-ups build the same straight-arm lean with movement.':
+    'Pseudo-Planche-Liegestütze trainieren dieselbe Vorlage mit gestreckten Armen in Bewegung.',
+  'Train it 2–3 times a week when you’re fresh, at the start of a session.':
+    'Trainiere es 2–3 Mal pro Woche, wenn du frisch bist, am Anfang einer Einheit.',
+  'From the top of a pull-up, lower yourself slowly into the hold and as far below it as you can control.':
+    'Senk dich aus der oberen Klimmzugposition langsam in die Halteposition und so weit darunter, wie du es kontrollieren kannst.',
+  'Strong pull-ups and rows make every step easier.':
+    'Starke Klimmzüge und Ruderübungen machen jeden Schritt leichter.',
+  'Build up the German hang slowly: it prepares your shoulders and biceps for the stretch of the back lever.':
+    'Steigere den German Hang langsam: Er bereitet Schultern und Bizeps auf die Dehnung im Back Lever vor.',
+  'Pull higher rather than harder: aim to get your chest, then your stomach, to the bar.':
+    'Zieh höher statt härter: Bring erst die Brust, dann den Bauch an die Stange.',
+  'Train both sides, and hold the side plank with your top leg raised to build the side of your body.':
+    'Trainiere beide Seiten und halte den Seitstütz mit angehobenem oberen Bein, um die Körperseite zu stärken.',
+  'Move on when you can hold 60 seconds at your deepest point while breathing easily.':
+    'Geh weiter, wenn du 60 Sekunden an deinem tiefsten Punkt halten kannst und dabei ruhig atmest.',
+  'Stretch when you’re warm, after training or a few minutes of easy movement.':
+    'Dehne dich, wenn du warm bist, nach dem Training oder nach ein paar Minuten lockerer Bewegung.',
+  'Short sessions most days work better than one long session a week.':
+    'Kurze Einheiten an den meisten Tagen wirken besser als eine lange Einheit pro Woche.',
+  'Cossack squats and straddle leg lifts build strength in your new range, so it lasts.':
+    'Kosakenkniebeugen und Beinheben in der Grätsche bauen Kraft im neuen Bewegungsumfang auf, damit er bleibt.',
+  'Stretch the front of your shoulders and hips first, with puppy pose and the couch stretch.':
+    'Dehne zuerst die Vorderseite von Schultern und Hüfte, mit der Welpenhaltung und der Couch-Dehnung.',
   'Hold each stretch for 30–60 seconds.':
     'Halte jede Dehnung 30–60 Sekunden.',
   'Ease a little deeper each week, never into pain.':
@@ -2230,4 +2262,216 @@ export const CONTENT: Record<string, string> = {
     'Das größte Gelenk des Körpers: Der Oberschenkelknochen ruht auf dem Schienbein, und die Kniescheibe gleitet davor. Zwei sichelförmige Menisken federn es ab, und vier Hauptbänder, darunter das vordere Kreuzband, halten die Knochen zusammen. Es beugt und streckt vor allem, mit ein wenig Drehung, deshalb setzen ihm plötzliche Drehungen zu.',
   'A hinge where the ends of the tibia and fibula wrap around the talus, the top bone of the foot. It points the foot up and down; tipping it inward and outward happens in the joint just below. Its outer ligaments are the ones torn in a sprained ankle, the most common sports injury.':
     'Ein Scharnier, bei dem die Enden von Schienbein und Wadenbein das Sprungbein umgreifen, den obersten Knochen des Fußes. Es hebt und senkt den Fuß; das Kippen nach innen und außen geschieht im Gelenk direkt darunter. Seine Außenbänder reißen beim Umknicken, der häufigsten Sportverletzung.',
+
+  // --- Hormones and enzymes ------------------------------------------------------------
+  'Set how fast your cells use energy.': 'Bestimmen, wie schnell deine Zellen Energie verbrauchen.',
+  'Your thyroid gland, at the front of your neck, makes T4, which your cells switch into the more active T3. Together they set how fast your body uses energy, so they affect your heart rate, body temperature, weight and mood. Each one is built from the amino acid tyrosine and iodine, which comes mainly from iodized salt, dairy and seafood.':
+    'Deine Schilddrüse vorn am Hals bildet T4, das deine Zellen in das aktivere T3 umwandeln. Zusammen bestimmen sie, wie schnell dein Körper Energie verbraucht, und beeinflussen so Herzschlag, Körpertemperatur, Gewicht und Stimmung. Beide werden aus der Aminosäure Tyrosin und aus Jod gebaut, das vor allem aus Jodsalz, Milchprodukten und Meeresfrüchten stammt.',
+  'Each thyroid hormone is built on this amino acid. Your body makes it from phenylalanine, so enough protein covers it.':
+    'Jedes Schilddrüsenhormon ist aus dieser Aminosäure gebaut. Dein Körper bildet sie aus Phenylalanin, daher deckt genug Eiweiß den Bedarf.',
+  'If you salt your food, use iodized salt. Sea salt and the salt in most packaged foods have little or none.':
+    'Wenn du salzt, nimm Jodsalz. Meersalz und das Salz in den meisten Fertigprodukten enthalten wenig oder gar kein Jod.',
+  'Fish, dairy and eggs give iodine too. Seaweed has so much that eating it every day can be too much.':
+    'Auch Fisch, Milchprodukte und Eier liefern Jod. Algen enthalten so viel, dass sie täglich gegessen zu viel sein können.',
+  'One or two Brazil nuts give a day’s selenium; a handful every day gives too much.':
+    'Ein oder zwei Paranüsse liefern das Selen eines Tages; eine Handvoll jeden Tag ist zu viel.',
+  'Worldwide, lack of iodine is the most common cause of an underactive thyroid; where salt is iodized, it’s rare.':
+    'Weltweit ist Jodmangel die häufigste Ursache einer Schilddrüsenunterfunktion; wo Salz jodiert ist, kommt er selten vor.',
+  'Cabbage, kale and soy only slow the thyroid when iodine is already low. In normal amounts they’re fine.':
+    'Kohl, Grünkohl und Soja bremsen die Schilddrüse nur, wenn ohnehin zu wenig Jod da ist. In normalen Mengen sind sie unbedenklich.',
+  'Moves sugar from your blood into your cells.': 'Bringt Zucker aus dem Blut in deine Zellen.',
+  'When sugar from a meal reaches your blood, your pancreas releases insulin, which tells your muscles, liver and fat to take the sugar in, so your blood sugar comes back down. If cells stop answering it well, called insulin resistance, the pancreas has to make more and more, and type 2 diabetes can follow.':
+    'Wenn Zucker aus einer Mahlzeit ins Blut gelangt, schüttet deine Bauchspeicheldrüse Insulin aus. Es sagt Muskeln, Leber und Fettgewebe, den Zucker aufzunehmen, sodass dein Blutzucker wieder sinkt. Reagieren die Zellen schlechter darauf, die sogenannte Insulinresistenz, muss die Bauchspeicheldrüse immer mehr bilden, und Typ-2-Diabetes kann folgen.',
+  'Helps cells answer insulin. People who get little of it are more likely to develop type 2 diabetes.':
+    'Hilft den Zellen, auf Insulin zu reagieren. Wer wenig davon bekommt, erkrankt häufiger an Typ-2-Diabetes.',
+  'Pick whole grains, beans and fruit over refined carbs, and eat carbs with protein, fat or fiber, so sugar reaches your blood more slowly.':
+    'Wähle Vollkorn, Bohnen und Obst statt Weißmehlprodukten, und iss Kohlenhydrate mit Eiweiß, Fett oder Ballaststoffen, damit der Zucker langsamer ins Blut gelangt.',
+  'Fat stored around the waist makes cells answer insulin less well; losing some of it helps.':
+    'Fett am Bauch lässt die Zellen schlechter auf Insulin reagieren; schon etwas davon zu verlieren hilft.',
+  'Insulin is a small protein, so it would be digested if swallowed. That’s why people with diabetes inject it.':
+    'Insulin ist ein kleines Eiweiß und würde geschluckt einfach verdaut. Deshalb spritzen Menschen mit Diabetes es.',
+  'Your stress hormones: they ready your body for action.':
+    'Deine Stresshormone: Sie machen deinen Körper bereit zum Handeln.',
+  'Your adrenal glands sit on top of your kidneys. In a scare or a hard workout they release adrenaline within seconds, raising your heart rate and freeing stored fuel. Cortisol works more slowly: it peaks soon after you wake, keeps your blood sugar up between meals and calms inflammation. Stress that never lets up keeps it high, which can disturb sleep and appetite.':
+    'Deine Nebennieren sitzen oben auf den Nieren. Bei einem Schreck oder hartem Training schütten sie innerhalb von Sekunden Adrenalin aus, das den Puls hebt und gespeicherte Energie freisetzt. Cortisol wirkt langsamer: Es erreicht kurz nach dem Aufwachen seinen Höchststand, hält den Blutzucker zwischen den Mahlzeiten oben und dämpft Entzündungen. Stress, der nie nachlässt, hält es hoch, was Schlaf und Appetit stören kann.',
+  'The adrenal glands hold more vitamin C than almost any other part of the body, and use it to make noradrenaline, which becomes adrenaline.':
+    'Die Nebennieren enthalten mehr Vitamin C als fast jeder andere Teil des Körpers und brauchen es, um Noradrenalin zu bilden, aus dem Adrenalin wird.',
+  'Adrenaline is made from this amino acid. Enough protein covers it.':
+    'Adrenalin wird aus dieser Aminosäure gebildet. Genug Eiweiß deckt den Bedarf.',
+  'Needed to make cortisol and the body’s other steroid hormones.':
+    'Wird gebraucht, um Cortisol und die anderen Steroidhormone des Körpers zu bilden.',
+  'Regular sleep keeps cortisol’s daily rhythm on time. Aim for 7 to 9 hours.':
+    'Regelmäßiger Schlaf hält den Tagesrhythmus des Cortisols im Takt. Peile 7 bis 9 Stunden an.',
+  'Caffeine raises cortisol for a few hours, and late in the day it can cut into your sleep.':
+    'Koffein hebt das Cortisol für einige Stunden, und spät am Tag kann es deinen Schlaf verkürzen.',
+  '“Adrenal fatigue” isn’t a recognized medical condition: tests don’t show the adrenal glands wearing out from stress.':
+    '„Nebennierenschwäche“ ist keine anerkannte Krankheit: Tests zeigen nicht, dass sich die Nebennieren durch Stress erschöpfen.',
+  'Help set your mood, appetite and sleep.': 'Helfen, Stimmung, Appetit und Schlaf zu steuern.',
+  'Serotonin carries signals in the brain that affect mood, appetite and sleep, though most of it is made in the gut, where it helps move food along. At night the brain’s pineal gland turns serotonin into melatonin, the hormone that tells your body it’s time to sleep. Darkness switches melatonin on, and bright light holds it back.':
+    'Serotonin überträgt im Gehirn Signale, die Stimmung, Appetit und Schlaf beeinflussen, doch das meiste davon wird im Darm gebildet, wo es hilft, die Nahrung weiterzubewegen. Nachts wandelt die Zirbeldrüse im Gehirn Serotonin in Melatonin um, das Hormon, das deinem Körper sagt, dass es Zeit zum Schlafen ist. Dunkelheit schaltet Melatonin ein, helles Licht hält es zurück.',
+  'Both are made from this amino acid. Enough protein covers it.':
+    'Beide werden aus dieser Aminosäure gebildet. Genug Eiweiß deckt den Bedarf.',
+  'Needed by the enzyme that makes serotonin in its last step.':
+    'Wird von dem Enzym gebraucht, das im letzten Schritt Serotonin bildet.',
+  'Get daylight in the morning, and dim screens and lights in the hour before bed, to keep melatonin on time.':
+    'Hol dir morgens Tageslicht und dimme in der Stunde vor dem Schlafengehen Bildschirme und Licht, damit das Melatonin pünktlich kommt.',
+  'Protein foods through the day give your body all the tryptophan it needs.':
+    'Eiweißreiche Lebensmittel über den Tag verteilt geben deinem Körper alles Tryptophan, das er braucht.',
+  'Turkey is famous for tryptophan, but it has no more than chicken or cheese. A big meal makes you sleepy for other reasons.':
+    'Truthahn ist für Tryptophan berühmt, hat aber nicht mehr davon als Hähnchen oder Käse. Nach einem großen Essen ist man aus anderen Gründen müde.',
+  'Controls how much calcium you absorb.': 'Steuert, wie viel Calcium du aufnimmst.',
+  'Vitamin D from sunlight or food isn’t active yet. Your liver and then your kidneys turn it into calcitriol, a hormone that tells your gut to absorb calcium and phosphorus and keeps the calcium in your blood steady, for your bones, muscles and nerves.':
+    'Vitamin D aus Sonnenlicht oder Nahrung ist noch nicht aktiv. Erst deine Leber und dann deine Nieren machen daraus Calcitriol, ein Hormon, das deinem Darm sagt, Calcium und Phosphor aufzunehmen, und das Calcium im Blut stabil hält, für Knochen, Muskeln und Nerven.',
+  'The raw material. Your skin makes it in sunlight, and a few foods have it.':
+    'Der Rohstoff. Deine Haut bildet es im Sonnenlicht, und einige wenige Lebensmittel enthalten es.',
+  'What the hormone helps you absorb. When too little comes in, your body takes calcium from your bones instead.':
+    'Das, was dieses Hormon dich aufnehmen lässt. Kommt zu wenig herein, holt sich dein Körper das Calcium stattdessen aus den Knochen.',
+  'Needed by the enzymes that turn vitamin D into its active form.':
+    'Wird von den Enzymen gebraucht, die Vitamin D in seine aktive Form umwandeln.',
+  'Far from the equator, your skin makes little vitamin D in winter, so food matters more then. Ask a doctor whether you need a supplement.':
+    'Weit weg vom Äquator bildet deine Haut im Winter wenig Vitamin D, dann zählt die Ernährung mehr. Frag einen Arzt, ob du ein Präparat brauchst.',
+  'Oily fish, egg yolks, UV-exposed mushrooms and fortified milks are among the few foods with vitamin D.':
+    'Fetter Fisch, Eigelb, UV-belichtete Pilze und angereicherte Milch gehören zu den wenigen Lebensmitteln mit Vitamin D.',
+  'It’s called a vitamin, but with enough sun your body makes all it needs, which is what makes it a hormone.':
+    'Es heißt Vitamin, aber mit genug Sonne bildet dein Körper alles, was er braucht, und genau das macht es zu einem Hormon.',
+  'Run your periods and help keep your bones strong.':
+    'Steuern deine Periode und helfen, deine Knochen stark zu halten.',
+  'In the first half of each cycle, estrogen rises, building up the lining of the womb, and an egg is released. Progesterone then rises to ready the lining for a pregnancy. When no pregnancy starts, both fall and the lining is shed as your period. Estrogen also helps keep bones strong, which is why bone loss speeds up after menopause.':
+    'In der ersten Hälfte jedes Zyklus steigt das Östrogen, die Gebärmutterschleimhaut wird aufgebaut, und eine Eizelle springt. Danach steigt das Progesteron und bereitet die Schleimhaut auf eine Schwangerschaft vor. Beginnt keine Schwangerschaft, fallen beide ab, und die Schleimhaut wird als Periode abgestoßen. Östrogen hilft auch, die Knochen stark zu halten, deshalb geht nach den Wechseljahren schneller Knochenmasse verloren.',
+  'Periods lose iron with the blood, so women who have them need 18 mg a day, more than twice what men do.':
+    'Mit dem Blut der Periode geht Eisen verloren, deshalb brauchen Frauen, die ihre Periode haben, 18 mg am Tag, mehr als doppelt so viel wie Männer.',
+  'Eaten in the same meal, it helps you absorb the iron in plant foods.':
+    'In derselben Mahlzeit gegessen, hilft es dir, das Eisen aus pflanzlichen Lebensmitteln aufzunehmen.',
+  'Estrogen helps keep calcium in your bones. When periods stop, from menopause or from eating too little, bones lose it faster.':
+    'Östrogen hilft, Calcium in den Knochen zu halten. Bleibt die Periode aus, durch die Wechseljahre oder weil du zu wenig isst, verlieren die Knochen es schneller.',
+  'Some studies find EPA and DHA, from oily fish, make period cramps a little milder.':
+    'Manche Studien finden, dass EPA und DHA aus fettem Fisch Periodenschmerzen etwas lindern.',
+  'Eat enough for the training you do. Too few calories for hard exercise can make periods irregular or stop them, and that weakens bones.':
+    'Iss genug für das Training, das du machst. Zu wenige Kalorien bei hartem Training können die Periode unregelmäßig machen oder ausbleiben lassen, und das schwächt die Knochen.',
+  'Heavy periods are a common cause of low iron. If you often feel tired or out of breath, ask a doctor to check it.':
+    'Starke Blutungen sind eine häufige Ursache für Eisenmangel. Wenn du oft müde oder kurzatmig bist, lass das ärztlich prüfen.',
+  'Tea and coffee with a meal cut how much plant iron you absorb; have them between meals instead.':
+    'Tee und Kaffee zum Essen senken, wie viel pflanzliches Eisen du aufnimmst; trink sie lieber zwischen den Mahlzeiten.',
+  'Missing periods for three months or more, when you’re not pregnant, is worth seeing a doctor about.':
+    'Bleibt die Periode drei Monate oder länger aus, ohne dass du schwanger bist, solltest du das ärztlich abklären lassen.',
+  'Helps build muscle and bone, and drives sex drive.':
+    'Hilft beim Aufbau von Muskeln und Knochen und treibt die Lust an.',
+  'Men make most of theirs in the testes; women make much smaller amounts in the ovaries and adrenal glands. It helps build muscle and bone, makes red blood cells and drives sex drive. Levels are highest in the morning and slowly fall from about age 30.':
+    'Männer bilden das meiste in den Hoden; Frauen bilden viel kleinere Mengen in den Eierstöcken und Nebennieren. Es hilft beim Aufbau von Muskeln und Knochen, bildet rote Blutkörperchen und treibt die Lust an. Morgens ist der Spiegel am höchsten, und ab etwa 30 sinkt er langsam.',
+  'Helps keep testosterone at normal levels; running low on zinc lowers it.':
+    'Hilft, Testosteron auf normalem Niveau zu halten; Zinkmangel senkt es.',
+  'Testosterone is made from cholesterol, and very low-fat diets lower it slightly.':
+    'Testosteron wird aus Cholesterin gebildet, und sehr fettarme Ernährung senkt es leicht.',
+  'Sleep well: a week of 5-hour nights lowers it noticeably in young men.':
+    'Schlaf gut: Eine Woche mit 5-Stunden-Nächten senkt es bei jungen Männern deutlich.',
+  'Extra body fat lowers it, and so do long stretches of eating far too little.':
+    'Zu viel Körperfett senkt es, und lange Phasen, in denen du viel zu wenig isst, ebenso.',
+  'Most supplements sold as testosterone boosters have no good evidence that they raise it.':
+    'Für die meisten als Testosteron-Booster verkauften Präparate gibt es keine guten Belege, dass sie es erhöhen.',
+  'Break food down into pieces small enough to absorb.':
+    'Zerlegen Nahrung in Teile, die klein genug sind, um aufgenommen zu werden.',
+  'Amylase in your saliva and from your pancreas breaks starch into sugars, proteases from your stomach and pancreas cut protein into amino acids, and lipase splits fat. Enzymes on the lining of the small intestine finish the job, like lactase, which splits the sugar in milk.':
+    'Amylase aus Speichel und Bauchspeicheldrüse spaltet Stärke in Zucker, Proteasen aus Magen und Bauchspeicheldrüse zerschneiden Eiweiß in Aminosäuren, und Lipase spaltet Fett. Enzyme an der Dünndarmschleimhaut erledigen den Rest, etwa Laktase, die den Zucker in der Milch spaltet.',
+  'Enzymes are proteins, built from the amino acids you eat.':
+    'Enzyme sind Eiweiße, gebaut aus den Aminosäuren, die du isst.',
+  'Several of the pancreas’s protein-cutting enzymes need zinc to work.':
+    'Mehrere eiweißspaltende Enzyme der Bauchspeicheldrüse brauchen Zink, um zu arbeiten.',
+  'Helps digestive enzymes work normally.': 'Unterstützt die normale Funktion der Verdauungsenzyme.',
+  'Chewing well gives the amylase in your saliva a head start on starch.':
+    'Gründliches Kauen verschafft der Amylase im Speichel einen Vorsprung bei der Stärke.',
+  'If milk upsets your stomach, yogurt and hard cheeses have far less lactose, and lactose-free milk has its lactose already split by added lactase.':
+    'Wenn dir Milch auf den Magen schlägt: Joghurt und Hartkäse enthalten viel weniger Laktose, und in laktosefreier Milch ist die Laktose durch zugesetzte Laktase schon gespalten.',
+  'Most adults in the world make less lactase than they did as children. It’s normal, not an allergy.':
+    'Die meisten Erwachsenen weltweit bilden weniger Laktase als in ihrer Kindheit. Das ist normal und keine Allergie.',
+  'Turn carbs, fat and protein into energy your cells can use.':
+    'Verwandeln Kohlenhydrate, Fett und Eiweiß in Energie, die deine Zellen nutzen können.',
+  'Inside every cell, chains of enzymes break down sugar, fat and amino acids step by step and store their energy as ATP, the fuel for every movement and heartbeat. Many of these enzymes only work with a B vitamin attached, and ATP itself has to be bound to magnesium to be used.':
+    'In jeder Zelle bauen Ketten von Enzymen Zucker, Fett und Aminosäuren Schritt für Schritt ab und speichern ihre Energie als ATP, den Treibstoff für jede Bewegung und jeden Herzschlag. Viele dieser Enzyme arbeiten nur mit einem B-Vitamin als Helfer, und ATP selbst muss an Magnesium gebunden sein, um genutzt zu werden.',
+  'Part of the enzymes that turn glucose into energy.': 'Teil der Enzyme, die Glukose in Energie umwandeln.',
+  'Becomes FAD, a helper that passes energy along the chain.':
+    'Wird zu FAD, einem Helfer, der Energie entlang der Kette weitergibt.',
+  'Becomes NAD, a helper used in hundreds of energy reactions.':
+    'Wird zu NAD, einem Helfer in Hunderten von Energiereaktionen.',
+  'Becomes coenzyme A, which feeds carbs, fat and protein into energy-making.':
+    'Wird zu Coenzym A, das Kohlenhydrate, Fett und Eiweiß in die Energiegewinnung einschleust.',
+  'ATP has to be bound to magnesium before cells can use it.':
+    'ATP muss an Magnesium gebunden sein, bevor Zellen es nutzen können.',
+  'Part of the enzymes in the last steps of energy-making.':
+    'Teil der Enzyme in den letzten Schritten der Energiegewinnung.',
+  'B vitamins aren’t stored for long, so eat a mix of whole grains, meat, fish, eggs, dairy and legumes through the week.':
+    'B-Vitamine werden nicht lange gespeichert, also iss über die Woche eine Mischung aus Vollkorn, Fleisch, Fisch, Eiern, Milchprodukten und Hülsenfrüchten.',
+  'Extra B vitamins don’t give extra energy when you already get enough. They help only when you’re short.':
+    'Zusätzliche B-Vitamine geben keine zusätzliche Energie, wenn du schon genug bekommst. Sie helfen nur bei einem Mangel.',
+  'Clear away harmful by-products before they damage cells.':
+    'Räumen schädliche Nebenprodukte weg, bevor sie Zellen schaden.',
+  'Making energy creates reactive molecules that can damage cells. Your own enzymes, superoxide dismutase, glutathione peroxidase and catalase, neutralize most of them, and each has a mineral at its core.':
+    'Bei der Energiegewinnung entstehen reaktive Moleküle, die Zellen schädigen können. Deine eigenen Enzyme, Superoxiddismutase, Glutathionperoxidase und Katalase, machen die meisten davon unschädlich, und jedes hat einen Mineralstoff im Kern.',
+  'The core of glutathione peroxidase.': 'Der Kern der Glutathionperoxidase.',
+  'Part of superoxide dismutase, together with copper.': 'Teil der Superoxiddismutase, zusammen mit Kupfer.',
+  'Part of superoxide dismutase, together with zinc.': 'Teil der Superoxiddismutase, zusammen mit Zink.',
+  'The core of the superoxide dismutase inside your mitochondria.':
+    'Der Kern der Superoxiddismutase in deinen Mitochondrien.',
+  'The core of catalase, which breaks down hydrogen peroxide.': 'Der Kern der Katalase, die Wasserstoffperoxid abbaut.',
+  'Nuts, seeds, whole grains, shellfish and legumes give zinc, copper and manganese; seafood, eggs and Brazil nuts give selenium.':
+    'Nüsse, Samen, Vollkorn, Schalentiere und Hülsenfrüchte liefern Zink, Kupfer und Mangan; Meeresfrüchte, Eier und Paranüsse liefern Selen.',
+  'High-dose antioxidant pills haven’t been shown to protect health, and in some trials they raised risks.':
+    'Hochdosierte Antioxidantien-Pillen schützen nachweislich nicht die Gesundheit, und in einigen Studien erhöhten sie Risiken.',
+  'Build the collagen that holds your body together.': 'Bauen das Kollagen, das deinen Körper zusammenhält.',
+  'Collagen is the most common protein in your body, the rope that holds skin, tendons, ligaments, bones and blood vessels together. Enzymes twist and link its strands to make them strong, and they need vitamin C, iron and copper to do it.':
+    'Kollagen ist das häufigste Eiweiß in deinem Körper, das Seil, das Haut, Sehnen, Bänder, Knochen und Blutgefäße zusammenhält. Enzyme verdrehen und verknüpfen seine Stränge, damit sie stark werden, und brauchen dafür Vitamin C, Eisen und Kupfer.',
+  'Needed by the enzymes that strengthen collagen strands. Without it, gums bleed and wounds heal slowly, the signs of scurvy.':
+    'Wird von den Enzymen gebraucht, die Kollagenstränge festigen. Ohne es blutet das Zahnfleisch und Wunden heilen langsam, die Zeichen von Skorbut.',
+  'Works alongside vitamin C in those same enzymes.': 'Arbeitet zusammen mit Vitamin C in denselben Enzymen.',
+  'Needed by the enzyme that links collagen and elastin fibers together.':
+    'Wird von dem Enzym gebraucht, das Kollagen- und Elastinfasern miteinander verknüpft.',
+  'Your body doesn’t store vitamin C, so have fruit or vegetables with it every day.':
+    'Dein Körper speichert kein Vitamin C, also iss jeden Tag Obst oder Gemüse, das es enthält.',
+  'Collagen supplements are digested into amino acids like any other protein, and your body decides where to use them.':
+    'Kollagenpräparate werden wie jedes andere Eiweiß zu Aminosäuren verdaut, und dein Körper entscheidet, wo er sie einsetzt.',
+  'Seal a cut by turning blood into a clot.': 'Verschließen eine Wunde, indem sie Blut gerinnen lassen.',
+  'When a blood vessel is cut, a chain of clotting enzymes switches on, each one activating the next, until threads of fibrin knit a clot. Several of these enzymes only work once vitamin K has prepared them in the liver, and calcium is needed at several steps.':
+    'Wird ein Blutgefäß verletzt, springt eine Kette von Gerinnungsenzymen an, von denen jedes das nächste aktiviert, bis Fibrinfäden ein Gerinnsel knüpfen. Mehrere dieser Enzyme arbeiten erst, nachdem Vitamin K sie in der Leber vorbereitet hat, und Calcium wird bei mehreren Schritten gebraucht.',
+  'Prepares several clotting enzymes so they can work.':
+    'Bereitet mehrere Gerinnungsenzyme vor, damit sie arbeiten können.',
+  'Needed at several steps of the clotting chain.': 'Wird bei mehreren Schritten der Gerinnungskette gebraucht.',
+  'Leafy greens like kale, spinach and collards are the richest sources of vitamin K.':
+    'Blattgemüse wie Grünkohl, Spinat und Blattkohl sind die reichsten Quellen für Vitamin K.',
+  'If you take a blood thinner like warfarin, keep the vitamin K you eat steady rather than avoiding it, and follow your doctor’s advice.':
+    'Wenn du einen Blutverdünner wie Warfarin nimmst, halte die Menge an Vitamin K in deiner Ernährung gleichmäßig, statt es zu meiden, und folge dem Rat deines Arztes.',
+  'Copy your DNA so your body can make new cells.': 'Kopieren deine DNA, damit dein Körper neue Zellen bilden kann.',
+  'Your body makes millions of new red blood cells every second and renews the lining of your gut every few days. For each new cell, enzymes copy all of its DNA. They need folate and vitamin B12 to make its building blocks, and zinc holds many of the proteins that read DNA in shape.':
+    'Dein Körper bildet jede Sekunde Millionen neuer roter Blutkörperchen und erneuert alle paar Tage die Darmschleimhaut. Für jede neue Zelle kopieren Enzyme ihre gesamte DNA. Sie brauchen Folat und Vitamin B12, um deren Bausteine herzustellen, und Zink hält viele der Eiweiße, die DNA lesen, in Form.',
+  'Needed to make the building blocks of DNA.': 'Wird gebraucht, um die Bausteine der DNA herzustellen.',
+  'Works with folate. Without it, folate gets stuck in a form cells can’t use.':
+    'Arbeitet mit Folat zusammen. Ohne es bleibt Folat in einer Form stecken, die Zellen nicht nutzen können.',
+  'Holds many of the proteins that read and copy DNA in shape.':
+    'Hält viele der Eiweiße, die DNA lesen und kopieren, in Form.',
+  'If you could become pregnant, folate matters most before you know you are. Leafy greens, beans and fortified grains help, and doctors advise a supplement when planning a pregnancy.':
+    'Wenn du schwanger werden könntest, zählt Folat am meisten, bevor du davon weißt. Blattgemüse, Bohnen und angereichertes Getreide helfen, und bei Kinderwunsch raten Ärzte zu einem Präparat.',
+  'Vegans need vitamin B12 from fortified foods or a supplement, as plants don’t make it.':
+    'Wer vegan lebt, braucht Vitamin B12 aus angereicherten Lebensmitteln oder einem Präparat, denn Pflanzen bilden es nicht.',
+  'Low folate or B12 makes red blood cells large and few, a kind of anemia that leaves you tired.':
+    'Zu wenig Folat oder B12 macht rote Blutkörperchen groß und spärlich, eine Form von Blutarmut, die müde macht.',
+  'Protein and training build muscle; insulin mainly slows muscle breakdown, and a little above its fasting level is enough. Adding sugar to about 25 g of protein after lifting builds no extra muscle.':
+    'Eiweiß und Training bauen Muskeln auf; Insulin bremst vor allem den Muskelabbau, und ein wenig über dem Nüchternwert reicht dafür. Zucker zusätzlich zu etwa 25 g Eiweiß nach dem Krafttraining baut keinen zusätzlichen Muskel auf.',
+  'Carbs after training refill your muscles’ glycogen, which matters most if you train again within a day or do long, hard sessions.':
+    'Kohlenhydrate nach dem Training füllen das Glykogen deiner Muskeln wieder auf. Das zählt am meisten, wenn du innerhalb eines Tages wieder trainierst oder lange, harte Einheiten machst.',
+  'Working muscles take in sugar even without insulin, and a session leaves them more sensitive to it for a day or two. More muscle also gives sugar more room to go.':
+    'Arbeitende Muskeln nehmen Zucker auch ohne Insulin auf, und eine Trainingseinheit macht sie für ein, zwei Tage empfindlicher dafür. Mehr Muskeln geben dem Zucker außerdem mehr Platz.',
+  '“Insulin makes you fat” is overstated: with calories and protein matched, low-carb diets don’t lose more fat than higher-carb ones. Total calories decide fat gain.':
+    '„Insulin macht dick“ ist übertrieben: Bei gleichen Kalorien und gleichem Eiweiß verlieren Low-Carb-Diäten nicht mehr Fett als kohlenhydratreichere. Über Fettzunahme entscheiden die Kalorien insgesamt.',
+  'Injecting insulin to build muscle is dangerous: blood sugar can fall low enough to cause seizures, coma or death. It’s also banned in sport.':
+    'Insulin zum Muskelaufbau zu spritzen ist gefährlich: Der Blutzucker kann so tief fallen, dass Krampfanfälle, Koma oder Tod drohen. Im Sport ist es außerdem verboten.',
+  'The cortisol rise in a hard workout is normal and brief. Studies find it doesn’t slow muscle growth; recovering between sessions is what matters.':
+    'Der Cortisolanstieg bei hartem Training ist normal und kurz. Studien zeigen, dass er das Muskelwachstum nicht bremst; entscheidend ist die Erholung zwischen den Einheiten.',
+  'In long, hard sessions of over an hour, carbs during the session blunt the cortisol rise and help keep your performance up.':
+    'Bei langen, harten Einheiten von über einer Stunde dämpfen Kohlenhydrate während des Trainings den Cortisolanstieg und helfen, deine Leistung zu halten.',
+  'Weeks of hard training with too little sleep, food or rest can leave you run down, with poor sleep, low mood and falling performance. A few easier days usually set it right.':
+    'Wochenlang hartes Training mit zu wenig Schlaf, Essen oder Ruhe kann dich auslaugen, mit schlechtem Schlaf, gedrückter Stimmung und sinkender Leistung. Ein paar leichtere Tage bringen das meist wieder in Ordnung.',
+  'Lifting raises testosterone for less than an hour, and studies find that short rise doesn’t predict who gains more muscle. Training that gets harder over time and enough protein do.':
+    'Krafttraining hebt das Testosteron für weniger als eine Stunde an, und laut Studien sagt dieser kurze Anstieg nicht voraus, wer mehr Muskeln aufbaut. Das tun Training, das mit der Zeit härter wird, und genug Eiweiß.',
+  'Women have far less testosterone, yet in the same programs they gain muscle at a similar rate to men, relative to their starting size.':
+    'Frauen haben viel weniger Testosteron, bauen in denselben Programmen aber im Verhältnis zu ihrer Ausgangsgröße ähnlich schnell Muskeln auf wie Männer.',
+  'Anabolic steroids push it far above normal. They can cause infertility, heart damage and mood swings, and can shut down your own production for months or for good.':
+    'Anabolika treiben es weit über den Normalwert. Sie können Unfruchtbarkeit, Herzschäden und Stimmungsschwankungen verursachen und die eigene Produktion für Monate oder für immer abschalten.',
 };

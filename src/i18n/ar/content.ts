@@ -2200,6 +2200,38 @@ export const CONTENT: Record<string, string> = {
     'انزل على مدى 3–4 ثوانٍ وتوقف عند أصعب نقطة.',
   'Add weight with a backpack full of books or a weight vest.':
     'أضف وزنًا بحقيبة ظهر مليئة بالكتب أو سترة أثقال.',
+  // Calisthenics skills and flexibility
+  'Pike compression lifts build the hip strength to raise your legs higher.':
+    'رفع الساقين في جلسة البايك يبني قوة الورك اللازمة لرفع ساقيك أعلى.',
+  'Move up a step when you can hold 3 × 45–60 seconds against the wall with a straight body.':
+    'انتقل إلى الخطوة التالية حين تستطيع الثبات 3 × 45–60 ثانية على الحائط بجسم مستقيم.',
+  'Practice a little most days: balance improves with frequent short tries more than with long sessions.':
+    'تدرّب قليلًا في معظم الأيام: يتحسن التوازن بالمحاولات القصيرة المتكررة أكثر من الجلسات الطويلة.',
+  'Move up a step when you can hold 3 × 10–15 seconds with straight arms and good form.':
+    'انتقل إلى الخطوة التالية حين تستطيع الثبات 3 × 10–15 ثانية بذراعين مستقيمتين وأداء صحيح.',
+  'Pseudo planche push-ups build the same straight-arm lean with movement.':
+    'ضغط شبه البلانش يبني الميل نفسه إلى الأمام، مع الحركة.',
+  'Train it 2–3 times a week when you’re fresh, at the start of a session.':
+    'تدرّب عليه 2–3 مرات في الأسبوع وأنت في كامل نشاطك، في بداية الحصة.',
+  'From the top of a pull-up, lower yourself slowly into the hold and as far below it as you can control.':
+    'من أعلى العقلة، أنزل نفسك ببطء إلى وضعية الثبات ثم إلى أبعد ما تتحكم فيه تحتها.',
+  'Strong pull-ups and rows make every step easier.': 'العقلة والتجديف القويان يسهّلان كل خطوة.',
+  'Build up the German hang slowly: it prepares your shoulders and biceps for the stretch of the back lever.':
+    'تدرّج في التعلّق الألماني ببطء: فهو يهيّئ كتفيك وعضلة البايسبس لمطّ الرافعة الخلفية.',
+  'Pull higher rather than harder: aim to get your chest, then your stomach, to the bar.':
+    'اسحب إلى أعلى لا بقوة أكبر: استهدف أن يصل صدرك ثم بطنك إلى العارضة.',
+  'Train both sides, and hold the side plank with your top leg raised to build the side of your body.':
+    'تدرّب على الجانبين، واثبت في البلانك الجانبي وساقك العلوية مرفوعة لتقوية جانب جسمك.',
+  'Move on when you can hold 60 seconds at your deepest point while breathing easily.':
+    'انتقل إلى التالي حين تستطيع الثبات 60 ثانية عند أعمق نقطة لديك وأنت تتنفس بسهولة.',
+  'Stretch when you’re warm, after training or a few minutes of easy movement.':
+    'تمدّد وجسمك دافئ، بعد التمرين أو بعد بضع دقائق من الحركة الخفيفة.',
+  'Short sessions most days work better than one long session a week.':
+    'الجلسات القصيرة في معظم الأيام أفضل من جلسة طويلة واحدة في الأسبوع.',
+  'Cossack squats and straddle leg lifts build strength in your new range, so it lasts.':
+    'قرفصاء القوزاق ورفع الساقين المفتوحتين يبنيان القوة في مداك الجديد، فيدوم.',
+  'Stretch the front of your shoulders and hips first, with puppy pose and the couch stretch.':
+    'مطّط مقدمة كتفيك ووركيك أولًا، بوضعية الجرو ومطّ الأريكة.',
 
   // --- Joints --------------------------------------------------------------------------
   'The jaw joint, where the lower jaw hinges on the skull just in front of each ear. It both hinges and slides forward, which lets you open wide, chew and talk, and a small disc of cartilage cushions it. It works thousands of times a day; clenching or grinding the teeth is a common reason it aches.':
@@ -2220,4 +2252,208 @@ export const CONTENT: Record<string, string> = {
     'أكبر مفصل في الجسم، حيث يرتكز عظم الفخذ على الظنبوب وتنزلق الرضفة أمامهما. يحميه غضروفان هلاليان، وتمنع أربعة أربطة رئيسية، منها الرباط الصليبي الأمامي، العظام من الانزلاق بعيدًا. يثني الساق ويمدّها في الغالب مع قليل من الالتواء، ولهذا تُرهقه الالتفافات المفاجئة.',
   'A hinge where the ends of the tibia and fibula wrap around the talus, the top bone of the foot. It points the foot up and down; tipping it inward and outward happens in the joint just below. Its outer ligaments are the ones torn in a sprained ankle, the most common sports injury.':
     'مفصّلة تلتف فيها نهايتا الظنبوب والشظية حول عظم الكاحل، أعلى عظام القدم. يرفع القدم ويخفضها، أما إمالتها إلى الداخل والخارج فتحدث في المفصل الذي تحته مباشرة. أربطته الخارجية هي التي تتمزق عند التواء الكاحل، أشيع إصابات الرياضة.',
+
+  // --- Hormones and enzymes ------------------------------------------------------------
+  'Set how fast your cells use energy.': 'تحدد سرعة استخدام خلاياك للطاقة.',
+  'Your thyroid gland, at the front of your neck, makes T4, which your cells switch into the more active T3. Together they set how fast your body uses energy, so they affect your heart rate, body temperature, weight and mood. Each one is built from the amino acid tyrosine and iodine, which comes mainly from iodized salt, dairy and seafood.':
+    'تصنع غدتك الدرقية، في مقدمة الرقبة، هرمون T4 الذي تحوّله خلاياك إلى T3 الأكثر نشاطًا. ويحددان معًا سرعة استخدام جسمك للطاقة، فيؤثران في نبض القلب وحرارة الجسم والوزن والمزاج. ويُبنى كل منهما من الحمض الأميني التيروسين ومن اليود، الذي يأتي أساسًا من الملح المعالج باليود والألبان والمأكولات البحرية.',
+  'Each thyroid hormone is built on this amino acid. Your body makes it from phenylalanine, so enough protein covers it.':
+    'يُبنى كل هرمون من هرمونات الغدة الدرقية على هذا الحمض الأميني. ويصنعه جسمك من الفينيل ألانين، لذا يكفي أن تتناول ما يكفي من البروتين.',
+  'If you salt your food, use iodized salt. Sea salt and the salt in most packaged foods have little or none.':
+    'إذا كنت تملّح طعامك، فاستخدم الملح المعالج باليود. ملح البحر والملح في معظم الأطعمة المعلّبة فيهما قليل من اليود أو لا شيء.',
+  'Fish, dairy and eggs give iodine too. Seaweed has so much that eating it every day can be too much.':
+    'السمك والألبان والبيض تمنحك اليود أيضًا. أما الأعشاب البحرية ففيها منه الكثير حتى إن تناولها كل يوم قد يكون أكثر من اللازم.',
+  'One or two Brazil nuts give a day’s selenium; a handful every day gives too much.':
+    'حبة أو حبتان من الجوز البرازيلي تمنحانك سيلينيوم يوم كامل؛ أما حفنة كل يوم فأكثر من اللازم.',
+  'Worldwide, lack of iodine is the most common cause of an underactive thyroid; where salt is iodized, it’s rare.':
+    'نقص اليود هو أكثر أسباب خمول الغدة الدرقية شيوعًا في العالم؛ وهو نادر حيث يُضاف اليود إلى الملح.',
+  'Cabbage, kale and soy only slow the thyroid when iodine is already low. In normal amounts they’re fine.':
+    'الملفوف والكيل والصويا لا تبطئ الغدة الدرقية إلا إذا كان اليود ناقصًا أصلًا. وبالكميات العادية لا ضرر منها.',
+  'Moves sugar from your blood into your cells.': 'ينقل السكر من دمك إلى خلاياك.',
+  'When sugar from a meal reaches your blood, your pancreas releases insulin, which tells your muscles, liver and fat to take the sugar in, so your blood sugar comes back down. If cells stop answering it well, called insulin resistance, the pancreas has to make more and more, and type 2 diabetes can follow.':
+    'عندما يصل السكر من الوجبة إلى دمك، يفرز البنكرياس الإنسولين، فيطلب من عضلاتك وكبدك ودهونك أن تأخذ السكر، فيعود سكر دمك إلى الانخفاض. وإذا توقفت الخلايا عن الاستجابة له جيدًا، وهو ما يسمى مقاومة الإنسولين، يضطر البنكرياس إلى صنع المزيد والمزيد، وقد يتبع ذلك السكري من النوع الثاني.',
+  'Helps cells answer insulin. People who get little of it are more likely to develop type 2 diabetes.':
+    'يساعد الخلايا على الاستجابة للإنسولين. ومن يحصلون على القليل منه أكثر عرضة للإصابة بالسكري من النوع الثاني.',
+  'Pick whole grains, beans and fruit over refined carbs, and eat carbs with protein, fat or fiber, so sugar reaches your blood more slowly.':
+    'اختر الحبوب الكاملة والبقوليات والفاكهة بدل الكربوهيدرات المكرّرة، وتناول الكربوهيدرات مع البروتين أو الدهون أو الألياف، ليصل السكر إلى دمك أبطأ.',
+  'Fat stored around the waist makes cells answer insulin less well; losing some of it helps.':
+    'الدهون المتراكمة حول الخصر تجعل الخلايا أقل استجابة للإنسولين؛ وخسارة بعضها تساعد.',
+  'Insulin is a small protein, so it would be digested if swallowed. That’s why people with diabetes inject it.':
+    'الإنسولين بروتين صغير، فلو ابتُلع لهُضم. ولهذا يحقنه مرضى السكري.',
+  'Your stress hormones: they ready your body for action.': 'هرمونات التوتر: تهيئ جسمك للتحرك.',
+  'Your adrenal glands sit on top of your kidneys. In a scare or a hard workout they release adrenaline within seconds, raising your heart rate and freeing stored fuel. Cortisol works more slowly: it peaks soon after you wake, keeps your blood sugar up between meals and calms inflammation. Stress that never lets up keeps it high, which can disturb sleep and appetite.':
+    'تقع غدتاك الكظريتان فوق كليتيك. وعند الفزع أو التمرين الشاق تفرزان الأدرينالين في ثوانٍ، فيرتفع نبضك ويتحرر الوقود المخزّن. أما الكورتيزول فيعمل ببطء أكبر: يبلغ ذروته بعد الاستيقاظ بقليل، ويحافظ على سكر الدم بين الوجبات، ويهدّئ الالتهاب. والتوتر الذي لا يهدأ يبقيه مرتفعًا، وقد يخلّ ذلك بالنوم والشهية.',
+  'The adrenal glands hold more vitamin C than almost any other part of the body, and use it to make noradrenaline, which becomes adrenaline.':
+    'تحتوي الغدتان الكظريتان على فيتامين ج أكثر من أي جزء آخر من الجسم تقريبًا، وتستخدمانه لصنع النورأدرينالين الذي يتحول إلى أدرينالين.',
+  'Adrenaline is made from this amino acid. Enough protein covers it.':
+    'يُصنع الأدرينالين من هذا الحمض الأميني. ويكفي أن تتناول ما يكفي من البروتين.',
+  'Needed to make cortisol and the body’s other steroid hormones.':
+    'لازم لصنع الكورتيزول وبقية الهرمونات الستيرويدية في الجسم.',
+  'Regular sleep keeps cortisol’s daily rhythm on time. Aim for 7 to 9 hours.':
+    'النوم المنتظم يحافظ على إيقاع الكورتيزول اليومي في موعده. احرص على 7 إلى 9 ساعات.',
+  'Caffeine raises cortisol for a few hours, and late in the day it can cut into your sleep.':
+    'يرفع الكافيين الكورتيزول لبضع ساعات، وفي آخر النهار قد يقتطع من نومك.',
+  '“Adrenal fatigue” isn’t a recognized medical condition: tests don’t show the adrenal glands wearing out from stress.':
+    '«الإرهاق الكظري» ليس حالة طبية معترفًا بها: فالفحوص لا تُظهر أن الغدتين الكظريتين تُستنزفان بسبب التوتر.',
+  'Help set your mood, appetite and sleep.': 'تساعد على ضبط مزاجك وشهيتك ونومك.',
+  'Serotonin carries signals in the brain that affect mood, appetite and sleep, though most of it is made in the gut, where it helps move food along. At night the brain’s pineal gland turns serotonin into melatonin, the hormone that tells your body it’s time to sleep. Darkness switches melatonin on, and bright light holds it back.':
+    'ينقل السيروتونين في الدماغ إشارات تؤثر في المزاج والشهية والنوم، لكن معظمه يُصنع في الأمعاء، حيث يساعد على تحريك الطعام. وفي الليل تحوّل الغدة الصنوبرية في الدماغ السيروتونين إلى ميلاتونين، الهرمون الذي يخبر جسمك أن وقت النوم قد حان. الظلام يطلق الميلاتونين، والضوء الساطع يكبحه.',
+  'Both are made from this amino acid. Enough protein covers it.':
+    'كلاهما يُصنع من هذا الحمض الأميني. ويكفي أن تتناول ما يكفي من البروتين.',
+  'Needed by the enzyme that makes serotonin in its last step.':
+    'يحتاجه الإنزيم الذي يصنع السيروتونين في خطوته الأخيرة.',
+  'Get daylight in the morning, and dim screens and lights in the hour before bed, to keep melatonin on time.':
+    'تعرّض لضوء النهار صباحًا، وخفّف الشاشات والأضواء في الساعة التي تسبق النوم، ليأتي الميلاتونين في موعده.',
+  'Protein foods through the day give your body all the tryptophan it needs.':
+    'أطعمة البروتين على مدار اليوم تمنح جسمك كل ما يحتاجه من التريبتوفان.',
+  'Turkey is famous for tryptophan, but it has no more than chicken or cheese. A big meal makes you sleepy for other reasons.':
+    'الديك الرومي مشهور بالتريبتوفان، لكنه لا يحتوي على أكثر مما في الدجاج أو الجبن. والوجبة الكبيرة تُشعرك بالنعاس لأسباب أخرى.',
+  'Controls how much calcium you absorb.': 'يتحكم في كمية الكالسيوم التي تمتصها.',
+  'Vitamin D from sunlight or food isn’t active yet. Your liver and then your kidneys turn it into calcitriol, a hormone that tells your gut to absorb calcium and phosphorus and keeps the calcium in your blood steady, for your bones, muscles and nerves.':
+    'فيتامين د القادم من الشمس أو الطعام ليس نشطًا بعد. يحوّله كبدك ثم كليتاك إلى الكالسيتريول، وهو هرمون يطلب من أمعائك امتصاص الكالسيوم والفوسفور ويُبقي كالسيوم الدم مستقرًا، من أجل عظامك وعضلاتك وأعصابك.',
+  'The raw material. Your skin makes it in sunlight, and a few foods have it.':
+    'المادة الخام. يصنعه جلدك تحت أشعة الشمس، ويوجد في عدد قليل من الأطعمة.',
+  'What the hormone helps you absorb. When too little comes in, your body takes calcium from your bones instead.':
+    'ما يساعدك هذا الهرمون على امتصاصه. وحين يدخل القليل منه، يأخذ جسمك الكالسيوم من عظامك بدلًا من ذلك.',
+  'Needed by the enzymes that turn vitamin D into its active form.':
+    'تحتاجه الإنزيمات التي تحوّل فيتامين د إلى شكله النشط.',
+  'Far from the equator, your skin makes little vitamin D in winter, so food matters more then. Ask a doctor whether you need a supplement.':
+    'بعيدًا عن خط الاستواء، يصنع جلدك قليلًا من فيتامين د في الشتاء، فيصبح الطعام أهم حينها. اسأل طبيبًا إن كنت تحتاج إلى مكمّل.',
+  'Oily fish, egg yolks, UV-exposed mushrooms and fortified milks are among the few foods with vitamin D.':
+    'الأسماك الدهنية وصفار البيض والفطر المعرّض للأشعة فوق البنفسجية والحليب المدعّم من الأطعمة القليلة التي تحتوي على فيتامين د.',
+  'It’s called a vitamin, but with enough sun your body makes all it needs, which is what makes it a hormone.':
+    'يُسمّى فيتامينًا، لكن مع ما يكفي من الشمس يصنع جسمك كل ما يحتاجه منه، وهذا ما يجعله هرمونًا.',
+  'Run your periods and help keep your bones strong.': 'تديران الدورة الشهرية وتساعدان على إبقاء العظام قوية.',
+  'In the first half of each cycle, estrogen rises, building up the lining of the womb, and an egg is released. Progesterone then rises to ready the lining for a pregnancy. When no pregnancy starts, both fall and the lining is shed as your period. Estrogen also helps keep bones strong, which is why bone loss speeds up after menopause.':
+    'في النصف الأول من كل دورة يرتفع الإستروجين فتزداد بطانة الرحم سماكة، وتخرج بويضة. ثم يرتفع البروجسترون ليهيئ البطانة للحمل. وإذا لم يحدث حمل ينخفض الاثنان وتنفصل البطانة، وهذه هي الدورة الشهرية. ويساعد الإستروجين أيضًا على إبقاء العظام قوية، ولهذا تتسارع خسارة العظام بعد انقطاع الطمث.',
+  'Periods lose iron with the blood, so women who have them need 18 mg a day, more than twice what men do.':
+    'يُفقد الحديد مع دم الدورة الشهرية، لذا تحتاج النساء في سن الحيض إلى 18 ملغ يوميًا، أي أكثر من ضعف ما يحتاجه الرجال.',
+  'Eaten in the same meal, it helps you absorb the iron in plant foods.':
+    'إذا تناولته في الوجبة نفسها، ساعدك على امتصاص الحديد من الأطعمة النباتية.',
+  'Estrogen helps keep calcium in your bones. When periods stop, from menopause or from eating too little, bones lose it faster.':
+    'يساعد الإستروجين على إبقاء الكالسيوم في العظام. وحين تتوقف الدورة الشهرية، بانقطاع الطمث أو بسبب قلة الأكل، تفقده العظام أسرع.',
+  'Some studies find EPA and DHA, from oily fish, make period cramps a little milder.':
+    'تجد بعض الدراسات أن EPA وDHA من الأسماك الدهنية يخففان آلام الدورة الشهرية قليلًا.',
+  'Eat enough for the training you do. Too few calories for hard exercise can make periods irregular or stop them, and that weakens bones.':
+    'كُل ما يكفي للتمرين الذي تمارسه. فقلة السعرات مع التمرين الشاق قد تجعل الدورة الشهرية غير منتظمة أو توقفها، وهذا يُضعف العظام.',
+  'Heavy periods are a common cause of low iron. If you often feel tired or out of breath, ask a doctor to check it.':
+    'غزارة الدورة الشهرية سبب شائع لنقص الحديد. وإذا تكرر الشعور بالتعب أو ضيق النفس، فمن المفيد أن يفحص الطبيب مستوى الحديد.',
+  'Tea and coffee with a meal cut how much plant iron you absorb; have them between meals instead.':
+    'الشاي والقهوة مع الوجبة يقللان امتصاص الحديد النباتي؛ اشربهما بين الوجبات.',
+  'Missing periods for three months or more, when you’re not pregnant, is worth seeing a doctor about.':
+    'انقطاع الدورة الشهرية ثلاثة أشهر أو أكثر دون حمل يستحق مراجعة الطبيب.',
+  'Helps build muscle and bone, and drives sex drive.': 'يساعد على بناء العضلات والعظام، ويحرّك الرغبة الجنسية.',
+  'Men make most of theirs in the testes; women make much smaller amounts in the ovaries and adrenal glands. It helps build muscle and bone, makes red blood cells and drives sex drive. Levels are highest in the morning and slowly fall from about age 30.':
+    'يصنع الرجال معظمه في الخصيتين، وتصنع النساء كميات أقل بكثير في المبيضين والغدتين الكظريتين. ويساعد على بناء العضلات والعظام وصنع خلايا الدم الحمراء، ويحرّك الرغبة الجنسية. ويبلغ أعلى مستوياته صباحًا، وينخفض ببطء من نحو سن الثلاثين.',
+  'Helps keep testosterone at normal levels; running low on zinc lowers it.':
+    'يساعد على إبقاء التستوستيرون في مستواه الطبيعي؛ ونقص الزنك يخفضه.',
+  'Testosterone is made from cholesterol, and very low-fat diets lower it slightly.':
+    'يُصنع التستوستيرون من الكوليسترول، والأنظمة الغذائية قليلة الدهون جدًا تخفضه قليلًا.',
+  'Sleep well: a week of 5-hour nights lowers it noticeably in young men.':
+    'نَم جيدًا: أسبوع من ليالٍ بخمس ساعات نوم يخفضه بوضوح لدى الشباب.',
+  'Extra body fat lowers it, and so do long stretches of eating far too little.':
+    'الدهون الزائدة في الجسم تخفضه، وكذلك فترات طويلة من الأكل أقل بكثير من اللازم.',
+  'Most supplements sold as testosterone boosters have no good evidence that they raise it.':
+    'معظم المكملات التي تُباع لرفع التستوستيرون لا يوجد دليل جيد على أنها ترفعه.',
+  'Break food down into pieces small enough to absorb.': 'تفكك الطعام إلى قطع صغيرة بما يكفي لامتصاصها.',
+  'Amylase in your saliva and from your pancreas breaks starch into sugars, proteases from your stomach and pancreas cut protein into amino acids, and lipase splits fat. Enzymes on the lining of the small intestine finish the job, like lactase, which splits the sugar in milk.':
+    'يفكك الأميليز في لعابك ومن البنكرياس النشا إلى سكريات، وتقطّع البروتيازات من المعدة والبنكرياس البروتين إلى أحماض أمينية، ويفكك الليباز الدهون. وتُكمل الإنزيمات على بطانة الأمعاء الدقيقة المهمة، مثل اللاكتاز الذي يفكك سكر الحليب.',
+  'Enzymes are proteins, built from the amino acids you eat.':
+    'الإنزيمات بروتينات، تُبنى من الأحماض الأمينية التي تأكلها.',
+  'Several of the pancreas’s protein-cutting enzymes need zinc to work.':
+    'عدة إنزيمات في البنكرياس تقطّع البروتين تحتاج الزنك لتعمل.',
+  'Helps digestive enzymes work normally.': 'يساعد الإنزيمات الهاضمة على العمل بشكل طبيعي.',
+  'Chewing well gives the amylase in your saliva a head start on starch.':
+    'المضغ الجيد يمنح الأميليز في لعابك بداية مبكرة مع النشا.',
+  'If milk upsets your stomach, yogurt and hard cheeses have far less lactose, and lactose-free milk has its lactose already split by added lactase.':
+    'إذا كان الحليب يزعج معدتك، فالزبادي والأجبان الصلبة فيها لاكتوز أقل بكثير، والحليب الخالي من اللاكتوز يأتي ولاكتوزه مفكك بلاكتاز مضاف.',
+  'Most adults in the world make less lactase than they did as children. It’s normal, not an allergy.':
+    'معظم البالغين في العالم يصنعون لاكتاز أقل مما كانوا يصنعونه في طفولتهم. هذا طبيعي، وليس حساسية.',
+  'Turn carbs, fat and protein into energy your cells can use.':
+    'تحوّل الكربوهيدرات والدهون والبروتين إلى طاقة تستطيع خلاياك استخدامها.',
+  'Inside every cell, chains of enzymes break down sugar, fat and amino acids step by step and store their energy as ATP, the fuel for every movement and heartbeat. Many of these enzymes only work with a B vitamin attached, and ATP itself has to be bound to magnesium to be used.':
+    'داخل كل خلية، تفكك سلاسل من الإنزيمات السكر والدهون والأحماض الأمينية خطوة بخطوة وتخزّن طاقتها على شكل ATP، وقود كل حركة وكل نبضة قلب. وكثير من هذه الإنزيمات لا يعمل إلا بارتباط فيتامين من فيتامينات ب به، وATP نفسه يجب أن يرتبط بالمغنيسيوم ليُستخدم.',
+  'Part of the enzymes that turn glucose into energy.': 'جزء من الإنزيمات التي تحوّل الغلوكوز إلى طاقة.',
+  'Becomes FAD, a helper that passes energy along the chain.': 'يتحول إلى FAD، وهو مساعد ينقل الطاقة على طول السلسلة.',
+  'Becomes NAD, a helper used in hundreds of energy reactions.':
+    'يتحول إلى NAD، وهو مساعد يُستخدم في مئات من تفاعلات الطاقة.',
+  'Becomes coenzyme A, which feeds carbs, fat and protein into energy-making.':
+    'يتحول إلى الإنزيم المساعد A، الذي يُدخل الكربوهيدرات والدهون والبروتين في إنتاج الطاقة.',
+  'ATP has to be bound to magnesium before cells can use it.':
+    'يجب أن يرتبط ATP بالمغنيسيوم قبل أن تستطيع الخلايا استخدامه.',
+  'Part of the enzymes in the last steps of energy-making.': 'جزء من الإنزيمات في آخر خطوات إنتاج الطاقة.',
+  'B vitamins aren’t stored for long, so eat a mix of whole grains, meat, fish, eggs, dairy and legumes through the week.':
+    'لا تُخزَّن فيتامينات ب طويلًا، لذا تناول خلال الأسبوع مزيجًا من الحبوب الكاملة واللحوم والأسماك والبيض والألبان والبقوليات.',
+  'Extra B vitamins don’t give extra energy when you already get enough. They help only when you’re short.':
+    'فيتامينات ب الإضافية لا تمنحك طاقة إضافية إذا كنت تحصل على ما يكفي منها. فهي تساعد فقط عند النقص.',
+  'Clear away harmful by-products before they damage cells.': 'تزيل النواتج الضارة قبل أن تُتلف الخلايا.',
+  'Making energy creates reactive molecules that can damage cells. Your own enzymes, superoxide dismutase, glutathione peroxidase and catalase, neutralize most of them, and each has a mineral at its core.':
+    'ينتج عن صنع الطاقة جزيئات نشطة قد تُتلف الخلايا. وإنزيمات جسمك نفسه، سوبر أكسيد ديسموتاز والغلوتاثيون بيروكسيداز والكاتالاز، تُبطل معظمها، ولكل منها معدن في مركزه.',
+  'The core of glutathione peroxidase.': 'مركز الغلوتاثيون بيروكسيداز.',
+  'Part of superoxide dismutase, together with copper.': 'جزء من سوبر أكسيد ديسموتاز، مع النحاس.',
+  'Part of superoxide dismutase, together with zinc.': 'جزء من سوبر أكسيد ديسموتاز، مع الزنك.',
+  'The core of the superoxide dismutase inside your mitochondria.':
+    'مركز سوبر أكسيد ديسموتاز داخل الميتوكوندريا في خلاياك.',
+  'The core of catalase, which breaks down hydrogen peroxide.': 'مركز الكاتالاز الذي يفكك بيروكسيد الهيدروجين.',
+  'Nuts, seeds, whole grains, shellfish and legumes give zinc, copper and manganese; seafood, eggs and Brazil nuts give selenium.':
+    'المكسرات والبذور والحبوب الكاملة والمحار والبقوليات تمنحك الزنك والنحاس والمنغنيز؛ والمأكولات البحرية والبيض والجوز البرازيلي تمنحك السيلينيوم.',
+  'High-dose antioxidant pills haven’t been shown to protect health, and in some trials they raised risks.':
+    'لم يثبت أن حبوب مضادات الأكسدة بجرعات عالية تحمي الصحة، وفي بعض التجارب زادت المخاطر.',
+  'Build the collagen that holds your body together.': 'تبني الكولاجين الذي يربط جسمك ببعضه.',
+  'Collagen is the most common protein in your body, the rope that holds skin, tendons, ligaments, bones and blood vessels together. Enzymes twist and link its strands to make them strong, and they need vitamin C, iron and copper to do it.':
+    'الكولاجين أكثر البروتينات شيوعًا في جسمك، وهو الحبل الذي يربط الجلد والأوتار والأربطة والعظام والأوعية الدموية. وتلفّ الإنزيمات خيوطه وتربطها لتصبح قوية، وتحتاج لذلك فيتامين ج والحديد والنحاس.',
+  'Needed by the enzymes that strengthen collagen strands. Without it, gums bleed and wounds heal slowly, the signs of scurvy.':
+    'تحتاجه الإنزيمات التي تقوّي خيوط الكولاجين. ومن دونه تنزف اللثة وتلتئم الجروح ببطء، وهي علامات الإسقربوط.',
+  'Works alongside vitamin C in those same enzymes.': 'يعمل مع فيتامين ج في هذه الإنزيمات نفسها.',
+  'Needed by the enzyme that links collagen and elastin fibers together.':
+    'يحتاجه الإنزيم الذي يربط ألياف الكولاجين والإيلاستين ببعضها.',
+  'Your body doesn’t store vitamin C, so have fruit or vegetables with it every day.':
+    'لا يخزّن جسمك فيتامين ج، لذا تناول كل يوم فاكهة أو خضارًا تحتوي عليه.',
+  'Collagen supplements are digested into amino acids like any other protein, and your body decides where to use them.':
+    'تُهضم مكملات الكولاجين إلى أحماض أمينية مثل أي بروتين آخر، وجسمك هو الذي يقرر أين يستخدمها.',
+  'Seal a cut by turning blood into a clot.': 'تسد الجرح بتحويل الدم إلى جلطة.',
+  'When a blood vessel is cut, a chain of clotting enzymes switches on, each one activating the next, until threads of fibrin knit a clot. Several of these enzymes only work once vitamin K has prepared them in the liver, and calcium is needed at several steps.':
+    'عندما ينقطع وعاء دموي، تنطلق سلسلة من إنزيمات التخثر، يُنشّط كل منها الذي يليه، حتى تنسج خيوط الفيبرين جلطة. وعدة من هذه الإنزيمات لا تعمل إلا بعد أن يهيئها فيتامين ك في الكبد، ويلزم الكالسيوم في عدة خطوات.',
+  'Prepares several clotting enzymes so they can work.': 'يهيئ عدة إنزيمات تخثر لتتمكن من العمل.',
+  'Needed at several steps of the clotting chain.': 'يلزم في عدة خطوات من سلسلة التخثر.',
+  'Leafy greens like kale, spinach and collards are the richest sources of vitamin K.':
+    'الخضروات الورقية مثل الكيل والسبانخ والكرنب الأخضر أغنى مصادر فيتامين ك.',
+  'If you take a blood thinner like warfarin, keep the vitamin K you eat steady rather than avoiding it, and follow your doctor’s advice.':
+    'إذا كنت تتناول مميّعًا للدم مثل الوارفارين، فحافظ على ثبات كمية فيتامين ك في طعامك بدل تجنبه، واتبع نصيحة طبيبك.',
+  'Copy your DNA so your body can make new cells.': 'تنسخ حمضك النووي ليتمكن جسمك من صنع خلايا جديدة.',
+  'Your body makes millions of new red blood cells every second and renews the lining of your gut every few days. For each new cell, enzymes copy all of its DNA. They need folate and vitamin B12 to make its building blocks, and zinc holds many of the proteins that read DNA in shape.':
+    'يصنع جسمك ملايين من خلايا الدم الحمراء الجديدة كل ثانية، ويجدد بطانة أمعائك كل بضعة أيام. ولكل خلية جديدة تنسخ الإنزيمات حمضها النووي كاملًا. وتحتاج الفولات وفيتامين ب12 لصنع لبناته، ويحافظ الزنك على شكل كثير من البروتينات التي تقرأ الحمض النووي.',
+  'Needed to make the building blocks of DNA.': 'لازم لصنع لبنات الحمض النووي.',
+  'Works with folate. Without it, folate gets stuck in a form cells can’t use.':
+    'يعمل مع الفولات. ومن دونه يعلق الفولات في شكل لا تستطيع الخلايا استخدامه.',
+  'Holds many of the proteins that read and copy DNA in shape.':
+    'يحافظ على شكل كثير من البروتينات التي تقرأ الحمض النووي وتنسخه.',
+  'If you could become pregnant, folate matters most before you know you are. Leafy greens, beans and fortified grains help, and doctors advise a supplement when planning a pregnancy.':
+    'إذا كان الحمل ممكنًا، فالفولات أهم ما يكون قبل اكتشاف الحمل. الخضروات الورقية والبقوليات والحبوب المدعّمة تساعد، ويوصي الأطباء بمكمّل عند التخطيط للحمل.',
+  'Vegans need vitamin B12 from fortified foods or a supplement, as plants don’t make it.':
+    'يحتاج النباتيون الصرف إلى فيتامين ب12 من أطعمة مدعّمة أو مكمّل، لأن النباتات لا تصنعه.',
+  'Low folate or B12 makes red blood cells large and few, a kind of anemia that leaves you tired.':
+    'نقص الفولات أو فيتامين ب12 يجعل خلايا الدم الحمراء كبيرة وقليلة، وهو نوع من فقر الدم يسبب التعب.',
+  'Protein and training build muscle; insulin mainly slows muscle breakdown, and a little above its fasting level is enough. Adding sugar to about 25 g of protein after lifting builds no extra muscle.':
+    'البروتين والتمرين يبنيان العضلات؛ أما الإنسولين فيبطئ تكسّر العضلات أساسًا، ويكفيه أن يكون أعلى قليلًا من مستواه على الريق. وإضافة السكر إلى نحو 25 غ من البروتين بعد تمرين القوة لا تبني عضلات إضافية.',
+  'Carbs after training refill your muscles’ glycogen, which matters most if you train again within a day or do long, hard sessions.':
+    'الكربوهيدرات بعد التمرين تعيد ملء غليكوجين عضلاتك، وهذا أهم ما يكون إذا كنت ستتمرن مجددًا خلال يوم أو تؤدي حصصًا طويلة وشاقة.',
+  'Working muscles take in sugar even without insulin, and a session leaves them more sensitive to it for a day or two. More muscle also gives sugar more room to go.':
+    'العضلات النشطة تأخذ السكر حتى دون إنسولين، والحصة الواحدة تجعلها أكثر استجابة له ليوم أو يومين. والمزيد من العضلات يمنح السكر مكانًا أكبر يذهب إليه.',
+  '“Insulin makes you fat” is overstated: with calories and protein matched, low-carb diets don’t lose more fat than higher-carb ones. Total calories decide fat gain.':
+    '«الإنسولين يسبب السمنة» مبالغة: عند تساوي السعرات والبروتين، لا تُفقد الأنظمة قليلة الكربوهيدرات دهونًا أكثر من الأنظمة الأغنى بها. فالسعرات الكلية هي التي تحدد زيادة الدهون.',
+  'Injecting insulin to build muscle is dangerous: blood sugar can fall low enough to cause seizures, coma or death. It’s also banned in sport.':
+    'حقن الإنسولين لبناء العضلات خطير: فقد ينخفض سكر الدم إلى حد يسبب نوبات تشنج أو غيبوبة أو الوفاة. كما أنه محظور في الرياضة.',
+  'The cortisol rise in a hard workout is normal and brief. Studies find it doesn’t slow muscle growth; recovering between sessions is what matters.':
+    'ارتفاع الكورتيزول في التمرين الشاق طبيعي وقصير. وتجد الدراسات أنه لا يبطئ نمو العضلات؛ فالمهم هو التعافي بين الحصص.',
+  'In long, hard sessions of over an hour, carbs during the session blunt the cortisol rise and help keep your performance up.':
+    'في الحصص الطويلة والشاقة التي تزيد على ساعة، تناول الكربوهيدرات أثناء الحصة يخفف ارتفاع الكورتيزول ويساعد على الحفاظ على أدائك.',
+  'Weeks of hard training with too little sleep, food or rest can leave you run down, with poor sleep, low mood and falling performance. A few easier days usually set it right.':
+    'أسابيع من التمرين الشاق مع قلة النوم أو الطعام أو الراحة قد تنهكك، فيسوء نومك ويهبط مزاجك ويتراجع أداؤك. وبضعة أيام أخف عادة ما تعيد الأمور إلى نصابها.',
+  'Lifting raises testosterone for less than an hour, and studies find that short rise doesn’t predict who gains more muscle. Training that gets harder over time and enough protein do.':
+    'تمرين القوة يرفع التستوستيرون لأقل من ساعة، وتجد الدراسات أن هذا الارتفاع القصير لا يتنبأ بمن يكسب عضلات أكثر. ما يفعل ذلك هو تمرين يزداد صعوبة مع الوقت وما يكفي من البروتين.',
+  'Women have far less testosterone, yet in the same programs they gain muscle at a similar rate to men, relative to their starting size.':
+    'لدى النساء تستوستيرون أقل بكثير، لكنهن في البرامج نفسها يكسبن العضلات بمعدل قريب من الرجال، نسبةً إلى حجمهن في البداية.',
+  'Anabolic steroids push it far above normal. They can cause infertility, heart damage and mood swings, and can shut down your own production for months or for good.':
+    'الستيرويدات البنائية ترفعه إلى ما فوق الطبيعي بكثير. وقد تسبب العقم وضرر القلب وتقلبات المزاج، وقد توقف إنتاج جسمك له لأشهر أو إلى الأبد.',
 };

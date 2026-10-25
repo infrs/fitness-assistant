@@ -7,6 +7,7 @@ import { inputFont, Text } from '../../components/ui/Text';
 import { formatAmount, formatNumber } from '../../data/format';
 import {
   ACTIVITY_LEVELS,
+  ADULT_AGE,
   BODY_LIMITS,
   CM_PER_INCH,
   GOALS,
@@ -79,7 +80,7 @@ export default function MacroCalculator() {
         {t('Adjust the macronutrients to your body. Fill in your details for an estimate of what you need each day.')}
       </Text>
 
-      <Results targets={targets} goal={profile.goal} />
+      <Results targets={targets} goal={profile.goal} growing={ageOf(profile) < ADULT_AGE} />
 
       <Text style={[styles.sectionTitle, { color: palette.text }]}>{t('Your details')}</Text>
 
@@ -105,7 +106,7 @@ export default function MacroCalculator() {
         <NumberRow
           label={t('Age')}
           first
-          error={inRange(ageOf(profile), age) ? null : t('This calculator is for adults, {min} to {max}.', age)}
+          error={inRange(ageOf(profile), age) ? null : t('This calculator is for ages {min} to {max}.', age)}
         >
           <NumberInput label={t('Age')} unit={t('years')} value={profile.age} onChange={(text) => updateProfile(() => ({ age: text }))} />
         </NumberRow>
@@ -223,7 +224,8 @@ export default function MacroCalculator() {
 }
 
 /** The calories for the goal, how they split into protein, carbs and fat, and the fiber to go with them. */
-function Results({ targets, goal }: { targets: MacroTargets | null; goal: Goal }) {
+/** The daily needs; `growing` for someone under 18, whose needs come from the teenage equation. */
+function Results({ targets, goal, growing }: { targets: MacroTargets | null; goal: Goal; growing: boolean }) {
   const palette = usePalette();
 
   if (!targets) {
@@ -245,14 +247,16 @@ function Results({ targets, goal }: { targets: MacroTargets | null; goal: Goal }
   const aim =
     goal === 'maintain'
       ? t('Keeps your weight steady.')
-      : difference === 0
-        ? t('Your body needs this much just to stay the same weight, so eating less isn’t advised without a doctor.')
-        : t(
-            goal === 'lose'
-              ? '{difference} kcal under the {maintenance} that keep your weight steady, for a slow, steady loss.'
-              : '{difference} kcal over the {maintenance} that keep your weight steady. Pair it with strength training.',
-            { difference: formatNumber(difference), maintenance: formatNumber(maintenance) },
-          );
+      : growing && goal === 'lose'
+        ? t('You’re still growing, so these calories keep your weight steady: eating less to lose weight isn’t advised at your age without a doctor.')
+        : difference === 0
+          ? t('Your body needs this much just to stay the same weight, so eating less isn’t advised without a doctor.')
+          : t(
+              goal === 'lose'
+                ? '{difference} kcal under the {maintenance} that keep your weight steady, for a slow, steady loss.'
+                : '{difference} kcal over the {maintenance} that keep your weight steady. Pair it with strength training.',
+              { difference: formatNumber(difference), maintenance: formatNumber(maintenance) },
+            );
 
   return (
     <View style={[styles.results, { backgroundColor: palette.card, borderColor: palette.border, borderWidth: 1 }]}>
@@ -262,6 +266,11 @@ function Results({ targets, goal }: { targets: MacroTargets | null; goal: Goal }
         <Text style={[styles.kcalUnit, { color: palette.textMuted }]}>{t('kcal a day')}</Text>
       </View>
       <Text style={[styles.note, { color: palette.textMuted }]}>{aim}</Text>
+      {growing && (
+        <Text style={[styles.note, { color: palette.textMuted }]}>
+          {t('Worked out with the formula for teenagers, which allows for growing.')}
+        </Text>
+      )}
       {goal === 'lose' && targets.bmi < 18.5 && (
         <View style={[styles.warning, { backgroundColor: palette.foodSoft }]}>
           <Ionicons name="alert-circle-outline" size={18} color={palette.text} />

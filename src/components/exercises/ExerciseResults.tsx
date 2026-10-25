@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { memo, useDeferredValue, useMemo, useState, type ReactNode } from 'react';
+import { memo, useCallback, useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View, type ListRenderItemInfo } from 'react-native';
 import {
   EQUIPMENT_FILTERS,
@@ -18,8 +18,10 @@ import type { Level } from '../../data/types';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { count, dirIcon, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
+import { useTour, useTourScroll, useTourTarget } from '../../tour';
 import { Chip } from '../ui/Chip';
 import { Text } from '../ui/Text';
+import { hasPictures, TestingPicturesTag } from './StartEndPictures';
 
 const LEVELS = Object.keys(LEVEL_LABELS) as Level[];
 
@@ -51,10 +53,71 @@ export function ExerciseResults({ muscles, header }: { muscles: SubMuscleId[]; h
   // Top picks and exercises that especially target the picked muscles, which come first.
   const best = results.filter((r) => r.topPick || r.focus.length > 0).length;
 
+  // The first time: the filters, picked one by one as an example, then the exercises themselves.
+  useTour(
+    'exercise-results',
+    [
+      {
+        key: 'equipment',
+        target: 'results.equipment',
+        section: 'exercise',
+        enter: () => setEquipment(['dumbbell']),
+        title: t('Your equipment'),
+        text: t(
+          'Pick the equipment you have, like dumbbells here, and only the exercises you can do with it stay. You can pick more than one.',
+        ),
+      },
+      {
+        key: 'type',
+        target: 'results.type',
+        section: 'exercise',
+        enter: () => setTypes(['strength']),
+        title: t('The kind of training'),
+        text: t('Then the kind of training you want: strength, calisthenics, stretching, flexibility or cardio.'),
+      },
+      {
+        key: 'level',
+        target: 'results.level',
+        section: 'exercise',
+        enter: () => setLevels(['beginner']),
+        title: t('Your level'),
+        text: t('And your level. Here that leaves beginner strength exercises with dumbbells, still best first. Tap a chip again to turn it off.'),
+      },
+      {
+        key: 'exercise',
+        target: 'results.first',
+        section: 'exercise',
+        title: t('Open an exercise'),
+        text: t('Tap one to see how to do it, step by step. Its Progress tab shows how to make it harder as you get stronger.'),
+      },
+    ],
+    {
+      // The example filters were the tutorial's, not the user's.
+      onEnd: () => {
+        setEquipment([]);
+        setTypes([]);
+        setLevels([]);
+      },
+    },
+  );
+  const { frame: scrollFrame, view: scrollView, scroll } = useTourScroll('exercise-results');
+  const firstRow = useTourTarget('results.first');
+  const renderItem = useCallback(
+    (info: ListRenderItemInfo<ExerciseMatch>) =>
+      info.index === 0 ? (
+        <View ref={firstRow} collapsable={false}>
+          {renderExercise(info)}
+        </View>
+      ) : (
+        renderExercise(info)
+      ),
+    [firstRow],
+  );
+
   const filters = (
     <View style={styles.filters}>
       {header}
-      <FilterRow label={t('Equipment')}>
+      <FilterRow label={t('Equipment')} target="results.equipment">
         {EQUIPMENT_FILTERS.map((f) => (
           <Chip
             key={f.value}
@@ -66,7 +129,7 @@ export function ExerciseResults({ muscles, header }: { muscles: SubMuscleId[]; h
           />
         ))}
       </FilterRow>
-      <FilterRow label={t('Type')}>
+      <FilterRow label={t('Type')} target="results.type">
         {TYPE_FILTERS.map((f) => (
           <Chip
             key={f.value}
@@ -78,7 +141,7 @@ export function ExerciseResults({ muscles, header }: { muscles: SubMuscleId[]; h
           />
         ))}
       </FilterRow>
-      <FilterRow label={t('Level')}>
+      <FilterRow label={t('Level')} target="results.level">
         {LEVELS.map((level) => (
           <Chip
             key={level}
@@ -137,21 +200,25 @@ export function ExerciseResults({ muscles, header }: { muscles: SubMuscleId[]; h
   );
 
   return (
-    <FlatList
-      data={results}
-      keyExtractor={exerciseKey}
-      ListHeaderComponent={filters}
-      renderItem={renderExercise}
-      ItemSeparatorComponent={RowGap}
-      // A few screens of rows rather than the default ~20, so a new list draws quickly.
-      initialNumToRender={8}
-      maxToRenderPerBatch={6}
-      windowSize={5}
-      contentContainerStyle={styles.list}
-      ListEmptyComponent={
-        <Text style={[styles.empty, { color: palette.textMuted }]}>{t('No exercises match these filters. Try removing one.')}</Text>
-      }
-    />
+    <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
+      <FlatList
+        ref={scrollView}
+        {...scroll}
+        data={results}
+        keyExtractor={exerciseKey}
+        ListHeaderComponent={filters}
+        renderItem={renderItem}
+        ItemSeparatorComponent={RowGap}
+        // A few screens of rows rather than the default ~20, so a new list draws quickly.
+        initialNumToRender={8}
+        maxToRenderPerBatch={6}
+        windowSize={5}
+        contentContainerStyle={styles.list}
+        ListEmptyComponent={
+          <Text style={[styles.empty, { color: palette.textMuted }]}>{t('No exercises match these filters. Try removing one.')}</Text>
+        }
+      />
+    </View>
   );
 }
 
@@ -166,10 +233,10 @@ function StyleNote({ icon, text }: { icon: 'body' | 'leaf'; text: string }) {
   );
 }
 
-function FilterRow({ label, children }: { label: string; children: ReactNode }) {
+function FilterRow({ label, target, children }: { label: string; target?: string; children: ReactNode }) {
   const palette = usePalette();
   return (
-    <View style={{ gap: 8 }}>
+    <View ref={useTourTarget(target)} style={{ gap: 8 }}>
       <Text style={[styles.filterLabel, { color: palette.textMuted }]}>{label}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
         {children}
@@ -215,6 +282,12 @@ export const ExerciseRow = memo(
                 {tn(group.label)}
               </Text>
             ))}
+            {/* At the other end from the top pick: on its line when there's room, else at the end of the next. */}
+            {hasPictures(exercise.id) && (
+              <View style={styles.endTag}>
+                <TestingPicturesTag />
+              </View>
+            )}
           </View>
         </View>
         <Ionicons name={dirIcon('chevron-forward')} size={20} color={palette.textMuted} />
@@ -244,6 +317,7 @@ const styles = StyleSheet.create({
   name: { fontFamily: DISPLAY, fontSize: 18, lineHeight: 23 },
   meta: { fontSize: 13 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  endTag: { marginStart: 'auto' },
   tag: { fontSize: 12, fontWeight: '600', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4, overflow: 'hidden' },
   focusTag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4 },
   focusLabel: { fontSize: 12, fontWeight: '700' },

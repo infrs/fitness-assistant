@@ -16,7 +16,7 @@
     "android": {
       "package": "com.infrs.bodyatlas",
       "adaptiveIcon": {
-        "backgroundColor": "#1C1A16",
+        "backgroundColor": "#9E1B32",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -43,6 +43,31 @@
         {
           "supportsRTL": false
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "backgroundColor": "#9E1B32"
+        }
+      ],
+      [
+        "expo-alternate-app-icons",
+        [
+          { "name": "Blue", "ios": "./assets/theme-icons/blue.png", "android": { "foregroundImage": "./assets/theme-icons/blue-foreground.png", "backgroundColor": "#2b6be0" } },
+          { "name": "Dark", "ios": "./assets/theme-icons/dark.png", "android": { "foregroundImage": "./assets/theme-icons/dark-foreground.png", "backgroundColor": "#ff7448" } },
+          { "name": "White", "ios": "./assets/theme-icons/white.png", "android": { "foregroundImage": "./assets/theme-icons/white-foreground.png", "backgroundColor": "#0b0b0b" } },
+          { "name": "Forest", "ios": "./assets/theme-icons/forest.png", "android": { "foregroundImage": "./assets/theme-icons/forest-foreground.png", "backgroundColor": "#2e8b57" } },
+          { "name": "Rose", "ios": "./assets/theme-icons/rose.png", "android": { "foregroundImage": "./assets/theme-icons/rose-foreground.png", "backgroundColor": "#f2636e" } },
+          { "name": "Sunset", "ios": "./assets/theme-icons/sunset.png", "android": { "foregroundImage": "./assets/theme-icons/sunset-foreground.png", "backgroundColor": "#e8573c" } },
+          { "name": "Ocean", "ios": "./assets/theme-icons/ocean.png", "android": { "foregroundImage": "./assets/theme-icons/ocean-foreground.png", "backgroundColor": "#22b8cf" } },
+          { "name": "Sakura", "ios": "./assets/theme-icons/sakura.png", "android": { "foregroundImage": "./assets/theme-icons/sakura-foreground.png", "backgroundColor": "#ec4899" } },
+          { "name": "Neon", "ios": "./assets/theme-icons/neon.png", "android": { "foregroundImage": "./assets/theme-icons/neon-foreground.png", "backgroundColor": "#ff2bd6" } },
+          { "name": "Mocha", "ios": "./assets/theme-icons/mocha.png", "android": { "foregroundImage": "./assets/theme-icons/mocha-foreground.png", "backgroundColor": "#e0975a" } },
+          { "name": "Aurora", "ios": "./assets/theme-icons/aurora.png", "android": { "foregroundImage": "./assets/theme-icons/aurora-foreground.png", "backgroundColor": "#9d7bff" } },
+          { "name": "Black", "ios": "./assets/theme-icons/black.png", "android": { "foregroundImage": "./assets/theme-icons/black-foreground.png", "backgroundColor": "#f4f4f2" } }
+        ]
       ]
     ],
     "experiments": {

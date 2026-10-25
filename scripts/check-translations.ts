@@ -93,6 +93,7 @@ const DATA: [file: string, properties: string[]][] = [
   ['src/data/bodyMap.ts', ['label']],
   ['src/data/macros.ts', ['label', 'detail']],
   ['src/data/nutrients.ts', ['name', 'subtitle', 'title', 'note', 'dailyNote']],
+  ['src/data/hormonesEnzymes.ts', ['name', 'subtitle', 'title', 'note']],
   ['src/data/cards.ts', ['name']],
   ['src/components/CreditsPanel.tsx', ['use', 'license']],
   ['src/components/ui/SupporterBadge.tsx', ['label']],

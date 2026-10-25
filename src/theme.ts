@@ -1,4 +1,6 @@
+import { useSyncExternalStore } from 'react';
 import { useColorScheme } from 'react-native';
+import type { Backdrop } from './backdrops';
 import type { ViewerColors } from './components/anatomy/AnatomyViewer';
 import { perksOf, useSupport, type SupportState } from './support/store';
 
@@ -20,6 +22,11 @@ export interface Palette {
   anatomy: string;
   /** Text and icons on an accent-colored fill. */
   onAccent: string;
+  /**
+   * What's painted behind every screen: `background` is its one-colour stand-in, for the parts
+   * that need one (floating panels, the tab bar, contrast).
+   */
+  backdrop: Backdrop;
   viewer: ViewerColors;
   /**
    * The header bars and the 3D body's highlights, and the text on them, for a theme whose section
@@ -54,6 +61,7 @@ const light: Palette = {
   foodSoft: '#e4f0e9',
   anatomy: '#6b4e1f',
   onAccent: '#ffffff',
+  backdrop: { id: 'light', gradient: ['#ffffff', '#fdfbf6', '#f7f2e8'], texture: 'hatch', ink: '#6b4e1f', strength: 0.045 },
   viewer: {
     background: '#ffffff',
     muscle: '#a83a46',
@@ -79,6 +87,7 @@ const white: Palette = {
   foodSoft: '#f4f4f2',
   anatomy: '#0b0b0b',
   onAccent: '#ffffff',
+  backdrop: { id: 'white', gradient: ['#ffffff', '#f6f6f4'], texture: 'dots', ink: '#0b0b0b', strength: 0.16 },
   viewer: {
     background: '#ffffff',
     muscle: '#a83a46',
@@ -104,6 +113,7 @@ const black: Palette = {
   foodSoft: '#1a1a19',
   anatomy: '#f4f4f2',
   onAccent: '#0b0b0b',
+  backdrop: { id: 'black', gradient: ['#000000', '#000000', '#080808'], texture: 'grain', ink: '#ffffff', strength: 0.09 },
   viewer: {
     background: '#000000',
     muscle: '#a3384a',
@@ -130,6 +140,14 @@ const blue: Palette = {
   foodSoft: '#d5f1ed',
   anatomy: '#7a52d6',
   onAccent: '#ffffff',
+  backdrop: {
+    id: 'blue',
+    gradient: ['#f4f8fe', '#eaf1fa', '#dce7f6'],
+    glows: [{ color: '#ffffff', x: 0.15, y: 0, r: 0.6, opacity: 0.7 }],
+    texture: 'grid',
+    ink: '#2b6be0',
+    strength: 0.1,
+  },
   viewer: {
     background: '#dfe9f5',
     muscle: '#a83a46',
@@ -154,6 +172,14 @@ const dark: Palette = {
   foodSoft: '#16302a',
   anatomy: '#4f98e3',
   onAccent: '#ffffff',
+  backdrop: {
+    id: 'dark',
+    gradient: ['#181d23', '#0f1215', '#0a0c0f'],
+    glows: [{ color: '#ff7448', x: 1, y: 0, r: 0.6, opacity: 0.06 }],
+    texture: 'carbon',
+    ink: '#ffffff',
+    strength: 0.045,
+  },
   viewer: {
     background: '#14191e',
     muscle: '#a3384a',
@@ -178,6 +204,14 @@ const forest: Palette = {
   foodSoft: '#dcefe2',
   anatomy: '#3a78b5',
   onAccent: '#ffffff',
+  backdrop: {
+    id: 'forest',
+    gradient: ['#f5faf5', '#eaf3ec', '#dcebe0'],
+    glows: [{ color: '#f6d98b', x: 0.85, y: 0, r: 0.55, opacity: 0.22 }],
+    texture: 'contours',
+    ink: '#2e8b57',
+    strength: 0.11,
+  },
   viewer: {
     background: '#e4ede6',
     muscle: '#a83a46',
@@ -202,6 +236,14 @@ const rose: Palette = {
   foodSoft: '#153029',
   anatomy: '#7aa7f0',
   onAccent: '#ffffff',
+  backdrop: {
+    id: 'rose',
+    gradient: ['#1b1220', '#121119', '#0d0f15'],
+    glows: [{ color: '#f2636e', x: 0.9, y: 0, r: 0.7, opacity: 0.16 }],
+    texture: 'lattice',
+    ink: '#f2636e',
+    strength: 0.1,
+  },
   viewer: {
     background: '#12151c',
     muscle: '#ad4250',
@@ -226,6 +268,17 @@ const sunset: Palette = {
   foodSoft: '#ece0fb',
   anatomy: '#d9437a',
   onAccent: '#ffffff',
+  backdrop: {
+    id: 'sunset',
+    gradient: ['#fff8f0', '#ffeee2', '#ffe0d6'],
+    glows: [
+      { color: '#ffb067', x: 0.5, y: 1.05, r: 0.75, opacity: 0.32 },
+      { color: '#e8573c', x: 0.5, y: 1.1, r: 0.35, opacity: 0.12 },
+    ],
+    texture: 'haze',
+    ink: '#e8573c',
+    strength: 0.09,
+  },
   viewer: {
     background: '#fdebdf',
     muscle: '#a83a46',
@@ -250,6 +303,14 @@ const ocean: Palette = {
   foodSoft: '#123a33',
   anatomy: '#8ea6ff',
   onAccent: '#04151d',
+  backdrop: {
+    id: 'ocean',
+    gradient: ['#0d2d3c', '#081d28', '#04111a'],
+    glows: [{ color: '#22b8cf', x: 0.1, y: 0, r: 0.7, opacity: 0.16 }],
+    texture: 'waves',
+    ink: '#6fd3e6',
+    strength: 0.08,
+  },
   viewer: {
     background: '#0a1f2b',
     muscle: '#ab3e4b',
@@ -275,6 +336,14 @@ const sakura: Palette = {
   foodSoft: '#ffd6ea',
   anatomy: '#f472b6',
   onAccent: '#ffffff',
+  backdrop: {
+    id: 'sakura',
+    gradient: ['#fff7fa', '#fff0f6', '#ffe4ef'],
+    glows: [{ color: '#ffffff', x: 0.2, y: 0, r: 0.6, opacity: 0.8 }],
+    texture: 'petals',
+    ink: '#ec4899',
+    strength: 0.12,
+  },
   viewer: {
     background: '#ffe4f0',
     muscle: '#b23a48',
@@ -299,6 +368,14 @@ const mocha: Palette = {
   foodSoft: '#283219',
   anatomy: '#c79bd6',
   onAccent: '#1a120c',
+  backdrop: {
+    id: 'mocha',
+    gradient: ['#22180f', '#16100c', '#100a07'],
+    glows: [{ color: '#e0975a', x: 0.5, y: 0, r: 0.7, opacity: 0.09 }],
+    texture: 'linen',
+    ink: '#f5ece3',
+    strength: 0.04,
+  },
   viewer: {
     background: '#1a130e',
     muscle: '#a3384a',
@@ -323,6 +400,17 @@ const aurora: Palette = {
   foodSoft: '#123629',
   anatomy: '#5cc8ff',
   onAccent: '#0a0e1a',
+  backdrop: {
+    id: 'aurora',
+    gradient: ['#0e1a2e', '#0b1122', '#0a0e1a'],
+    glows: [
+      { color: '#3ee0a0', x: 0.15, y: -0.05, r: 0.75, opacity: 0.18 },
+      { color: '#9d7bff', x: 0.9, y: 0.05, r: 0.65, opacity: 0.16 },
+    ],
+    texture: 'stars',
+    ink: '#ffffff',
+    strength: 0.6,
+  },
   viewer: {
     background: '#0c1120',
     muscle: '#b03f4f',
@@ -348,6 +436,15 @@ const neon: Palette = {
   foodSoft: '#0d3020',
   anatomy: '#00e5ff',
   onAccent: '#000000',
+  backdrop: {
+    id: 'neon',
+    gradient: ['#000000', '#000000', '#000000'],
+    glows: [{ color: '#ff2bd6', x: 0.5, y: 1.1, r: 0.6, opacity: 0.14 }],
+    texture: 'circuit',
+    ink: '#ff2bd6',
+    ink2: '#00e5ff',
+    strength: 0.16,
+  },
   viewer: {
     background: '#000000',
     muscle: '#c0304a',
@@ -407,6 +504,10 @@ export const THEMES: readonly ThemeDef[] = [
 
 const THEME_BY_ID = Object.fromEntries(THEMES.map((t) => [t.id, t])) as Record<ThemeId, ThemeDef>;
 
+export function themeById(id: ThemeId): ThemeDef | undefined {
+  return THEME_BY_ID[id];
+}
+
 export function isThemeUnlocked(theme: ThemeDef, support: SupportState): boolean {
   return perksOf(support).allThemes || support.videosWatched >= theme.videos;
 }
@@ -416,11 +517,152 @@ export function themeColors(theme: ThemeDef, phoneDark: boolean): Palette {
   return theme.palette ?? (phoneDark ? dark : light);
 }
 
+// --- Mixing themes -------------------------------------------------------------------------
+// Every theme has its own background, and its own app icon (see appIcons.ts). The player can
+// keep a theme's colours and put them on another theme's background, and pick any theme's icon,
+// from the themes they've unlocked.
+
+/** The chosen theme, or Light if it's locked (or gone, as Gold is). */
+export function chosenTheme(support: SupportState): ThemeDef {
+  const theme = THEME_BY_ID[support.themeId];
+  return theme && isThemeUnlocked(theme, support) ? theme : THEME_BY_ID.light;
+}
+
+/** The theme whose background is chosen, or null for the theme's own (as for a locked one). */
+export function chosenBackground(support: SupportState): ThemeDef | null {
+  const theme = support.backgroundId ? THEME_BY_ID[support.backgroundId] : undefined;
+  return theme && isThemeUnlocked(theme, support) ? theme : null;
+}
+
+/** The colours of a theme on a theme's background, the same or another one. */
+export function lookColors(theme: ThemeDef, background: ThemeDef, phoneDark: boolean): Palette {
+  return onPaper(themeColors(theme, phoneDark), themeColors(background, phoneDark));
+}
+
+/** Each mix made, by its theme's colours and then its background's, so it's made once. */
+const mixes = new Map<Palette, Map<Palette, Palette>>();
+
+function onPaper(colors: Palette, paper: Palette): Palette {
+  if (colors === paper) return colors;
+  let byPaper = mixes.get(colors);
+  if (!byPaper) mixes.set(colors, (byPaper = new Map()));
+  let mixed = byPaper.get(paper);
+  if (!mixed) byPaper.set(paper, (mixed = mix(colors, paper)));
+  return mixed;
+}
+
+/**
+ * A theme's colours on another theme's background. The page and its backdrop, cards, borders and type, and the
+ * paler parts of the 3D body, come from the background's theme; the section colours, the body's
+ * colours and what's picked on it from the theme. A section colour that would fade into the new
+ * page moves toward its type until it reads at 3:1, and grey ones (the ink of White and Black)
+ * become its type. The washes behind them are mixed again from the page.
+ */
+function mix(colors: Palette, paper: Palette): Palette {
+  const accent = (color: string) => (isGrey(color) ? paper.text : readableOn(color, paper.background, paper.text));
+  const wash = (color: string) => mixHex(paper.background, color, isGrey(color) ? 0.1 : 0.18);
+  const exercise = accent(colors.exercise);
+  const food = accent(colors.food);
+  // Type on a section colour: the theme's own if it still reads there, or white or ink, whichever reads better.
+  const reads = (color: string) => Math.min(contrast(color, exercise), contrast(color, food));
+  const onAccent =
+    reads(colors.onAccent) >= 3 ? colors.onAccent : reads('#ffffff') >= reads('#0b0b0b') ? '#ffffff' : '#0b0b0b';
+  const picked = colors.viewer.accent;
+  return {
+    dark: paper.dark,
+    background: paper.background,
+    card: paper.card,
+    cardPressed: paper.cardPressed,
+    border: paper.border,
+    text: paper.text,
+    textMuted: paper.textMuted,
+    exercise,
+    exerciseSoft: wash(exercise),
+    food,
+    foodSoft: wash(food),
+    anatomy: accent(colors.anatomy),
+    onAccent,
+    backdrop: paper.backdrop,
+    viewer: {
+      background: paper.viewer.background,
+      muscle: colors.viewer.muscle,
+      muscleMuted: paper.viewer.muscleMuted,
+      bone: paper.viewer.bone,
+      skin: colors.viewer.skin,
+      accent:
+        picked === SELECT_ON_LIGHT || picked === SELECT_ON_DARK
+          ? paper.dark
+            ? SELECT_ON_DARK
+            : SELECT_ON_LIGHT
+          : isGrey(picked)
+            ? paper.text
+            : readableOn(picked, paper.viewer.background, paper.text),
+    },
+    // An ink theme's header bars are its ink, as Black's are, with the page under them on top.
+    shell: isGrey(colors.exercise) ? { color: exercise, text: onAccent } : undefined,
+  };
+}
+
+// --- Trying a theme ------------------------------------------------------------------------
+// On Themes & badges any theme, or any theme's background, can be tried, locked or not: the
+// whole app takes its colours while that screen shows, and goes back to the chosen ones when
+// it's left. Never saved.
+
+interface Tried {
+  theme: ThemeId | null;
+  background: ThemeId | null;
+}
+
+let tried: Tried = { theme: null, background: null };
+const tryListeners = new Set<() => void>();
+
+function setTried(next: Tried) {
+  if (next.theme === tried.theme && next.background === tried.background) return;
+  tried = next;
+  for (const listener of tryListeners) listener();
+}
+
+/** Shows the app in a theme's colours for now (null goes back to the chosen ones). */
+export function tryTheme(id: ThemeId | null) {
+  setTried({ ...tried, theme: id });
+}
+
+/** Shows the app on a theme's background for now (null goes back to the chosen one). */
+export function tryBackground(id: ThemeId | null) {
+  setTried({ ...tried, background: id });
+}
+
+/** Goes back to the chosen theme and background. */
+export function stopTrying() {
+  setTried({ theme: null, background: null });
+}
+
+/** The theme and the background being tried, either or both null when they're not. */
+export function useTried(): { theme: ThemeDef | null; background: ThemeDef | null } {
+  const { theme, background } = useSyncExternalStore(
+    (listener) => {
+      tryListeners.add(listener);
+      return () => {
+        tryListeners.delete(listener);
+      };
+    },
+    () => tried,
+  );
+  return { theme: theme ? (THEME_BY_ID[theme] ?? null) : null, background: background ? (THEME_BY_ID[background] ?? null) : null };
+}
+
+/** The theme and background showing: the ones being tried, or else the chosen ones. */
+export function useLook(): { theme: ThemeDef; background: ThemeDef } {
+  const support = useSupport();
+  const tried = useTried();
+  const theme = tried.theme ?? chosenTheme(support);
+  return { theme, background: tried.background ?? chosenBackground(support) ?? theme };
+}
+
 export function usePalette(): Palette {
   const phoneDark = useColorScheme() === 'dark';
-  const support = useSupport();
-  const theme = THEME_BY_ID[support.themeId] ?? THEME_BY_ID.light;
-  return isThemeUnlocked(theme, support) ? themeColors(theme, phoneDark) : light;
+  const { theme, background } = useLook();
+  return lookColors(theme, background, phoneDark);
 }
 
 /** The app's parts, each with its colour: the 3D body, then the exercise, food and bone sides. */
@@ -445,19 +687,39 @@ function luminance(hex: string): number {
   return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
 }
 
-/** A #rrggbb colour mixed toward black by `amount`, from 0 to 1. */
-function darken(hex: string, amount: number): string {
+/** The contrast between two #rrggbb colours, as WCAG measures it: 1 (none) to 21. */
+function contrast(a: string, b: string): number {
+  const [la, lb] = [luminance(a), luminance(b)];
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** A #rrggbb colour mixed toward another by `amount`, from 0 to 1. */
+function mixHex(hex: string, toward: string, amount: number): string {
+  const channel = (color: string, i: number) => parseInt(color.slice(1 + i * 2, 3 + i * 2), 16);
   const mixed = (i: number) =>
-    Math.round(parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) * (1 - amount))
+    Math.round(channel(hex, i) + (channel(toward, i) - channel(hex, i)) * amount)
       .toString(16)
       .padStart(2, '0');
   return `#${mixed(0)}${mixed(1)}${mixed(2)}`;
 }
 
+/** Whether a #rrggbb colour is a grey, black or white, with next to no hue. */
+function isGrey(hex: string): boolean {
+  const channels = [0, 1, 2].map((i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16));
+  return Math.max(...channels) - Math.min(...channels) < 20;
+}
+
+/** A #rrggbb colour, moved toward `toward` in steps until it reads at 3:1 on `background`. */
+function readableOn(color: string, background: string, toward: string): string {
+  let readable = color;
+  for (let step = 0; step < 10 && contrast(readable, background) < 3; step++) readable = mixHex(readable, toward, 0.15);
+  return readable;
+}
+
 /** A #rrggbb colour, darkened until white text on it (or it on white) reads at 4.5:1. */
 export function readableOnWhite(color: string): string {
   let readable = color;
-  for (let step = 0; step < 12 && 1.05 / (luminance(readable) + 0.05) < 4.5; step++) readable = darken(readable, 0.12);
+  for (let step = 0; step < 12 && contrast(readable, '#ffffff') < 4.5; step++) readable = mixHex(readable, '#000000', 0.12);
   return readable;
 }
 

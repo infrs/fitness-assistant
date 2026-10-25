@@ -118,5 +118,485 @@
   "training-005": {
     "t": "A força vem antes do tamanho",
     "b": "Nas primeiras semanas de treino, boa parte da força que você ganha vem do seu sistema nervoso aprendendo a usar melhor o músculo. O crescimento visível costuma demorar mais."
+  },
+  "muscles-006": {
+    "t": "Você tem mais de 600 músculos",
+    "b": "Seu corpo tem mais de 600 músculos esqueléticos. Juntos, eles costumam somar cerca de um terço do peso de um adulto, um pouco mais nos homens do que nas mulheres."
+  },
+  "muscles-007": {
+    "t": "Os músculos misturam fibras rápidas e lentas",
+    "b": "As fibras lentas resistem ao cansaço e servem para esforços longos; as rápidas são potentes, mas cansam logo. A mistura varia de músculo para músculo e de pessoa para pessoa."
+  },
+  "muscles-008": {
+    "t": "O músculo perdido volta mais rápido",
+    "b": "Depois de uma pausa longa, o músculo que você já construiu costuma voltar mais rápido do que levou para ser construído. Os núcleos extras ganhos pelas fibras podem ficar, uma espécie de memória muscular."
+  },
+  "muscles-009": {
+    "t": "Treine cada músculo duas vezes por semana",
+    "b": "Treinar cada grupo muscular pelo menos duas vezes por semana costuma construir mais músculo do que uma vez só, e divide o esforço em treinos mais curtos."
+  },
+  "muscles-010": {
+    "t": "Pare uma ou duas repetições antes da falha",
+    "b": "A série não precisa ir até você não conseguir mais nenhuma repetição. Parar com uma a três de sobra costuma construir músculo quase tão bem, e a recuperação em geral é mais fácil."
+  },
+  "bones-006": {
+    "t": "Bebês têm quase 300 ossos",
+    "b": "Um recém-nascido tem quase 300 ossos, muitos ainda em parte de cartilagem. Com o crescimento, vários se fundem, e o adulto fica com 206."
+  },
+  "bones-007": {
+    "t": "Astronautas ficam mais altos no espaço",
+    "b": "Sem a gravidade pressionando, a coluna se estica, e os astronautas podem ficar até cerca de 3% mais altos em órbita. Eles voltam ao tamanho normal ao retornar à Terra."
+  },
+  "bones-008": {
+    "t": "Treino de força também é para os ossos",
+    "b": "Quando os músculos puxam os ossos com força, os ossos tendem a ficar mais fortes também. Treinar força com pesos, elásticos ou o próprio peso ajuda a manter os ossos fortes, junto com a caminhada."
+  },
+  "bones-009": {
+    "t": "Treine o equilíbrio",
+    "b": "Um pouco de treino de equilíbrio, como ficar num pé só enquanto escova os dentes, se apoiando se precisar, ajuda você a ficar firme, e menos quedas significam menos fraturas."
+  },
+  "bones-010": {
+    "t": "A corrida e seus joelhos",
+    "b": "Estudos mostram que corredores amadores não têm mais artrose no joelho ou no quadril do que quem não corre, e muitas vezes têm menos. Anos de competição de elite com muita quilometragem podem ser outra história."
+  },
+  "organs-006": {
+    "t": "As células do paladar se renovam a cada uma ou duas semanas",
+    "b": "As células das papilas gustativas vivem cerca de uma a duas semanas antes de serem substituídas, por isso o paladar volta logo depois que você queima a língua."
+  },
+  "organs-007": {
+    "t": "Seus olhos veem o mundo de cabeça para baixo",
+    "b": "A córnea e o cristalino projetam uma imagem invertida na retina, no fundo do olho. O cérebro a interpreta, e o mundo parece estar do jeito certo."
+  },
+  "organs-008": {
+    "t": "Respire devagar para se acalmar",
+    "b": "Quando bater o estresse, alguns minutos de respiração lenta e profunda, deixando a barriga subir ao inspirar, podem ajudar a trazer mais calma."
+  },
+  "organs-009": {
+    "t": "Respire pelo nariz",
+    "b": "Sempre que puder, respire pelo nariz. Ele aquece e umedece o ar e prende poeira e germes no muco antes que o ar chegue aos pulmões."
+  },
+  "organs-010": {
+    "t": "Luz fraca não estraga seus olhos",
+    "b": "Ler com pouca luz pode cansar os olhos, mas não os prejudica. O cansaço passa quando você descansa; uma boa luz só deixa a leitura mais confortável."
+  },
+  "pains-006": {
+    "t": "O congelamento cerebral é uma dor de cabeça de verdade",
+    "b": "O “congelamento cerebral” é uma dor de cabeça curta que surge quando algo muito gelado toca o céu da boca. Costuma passar em menos de um minuto, e aquecer a boca pode ajudar."
+  },
+  "pains-007": {
+    "t": "O exercício pode aliviar a dor por um tempo",
+    "b": "Na maioria das pessoas saudáveis, uma sessão de exercício faz a dor parecer um pouco menos intensa por um tempo, um efeito que os pesquisadores chamam de hipoalgesia induzida pelo exercício."
+  },
+  "pains-008": {
+    "t": "Escolha um travesseiro que alinhe o pescoço",
+    "b": "Um travesseiro que mantém o pescoço alinhado com a coluna, sem inclinar para cima ou para baixo, pode ajudar você a acordar sem o pescoço duro."
+  },
+  "pains-009": {
+    "t": "Divida cargas pesadas em duas",
+    "b": "Carregar as compras em duas sacolas, uma em cada mão, ou a mochila nos dois ombros distribui o peso por igual e costuma poupar as costas e os ombros."
+  },
+  "pains-010": {
+    "t": "Cãibra não é só desidratação",
+    "b": "Estudos com atletas mostram que quem tem cãibra em geral não está mais desidratado nem com falta de sais. Músculos cansados disparando errado parecem ter um papel maior."
+  },
+  "nutrients-006": {
+    "t": "As calorias do rótulo podem variar",
+    "b": "Nos Estados Unidos, as calorias reais de um alimento embalado podem ser até 20% maiores do que diz o rótulo e ainda assim estar dentro das regras."
+  },
+  "nutrients-007": {
+    "t": "Amido resfriado age mais como fibra",
+    "b": "Cozinhar e depois esfriar batata ou macarrão transforma parte do amido em amido resistente, que o intestino trata mais como fibra. Reaquecer mantém uma parte dele."
+  },
+  "nutrients-008": {
+    "t": "Multigrãos nem sempre é integral",
+    "b": "“Multigrãos” quer dizer vários grãos, não necessariamente integrais. Procure “integral” junto ao nome do grão, como trigo integral, para saber que o farelo e o gérmen foram mantidos."
+  },
+  "nutrients-010": {
+    "t": "Açúcar marrom continua sendo açúcar",
+    "b": "O açúcar marrom comum é quase todo açúcar branco com um pouco de melaço. Tem praticamente as mesmas calorias, e os minerais do melaço vêm só em quantidades mínimas."
+  },
+  "training-006": {
+    "t": "O guia semanal de atividade da OMS",
+    "b": "A OMS recomenda que adultos façam de 150 a 300 minutos de atividade moderada por semana, mais fortalecimento muscular em dois ou mais dias. Todo movimento conta."
+  },
+  "training-007": {
+    "t": "Aumente o peso aos poucos",
+    "b": "Quando conseguir fazer uma ou duas repetições a mais do que o planejado, acrescente um pouco de peso, cerca de 2 a 10%. Passos pequenos ajudam a manter a técnica enquanto você ganha força."
+  },
+  "training-008": {
+    "t": "Use o teste da fala",
+    "b": "No exercício moderado você consegue conversar, mas não cantar. No exercício intenso você só consegue dizer algumas palavras antes de precisar respirar."
+  },
+  "training-009": {
+    "t": "Não precisa doer para evoluir",
+    "b": "O treino não precisa doer para funcionar. Esforço e um pouco de dor no dia seguinte são normais, mas a evolução vem de um desafio regular e gradual, não da dor."
+  },
+  "training-010": {
+    "t": "Musculação e ganhar volume",
+    "b": "Ganhar muito músculo leva anos de treino duro e direcionado, com alimentação à altura. Para a maioria das pessoas, treinar força com regularidade traz principalmente mais força."
+  },
+  "nutrients-009": {
+    "t": "Confira o peso drenado",
+    "b": "Em latas e potes, o peso drenado mostra quanto alimento você leva sem o líquido, o que pode ser bem menos que o peso total."
+  },
+  "muscles-011": {
+    "t": "Sua língua tem oito músculos",
+    "b": "Sua língua é formada por oito músculos: quatro dentro dela mudam seu formato e quatro presos por fora a movimentam, para formar palavras e empurrar a comida."
+  },
+  "muscles-012": {
+    "t": "Dê 48 horas para o músculo se recuperar",
+    "b": "Deixe cerca de 48 horas entre treinos pesados do mesmo grupo muscular, por exemplo treinando a parte de cima do corpo num dia e as pernas no outro."
+  },
+  "muscles-013": {
+    "t": "Os músculos esquentam o corpo",
+    "b": "Os músculos em ação produzem boa parte do calor do corpo. Tremer de frio é seus músculos se contraindo e relaxando rápido, sem parar, para aquecer o corpo."
+  },
+  "muscles-014": {
+    "t": "Mire em umas 10 séries por semana",
+    "b": "Chegar aos poucos a cerca de 10 séries pesadas ou mais por músculo por semana costuma construir mais músculo do que menos, desde que você consiga se recuperar entre os treinos."
+  },
+  "muscles-015": {
+    "t": "Músculo não pesa mais que gordura",
+    "b": "Um quilo de músculo pesa o mesmo que um quilo de gordura. Mas o músculo é mais denso, então o mesmo peso ocupa menos espaço no corpo."
+  },
+  "muscles-016": {
+    "t": "Descer é mais fácil que subir",
+    "b": "Os músculos conseguem controlar mais peso enquanto se alongam do que levantar enquanto encurtam, por isso descer um peso parece mais fácil do que subi-lo."
+  },
+  "muscles-017": {
+    "t": "Pesos leves também constroem músculo",
+    "b": "Pesos mais leves levantados por mais repetições, perto da falha, costumam construir quase tanto músculo quanto pesos pesados. Os pesados ainda dão mais força máxima."
+  },
+  "muscles-018": {
+    "t": "Na segunda vez dói menos",
+    "b": "Repita um treino novo para você uma ou duas semanas depois e, em geral, a dor da segunda vez será bem menor. Os músculos se adaptam rápido depois do primeiro treino."
+  },
+  "muscles-019": {
+    "t": "Mantenha um diário de treino",
+    "b": "Anotar exercícios, pesos e repetições facilita ver sua evolução e saber quando é hora de aumentar um pouco."
+  },
+  "muscles-020": {
+    "t": "Alongar não evita a dor muscular",
+    "b": "Revisões das pesquisas mostram que alongar antes ou depois do exercício melhora pouco a dor do dia seguinte, quando melhora. Alongue-se para ganhar flexibilidade."
+  },
+  "muscles-021": {
+    "t": "Dá para ganhar força em qualquer idade",
+    "b": "A partir da meia-idade, o músculo tende a diminuir devagar a cada década, mas treinar força em qualquer idade pode frear essa perda e recuperar força."
+  },
+  "muscles-022": {
+    "t": "Equilibre empurrar com puxar",
+    "b": "Combine exercícios de empurrar com os de puxar, como supinos com remadas, para manter equilibrados os músculos dos dois lados dos ombros e das costas."
+  },
+  "muscles-023": {
+    "t": "Os músculos do rosto puxam a pele",
+    "b": "Muitos músculos do rosto se prendem à pele, e não só ao osso, e é assim que a puxam para formar sorrisos, caretas e todas as outras expressões."
+  },
+  "muscles-024": {
+    "t": "Movimentos grandes primeiro",
+    "b": "Faça no começo do treino, quando ainda tem mais energia, os exercícios que usam vários músculos grandes, como agachamentos ou remadas, e deixe os de uma só articulação para depois."
+  },
+  "muscles-025": {
+    "t": "Músculo não é uma fornalha de calorias",
+    "b": "Em repouso, um quilo de músculo queima cerca de 13 calorias por dia, contra cerca de 4,5 de um quilo de gordura. O músculo ajuda de muitas formas, mas não é uma fornalha."
+  },
+  "bones-011": {
+    "t": "O osso é parte proteína, parte mineral",
+    "b": "O osso é uma mistura de colágeno, uma proteína que dá um pouco de flexibilidade, e minerais de fosfato de cálcio que o deixam duro, por isso é forte sem ser quebradiço."
+  },
+  "bones-012": {
+    "t": "Coxas fortes ajudam os joelhos",
+    "b": "Músculos fortes nas coxas e nos quadris ajudam a firmar os joelhos e a dividir a carga, por isso a maioria dos programas de exercícios para o joelho foca neles."
+  },
+  "bones-013": {
+    "t": "Por dentro, os ossos parecem favos de mel",
+    "b": "As pontas dos ossos longos são cheias de osso esponjoso, uma rede de pequenas traves que os mantém fortes, mas bem mais leves do que se fossem maciços."
+  },
+  "bones-014": {
+    "t": "Aterrisse com suavidade",
+    "b": "Ao pular, aterrisse com suavidade e os joelhos dobrados, para que os músculos absorvam mais do impacto e as articulações, menos."
+  },
+  "bones-015": {
+    "t": "Ter “junta dupla” não é ter juntas a mais",
+    "b": "Pessoas que dizem ter “junta dupla” não têm articulações a mais. Os ligamentos delas são mais frouxos ou as articulações se movem mais, o que se chama hipermobilidade."
+  },
+  "bones-016": {
+    "t": "Um osso que não toca nenhum outro",
+    "b": "O hioide, um pequeno osso em forma de U no pescoço, é o único osso que não se liga a nenhum outro. Músculos e ligamentos o mantêm no lugar para engolir e falar."
+  },
+  "bones-017": {
+    "t": "Movimente as articulações todo dia",
+    "b": "Movimentar as articulações todo dia por toda a amplitude confortável, como girar os ombros e os tornozelos, ajuda a mantê-las flexíveis."
+  },
+  "bones-018": {
+    "t": "Por que você para de crescer",
+    "b": "Os ossos crescem em comprimento nas placas de crescimento, perto das pontas. Quando elas se fecham, em geral no fim da adolescência ou no começo dos 20 anos, você para de crescer."
+  },
+  "bones-019": {
+    "t": "Baixo impacto quando as articulações reclamam",
+    "b": "Se o impacto incomoda seus joelhos ou quadris, natação, bicicleta e hidroginástica permitem seguir se exercitando com menos carga nas articulações."
+  },
+  "bones-020": {
+    "t": "O agachamento e seus joelhos",
+    "b": "Agachamentos com boa técnica não fazem mal a joelhos saudáveis. Estudos mostram que o joelho aguenta bem a carga e que o agachamento fortalece os músculos que o sustentam."
+  },
+  "bones-021": {
+    "t": "Ossos quebrados se reconstroem",
+    "b": "Um osso quebrado se conserta sozinho: um calo mole se forma sobre a fratura e vai endurecendo até virar osso novo ao longo de várias semanas."
+  },
+  "bones-022": {
+    "t": "Segure coisas pesadas perto do corpo",
+    "b": "Segure coisas pesadas perto do corpo e vire com os pés em vez de torcer as costas. Quanto mais longe de você está a carga, mais difícil é carregá-la."
+  },
+  "bones-023": {
+    "t": "Seu polegar anda numa sela",
+    "b": "A articulação na base do polegar é do tipo sela, com o formato de duas selas encaixadas. Ela deixa o polegar girar para tocar a ponta de cada dedo."
+  },
+  "bones-024": {
+    "t": "Exercite os pés também",
+    "b": "Exercícios simples para os pés, como amassar uma toalha com os dedos, fortalecem os músculos pequenos da sola que ajudam a sustentar o arco."
+  },
+  "bones-025": {
+    "t": "Articulações não são peças de carro",
+    "b": "As articulações não se desgastam simplesmente com o uso, como peças de carro. A cartilagem tende a ficar mais saudável com movimento regular e moderado do que com pouco movimento."
+  },
+  "organs-011": {
+    "t": "A pele é seu maior órgão",
+    "b": "A pele é seu maior órgão: cobre cerca de 1,5 a 2 metros quadrados em um adulto. Ela barra os germes, segura a água e ajuda a controlar a temperatura do corpo."
+  },
+  "organs-012": {
+    "t": "Deixe a cera do ouvido em paz",
+    "b": "A cera protege os ouvidos e costuma sair sozinha. Cotonetes tendem a empurrá-la mais para dentro em vez de tirá-la."
+  },
+  "organs-013": {
+    "t": "O que é o soluço",
+    "b": "O soluço é uma contração repentina do diafragma, e o “hic” é o fechamento brusco das cordas vocais logo em seguida. A maioria das crises para sozinha em minutos."
+  },
+  "organs-014": {
+    "t": "Cuspa, não enxágue",
+    "b": "Depois de escovar, cuspa a pasta, mas não enxágue com água, para o flúor ficar mais tempo nos dentes."
+  },
+  "organs-015": {
+    "t": "Você usa mais de 10% do cérebro",
+    "b": "Exames de imagem mostram atividade em quase todo o cérebro ao longo do dia, até durante o sono. A ideia de que usamos só 10% dele é um mito."
+  },
+  "organs-016": {
+    "t": "Seus ouvidos cuidam do equilíbrio",
+    "b": "Além de ouvir, a orelha interna percebe o equilíbrio: o líquido de três canais em forma de arco se move quando você vira a cabeça, por isso girar dá tontura."
+  },
+  "organs-017": {
+    "t": "Hidrate a pele ainda úmida",
+    "b": "Passe hidratante poucos minutos depois do banho, com a pele ainda um pouco úmida, para ajudar a reter a água."
+  },
+  "organs-018": {
+    "t": "Seu intestino tem nervos próprios",
+    "b": "Seu intestino tem uma rede própria de mais de 100 milhões de neurônios, às vezes chamada de segundo cérebro, que comanda boa parte da digestão por conta própria."
+  },
+  "organs-019": {
+    "t": "Óculos de sol também em dia nublado",
+    "b": "Use óculos de sol que bloqueiem 99% a 100% da luz UV quando estiver ao ar livre, mesmo em dias nublados, porque o UV atravessa as nuvens."
+  },
+  "organs-020": {
+    "t": "A maior parte do calor não sai pela cabeça",
+    "b": "Você não perde a maior parte do calor do corpo pela cabeça. Ela perde calor mais ou menos na proporção do seu tamanho, cerca de um décimo da pele."
+  },
+  "organs-021": {
+    "t": "Por que você não consegue fazer cócegas em si",
+    "b": "Você não consegue fazer cócegas em si mesmo porque o cérebro prevê a sensação do próprio toque e a diminui, e falta a surpresa que faz as cócegas funcionarem."
+  },
+  "organs-022": {
+    "t": "Lave as mãos por 20 segundos",
+    "b": "Esfregue as mãos com sabão por pelo menos 20 segundos, mais ou menos o tempo de cantarolar “Parabéns pra você” duas vezes, antes de enxaguar."
+  },
+  "organs-023": {
+    "t": "Você produz um litro de saliva por dia",
+    "b": "Sua boca produz cerca de um litro de saliva por dia, ou mais. Ela umedece a comida, começa a quebrar o amido e ajuda a proteger os dentes."
+  },
+  "organs-024": {
+    "t": "Cuide da sua voz",
+    "b": "Beba goles de água ao longo do dia e tente não gritar por cima do barulho. As duas coisas ajudam a não forçar as cordas vocais."
+  },
+  "organs-025": {
+    "t": "Chiclete engolido não fica anos no corpo",
+    "b": "O corpo não consegue digerir chiclete, mas um pedaço engolido costuma passar pelo intestino em poucos dias, como outras coisas que ele não decompõe."
+  },
+  "pains-011": {
+    "t": "Por que uma topada dói duas vezes",
+    "b": "A dor aguda viaja por fibras nervosas rápidas e a dor surda por fibras mais lentas, por isso uma topada dói duas vezes: uma pontada e depois um latejar."
+  },
+  "pains-012": {
+    "t": "Mantenha um diário da dor",
+    "b": "Um diário curto da dor, anotando quando dói e o que você estava fazendo, pode ajudar a perceber padrões e descrevê-los a um profissional de saúde."
+  },
+  "pains-013": {
+    "t": "Esfregar uma pancada ajuda mesmo",
+    "b": "Esfregar o cotovelo depois de uma pancada pode mesmo aliviar a dor: os sinais do toque competem com os de dor na medula espinal e os diminuem."
+  },
+  "pains-014": {
+    "t": "Ajuste bem sua cadeira",
+    "b": "Ajuste a cadeira para que os pés fiquem apoiados no chão, os joelhos mais ou menos na altura dos quadris e a lombar apoiada, com uma almofada se precisar."
+  },
+  "pains-015": {
+    "t": "Chuva e dor nas articulações",
+    "b": "Muita gente sente as articulações doerem antes da chuva, mas um estudo com milhões de consultas médicas não encontrou relação entre dias de chuva e consultas por dor nas articulações ou nas costas."
+  },
+  "pains-016": {
+    "t": "Por que corte de papel arde tanto",
+    "b": "Cortes de papel doem mais do que o tamanho sugere porque as pontas dos dedos são cheias de terminações nervosas, e o corte raso as deixa expostas."
+  },
+  "pains-017": {
+    "t": "Um travesseiro entre os joelhos",
+    "b": "Se a lombar dói na cama, deitar de lado com um travesseiro entre os joelhos pode manter os quadris e a coluna alinhados."
+  },
+  "pains-018": {
+    "t": "A atenção aumenta ou diminui a dor",
+    "b": "A dor costuma parecer mais fraca quando sua atenção está em outra coisa, por isso um jogo ou uma conversa envolvente pode deixar um incômodo em segundo plano."
+  },
+  "pains-019": {
+    "t": "Mantenha os punhos retos",
+    "b": "Mantenha os punhos retos e relaxados ao digitar, com o teclado perto o bastante para os cotovelos ficarem junto ao corpo."
+  },
+  "pains-020": {
+    "t": "A dor não é “coisa da sua cabeça”",
+    "b": "Toda dor é produzida pelo cérebro, e isso a torna real, não imaginária. Dizer que a dor é “coisa da sua cabeça” ignora esse ponto."
+  },
+  "pains-021": {
+    "t": "Dor longa pode durar mais que a lesão",
+    "b": "Quando a dor dura meses, o sistema nervoso pode ficar mais sensível, e a dor pode continuar mesmo depois que o tecido já cicatrizou."
+  },
+  "pains-022": {
+    "t": "Divida as tarefas grandes",
+    "b": "Dividir uma tarefa grande, como mexer no jardim ou fazer faxina, em períodos mais curtos com pausas costuma doer menos depois do que fazer tudo de uma vez."
+  },
+  "pains-023": {
+    "t": "Rir pode aumentar a tolerância à dor",
+    "b": "Em experimentos, pessoas que tinham acabado de rir juntas aguentaram o desconforto por mais tempo, talvez graças às endorfinas liberadas pela risada."
+  },
+  "pains-024": {
+    "t": "Colchão mais duro nem sempre é melhor",
+    "b": "Num grande estudo com pessoas com dor lombar, um colchão de firmeza média ajudou mais que um firme. Uma cama muito dura não é automaticamente melhor para as costas."
+  },
+  "pains-025": {
+    "t": "Core fraco e dor nas costas",
+    "b": "As pesquisas não mostraram que um core fraco causa dor nas costas; pessoas com core forte também têm. Mesmo assim, fortalecer pode ajudar algumas pessoas a se sentirem melhor."
+  },
+  "nutrients-011": {
+    "t": "Tomate cozido dá mais licopeno",
+    "b": "Cozinhar o tomate, como num molho, libera mais licopeno, o pigmento vermelho, e o corpo absorve mais dele do que do tomate cru."
+  },
+  "nutrients-012": {
+    "t": "“Light” não conta tudo",
+    "b": "“Light” só quer dizer menos que a versão comum, e alguns produtos “com pouca gordura” levam mais açúcar para dar sabor, então confira a gordura e os açúcares no rótulo."
+  },
+  "nutrients-013": {
+    "t": "A comida também dá água",
+    "b": "Cerca de um quinto da água que você consome por dia costuma vir da comida, principalmente de frutas, legumes, sopas e iogurte."
+  },
+  "nutrients-014": {
+    "t": "Lave frutas e legumes, mesmo para descascar",
+    "b": "Lave frutas e legumes em água corrente, mesmo os que você vai descascar, para a faca não levar a sujeira da casca para dentro."
+  },
+  "nutrients-015": {
+    "t": "Café também conta como bebida",
+    "b": "Café e chá contam para os líquidos do dia. A cafeína faz você urinar um pouco mais, mas não o bastante para anular a água da bebida."
+  },
+  "nutrients-016": {
+    "t": "Álcool tem muitas calorias",
+    "b": "O álcool tem cerca de 7 calorias por grama, quase tanto quanto a gordura e perto do dobro da proteína ou do carboidrato."
+  },
+  "nutrients-017": {
+    "t": "O feijão fica mais leve com o tempo",
+    "b": "Se o feijão dá gases, comer pouco e com regularidade costuma ajudar. Em estudos, a maioria de quem notou mais gases no começo viu isso passar em poucas semanas."
+  },
+  "nutrients-018": {
+    "t": "Fruta seca é concentrada",
+    "b": "A secagem tira a água, então um punhado pequeno de uva-passa tem mais ou menos o mesmo açúcar e as mesmas calorias que um cacho de uvas bem maior."
+  },
+  "nutrients-019": {
+    "t": "Converta sódio em sal",
+    "b": "Alguns rótulos mostram sódio em vez de sal. Para saber o sal, multiplique o sódio por 2,5: 1 g de sódio equivale a cerca de 2,5 g de sal."
+  },
+  "nutrients-020": {
+    "t": "Ovo vermelho não é mais saudável",
+    "b": "A cor da casca depende da raça da galinha, não do valor nutritivo do ovo. Ovos vermelhos e brancos são praticamente iguais por dentro."
+  },
+  "nutrients-021": {
+    "t": "Queijo curado tem pouca lactose",
+    "b": "Queijos duros e curados, como cheddar e parmesão, têm muito pouca lactose, porque a maior parte sai com o soro ou se decompõe durante a produção."
+  },
+  "nutrients-022": {
+    "t": "Coloque legumes no que você já cozinha",
+    "b": "Um jeito fácil de comer mais legumes é colocá-los em pratos que você já faz, como cenoura ralada no molho ou um punhado de espinafre na sopa."
+  },
+  "nutrients-023": {
+    "t": "O espinafre encolhe ao cozinhar",
+    "b": "O espinafre cru encolhe para uma fração do tamanho ao cozinhar, então uma colherada cozida tem os nutrientes de um monte bem maior de folhas cruas."
+  },
+  "nutrients-024": {
+    "t": "O que quer dizer “rico em fibras”",
+    "b": "Nos rótulos de muitos países, 6 g ou mais de fibra por 100 g contam como rico em fibras, e 3 g ou mais como fonte de fibras."
+  },
+  "nutrients-025": {
+    "t": "Proteínas vegetais não precisam ser combinadas",
+    "b": "Não é preciso combinar proteínas vegetais em toda refeição. Uma mistura de feijões, grãos, castanhas e sementes ao longo do dia dá ao corpo todos os aminoácidos de que ele precisa."
+  },
+  "training-011": {
+    "t": "Exercício ajuda a dormir",
+    "b": "O exercício regular costuma ajudar a pegar no sono mais rápido e a passar mais tempo da noite em sono profundo."
+  },
+  "training-012": {
+    "t": "Mexa-se um pouco nos dias de descanso",
+    "b": "Nos dias de descanso, uma atividade leve, como uma caminhada tranquila ou pedalar devagar, pode deixar o corpo menos rígido do que ficar parado."
+  },
+  "training-013": {
+    "t": "O fôlego vai embora antes da força",
+    "b": "Depois de duas a quatro semanas sem treinar, o condicionamento aeróbico costuma começar a cair, enquanto a força tende a durar mais."
+  },
+  "training-014": {
+    "t": "Defina metas que dá para medir",
+    "b": "Metas específicas, como somar uma repetição por semana, costumam manter você no caminho melhor do que metas vagas, como “entrar em forma”."
+  },
+  "training-015": {
+    "t": "Suar mais não é treinar melhor",
+    "b": "Quanto você sua depende principalmente do calor, da umidade e do seu corpo, não de quão pesado foi o treino nem de quanta gordura você queimou."
+  },
+  "training-016": {
+    "t": "Treino intervalado deixa em forma em menos tempo",
+    "b": "Alternar picos de esforço muito intenso com trechos mais leves pode melhorar o condicionamento em menos tempo que o exercício contínuo, embora seja mais puxado."
+  },
+  "training-017": {
+    "t": "Levante sem usar as mãos",
+    "b": "Pratique levantar da cadeira sem usar as mãos e depois sentar devagar. Isso fortalece as pernas que você usa todo dia."
+  },
+  "training-018": {
+    "t": "Músculo aquecido funciona melhor",
+    "b": "O aquecimento aumenta a temperatura dos músculos, o que os ajuda a contrair mais rápido e deixa o movimento mais fácil."
+  },
+  "training-019": {
+    "t": "Volte aos poucos depois de uma pausa",
+    "b": "Depois de uma pausa longa, recomece num nível mais baixo que antes e vá aumentando ao longo de algumas semanas, em vez de voltar direto à rotina antiga."
+  },
+  "training-020": {
+    "t": "10 mil passos não é um número mágico",
+    "b": "A meta de 10 mil passos surgiu como slogan de um pedômetro no Japão dos anos 1960. Estudos mostram que caminhar ajuda também com menos passos, e que para muita gente o benefício se estabiliza abaixo disso."
+  },
+  "training-021": {
+    "t": "Você melhora no que treina",
+    "b": "O corpo se adapta ao que você treina: levantar peso pesado dá força, corridas longas dão resistência. Treine aquilo que você quer melhorar."
+  },
+  "training-022": {
+    "t": "Escolha um exercício que você curta",
+    "b": "As pessoas continuam se exercitando quando gostam, então escolha atividades de que você goste, por conta própria ou com outras pessoas, em vez das que acha que deveria fazer."
+  },
+  "training-023": {
+    "t": "Exercício pode melhorar o humor rápido",
+    "b": "Muita gente sente o humor melhorar poucos minutos depois de um exercício moderado, e o efeito pode durar horas."
+  },
+  "training-024": {
+    "t": "Dê uma nota de 0 a 10 ao seu esforço",
+    "b": "Dê uma nota de 0 a 10 ao seu esforço: atividade moderada parece um 5 ou 6, e intensa, um 7 ou 8. É um jeito rápido de controlar o ritmo."
+  },
+  "training-025": {
+    "t": "Não existe melhor horário para treinar",
+    "b": "Os ganhos de músculo e força costumam ser parecidos treinando de manhã ou à noite. O melhor horário é aquele que você consegue manter."
   }
 }

@@ -7,11 +7,12 @@
 // Which tours have been seen is kept on the phone; the step a tour is on is not, so a tour that
 // was cut short starts again from the beginning.
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
+import { useNavigation } from 'expo-router';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import { createStore } from './storage';
 import type { Section } from './theme';
 
-export type TourId = 'home' | 'body' | 'exercises' | 'foods' | 'themes';
+export type TourId = 'home' | 'body' | 'exercises' | 'exercise-results' | 'exercise' | 'foods' | 'nutrient' | 'themes';
 
 export interface TourStep {
   /** Tells the steps apart. */
@@ -28,6 +29,8 @@ export interface TourStep {
   section?: Section;
   /** The user taps the target itself to go on, instead of Next. */
   tap?: boolean;
+  /** With `tap`, Next shows too, to go on without the tap (like keeping the language the app is in). */
+  optional?: boolean;
   /** The screen explains this step itself (in the language menu): nothing is drawn over it. */
   offstage?: boolean;
   /** True once the step is over, to go on by itself, like when the menu it waits for has closed. */
@@ -52,7 +55,16 @@ export function useTourLoaded(): boolean {
 }
 
 /** Every tour shows again, starting with home's. */
+/** Whether the tours were asked for again, from About: a step that waits for a tap can then just go on. */
+let replayed = false;
+
+export function toursReplayed(): boolean {
+  return replayed;
+}
+
 export function replayTours() {
+  replayed = true;
+  resumeAt.clear();
   setRunning(null);
   store.update(() => ({ seen: [] }));
 }
@@ -130,6 +142,28 @@ export function endTour(id: TourId) {
   screens.get(id)?.onEnd?.();
 }
 
+/**
+ * Whether the screen is in view. It draws the screen again as it comes and goes only while
+ * `watch` is true: a whole screen drawn again on every change of tab made each tap feel slow.
+ */
+function useFocused(watch: boolean): boolean {
+  const navigation = useNavigation();
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    if (!watch) return;
+    const offFocus = navigation.addListener('focus', redraw);
+    const offBlur = navigation.addListener('blur', redraw);
+    return () => {
+      offFocus();
+      offBlur();
+    };
+  }, [navigation, watch]);
+  return navigation.isFocused();
+}
+
+/** The step a tour was on when its screen was left, to carry on from there when it's back. */
+const resumeAt = new Map<TourId, number>();
+
 /** How long a screen has to settle (its slide in, its first layout) before its tour starts. */
 const START_DELAY = 450;
 
@@ -137,6 +171,8 @@ const START_DELAY = 450;
  * A screen's tour: starts the first time the screen shows (once `enabled`), runs each step's
  * `enter`, and moves on by itself when a step is `done`. The steps are made on every render, so
  * their callbacks always see the screen as it is. `onEnd` runs when the tour ends or is skipped.
+ * A screen out of view, under another or behind another tab, counts as left: its tour stops and
+ * shows again when it's back.
  */
 export function useTour(
   id: TourId,
@@ -146,34 +182,51 @@ export function useTour(
   const seen = store.useValue().seen.includes(id);
   const now = useRunningTour();
   const index = now?.id === id ? now.index : -1;
+  // Coming and going only matters while the tour has yet to start, or is running.
+  const focused = useFocused(!seen || index >= 0);
   const latest = useRef<TourScreen>({ steps, onEnd });
 
   // TourHost draws from the latest steps; it's told when what it shows has changed.
-  const shape = steps.map((s) => [s.key, s.target, s.within, s.title, s.text, s.tap, s.offstage, s.free, s.section].join('\u0001')).join('\u0002');
+  const shape = steps
+    .map((s) => [s.key, s.target, s.within, s.title, s.text, s.tap, s.optional, s.offstage, s.free, s.section].join('\u0001'))
+    .join('\u0002');
   useLayoutEffect(() => {
     latest.current.steps = steps;
     latest.current.onEnd = onEnd;
   });
   useLayoutEffect(() => {
+    if (!focused) return;
     const screen = latest.current;
     screens.set(id, screen);
     screensChanged();
     return () => {
       if (screens.get(id) === screen) screens.delete(id);
       screensChanged();
+      // Left mid-tour (another tab, a swipe back on iOS): stop the tour so other screens' can
+      // start; it carries on from the same step when the screen is back. Not straight away, since
+      // a new language draws the screen again at once and its tour carries on.
+      setTimeout(() => {
+        if (running?.id === id && !screens.has(id)) {
+          resumeAt.set(id, running.index);
+          setRunning(null);
+        }
+      }, 1000);
     };
-  }, [id]);
+  }, [id, focused]);
   useLayoutEffect(() => {
     screensChanged();
   }, [shape]);
 
   useEffect(() => {
-    if (!enabled || seen || running) return;
+    if (!enabled || !focused || seen || running) return;
     const timer = setTimeout(() => {
-      if (!running && !store.get().seen.includes(id)) setRunning({ id, index: 0 });
+      if (running || store.get().seen.includes(id)) return;
+      const from = Math.min(resumeAt.get(id) ?? 0, Math.max(latest.current.steps.length - 1, 0));
+      resumeAt.delete(id);
+      setRunning({ id, index: from });
     }, START_DELAY);
     return () => clearTimeout(timer);
-  }, [enabled, seen, now, id]);
+  }, [enabled, focused, seen, now, id]);
 
   useEffect(() => {
     if (index >= 0) latest.current.steps[index]?.enter?.();
@@ -219,8 +272,10 @@ export function useTourTarget(name: string | undefined) {
 
 // --- Scrolling a target into view -----------------------------------------------------------
 
+/** A ScrollView, or a FlatList, which scrolls by offset instead. */
 interface ScrollView {
-  scrollTo(options: { y: number; animated?: boolean }): void;
+  scrollTo?(options: { y: number; animated?: boolean }): void;
+  scrollToOffset?(options: { offset: number; animated?: boolean }): void;
 }
 
 interface Scroller {
@@ -246,13 +301,21 @@ export function tourScroller(id: TourId): { frame: Measurable | null; scrollBy: 
   const scroller = scrollers.get(id);
   const view = scroller?.view;
   if (!scroller || !view) return undefined;
-  return { frame: scroller.frame, scrollBy: (dy) => view.scrollTo({ y: Math.max(0, scroller.offset + dy), animated: true }) };
+  return {
+    frame: scroller.frame,
+    scrollBy: (dy) => {
+      const y = Math.max(0, scroller.offset + dy);
+      if (view.scrollToOffset) view.scrollToOffset({ offset: y, animated: true });
+      else view.scrollTo?.({ y, animated: true });
+    },
+  };
 }
 
 /**
  * For a screen whose steps point at things further down a scroll view, so the tour can scroll
  * each one into view: `frame` goes on a view around the ScrollView, `view` on the ScrollView
- * itself, with `onScroll` (and scrollEventThrottle) to follow where it's scrolled to.
+ * itself, with `scroll` spread on it to follow where it's scrolled to. That's noted a few times a
+ * second and where each scroll stops, not on every frame, which made lists scroll less smoothly.
  */
 export function useTourScroll(id: TourId) {
   const frame = useCallback(
@@ -276,11 +339,11 @@ export function useTourScroll(id: TourId) {
     },
     [id],
   );
-  const onScroll = useCallback(
-    (event: { nativeEvent: { contentOffset: { y: number } } }) => {
+  const scroll = useMemo(() => {
+    const note = (event: { nativeEvent: { contentOffset: { y: number } } }) => {
       scrollerOf(id).offset = event.nativeEvent.contentOffset.y;
-    },
-    [id],
-  );
-  return { frame, view, onScroll };
+    };
+    return { onScroll: note, onScrollEndDrag: note, onMomentumScrollEnd: note, scrollEventThrottle: 250 };
+  }, [id]);
+  return { frame, view, scroll };
 }

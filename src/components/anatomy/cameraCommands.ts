@@ -1,7 +1,8 @@
 // Camera moves for the 3D body, built from the camera angles in the data files, so every
 // layer flies the same way: open a group or area → frame it; pick a part → frame that part;
-// tap it again → back to the group or area; close → back to the whole body. In the muscles and
-// organs layers that's for taps on the body: picks from the panel's list leave the camera be.
+// tap it again → back to the group or area; back out of the group or area → back to the whole
+// body. In the muscles and organs layers that's for taps on the body: picks from the panel's list
+// leave the camera be, and so does the panel's X, which clears what's picked.
 
 import { useCallback, useState } from 'react';
 import { BODY_AREA_BY_ID, type BodyAreaId } from '../../data/bodyMap';

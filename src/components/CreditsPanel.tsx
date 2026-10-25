@@ -4,9 +4,11 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SUPPORTERS } from '../data/supporters';
 import { DISPLAY } from '../fonts';
 import { dirIcon, t } from '../i18n';
+import { CONTACT_EMAIL } from '../support/config';
 import { perksOf, useSupport } from '../support/store';
 import { usePalette } from '../theme';
 import { replayTours } from '../tour';
+import { Collapsible } from './ui/Collapsible';
 import { SidePanel } from './ui/SidePanel';
 import { BADGES } from './ui/SupporterBadge';
 import { Text } from './ui/Text';
@@ -57,7 +59,7 @@ const CREDITS: Credit[] = [
   },
 ];
 
-/** About the app, the disclaimer, and the sources and credits, in a panel from the side. */
+/** About the app, the disclaimer, the sources and credits, and a way to reach us, in a panel from the side. */
 export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
   const palette = usePalette();
   const support = useSupport();
@@ -120,25 +122,48 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
         )}
       </Text>
 
-      <Text style={[styles.heading, { color: palette.text }]}>{t('Sources & credits')}</Text>
-      {CREDITS.map((credit) => (
+      <Collapsible title={t('Sources & credits')} titleStyle={styles.heading}>
+        {CREDITS.map((credit) => (
+          <Pressable
+            key={credit.name}
+            onPress={() => Linking.openURL(credit.url)}
+            accessibilityRole="link"
+            style={({ pressed }) => [
+              styles.credit,
+              { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
+            ]}
+          >
+            <Text style={[styles.creditName, { color: palette.text }]}>{credit.name}</Text>
+            <Text style={[styles.body, { color: palette.textMuted }]}>{t(credit.use)}</Text>
+            <View style={styles.creditFooter}>
+              <Text style={[styles.license, { color: palette.food }]}>{t(credit.license)}</Text>
+              <Text style={[styles.link, { color: palette.textMuted }]}>{credit.url.replace(/^https:\/\//, '')}</Text>
+            </View>
+          </Pressable>
+        ))}
+      </Collapsible>
+
+      <Collapsible title={t('Contact us')} titleStyle={styles.heading}>
+        <Text style={[styles.body, { color: palette.textMuted }]}>
+          {t('Questions, ideas, or something that looks wrong in the app? Write to us: we read every email.')}
+        </Text>
         <Pressable
-          key={credit.name}
-          onPress={() => Linking.openURL(credit.url)}
+          onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Body Atlas')}`).catch(() => {})}
           accessibilityRole="link"
+          accessibilityLabel={`${t('Email us')}: ${CONTACT_EMAIL}`}
           style={({ pressed }) => [
-            styles.credit,
+            styles.replay,
             { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
           ]}
         >
-          <Text style={[styles.creditName, { color: palette.text }]}>{credit.name}</Text>
-          <Text style={[styles.body, { color: palette.textMuted }]}>{t(credit.use)}</Text>
-          <View style={styles.creditFooter}>
-            <Text style={[styles.license, { color: palette.food }]}>{t(credit.license)}</Text>
-            <Text style={[styles.link, { color: palette.textMuted }]}>{credit.url.replace(/^https:\/\//, '')}</Text>
+          <Ionicons name="mail-outline" size={20} color={palette.text} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[styles.replayLabel, { color: palette.text }]}>{t('Email us')}</Text>
+            <Text style={[styles.link, { color: palette.textMuted, textAlign: 'auto' }]}>{CONTACT_EMAIL}</Text>
           </View>
+          <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.textMuted} />
         </Pressable>
-      ))}
+      </Collapsible>
     </SidePanel>
   );
 }

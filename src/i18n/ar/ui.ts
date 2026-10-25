@@ -22,6 +22,13 @@ export const UI: Record<string, string> = {
   'Themes & badges': 'السمات والشارات',
   '{n} of {total} themes unlocked': '{n} من {total} سمة مفتوحة',
   'About, sources & credits': 'حول التطبيق والمصادر والشكر',
+  // The main menu as plates, and the tabs along the bottom.
+  Plates: 'اللوحات',
+  'Key to the plates': 'دليل اللوحات',
+  Anatomy: 'التشريح',
+  Home: 'الرئيسية',
+  'The tabs': 'علامات التبويب',
+  'These tabs take you to each part of the app from anywhere, and Home brings you back here.': 'تنقلك علامات التبويب هذه إلى كل جزء من التطبيق من أي مكان، وتعيدك «الرئيسية» إلى هنا.',
   Language: 'اللغة',
   'Names of exercises, muscles, bones and aches': 'أسماء التمارين والعضلات والعظام والآلام',
   'Keep in English': 'إبقاؤها بالإنجليزية',
@@ -113,6 +120,9 @@ export const UI: Record<string, string> = {
   'Progression: {name}': 'التدرّج: {name}',
   Easier: 'أسهل',
   Harder: 'أصعب',
+  'Start position': 'وضع البداية',
+  'End position': 'وضع النهاية',
+  'Testing pictures': 'صور تجريبية',
   'You are here': 'أنت هنا',
 
   // --- Foods and nutrients -------------------------------------------------------------
@@ -224,6 +234,7 @@ export const UI: Record<string, string> = {
     '«لكل 100 سعرة» يبيّن الأطعمة التي تعطي أكثر مقابل سعراتها؛ وتُستبعد الأطعمة شبه الخالية من السعرات، مثل القهوة السوداء.',
   Popular: 'شائع',
   'Popular for': 'شائع للحصول على',
+  'Popular for: {nutrients}': 'شائع للحصول على {nutrients}',
   'Only foods that usually cost little': 'الأطعمة التي تكون تكلفتها قليلة عادةً فقط',
   'Only the foods people most often eat for this nutrient':
     'الأطعمة التي يتناولها الناس غالبًا للحصول على هذا العنصر الغذائي فقط',
@@ -318,6 +329,43 @@ export const UI: Record<string, string> = {
   'µg': 'مكغ',
   kcal: 'سعرة',
 
+  // --- Hormones and enzymes ------------------------------------------------------------
+  'For your training': 'من أجل تمرينك',
+  'Nothing found here.': 'لا يوجد شيء هنا.',
+  'General information, not medical advice.': 'معلومات عامة، وليست نصيحة طبية.',
+  'Hormones & enzymes': 'الهرمونات والإنزيمات',
+  Hormones: 'الهرمونات',
+  'Messengers your glands send through the blood. Food can’t push healthy levels higher, but running short of a nutrient can lower them.':
+    'رسائل كيميائية ترسلها غددك عبر الدم. لا يرفع الطعام المستويات السليمة أكثر، لكن نقص أحد العناصر الغذائية قد يخفضها.',
+  Enzymes: 'الإنزيمات',
+  'Proteins that run your body’s chemistry. Many only work with a vitamin or mineral attached.':
+    'بروتينات تدير كيمياء جسمك. كثير منها لا يعمل إلا بارتباط فيتامين أو معدن به.',
+  'Thyroid hormones': 'هرمونات الغدة الدرقية',
+  'T4 and T3, made by the thyroid gland': 'T4 وT3، تصنعهما الغدة الدرقية',
+  Insulin: 'الإنسولين',
+  'Made by the pancreas': 'يصنعه البنكرياس',
+  'Cortisol and adrenaline': 'الكورتيزول والأدرينالين',
+  'Made by the adrenal glands': 'تصنعهما الغدتان الكظريتان',
+  'Serotonin and melatonin': 'السيروتونين والميلاتونين',
+  'Made in the gut, the brain and the pineal gland': 'يُصنعان في الأمعاء والدماغ والغدة الصنوبرية',
+  'Vitamin D hormone': 'هرمون فيتامين د',
+  'Calcitriol, made by the skin, liver and kidneys': 'الكالسيتريول، يصنعه الجلد والكبد والكليتان',
+  'Estrogen and progesterone': 'الإستروجين والبروجسترون',
+  'Made by the ovaries': 'يصنعهما المبيضان',
+  Testosterone: 'التستوستيرون',
+  'Made by the testes, and a little by the ovaries': 'تصنعه الخصيتان، ويصنع المبيضان قليلًا منه',
+  'Digestive enzymes': 'الإنزيمات الهاضمة',
+  'From the mouth, stomach, pancreas and gut': 'من الفم والمعدة والبنكرياس والأمعاء',
+  'Energy-making enzymes': 'إنزيمات إنتاج الطاقة',
+  'In every cell': 'في كل خلية',
+  'Antioxidant enzymes': 'الإنزيمات المضادة للأكسدة',
+  'Collagen-making enzymes': 'إنزيمات صنع الكولاجين',
+  'In skin, tendons, bones and blood vessels': 'في الجلد والأوتار والعظام والأوعية الدموية',
+  'Clotting enzymes': 'إنزيمات تخثر الدم',
+  'Made in the liver, working in the blood': 'تُصنع في الكبد وتعمل في الدم',
+  'DNA-copying enzymes': 'إنزيمات نسخ الحمض النووي',
+  'In every growing cell': 'في كل خلية تنمو',
+
   // --- Macro calculator ------------------------------------------------------------------
   'Macro calculator': 'حاسبة المغذيات',
   'Adjust the macronutrients to your body. Fill in your details for an estimate of what you need each day.':
@@ -332,7 +380,9 @@ export const UI: Record<string, string> = {
   'The calorie formula is a little different for men and women.': 'تختلف معادلة السعرات قليلًا بين الرجال والنساء.',
   Age: 'العمر',
   years: 'سنة',
-  'This calculator is for adults, {min} to {max}.': 'هذه الحاسبة للبالغين، من {min} إلى {max} سنة.',
+  'This calculator is for ages {min} to {max}.': 'هذه الحاسبة للأعمار من {min} إلى {max} سنة.',
+  'You’re still growing, so these calories keep your weight steady: eating less to lose weight isn’t advised at your age without a doctor.': 'ما زلت في مرحلة النمو، لذا تحافظ هذه السعرات على ثبات وزنك: لا يُنصح في عمرك بتقليل الأكل لخسارة الوزن دون استشارة طبيب.',
+  'Worked out with the formula for teenagers, which allows for growing.': 'محسوبة بمعادلة المراهقين التي تراعي النمو.',
   Height: 'الطول',
   Weight: 'الوزن',
   'Between {min} and {max}.': 'بين {min} و{max}.',
@@ -403,7 +453,7 @@ export const UI: Record<string, string> = {
   Themes: 'السمات',
   'Supporter badges': 'شارات الداعمين',
   'Every theme, including Dark': 'كل السمات، ومنها الداكنة',
-  'No more share prompts': 'لا مزيد من طلبات المشاركة',
+  'No pop-ups asking to share or watch an ad': 'لا مزيد من طلبات المشاركة أو مشاهدة الإعلانات',
   'A gold badge on the home screen': 'شارة ذهبية في الشاشة الرئيسية',
   'Everything in Gold': 'كل ما في الذهبية',
   'Your name in the app’s credits': 'اسمك في قائمة الشكر داخل التطبيق',
@@ -498,6 +548,10 @@ export const UI: Record<string, string> = {
     'يعرض {name} أفضل التمارين لأي عضلة وأغنى الأطعمة بأي عنصر غذائي. مجاني ويعمل دون إنترنت.',
   'Finding this useful?': 'هل وجدته مفيدًا؟',
   'Share the app with someone who’d like it too.': 'شارك التطبيق مع شخص قد يعجبه أيضًا.',
+  'Watch an ad': 'شاهد إعلانًا',
+  'Like what you’re reading?': 'هل يعجبك ما تقرأ؟',
+  'Watch a short ad and get a card you don’t have yet, with a useful fact, tip or myth check.':
+    'شاهد إعلانًا قصيرًا واحصل على بطاقة لا تملكها بعد، فيها معلومة مفيدة أو نصيحة أو فحص لخرافة.',
   'What’s in {food}?': 'ماذا يوجد في {food}؟',
   'See every vitamin and mineral in a serving, and how much of your day it covers, in {name}. It’s free on Google Play:':
     'شاهد كل الفيتامينات والمعادن في الحصة، وكم تغطي من احتياجك اليومي، في {name}. مجاني على Google Play:',
@@ -782,14 +836,62 @@ export const UI: Record<string, string> = {
   'Each nutrient shows what it does, how much you need a day, and the foods richest in it, ranked by a realistic serving.':
     'يعرض كل عنصر غذائي وظيفته، والكمية التي تحتاجها يوميًا، وأغنى الأطعمة به مرتبة حسب حصة واقعية.',
   'Color themes': 'سمات الألوان',
+  'Tap a locked theme to try its colors here.': 'اضغط على سمة مقفلة لتجربة ألوانها هنا.',
+  'You’re trying {theme}. It goes back to {current} when you leave this screen.': 'أنت تجرّب {theme}. يعود التطبيق إلى {current} عند مغادرة هذه الشاشة.',
+  Stop: 'إيقاف',
+  // A theme as a card: all of it, or its colours, background or icon on their own.
+  'Tap a theme to use its colors and background, or mix themes with the buttons beside it: colors, background or app icon. The app icon only changes when you pick one.':
+    'اضغط على سمة لاستخدام ألوانها وخلفيتها، أو امزج بين السمات بالأزرار بجانبها: الألوان أو الخلفية أو أيقونة التطبيق. لا تتغير أيقونة التطبيق إلا عندما تختار واحدة.',
+  'Colors: {theme}': 'الألوان: {theme}',
+  'Background: {theme}': 'الخلفية: {theme}',
+  'Icon: {theme}': 'الأيقونة: {theme}',
+  'You’re trying the {theme} background. It goes back when you leave this screen.': 'أنت تجرّب خلفية {theme}. تعود الخلفية السابقة عند مغادرة هذه الشاشة.',
+  'Contact us': 'تواصل معنا',
+  'Questions, ideas, or something that looks wrong in the app? Write to us: we read every email.': 'أسئلة أو أفكار، أو شيء يبدو خطأً في التطبيق؟ راسلنا: نقرأ كل رسالة.',
+  'Email us': 'راسلنا بالبريد',
   'Light is free, and every other theme unlocks for good after a few short videos. Tap an unlocked theme to use it.':
     'السمة الفاتحة مجانية، وكل سمة أخرى تُفتح نهائيًا بعد بضعة مقاطع قصيرة. اضغط على سمة مفتوحة لاستخدامها.',
   'Watch one whenever you like. Each video counts toward the next theme and gives you a card you don’t have yet.':
     'شاهد مقطعًا متى شئت. كل مقطع يُحسب للسمة التالية ويمنحك بطاقة ليست لديك بعد.',
   'Your cards of facts, tips and myth checks. Open a free one every day, and read the ones you’ve found in your collection.':
     'بطاقاتك من المعلومات والنصائح وفحوص الخرافات. افتح واحدة مجانية كل يوم، واقرأ ما وجدته منها في مجموعتك.',
-  'Or get a badge to unlock every theme at once and stop the share prompts.':
-    'أو احصل على شارة لتفتح كل السمات دفعة واحدة وتتوقف طلبات المشاركة.',
+  'Or get a badge to unlock every theme at once and stop the pop-ups asking to share or watch an ad.':
+    'أو احصل على شارة لتفتح كل السمات دفعة واحدة وتتوقف طلبات المشاركة ومشاهدة الإعلانات.',
+  'Mix muscle groups': 'اجمع بين المجموعات',
+  'Pick muscles from as many groups as you like, like the chest and triceps here: each group’s chip counts its picks. Exercises that train more of them together rank higher.':
+    'اختر عضلات من أي عدد من المجموعات، مثل الصدر وثلاثية الرؤوس هنا: يعرض زر كل مجموعة عدد ما اخترته منها. والتمارين التي تدرّب أكثرها معًا تأتي أعلى.',
+  'How to and Progress': 'الطريقة والتقدّم',
+  'How to shows the muscles it works and how to do it, step by step. Progress shows how to keep getting stronger at it.':
+    'تعرض «الطريقة» العضلات التي يعمل عليها التمرين وكيف تؤديه خطوة بخطوة، ويعرض «التقدّم» كيف تواصل التحسّن فيه.',
+  'Your progress': 'تقدّمك',
+  'When it gets easy, look here: the harder versions to move on to, one step at a time where there are some, and other ways to make it harder.':
+    'حين يصبح سهلًا، انظر هنا: نسخ أصعب تنتقل إليها خطوة بخطوة إن وُجدت، وطرق أخرى لجعله أصعب.',
+  'What this nutrient does in your body. Tap Show more for tips on getting enough of it and facts worth knowing.':
+    'ما يفعله هذا العنصر الغذائي في جسمك. اضغط «عرض المزيد» لنصائح تساعدك على الحصول على ما يكفي منه، ومعلومات تستحق المعرفة.',
+  'Your diet': 'نظامك الغذائي',
+  'Vegetarian, vegan or pescatarian? Pick your diet, and only the foods that fit it are listed.':
+    'نباتي أو نباتي صرف أو نباتي مع السمك؟ اختر نظامك الغذائي فلا تظهر إلا الأطعمة التي تناسبه.',
+  'How foods are compared': 'كيف تُقارن الأطعمة',
+  'Rank the foods by a usual serving, by 100 g, or by 100 kcal to find the ones that give the most for their calories.':
+    'رتّب الأطعمة حسب حصة معتادة، أو لكل 100 غ، أو لكل 100 سعرة لتجد ما يعطي أكثر مقابل سعراته.',
+  Filters: 'التصفية',
+  'Narrow the list down to foods that usually cost little, the ones people eat most for this nutrient, or ones not high in salt, sugar or saturated fat. Tap a filter again to turn it off.':
+    'ضيّق القائمة إلى أطعمة رخيصة عادةً، أو الأكثر تناولًا لهذا العنصر، أو التي لا تحتوي على الكثير من الملح أو السكر أو الدهون المشبعة. اضغط على المرشّح مرة أخرى لإلغائه.',
+  'The richest foods first': 'الأغنى أولًا',
+  'Foods come ranked, the richest first, with how much of a day’s worth each one gives. Tap one to see everything in it.':
+    'تأتي الأطعمة مرتبة، الأغنى أولًا، مع ما يقدّمه كل منها من حاجتك اليومية. اضغط على أي منها لترى كل ما فيه.',
+  'Your equipment': 'معداتك',
+  'Pick the equipment you have, like dumbbells here, and only the exercises you can do with it stay. You can pick more than one.':
+    'اختر المعدات التي لديك، مثل الدمبلز هنا، فتبقى التمارين التي يمكنك أداؤها بها فقط. يمكنك اختيار أكثر من واحدة.',
+  'The kind of training': 'نوع التدريب',
+  'Then the kind of training you want: strength, calisthenics, stretching, flexibility or cardio.':
+    'ثم نوع التدريب الذي تريده: قوة، أو كاليسثنكس، أو إطالة، أو مرونة، أو كارديو.',
+  'Your level': 'مستواك',
+  'And your level. Here that leaves beginner strength exercises with dumbbells, still best first. Tap a chip again to turn it off.':
+    'ثم مستواك. هنا تبقى تمارين القوة للمبتدئين بالدمبلز، والأفضل أولًا. اضغط على الزر مرة أخرى لإلغائه.',
+  'Open an exercise': 'افتح تمرينًا',
+  'Tap one to see how to do it, step by step. Its Progress tab shows how to make it harder as you get stronger.':
+    'اضغط على أي تمرين لترى كيف تؤديه خطوة بخطوة. ويعرض تبويب «التقدّم» كيف تجعله أصعب كلما ازددت قوة.',
 };
 
 /**

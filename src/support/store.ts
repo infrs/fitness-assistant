@@ -9,6 +9,10 @@ export interface SupportState {
   /** Rewarded videos watched to the end. */
   videosWatched: number;
   themeId: ThemeId;
+  /** The theme whose background goes behind the theme's colours; null for the theme's own. */
+  backgroundId: ThemeId | null;
+  /** The theme whose app icon is picked; null for the default, Light's, whatever the theme (see appIcons.ts). */
+  iconId: ThemeId | null;
   /** Bought the Gold supporter badge. */
   gold: boolean;
   /** Bought the Diamond supporter badge. */
@@ -26,6 +30,8 @@ export interface SupportState {
 const DEFAULTS: SupportState = {
   videosWatched: 0,
   themeId: 'light',
+  backgroundId: null,
+  iconId: null,
   gold: false,
   diamond: false,
   tipsUsd: 0,
@@ -51,7 +57,8 @@ export function useSupportLoaded(): boolean {
 export interface Perks {
   /** Every theme, whatever the videos watched. */
   allThemes: boolean;
-  noSharePrompts: boolean;
+  /** No pop-ups on pages asking to share the app or offering a video for a card. */
+  noPrompts: boolean;
   /** A place in the app's credits. */
   credits: boolean;
   badge: 'gold' | 'diamond' | null;
@@ -62,7 +69,7 @@ export function perksOf(support: SupportState): Perks {
   const gold = support.gold || support.diamond || support.tipsUsd >= GOLD_TIPS_USD;
   return {
     allThemes: gold,
-    noSharePrompts: gold,
+    noPrompts: gold,
     credits: support.diamond || support.tipsUsd >= DIAMOND_TIPS_USD,
     badge: support.diamond ? 'diamond' : support.gold ? 'gold' : null,
   };

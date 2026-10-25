@@ -2221,4 +2221,222 @@ export const CONTENT: Record<string, string> = {
     '体で最も大きな関節で、大腿骨が脛骨の上にのり、その前を膝蓋骨が滑ります。三日月形の2枚の半月板がクッションとなり、前十字靱帯を含む4本の主な靱帯が骨のずれを防ぎます。主に曲げ伸ばしをし、わずかにねじれる程度なので、急な方向転換には弱いのです。',
   'A hinge where the ends of the tibia and fibula wrap around the talus, the top bone of the foot. It points the foot up and down; tipping it inward and outward happens in the joint just below. Its outer ligaments are the ones torn in a sprained ankle, the most common sports injury.':
     '脛骨と腓骨の端が、足の骨のいちばん上にある距骨を包み込む蝶番関節です。足先を上げ下げする動きを担い、内側や外側へ傾ける動きはすぐ下の関節で行われます。足首の捻挫で切れるのは外側の靱帯で、捻挫は最も多いスポーツのけがです。',
+  'Pike compression lifts build the hip strength to raise your legs higher.':
+    'パイク・コンプレッションリフトで、脚をより高く上げるための股関節の筋力がつきます。',
+  'Move up a step when you can hold 3 × 45–60 seconds against the wall with a straight body.':
+    '壁に向かって体をまっすぐにしたまま45〜60秒×3回キープできたら、次のステップへ進みましょう。',
+  'Practice a little most days: balance improves with frequent short tries more than with long sessions.':
+    'ほぼ毎日少しずつ練習しましょう。バランスは長い練習より、短い挑戦を何度も繰り返すほうが上達します。',
+  'Move up a step when you can hold 3 × 10–15 seconds with straight arms and good form.':
+    '腕を伸ばしたよいフォームで10〜15秒×3回キープできたら、次のステップへ進みましょう。',
+  'Pseudo planche push-ups build the same straight-arm lean with movement.':
+    'プランシェプッシュアップで、同じ腕を伸ばした前傾を動きの中で鍛えられます。',
+  'Train it 2–3 times a week when you’re fresh, at the start of a session.':
+    '疲れていないセッションの最初に、週2〜3回練習しましょう。',
+  'From the top of a pull-up, lower yourself slowly into the hold and as far below it as you can control.':
+    '懸垂の一番上から、キープの姿勢までゆっくり下り、コントロールできるところまでさらに下ろしましょう。',
+  'Strong pull-ups and rows make every step easier.':
+    '懸垂とローイングが強いと、どのステップも楽になります。',
+  'Build up the German hang slowly: it prepares your shoulders and biceps for the stretch of the back lever.':
+    'ジャーマンハングは少しずつ慣らしましょう。バックレバーで伸ばされる肩と上腕二頭筋の準備になります。',
+  'Pull higher rather than harder: aim to get your chest, then your stomach, to the bar.':
+    '強く引くより高く引きましょう。まず胸を、次にお腹をバーまで引き上げることを目指します。',
+  'Train both sides, and hold the side plank with your top leg raised to build the side of your body.':
+    '左右両方を鍛え、上の脚を上げたサイドプランクのキープで体の側面を強くしましょう。',
+  'Move on when you can hold 60 seconds at your deepest point while breathing easily.':
+    '一番深いところで楽に呼吸しながら60秒キープできたら、次へ進みましょう。',
+  'Stretch when you’re warm, after training or a few minutes of easy movement.':
+    'トレーニングの後や数分軽く体を動かした後など、体が温まっているときにストレッチしましょう。',
+  'Short sessions most days work better than one long session a week.':
+    '週1回の長い練習より、ほぼ毎日の短い練習のほうが効果的です。',
+  'Cossack squats and straddle leg lifts build strength in your new range, so it lasts.':
+    'コサックスクワットと開脚レッグリフトで広がった可動域に筋力がつき、柔軟性が長続きします。',
+  'Stretch the front of your shoulders and hips first, with puppy pose and the couch stretch.':
+    'まずパピーポーズとカウチストレッチで、肩と股関節の前側を伸ばしましょう。',
+
+  // --- Hormones and enzymes ------------------------------------------------------------
+  'Set how fast your cells use energy.': '細胞がエネルギーを使う速さを決めます。',
+  'Your thyroid gland, at the front of your neck, makes T4, which your cells switch into the more active T3. Together they set how fast your body uses energy, so they affect your heart rate, body temperature, weight and mood. Each one is built from the amino acid tyrosine and iodine, which comes mainly from iodized salt, dairy and seafood.':
+    '首の前にある甲状腺がT4をつくり、細胞がそれをより活性の高いT3に変えます。2つで体がエネルギーを使う速さを決め、心拍、体温、体重、気分に影響します。どちらもアミノ酸のチロシンとヨウ素からつくられ、ヨウ素は主にヨウ素添加塩、乳製品、海産物からとります。',
+  'Each thyroid hormone is built on this amino acid. Your body makes it from phenylalanine, so enough protein covers it.':
+    '甲状腺ホルモンはどれもこのアミノ酸を土台にしてつくられます。体はフェニルアラニンからこれをつくるので、タンパク質が足りていれば十分です。',
+  'If you salt your food, use iodized salt. Sea salt and the salt in most packaged foods have little or none.':
+    '料理に塩を使うなら、ヨウ素添加塩にしましょう。海塩やほとんどの加工食品の塩には、ヨウ素がほとんど、またはまったく入っていません。',
+  'Fish, dairy and eggs give iodine too. Seaweed has so much that eating it every day can be too much.':
+    '魚、乳製品、卵からもヨウ素がとれます。海藻はとても多く含むので、毎日食べるととりすぎになることがあります。',
+  'One or two Brazil nuts give a day’s selenium; a handful every day gives too much.':
+    'ブラジルナッツ1〜2粒で1日分のセレンがとれます。毎日ひとつかみ食べるととりすぎです。',
+  'Worldwide, lack of iodine is the most common cause of an underactive thyroid; where salt is iodized, it’s rare.':
+    '世界的には、ヨウ素不足が甲状腺機能低下のもっとも多い原因です。塩にヨウ素が添加されている地域ではまれです。',
+  'Cabbage, kale and soy only slow the thyroid when iodine is already low. In normal amounts they’re fine.':
+    'キャベツ、ケール、大豆が甲状腺の働きを弱めるのは、もともとヨウ素が不足しているときだけです。ふつうの量なら問題ありません。',
+  'Moves sugar from your blood into your cells.': '血液中の糖を細胞に取り込ませます。',
+  'When sugar from a meal reaches your blood, your pancreas releases insulin, which tells your muscles, liver and fat to take the sugar in, so your blood sugar comes back down. If cells stop answering it well, called insulin resistance, the pancreas has to make more and more, and type 2 diabetes can follow.':
+    '食事の糖が血液に入ると、膵臓がインスリンを出し、筋肉、肝臓、脂肪に糖を取り込むよう伝えます。こうして血糖値が下がります。細胞がインスリンにうまく反応しなくなると（インスリン抵抗性）、膵臓はどんどん多くつくらなければならず、2型糖尿病につながることがあります。',
+  'Helps cells answer insulin. People who get little of it are more likely to develop type 2 diabetes.':
+    '細胞がインスリンに反応するのを助けます。摂取量が少ない人は2型糖尿病になりやすい傾向があります。',
+  'Pick whole grains, beans and fruit over refined carbs, and eat carbs with protein, fat or fiber, so sugar reaches your blood more slowly.':
+    '精製された炭水化物より全粒穀物、豆、果物を選び、炭水化物はタンパク質、脂質、食物繊維と一緒に食べましょう。糖がゆっくり血液に入ります。',
+  'Fat stored around the waist makes cells answer insulin less well; losing some of it helps.':
+    'お腹まわりの脂肪は、細胞のインスリンへの反応を鈍くします。少し減らすだけでも役立ちます。',
+  'Insulin is a small protein, so it would be digested if swallowed. That’s why people with diabetes inject it.':
+    'インスリンは小さなタンパク質なので、飲み込むと消化されてしまいます。だから糖尿病の人は注射で補います。',
+  'Your stress hormones: they ready your body for action.': 'ストレスホルモン。体を行動に備えさせます。',
+  'Your adrenal glands sit on top of your kidneys. In a scare or a hard workout they release adrenaline within seconds, raising your heart rate and freeing stored fuel. Cortisol works more slowly: it peaks soon after you wake, keeps your blood sugar up between meals and calms inflammation. Stress that never lets up keeps it high, which can disturb sleep and appetite.':
+    '副腎は腎臓の上にあります。驚いたときや激しい運動のとき、数秒でアドレナリンを出し、心拍を上げて蓄えた燃料を放出します。コルチゾールはもっとゆっくり働き、起きてすぐにピークを迎え、食事の合間の血糖値を保ち、炎症をしずめます。ストレスがずっと続くと高いままになり、睡眠や食欲が乱れることがあります。',
+  'The adrenal glands hold more vitamin C than almost any other part of the body, and use it to make noradrenaline, which becomes adrenaline.':
+    '副腎は体のほぼどの部分よりも多くのビタミンCを含み、それを使ってノルアドレナリンをつくります。ノルアドレナリンはアドレナリンになります。',
+  'Adrenaline is made from this amino acid. Enough protein covers it.': 'アドレナリンはこのアミノ酸からつくられます。タンパク質が足りていれば十分です。',
+  'Needed to make cortisol and the body’s other steroid hormones.': 'コルチゾールなど、体のステロイドホルモンをつくるのに必要です。',
+  'Regular sleep keeps cortisol’s daily rhythm on time. Aim for 7 to 9 hours.':
+    '規則正しい睡眠は、コルチゾールの1日のリズムを整えます。7〜9時間を目指しましょう。',
+  'Caffeine raises cortisol for a few hours, and late in the day it can cut into your sleep.':
+    'カフェインは数時間コルチゾールを上げ、夕方以降にとると睡眠を削ることがあります。',
+  '“Adrenal fatigue” isn’t a recognized medical condition: tests don’t show the adrenal glands wearing out from stress.':
+    '「副腎疲労」は医学的に認められた病気ではありません。検査でも、ストレスで副腎がすり減る様子は見られません。',
+  'Help set your mood, appetite and sleep.': '気分、食欲、睡眠を整えるのを助けます。',
+  'Serotonin carries signals in the brain that affect mood, appetite and sleep, though most of it is made in the gut, where it helps move food along. At night the brain’s pineal gland turns serotonin into melatonin, the hormone that tells your body it’s time to sleep. Darkness switches melatonin on, and bright light holds it back.':
+    'セロトニンは脳で気分、食欲、睡眠に関わる信号を伝えますが、ほとんどは腸でつくられ、食べ物を先へ送るのを助けています。夜になると、脳の松果体がセロトニンをメラトニンに変えます。メラトニンは体に眠る時間だと知らせるホルモンです。暗くなると分泌が始まり、明るい光はそれを抑えます。',
+  'Both are made from this amino acid. Enough protein covers it.': 'どちらもこのアミノ酸からつくられます。タンパク質が足りていれば十分です。',
+  'Needed by the enzyme that makes serotonin in its last step.': 'セロトニンをつくる最後の段階の酵素に必要です。',
+  'Get daylight in the morning, and dim screens and lights in the hour before bed, to keep melatonin on time.':
+    '朝は日の光を浴び、寝る前の1時間は画面や照明を暗くして、メラトニンが時間どおりに出るようにしましょう。',
+  'Protein foods through the day give your body all the tryptophan it needs.':
+    '1日を通してタンパク質の食品をとれば、体に必要なトリプトファンはすべてまかなえます。',
+  'Turkey is famous for tryptophan, but it has no more than chicken or cheese. A big meal makes you sleepy for other reasons.':
+    '七面鳥はトリプトファンで有名ですが、鶏肉やチーズより多いわけではありません。たくさん食べると眠くなるのは別の理由です。',
+  'Controls how much calcium you absorb.': 'カルシウムの吸収量を調節します。',
+  'Vitamin D from sunlight or food isn’t active yet. Your liver and then your kidneys turn it into calcitriol, a hormone that tells your gut to absorb calcium and phosphorus and keeps the calcium in your blood steady, for your bones, muscles and nerves.':
+    '日光や食べ物から得たビタミンDは、まだ働ける形ではありません。肝臓、次に腎臓がそれをカルシトリオールに変えます。カルシトリオールは腸にカルシウムとリンを吸収させ、血液中のカルシウムを一定に保つホルモンで、骨、筋肉、神経を支えます。',
+  'The raw material. Your skin makes it in sunlight, and a few foods have it.': '原料です。皮膚が日光を浴びてつくり、ごく一部の食品にも含まれます。',
+  'What the hormone helps you absorb. When too little comes in, your body takes calcium from your bones instead.':
+    'このホルモンが吸収を助けるものです。入ってくる量が少なすぎると、体は代わりに骨からカルシウムを取り出します。',
+  'Needed by the enzymes that turn vitamin D into its active form.': 'ビタミンDを活性型に変える酵素に必要です。',
+  'Far from the equator, your skin makes little vitamin D in winter, so food matters more then. Ask a doctor whether you need a supplement.':
+    '赤道から遠い地域では、冬は皮膚でビタミンDがあまりつくられないので、食事がより大切になります。サプリメントが必要か医師に相談しましょう。',
+  'Oily fish, egg yolks, UV-exposed mushrooms and fortified milks are among the few foods with vitamin D.':
+    '脂ののった魚、卵黄、紫外線を当てたきのこ、強化牛乳は、ビタミンDを含む数少ない食品です。',
+  'It’s called a vitamin, but with enough sun your body makes all it needs, which is what makes it a hormone.':
+    'ビタミンと呼ばれますが、十分に日光を浴びれば体が必要な量をすべてつくれます。それがホルモンといえる理由です。',
+  'Run your periods and help keep your bones strong.': '月経を動かし、骨を丈夫に保つのを助けます。',
+  'In the first half of each cycle, estrogen rises, building up the lining of the womb, and an egg is released. Progesterone then rises to ready the lining for a pregnancy. When no pregnancy starts, both fall and the lining is shed as your period. Estrogen also helps keep bones strong, which is why bone loss speeds up after menopause.':
+    '周期の前半にはエストロゲンが増えて子宮の内膜が厚くなり、卵子が放出されます。その後プロゲステロンが増え、内膜を妊娠に備えさせます。妊娠しなければ両方が下がり、内膜がはがれて月経になります。エストロゲンは骨を丈夫に保つのも助けるため、閉経後は骨量の減少が早まります。',
+  'Periods lose iron with the blood, so women who have them need 18 mg a day, more than twice what men do.':
+    '月経では血液とともに鉄が失われるので、月経のある女性は1日18mg必要で、男性の2倍以上です。',
+  'Eaten in the same meal, it helps you absorb the iron in plant foods.': '同じ食事でとると、植物性食品の鉄の吸収を助けます。',
+  'Estrogen helps keep calcium in your bones. When periods stop, from menopause or from eating too little, bones lose it faster.':
+    'エストロゲンはカルシウムを骨にとどめるのを助けます。閉経や食事量の不足で月経が止まると、骨からカルシウムが早く失われます。',
+  'Some studies find EPA and DHA, from oily fish, make period cramps a little milder.':
+    '脂ののった魚のEPAとDHAで月経痛が少し軽くなるという研究もあります。',
+  'Eat enough for the training you do. Too few calories for hard exercise can make periods irregular or stop them, and that weakens bones.':
+    'トレーニング量に見合うだけ食べましょう。激しい運動に対してカロリーが少なすぎると、月経が不規則になったり止まったりし、骨が弱くなります。',
+  'Heavy periods are a common cause of low iron. If you often feel tired or out of breath, ask a doctor to check it.':
+    '月経の出血が多いことは、鉄不足のよくある原因です。疲れやすい、息切れしやすいと感じたら、医師に調べてもらいましょう。',
+  'Tea and coffee with a meal cut how much plant iron you absorb; have them between meals instead.':
+    '食事と一緒にお茶やコーヒーを飲むと、植物性の鉄の吸収が減ります。食事の合間に飲みましょう。',
+  'Missing periods for three months or more, when you’re not pregnant, is worth seeing a doctor about.':
+    '妊娠していないのに3か月以上月経がない場合は、医師に相談しましょう。',
+  'Helps build muscle and bone, and drives sex drive.': '筋肉と骨をつくるのを助け、性欲を生み出します。',
+  'Men make most of theirs in the testes; women make much smaller amounts in the ovaries and adrenal glands. It helps build muscle and bone, makes red blood cells and drives sex drive. Levels are highest in the morning and slowly fall from about age 30.':
+    '男性はほとんどを精巣でつくり、女性は卵巣と副腎でずっと少ない量をつくります。筋肉と骨をつくるのを助け、赤血球をつくり、性欲を生み出します。値は朝がもっとも高く、30歳ごろからゆっくり下がっていきます。',
+  'Helps keep testosterone at normal levels; running low on zinc lowers it.': 'テストステロンを正常な値に保つのを助けます。亜鉛が不足すると下がります。',
+  'Testosterone is made from cholesterol, and very low-fat diets lower it slightly.':
+    'テストステロンはコレステロールからつくられ、脂質がとても少ない食事ではわずかに下がります。',
+  'Sleep well: a week of 5-hour nights lowers it noticeably in young men.': 'よく眠りましょう。睡眠5時間の夜が1週間続くと、若い男性ではっきり下がります。',
+  'Extra body fat lowers it, and so do long stretches of eating far too little.':
+    '体脂肪が多すぎると下がり、ひどく食べなさすぎる期間が長く続いても下がります。',
+  'Most supplements sold as testosterone boosters have no good evidence that they raise it.':
+    'テストステロンブースターとして売られているサプリメントのほとんどは、値を上げるという十分な証拠がありません。',
+  'Break food down into pieces small enough to absorb.': '食べ物を吸収できる小ささまで分解します。',
+  'Amylase in your saliva and from your pancreas breaks starch into sugars, proteases from your stomach and pancreas cut protein into amino acids, and lipase splits fat. Enzymes on the lining of the small intestine finish the job, like lactase, which splits the sugar in milk.':
+    '唾液と膵臓のアミラーゼがデンプンを糖に分解し、胃と膵臓のプロテアーゼがタンパク質をアミノ酸に切り分け、リパーゼが脂質を分解します。小腸の壁にある酵素が仕上げをします。たとえばラクターゼは牛乳の糖を分解します。',
+  'Enzymes are proteins, built from the amino acids you eat.': '酵素はタンパク質で、食べたアミノ酸からつくられます。',
+  'Several of the pancreas’s protein-cutting enzymes need zinc to work.': '膵臓のタンパク質を切り分ける酵素のいくつかは、働くのに亜鉛が必要です。',
+  'Helps digestive enzymes work normally.': '消化酵素が正常に働くのを助けます。',
+  'Chewing well gives the amylase in your saliva a head start on starch.': 'よくかむと、唾液のアミラーゼがデンプンを先に分解し始められます。',
+  'If milk upsets your stomach, yogurt and hard cheeses have far less lactose, and lactose-free milk has its lactose already split by added lactase.':
+    '牛乳でお腹をこわしやすいなら、ヨーグルトやハードチーズは乳糖がずっと少なく、乳糖不使用の牛乳は加えたラクターゼで乳糖がすでに分解されています。',
+  'Most adults in the world make less lactase than they did as children. It’s normal, not an allergy.':
+    '世界の大人のほとんどは、子どものころよりラクターゼが少なくなります。正常なことで、アレルギーではありません。',
+  'Turn carbs, fat and protein into energy your cells can use.': '炭水化物、脂質、タンパク質を細胞が使えるエネルギーに変えます。',
+  'Inside every cell, chains of enzymes break down sugar, fat and amino acids step by step and store their energy as ATP, the fuel for every movement and heartbeat. Many of these enzymes only work with a B vitamin attached, and ATP itself has to be bound to magnesium to be used.':
+    'すべての細胞の中で、酵素の連なりが糖、脂質、アミノ酸を一歩ずつ分解し、そのエネルギーをATPとしてたくわえます。ATPはあらゆる動きと心拍の燃料です。これらの酵素の多くはビタミンB群がついて初めて働き、ATP自体もマグネシウムと結合しないと使えません。',
+  'Part of the enzymes that turn glucose into energy.': 'ブドウ糖をエネルギーに変える酵素の一部です。',
+  'Becomes FAD, a helper that passes energy along the chain.': 'FADになり、連なりに沿ってエネルギーを受け渡す補助役になります。',
+  'Becomes NAD, a helper used in hundreds of energy reactions.': 'NADになり、何百ものエネルギー反応で使われる補助役になります。',
+  'Becomes coenzyme A, which feeds carbs, fat and protein into energy-making.':
+    '補酵素Aになり、炭水化物、脂質、タンパク質をエネルギーづくりに送り込みます。',
+  'ATP has to be bound to magnesium before cells can use it.': 'ATPは、マグネシウムと結合して初めて細胞が使えるようになります。',
+  'Part of the enzymes in the last steps of energy-making.': 'エネルギーづくりの最後の段階の酵素の一部です。',
+  'B vitamins aren’t stored for long, so eat a mix of whole grains, meat, fish, eggs, dairy and legumes through the week.':
+    'ビタミンB群は長くたくわえられないので、1週間を通して全粒穀物、肉、魚、卵、乳製品、豆類を組み合わせて食べましょう。',
+  'Extra B vitamins don’t give extra energy when you already get enough. They help only when you’re short.':
+    'すでに足りているなら、ビタミンB群を増やしてもエネルギーは増えません。役立つのは不足しているときだけです。',
+  'Clear away harmful by-products before they damage cells.': '有害な副産物が細胞を傷つける前に取り除きます。',
+  'Making energy creates reactive molecules that can damage cells. Your own enzymes, superoxide dismutase, glutathione peroxidase and catalase, neutralize most of them, and each has a mineral at its core.':
+    'エネルギーをつくると、細胞を傷つけうる反応性の高い分子ができます。体自身の酵素であるスーパーオキシドジスムターゼ、グルタチオンペルオキシダーゼ、カタラーゼがその大半を無害にし、どれも中心にミネラルを持っています。',
+  'The core of glutathione peroxidase.': 'グルタチオンペルオキシダーゼの中心です。',
+  'Part of superoxide dismutase, together with copper.': '銅とともに、スーパーオキシドジスムターゼの一部です。',
+  'Part of superoxide dismutase, together with zinc.': '亜鉛とともに、スーパーオキシドジスムターゼの一部です。',
+  'The core of the superoxide dismutase inside your mitochondria.': 'ミトコンドリアの中にあるスーパーオキシドジスムターゼの中心です。',
+  'The core of catalase, which breaks down hydrogen peroxide.': '過酸化水素を分解するカタラーゼの中心です。',
+  'Nuts, seeds, whole grains, shellfish and legumes give zinc, copper and manganese; seafood, eggs and Brazil nuts give selenium.':
+    'ナッツ、種、全粒穀物、貝類、豆類からは亜鉛、銅、マンガンが、魚介類、卵、ブラジルナッツからはセレンがとれます。',
+  'High-dose antioxidant pills haven’t been shown to protect health, and in some trials they raised risks.':
+    '高用量の抗酸化サプリメントは健康を守ると示されておらず、試験によってはリスクを高めました。',
+  'Build the collagen that holds your body together.': '体をつなぎとめるコラーゲンをつくります。',
+  'Collagen is the most common protein in your body, the rope that holds skin, tendons, ligaments, bones and blood vessels together. Enzymes twist and link its strands to make them strong, and they need vitamin C, iron and copper to do it.':
+    'コラーゲンは体でいちばん多いタンパク質で、皮膚、腱、靭帯、骨、血管をつなぎとめるロープです。酵素がその繊維をねじってつなぎ合わせ、丈夫にします。それにはビタミンC、鉄、銅が必要です。',
+  'Needed by the enzymes that strengthen collagen strands. Without it, gums bleed and wounds heal slowly, the signs of scurvy.':
+    'コラーゲンの繊維を強くする酵素に必要です。不足すると歯ぐきから血が出て、傷の治りが遅くなります。これが壊血病の兆候です。',
+  'Works alongside vitamin C in those same enzymes.': '同じ酵素でビタミンCと一緒に働きます。',
+  'Needed by the enzyme that links collagen and elastin fibers together.': 'コラーゲンとエラスチンの繊維をつなぎ合わせる酵素に必要です。',
+  'Your body doesn’t store vitamin C, so have fruit or vegetables with it every day.':
+    '体はビタミンCをためておけないので、ビタミンCを含む果物や野菜を毎日食べましょう。',
+  'Collagen supplements are digested into amino acids like any other protein, and your body decides where to use them.':
+    'コラーゲンのサプリメントもほかのタンパク質と同じようにアミノ酸に消化され、どこで使うかは体が決めます。',
+  'Seal a cut by turning blood into a clot.': '血液を固めて傷口をふさぎます。',
+  'When a blood vessel is cut, a chain of clotting enzymes switches on, each one activating the next, until threads of fibrin knit a clot. Several of these enzymes only work once vitamin K has prepared them in the liver, and calcium is needed at several steps.':
+    '血管が傷つくと凝固酵素の連鎖が始まり、それぞれが次を活性化して、最後にフィブリンの糸が血のかたまりを編み上げます。これらの酵素のいくつかは、肝臓でビタミンKによって準備されて初めて働き、いくつかの段階ではカルシウムが必要です。',
+  'Prepares several clotting enzymes so they can work.': 'いくつかの凝固酵素が働けるように準備します。',
+  'Needed at several steps of the clotting chain.': '凝固の連鎖のいくつかの段階で必要です。',
+  'Leafy greens like kale, spinach and collards are the richest sources of vitamin K.':
+    'ケール、ほうれん草、コラードなどの葉物野菜は、ビタミンKのもっとも豊富な供給源です。',
+  'If you take a blood thinner like warfarin, keep the vitamin K you eat steady rather than avoiding it, and follow your doctor’s advice.':
+    'ワルファリンなどの抗凝固薬を飲んでいるなら、ビタミンKを避けるのではなく、食事からとる量を一定に保ち、医師の指示に従いましょう。',
+  'Copy your DNA so your body can make new cells.': 'DNAをコピーし、体が新しい細胞をつくれるようにします。',
+  'Your body makes millions of new red blood cells every second and renews the lining of your gut every few days. For each new cell, enzymes copy all of its DNA. They need folate and vitamin B12 to make its building blocks, and zinc holds many of the proteins that read DNA in shape.':
+    '体は毎秒数百万個の新しい赤血球をつくり、腸の内壁を数日ごとに入れ替えています。新しい細胞ひとつひとつのために、酵素がDNAをまるごとコピーします。その材料をつくるには葉酸とビタミンB12が必要で、DNAを読むタンパク質の多くは亜鉛が形を保っています。',
+  'Needed to make the building blocks of DNA.': 'DNAの材料をつくるのに必要です。',
+  'Works with folate. Without it, folate gets stuck in a form cells can’t use.':
+    '葉酸と一緒に働きます。不足すると、葉酸が細胞の使えない形のまま動けなくなります。',
+  'Holds many of the proteins that read and copy DNA in shape.': 'DNAを読み、コピーするタンパク質の多くの形を保ちます。',
+  'If you could become pregnant, folate matters most before you know you are. Leafy greens, beans and fortified grains help, and doctors advise a supplement when planning a pregnancy.':
+    '妊娠の可能性があるなら、葉酸は妊娠に気づく前こそ大切です。葉物野菜、豆、強化穀物が役立ち、妊娠を計画するときは医師がサプリメントをすすめています。',
+  'Vegans need vitamin B12 from fortified foods or a supplement, as plants don’t make it.':
+    '植物はビタミンB12をつくらないため、ヴィーガンの人は強化食品かサプリメントからとる必要があります。',
+  'Low folate or B12 makes red blood cells large and few, a kind of anemia that leaves you tired.':
+    '葉酸やB12が不足すると、赤血球が大きく数が少なくなります。疲れやすくなる貧血の一種です。',
+  'Protein and training build muscle; insulin mainly slows muscle breakdown, and a little above its fasting level is enough. Adding sugar to about 25 g of protein after lifting builds no extra muscle.':
+    '筋肉をつくるのはタンパク質とトレーニングです。インスリンは主に筋肉の分解を抑える役で、空腹時より少し高いだけで十分です。筋トレ後に約25gのタンパク質へ糖を足しても、筋肉が余分につくわけではありません。',
+  'Carbs after training refill your muscles’ glycogen, which matters most if you train again within a day or do long, hard sessions.':
+    'トレーニング後の炭水化物は筋肉のグリコーゲンを補充します。1日以内にまたトレーニングする場合や、長く激しいセッションのときに特に大切です。',
+  'Working muscles take in sugar even without insulin, and a session leaves them more sensitive to it for a day or two. More muscle also gives sugar more room to go.':
+    '動いている筋肉はインスリンがなくても糖を取り込み、1回のトレーニングで1〜2日ほどインスリンへの反応が良くなります。筋肉が増えれば、糖の行き場も増えます。',
+  '“Insulin makes you fat” is overstated: with calories and protein matched, low-carb diets don’t lose more fat than higher-carb ones. Total calories decide fat gain.':
+    '「インスリンで太る」は言いすぎです。カロリーとタンパク質が同じなら、低糖質の食事で脂肪がより多く減るわけではありません。脂肪が増えるかどうかは総カロリーで決まります。',
+  'Injecting insulin to build muscle is dangerous: blood sugar can fall low enough to cause seizures, coma or death. It’s also banned in sport.':
+    '筋肉をつけるためにインスリンを注射するのは危険です。血糖値が下がりすぎて、けいれん、昏睡、死に至ることがあります。スポーツでも禁止されています。',
+  'The cortisol rise in a hard workout is normal and brief. Studies find it doesn’t slow muscle growth; recovering between sessions is what matters.':
+    '激しいトレーニング中のコルチゾールの上昇は正常で一時的です。研究では筋肉の成長を妨げないことがわかっています。大切なのはセッション間の回復です。',
+  'In long, hard sessions of over an hour, carbs during the session blunt the cortisol rise and help keep your performance up.':
+    '1時間を超える長く激しいセッションでは、途中で炭水化物をとるとコルチゾールの上昇が抑えられ、パフォーマンスを保ちやすくなります。',
+  'Weeks of hard training with too little sleep, food or rest can leave you run down, with poor sleep, low mood and falling performance. A few easier days usually set it right.':
+    '睡眠、食事、休養が足りないまま何週間も激しく練習すると、疲れ切って、眠りが悪くなり、気分が落ち込み、パフォーマンスが下がることがあります。数日軽めにすれば、たいてい元に戻ります。',
+  'Lifting raises testosterone for less than an hour, and studies find that short rise doesn’t predict who gains more muscle. Training that gets harder over time and enough protein do.':
+    '筋トレでテストステロンが上がるのは1時間足らずで、その短い上昇は誰がより筋肉をつけるかを予測しないことが研究でわかっています。予測できるのは、だんだん負荷を上げていくトレーニングと十分なタンパク質です。',
+  'Women have far less testosterone, yet in the same programs they gain muscle at a similar rate to men, relative to their starting size.':
+    '女性のテストステロンはずっと少ないですが、同じプログラムなら、もとの体の大きさに対して男性と同じくらいの速さで筋肉がつきます。',
+  'Anabolic steroids push it far above normal. They can cause infertility, heart damage and mood swings, and can shut down your own production for months or for good.':
+    'アナボリックステロイドは値を正常よりはるかに高くします。不妊、心臓の障害、気分の乱れを起こすことがあり、自分でつくる力が何か月も、あるいは永久に止まることがあります。',
 };

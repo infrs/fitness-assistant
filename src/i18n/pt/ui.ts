@@ -8,7 +8,6 @@ export const UI: Record<string, string> = {
   // --- Home -------------------------------------------------------------------------
   'Saved, {n} items': 'Salvos, {n} itens',
   'About and credits': 'Sobre e créditos',
-  'What do you want to work on?': 'O que você quer trabalhar hoje?',
   'Pick a part of the body to train or feed, or start from a nutrient.':
     'Escolha uma parte do corpo para treinar ou nutrir, ou comece por um nutriente.',
   'Body Anatomy': 'Anatomia do corpo',
@@ -23,6 +22,13 @@ export const UI: Record<string, string> = {
   'Themes & badges': 'Temas e selos',
   '{n} of {total} themes unlocked': '{n} de {total} temas desbloqueados',
   'About, sources & credits': 'Sobre, fontes e créditos',
+  // The main menu as plates, and the tabs along the bottom.
+  Plates: 'Pranchas',
+  'Key to the plates': 'Legenda das pranchas',
+  Anatomy: 'Anatomia',
+  Home: 'Início',
+  'The tabs': 'As abas',
+  'These tabs take you to each part of the app from anywhere, and Home brings you back here.': 'Estas abas levam você a cada parte do app de qualquer lugar, e Início traz você de volta para cá.',
   Language: 'Idioma',
   'Names of exercises, muscles, bones and aches': 'Nomes de exercícios, músculos, ossos e dores',
   'Keep in English': 'Manter em inglês',
@@ -56,6 +62,10 @@ export const UI: Record<string, string> = {
   'No exercises match these filters. Try removing one.':
     'Nenhum exercício corresponde a esses filtros. Tente remover um.',
   'Top pick': 'Destaque',
+  'Calisthenics is strength training with your own body weight, on the floor, a pull-up bar, rings or parallel bars. Beyond push-ups and pull-ups it builds up to skills like the handstand, muscle-up, front lever and planche: an exercise’s Progress tab shows the steps.':
+    'Calistenia é treino de força com o peso do próprio corpo, no chão, na barra fixa, nas argolas ou nas paralelas. Além das flexões e das barras fixas, ela evolui para habilidades como a parada de mão, o muscle-up, o front lever e a planche: a aba Progressão de cada exercício mostra os passos.',
+  'Flexibility work: stretches, mobility drills and strength at the end of your range. Stretch when you’re warm, ease in slowly and never into pain, and hold stretches for 30–60 seconds, most days. The Progress tab shows the steps toward the splits and the bridge.':
+    'Treino de flexibilidade: alongamentos, exercícios de mobilidade e força no fim da sua amplitude. Alongue com o corpo aquecido, vá devagar e nunca até sentir dor, e segure os alongamentos por 30–60 segundos, na maioria dos dias. A aba Progressão mostra os passos rumo ao espacate e à ponte.',
 
   // Exercise page.
   'This exercise could not be found.': 'Não foi possível encontrar este exercício.',
@@ -81,6 +91,9 @@ export const UI: Record<string, string> = {
   Easier: 'Mais fácil',
   'You are here': 'Você está aqui',
   Harder: 'Mais difícil',
+  'Start position': 'Posição inicial',
+  'End position': 'Posição final',
+  'Testing pictures': 'Imagens de teste',
   'How to': 'Como fazer',
   Progress: 'Progressão',
 
@@ -95,6 +108,8 @@ export const UI: Record<string, string> = {
   Strength: 'Força',
   Stretching: 'Alongamento',
   Cardio: 'Cardio',
+  Calisthenics: 'Calistenia',
+  Flexibility: 'Flexibilidade',
   'Cable machine': 'Polia',
   Machine: 'Máquina',
   'Resistance bands': 'Elásticos',
@@ -169,10 +184,13 @@ export const UI: Record<string, string> = {
     '“Menos sal, açúcar e gordura” deixa de fora os alimentos que os rótulos do Reino Unido marcam como altos em algum deles: mais de 1,5 g de sal, 22,5 g de açúcares ou 5 g de gordura saturada por 100 g (metade para bebidas).',
   'Per 100 kcal shows which foods give the most for their calories; foods with almost none, like black coffee, are left out.':
     '“Por 100 kcal” mostra quais alimentos dão mais pelas suas calorias; os que quase não têm, como café preto, ficam de fora.',
-  'No foods match these filters. Try another price or diet.':
-    'Nenhum alimento corresponde a esses filtros. Tente outro preço ou dieta.',
-  'Prices are a rough guide to what a serving costs compared with other foods, and vary by country and season. Trending foods are ones popular in nutrition and fitness right now.':
-    'Os preços são uma referência aproximada do custo de uma porção em comparação com outros alimentos e variam conforme o país e a estação. Os alimentos em alta são os que estão populares em nutrição e fitness no momento.',
+  'No foods match these filters. Try turning one off or picking another diet.':
+    'Nenhum alimento corresponde a esses filtros. Tente desligar um deles ou escolher outra dieta.',
+  'Affordable foods usually cost little per serving compared with other foods; prices vary by country and season. Popular foods are the ones people most often eat to get this nutrient.':
+    'Os alimentos acessíveis costumam custar pouco por porção em comparação com outros; os preços variam conforme o país e a estação. Os alimentos populares são os que as pessoas mais comem para obter este nutriente.',
+  'Only foods that usually cost little': 'Só alimentos que costumam custar pouco',
+  Popular: 'Populares',
+  'Only the foods people most often eat for this nutrient': 'Só os alimentos que as pessoas mais comem para este nutriente',
   'Source: USDA FoodData Central. General information, not medical advice.':
     'Fonte: USDA FoodData Central. Informação geral, não é orientação médica.',
   'What it does': 'O que ele faz',
@@ -190,15 +208,14 @@ export const UI: Record<string, string> = {
   Pescatarian: 'Pescetariano',
   Vegetarian: 'Vegetariano',
   Vegan: 'Vegano',
-  'Any price': 'Qualquer preço',
   Cheap: 'Barato',
-  'Not pricey': 'Em conta',
   Moderate: 'Médio',
   Pricey: 'Caro',
 
   // Food page.
   'This food could not be found.': 'Não foi possível encontrar este alimento.',
-  Trending: 'Em alta',
+  'Popular for': 'Popular como fonte de',
+  'Popular for: {nutrients}': 'Popular como fonte de {nutrients}',
   'One serving: {serving}': 'Uma porção: {serving}',
   '{kcal} kcal per serving': '{kcal} kcal por porção',
   '{kcal} kcal per 100 g': '{kcal} kcal por 100 g',
@@ -248,6 +265,43 @@ export const UI: Record<string, string> = {
   µg: 'µg',
   kcal: 'kcal',
 
+  // --- Hormones and enzymes ------------------------------------------------------------
+  'For your training': 'Para o seu treino',
+  'Nothing found here.': 'Nada encontrado aqui.',
+  'General information, not medical advice.': 'Informação geral, não é orientação médica.',
+  'Hormones & enzymes': 'Hormônios e enzimas',
+  Hormones: 'Hormônios',
+  'Messengers your glands send through the blood. Food can’t push healthy levels higher, but running short of a nutrient can lower them.':
+    'Mensageiros que suas glândulas enviam pelo sangue. A comida não consegue subir ainda mais níveis saudáveis, mas a falta de um nutriente pode baixá-los.',
+  Enzymes: 'Enzimas',
+  'Proteins that run your body’s chemistry. Many only work with a vitamin or mineral attached.':
+    'Proteínas que fazem a química do seu corpo funcionar. Muitas só trabalham com uma vitamina ou um mineral ligado a elas.',
+  'Thyroid hormones': 'Hormônios da tireoide',
+  'T4 and T3, made by the thyroid gland': 'T4 e T3, produzidos pela glândula tireoide',
+  Insulin: 'Insulina',
+  'Made by the pancreas': 'Produzida pelo pâncreas',
+  'Cortisol and adrenaline': 'Cortisol e adrenalina',
+  'Made by the adrenal glands': 'Produzidos pelas glândulas suprarrenais',
+  'Serotonin and melatonin': 'Serotonina e melatonina',
+  'Made in the gut, the brain and the pineal gland': 'Produzidas no intestino, no cérebro e na glândula pineal',
+  'Vitamin D hormone': 'Hormônio da vitamina D',
+  'Calcitriol, made by the skin, liver and kidneys': 'Calcitriol, produzido pela pele, pelo fígado e pelos rins',
+  'Estrogen and progesterone': 'Estrogênio e progesterona',
+  'Made by the ovaries': 'Produzidos pelos ovários',
+  Testosterone: 'Testosterona',
+  'Made by the testes, and a little by the ovaries': 'Produzida pelos testículos, e um pouco pelos ovários',
+  'Digestive enzymes': 'Enzimas digestivas',
+  'From the mouth, stomach, pancreas and gut': 'Da boca, do estômago, do pâncreas e do intestino',
+  'Energy-making enzymes': 'Enzimas que produzem energia',
+  'In every cell': 'Em todas as células',
+  'Antioxidant enzymes': 'Enzimas antioxidantes',
+  'Collagen-making enzymes': 'Enzimas que formam colágeno',
+  'In skin, tendons, bones and blood vessels': 'Na pele, nos tendões, nos ossos e nos vasos sanguíneos',
+  'Clotting enzymes': 'Enzimas da coagulação',
+  'Made in the liver, working in the blood': 'Produzidas no fígado, atuando no sangue',
+  'DNA-copying enzymes': 'Enzimas que copiam o DNA',
+  'In every growing cell': 'Em toda célula em crescimento',
+
   // --- Macro calculator --------------------------------------------------------------
   '{feet} ft {inches} in': '{feet} pés {inches} pol',
   'Adjust the macronutrients to your body. Fill in your details for an estimate of what you need each day.':
@@ -258,7 +312,9 @@ export const UI: Record<string, string> = {
   'The calorie formula is a little different for men and women.':
     'A fórmula de calorias é um pouco diferente para homens e mulheres.',
   Age: 'Idade',
-  'This calculator is for adults, {min} to {max}.': 'Esta calculadora é para adultos, de {min} a {max} anos.',
+  'This calculator is for ages {min} to {max}.': 'Esta calculadora é para idades de {min} a {max} anos.',
+  'You’re still growing, so these calories keep your weight steady: eating less to lose weight isn’t advised at your age without a doctor.': 'Você ainda está crescendo, então estas calorias mantêm seu peso estável: na sua idade, comer menos para perder peso não é recomendado sem um médico.',
+  'Worked out with the formula for teenagers, which allows for growing.': 'Calculado com a fórmula para adolescentes, que leva em conta o crescimento.',
   years: 'anos',
   Height: 'Altura',
   'Between {min} and {max}.': 'Entre {min} e {max}.',
@@ -414,7 +470,7 @@ export const UI: Record<string, string> = {
   Themes: 'Temas',
   'Supporter badges': 'Selos de apoiador',
   'Every theme, including Dark': 'Todos os temas, incluindo o Escuro',
-  'No more share prompts': 'Sem mais pedidos para compartilhar',
+  'No pop-ups asking to share or watch an ad': 'Sem mais pedidos para compartilhar ou ver anúncios',
   'A gold badge on the home screen': 'Um selo de ouro na tela inicial',
   'Everything in Gold': 'Tudo do Ouro',
   'Your name in the app’s credits': 'Seu nome nos créditos do app',
@@ -509,6 +565,10 @@ export const UI: Record<string, string> = {
     'O {name} mostra os melhores exercícios para qualquer músculo e os alimentos mais ricos em qualquer nutriente. É grátis e funciona offline.',
   'Finding this useful?': 'Está achando útil?',
   'Share the app with someone who’d like it too.': 'Compartilhe o app com alguém que também vai gostar.',
+  'Watch an ad': 'Assistir a um anúncio',
+  'Like what you’re reading?': 'Gostando do que está lendo?',
+  'Watch a short ad and get a card you don’t have yet, with a useful fact, tip or myth check.':
+    'Assista a um anúncio curto e ganhe uma carta que você ainda não tem: um fato útil, uma dica ou um mito em teste.',
   'What’s in {food}?': 'O que tem em {food}?',
   'See every vitamin and mineral in a serving, and how much of your day it covers, in {name}. It’s free on Google Play:':
     'Veja todas as vitaminas e minerais de uma porção, e quanto ela cobre do que você precisa no dia, no {name}. É grátis no Google Play:',
@@ -802,14 +862,62 @@ export const UI: Record<string, string> = {
   'Each nutrient shows what it does, how much you need a day, and the foods richest in it, ranked by a realistic serving.':
     'Cada nutriente mostra o que faz, quanto você precisa por dia e os alimentos mais ricos nele, classificados por uma porção realista.',
   'Color themes': 'Temas de cores',
+  'Tap a locked theme to try its colors here.': 'Toque em um tema bloqueado para experimentar as cores dele aqui.',
+  'You’re trying {theme}. It goes back to {current} when you leave this screen.': 'Você está experimentando {theme}. O app volta para {current} quando você sai desta tela.',
+  Stop: 'Parar',
+  // A theme as a card: all of it, or its colours, background or icon on their own.
+  'Tap a theme to use its colors and background, or mix themes with the buttons beside it: colors, background or app icon. The app icon only changes when you pick one.':
+    'Toque em um tema para usar as cores e o fundo dele, ou misture temas com os botões ao lado: cores, fundo ou ícone do app. O ícone do app só muda quando você escolhe um.',
+  'Colors: {theme}': 'Cores: {theme}',
+  'Background: {theme}': 'Fundo: {theme}',
+  'Icon: {theme}': 'Ícone: {theme}',
+  'You’re trying the {theme} background. It goes back when you leave this screen.': 'Você está experimentando o fundo de {theme}. Ele volta ao anterior quando você sai desta tela.',
+  'Contact us': 'Fale conosco',
+  'Questions, ideas, or something that looks wrong in the app? Write to us: we read every email.': 'Dúvidas, ideias ou algo que parece errado no app? Escreva para nós: lemos todos os e-mails.',
+  'Email us': 'Enviar e-mail',
   'Light is free, and every other theme unlocks for good after a few short videos. Tap an unlocked theme to use it.':
     'O Claro é grátis, e cada um dos outros temas é desbloqueado para sempre depois de alguns vídeos curtos. Toque em um tema desbloqueado para usá-lo.',
   'Watch one whenever you like. Each video counts toward the next theme and gives you a card you don’t have yet.':
     'Assista a um quando quiser. Cada vídeo conta para o próximo tema e dá uma carta que você ainda não tem.',
   'Your cards of facts, tips and myth checks. Open a free one every day, and read the ones you’ve found in your collection.':
     'Suas cartas de fatos, dicas e mitos em teste. Abra uma grátis todo dia e leia as que você já encontrou na sua coleção.',
-  'Or get a badge to unlock every theme at once and stop the share prompts.':
-    'Ou pegue um selo para desbloquear todos os temas de uma vez e parar os pedidos para compartilhar.',
+  'Or get a badge to unlock every theme at once and stop the pop-ups asking to share or watch an ad.':
+    'Ou pegue um selo para desbloquear todos os temas de uma vez e parar os pedidos para compartilhar ou ver anúncios.',
+  'Mix muscle groups': 'Combine grupos',
+  'Pick muscles from as many groups as you like, like the chest and triceps here: each group’s chip counts its picks. Exercises that train more of them together rank higher.':
+    'Escolha músculos de quantos grupos quiser, como o peito e o tríceps aqui: o botão de cada grupo conta suas escolhas. Os exercícios que trabalham mais deles juntos sobem na lista.',
+  'How to and Progress': 'Como fazer e Progressão',
+  'How to shows the muscles it works and how to do it, step by step. Progress shows how to keep getting stronger at it.':
+    'Como fazer mostra os músculos trabalhados e como fazer, passo a passo. Progressão mostra como continuar ficando mais forte nele.',
+  'Your progress': 'Sua progressão',
+  'When it gets easy, look here: the harder versions to move on to, one step at a time where there are some, and other ways to make it harder.':
+    'Quando ficar fácil, veja aqui: as versões mais difíceis para avançar, um passo de cada vez quando houver, e outras formas de deixá-lo mais difícil.',
+  'What this nutrient does in your body. Tap Show more for tips on getting enough of it and facts worth knowing.':
+    'O que este nutriente faz no seu corpo. Toque em Mostrar mais para dicas de como obter o suficiente e fatos que vale a pena saber.',
+  'Your diet': 'Sua dieta',
+  'Vegetarian, vegan or pescatarian? Pick your diet, and only the foods that fit it are listed.':
+    'Vegetariano, vegano ou pescetariano? Escolha sua dieta e só aparecem os alimentos que combinam com ela.',
+  'How foods are compared': 'Como os alimentos são comparados',
+  'Rank the foods by a usual serving, by 100 g, or by 100 kcal to find the ones that give the most for their calories.':
+    'Classifique os alimentos por uma porção comum, por 100 g ou por 100 kcal para achar os que mais rendem pelas calorias.',
+  Filters: 'Filtros',
+  'Narrow the list down to foods that usually cost little, the ones people eat most for this nutrient, or ones not high in salt, sugar or saturated fat. Tap a filter again to turn it off.':
+    'Reduza a lista a alimentos que costumam custar pouco, os mais consumidos para este nutriente ou os que não são ricos em sal, açúcar ou gordura saturada. Toque de novo em um filtro para desligá-lo.',
+  'The richest foods first': 'Os mais ricos primeiro',
+  'Foods come ranked, the richest first, with how much of a day’s worth each one gives. Tap one to see everything in it.':
+    'Os alimentos vêm classificados, os mais ricos primeiro, com quanto da necessidade de um dia cada um fornece. Toque em um para ver tudo o que ele tem.',
+  'Your equipment': 'Seu equipamento',
+  'Pick the equipment you have, like dumbbells here, and only the exercises you can do with it stay. You can pick more than one.':
+    'Escolha o equipamento que você tem, como halteres aqui, e só ficam os exercícios que dá para fazer com ele. Você pode escolher mais de um.',
+  'The kind of training': 'O tipo de treino',
+  'Then the kind of training you want: strength, calisthenics, stretching, flexibility or cardio.':
+    'Depois, o tipo de treino que você quer: força, calistenia, alongamento, flexibilidade ou cardio.',
+  'Your level': 'Seu nível',
+  'And your level. Here that leaves beginner strength exercises with dumbbells, still best first. Tap a chip again to turn it off.':
+    'E o seu nível. Aqui ficam os exercícios de força para iniciantes com halteres, ainda os melhores primeiro. Toque de novo em um botão para desligá-lo.',
+  'Open an exercise': 'Abra um exercício',
+  'Tap one to see how to do it, step by step. Its Progress tab shows how to make it harder as you get stronger.':
+    'Toque em um para ver como fazer, passo a passo. A aba Progressão mostra como deixá-lo mais difícil conforme você fica mais forte.',
 };
 
 /** Counted nouns, as in "12 exercises": the form for each plural category, with {n} for the number. */

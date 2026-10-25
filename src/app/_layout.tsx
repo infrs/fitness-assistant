@@ -1,29 +1,55 @@
 import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider, usePathname } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { View } from 'react-native';
+import { iconInUse, iconOf } from '../appIcons';
 import { loadCollection, useCollectionLoaded } from '../collection';
+import { StartScreen } from '../components/StartScreen';
 import { TourHost } from '../components/tour/TourHost';
+import { BackdropPage } from '../components/ui/Backdrop';
 import { arabicFamily, ARABIC_FONT_FILES, DISPLAY_BOLD, FONT_FILES, JAPANESE_FAMILY, weightOf } from '../fonts';
 import { direction, directionProps, loadLanguage, t, useLanguageLoaded, useLanguageSettings } from '../i18n';
+import { usePhoneIcon } from '../phoneIcon';
 import { loadProfile, useProfileLoaded } from '../profile';
 import { loadSaved, useSavedLoaded } from '../saved';
 import { startPurchases } from '../support/purchases';
-import { loadSupport, useSupportLoaded } from '../support/store';
+import { loadSupport, useSupport, useSupportLoaded } from '../support/store';
 import { onShell, shellColor, shellTextIsLight, usePalette, type Section } from '../theme';
 import { loadTour, useTourLoaded } from '../tour';
+
+// Whatever screen the app opens on, from a link, the tabs are under it to come back to.
+export const unstable_settings = { initialRouteName: '(tabs)' };
+
+// The phone's splash screen (the default icon's plate on crimson) stays until the start screen, in
+// the icon in use, is drawn over it; that stays until the app has loaded and drawn its first
+// screen, rather than leaving an empty screen between them.
+void SplashScreen.preventAutoHideAsync();
+
+function backdropLayout({ children }: { children: ReactNode }) {
+  return <BackdropPage>{children}</BackdropPage>;
+}
+
+/**
+ * The status bar's icons: over the home screen they match its page, elsewhere the header bar in its
+ * section's colour. On its own, so following the route doesn't draw the whole app again on each one.
+ */
+function AppStatusBar() {
+  const palette = usePalette();
+  const home = usePathname() === '/';
+  return <StatusBar style={(home ? palette.dark : shellTextIsLight(palette)) ? 'light' : 'dark'} />;
+}
 
 export default function RootLayout() {
   const palette = usePalette();
   const base = palette.dark ? DarkTheme : DefaultTheme;
   const { language, localNames } = useLanguageSettings();
-  // Every screen but home has a header bar in its section's colour, with icons above it to match its text.
-  const home = usePathname() === '/';
   const [fontsLoaded, fontError] = useFonts(FONT_FILES);
   // The Arabic fonts load in the background, and are only waited for in Arabic.
   const [arabicFontsLoaded, arabicFontError] = useFonts(ARABIC_FONT_FILES);
   const supportLoaded = useSupportLoaded();
+  const support = useSupport();
   const savedLoaded = useSavedLoaded();
   const profileLoaded = useProfileLoaded();
   const collectionLoaded = useCollectionLoaded();
@@ -50,8 +76,58 @@ export default function RootLayout() {
     startPurchases();
   }, []);
 
+  // The icon in use, once the saved choice is known: on the phone's home screen and the start screen.
+  const icon = supportLoaded ? iconInUse(support) : null;
+  usePhoneIcon(icon?.id ?? null);
+  const [starting, setStarting] = useState(true);
+  const hideSplash = useCallback(() => SplashScreen.hide(), []);
+  const endStart = useCallback(() => setStarting(false), []);
+
+  // Kept the same from render to render, so screens and headers don't all draw again with each one.
+  const navigationTheme = useMemo(
+    () => ({
+      ...base,
+      colors: {
+        ...base.colors,
+        background: palette.background,
+        card: palette.background,
+        text: palette.text,
+        border: palette.border,
+        primary: palette.exercise,
+      },
+    }),
+    [base, palette],
+  );
+  const screenOptions = useMemo(
+    () => ({
+      headerShadowVisible: false,
+      headerTintColor: onShell(palette),
+      headerTitleStyle:
+        language === 'ja'
+          ? { fontFamily: JAPANESE_FAMILY, fontWeight: weightOf(DISPLAY_BOLD), fontSize: 20 }
+          : { fontFamily: language === 'ar' ? arabicFamily(DISPLAY_BOLD) : DISPLAY_BOLD, fontSize: 20 },
+      contentStyle: { backgroundColor: palette.background, direction: direction() },
+    }),
+    [palette, language],
+  );
+
+  // Should the start screen's plate never draw, the splash screen goes once the app is ready.
+  useEffect(() => {
+    if (loaded) SplashScreen.hide();
+  }, [loaded]);
+
+  if (!icon) return null;
+  // Over the app, in the same place whether the app is drawn yet or not, so it isn't drawn anew.
+  const start = starting ? <StartScreen icon={iconOf(icon)} ready={loaded} onShown={hideSplash} onDone={endStart} /> : null;
   // Wait for the saved theme, language and fonts, so the app doesn't flash in another look.
-  if (!loaded) return null;
+  if (!loaded) {
+    return (
+      <>
+        {null}
+        {start}
+      </>
+    );
+  }
 
   // Arabic mirrors the layout. It's set on the views rather than with I18nManager, which needs a
   // restart (and doesn't work in Expo Go), so a new language shows straight away.
@@ -59,48 +135,25 @@ export default function RootLayout() {
   /** A screen's header bar, in its section's colour like the tabs on an atlas's page edges. */
   const bar = (section: Section, title: string) => ({ title, headerStyle: { backgroundColor: shellColor(palette, section) } });
 
-  return (
+  const app = (
     // A new language, or names switched to it or back, draws the app again from the home
     // screen, in the new words and direction.
     <View key={`${language}-${localNames}`} {...directionProps()} style={{ flex: 1, direction: dir }}>
       <LocaleProvider direction={dir}>
-        <ThemeProvider
-          value={{
-            ...base,
-            colors: {
-              ...base.colors,
-              background: palette.background,
-              card: palette.background,
-              text: palette.text,
-              border: palette.border,
-              primary: palette.exercise,
-            },
-          }}
-        >
-          <StatusBar style={(home ? palette.dark : shellTextIsLight(palette)) ? 'light' : 'dark'} />
-          <Stack
-            screenOptions={{
-              headerShadowVisible: false,
-              headerTintColor: onShell(palette),
-              headerTitleStyle:
-                language === 'ja'
-                  ? { fontFamily: JAPANESE_FAMILY, fontWeight: weightOf(DISPLAY_BOLD), fontSize: 20 }
-                  : { fontFamily: language === 'ar' ? arabicFamily(DISPLAY_BOLD) : DISPLAY_BOLD, fontSize: 20 },
-              contentStyle: { backgroundColor: palette.background, direction: dir },
-            }}
-          >
-            <Stack.Screen name="index" options={{ headerShown: false }} />
-            {/* The body's bar takes the open layer's colour; see body.tsx. */}
-            <Stack.Screen name="body" options={bar('body', t('Body Anatomy'))} />
-            <Stack.Screen name="exercises/index" options={bar('exercise', t('Exercises'))} />
+        <ThemeProvider value={navigationTheme}>
+          <AppStatusBar />
+          {/* Every screen on the theme's backdrop, the tabs too (their scenes are see-through). */}
+          <Stack screenLayout={backdropLayout} screenOptions={screenOptions}>
+            {/* The main menu and the four parts of the app, as tabs; their bars are set in (tabs)/_layout.tsx. */}
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            {/* What the tabs open, over them. */}
             <Stack.Screen name="exercises/area/[area]" options={bar('exercise', '')} />
             <Stack.Screen name="exercises/list" options={bar('exercise', t('Exercises'))} />
             <Stack.Screen name="exercises/[id]" options={bar('exercise', '')} />
-            <Stack.Screen name="foods/nutrients" options={bar('food', t('Nutrients & Foods'))} />
             <Stack.Screen name="foods/macros" options={bar('food', t('Macro calculator'))} />
             <Stack.Screen name="foods/nutrient/[key]" options={bar('food', '')} />
             <Stack.Screen name="foods/item/[id]" options={bar('food', '')} />
-            <Stack.Screen name="themes" options={bar('anatomy', t('Themes & badges'))} />
+            <Stack.Screen name="foods/hormone-enzyme/[key]" options={bar('food', '')} />
             <Stack.Screen name="collection" options={bar('anatomy', t('Collection'))} />
             <Stack.Screen name="saved" options={bar('body', t('Saved'))} />
           </Stack>
@@ -109,5 +162,12 @@ export default function RootLayout() {
       {/* The tutorial, over every screen and its header bar. */}
       <TourHost />
     </View>
+  );
+
+  return (
+    <>
+      {app}
+      {start}
+    </>
   );
 }

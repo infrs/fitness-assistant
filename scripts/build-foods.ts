@@ -56,6 +56,7 @@ for (const food of CURATED_FOODS) {
 /** The other cuts each food's missing amino acids are estimated from (see CuratedFood.aminoAcidsFrom). */
 const aminoSources = new Map<number, number[]>();
 for (const { food, id } of resolved) {
+  if (food.aminoAcidsOff && !food.aminoAcidsFrom) throw new Error(`aminoAcidsOff without aminoAcidsFrom: ${food.sr}`);
   if (!food.aminoAcidsFrom) continue;
   const ids = food.aminoAcidsFrom.flatMap((sr) => {
     const source = descriptionToId.get(sr);
@@ -211,17 +212,18 @@ const median = (values: number[]) => {
 };
 
 /**
- * Per 100 g of a food, the amino acids USDA left out of it: the food's protein times the median
- * amount per gram of protein in its other cuts. A protein's make-up hardly changes with the cut
- * or the cooking, only how much of it there is.
+ * Per 100 g of a food, the amino acids USDA left out of it or got wrong (`off`): the food's
+ * protein times the median amount per gram of protein in its other cuts. A protein's make-up
+ * hardly changes with the cut or the cooking, only how much of it there is.
  */
-function aminoEstimates(id: number): FoodRow['aminoEstimates'] {
+function aminoEstimates(id: number, off: CuratedFood['aminoAcidsOff']): FoodRow['aminoEstimates'] {
   const sources = aminoSources.get(id);
   const protein = nutrientValue(amounts.get(id), PROTEIN);
   if (!sources || !protein) return undefined;
   const estimates: NonNullable<FoodRow['aminoEstimates']> = {};
   for (const def of AMINO_ACIDS) {
-    if (nutrientValue(amounts.get(id), def) !== null) continue;
+    const wrong = off === 'all' || off?.includes(def.key);
+    if (!wrong && nutrientValue(amounts.get(id), def) !== null) continue;
     const perGram = sources.flatMap((source) => {
       const amount = nutrientValue(amounts.get(source), def);
       const sourceProtein = nutrientValue(amounts.get(source), PROTEIN);
@@ -244,7 +246,7 @@ const foods: FoodRow[] = resolved.map(({ food, id }) => {
     kcal: kcal === undefined ? null : Math.round(kcal),
     v: NUTRIENTS.map((def) => nutrientValue(perFood, def)),
   };
-  const estimates = aminoEstimates(id);
+  const estimates = aminoEstimates(id, food.aminoAcidsOff);
   if (estimates) row.aminoEstimates = estimates;
   return row;
 });

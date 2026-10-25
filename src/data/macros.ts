@@ -1,16 +1,21 @@
 // Daily calories and macronutrients for one person, estimated from their body, how active they
 // are and what they're aiming for. Calories use the Mifflin–St Jeor equation, the one dietitians
-// use most for healthy adults. Protein follows body weight, fat takes a share of the calories,
-// carbohydrates fill the rest, and fiber follows the calories.
+// use most for healthy adults, and for teenagers the Institute of Medicine's estimated energy
+// requirement for ages 9 to 18, which allows for growing. Protein follows body weight, fat takes a
+// share of the calories, carbohydrates fill the rest, and fiber follows the calories.
 
 export type Sex = 'male' | 'female';
 
+/**
+ * `factor` multiplies an adult's resting calories; `teen` is the matching physical activity
+ * coefficient in the teenage equation (boys, girls), whose top category covers athletes too.
+ */
 export const ACTIVITY_LEVELS = [
-  { value: 'sedentary', label: 'Mostly sitting', detail: 'Desk job, little or no exercise', factor: 1.2, proteinPerKg: 1.0 },
-  { value: 'light', label: 'Lightly active', detail: 'Exercise 1–3 days a week, or on your feet a lot', factor: 1.375, proteinPerKg: 1.2 },
-  { value: 'moderate', label: 'Active', detail: 'Exercise 3–5 days a week', factor: 1.55, proteinPerKg: 1.4 },
-  { value: 'active', label: 'Very active', detail: 'Hard exercise 6–7 days a week', factor: 1.725, proteinPerKg: 1.6 },
-  { value: 'athlete', label: 'Athlete', detail: 'Training twice a day, or a physical job plus exercise', factor: 1.9, proteinPerKg: 1.8 },
+  { value: 'sedentary', label: 'Mostly sitting', detail: 'Desk job, little or no exercise', factor: 1.2, teen: { male: 1.0, female: 1.0 }, proteinPerKg: 1.0 },
+  { value: 'light', label: 'Lightly active', detail: 'Exercise 1–3 days a week, or on your feet a lot', factor: 1.375, teen: { male: 1.13, female: 1.16 }, proteinPerKg: 1.2 },
+  { value: 'moderate', label: 'Active', detail: 'Exercise 3–5 days a week', factor: 1.55, teen: { male: 1.26, female: 1.31 }, proteinPerKg: 1.4 },
+  { value: 'active', label: 'Very active', detail: 'Hard exercise 6–7 days a week', factor: 1.725, teen: { male: 1.42, female: 1.56 }, proteinPerKg: 1.6 },
+  { value: 'athlete', label: 'Athlete', detail: 'Training twice a day, or a physical job plus exercise', factor: 1.9, teen: { male: 1.42, female: 1.56 }, proteinPerKg: 1.8 },
 ] as const;
 
 export type Activity = (typeof ACTIVITY_LEVELS)[number]['value'];
@@ -23,9 +28,9 @@ export const GOALS = [
 
 export type Goal = (typeof GOALS)[number]['value'];
 
-/** What the calculator accepts: Mifflin–St Jeor was made for adults. */
+/** What the calculator accepts: teenagers from 13, on their own equation, and adults. */
 export const BODY_LIMITS = {
-  age: { min: 18, max: 100 },
+  age: { min: 13, max: 100 },
   heightCm: { min: 120, max: 230 },
   weightKg: { min: 30, max: 300 },
 } as const;
@@ -59,6 +64,9 @@ export interface MacroTargets {
   bmi: number;
 }
 
+/** Under this age the body is still growing: the teenage equation, and no eating less to lose weight. */
+export const ADULT_AGE = 18;
+
 /** Below this, eating less needs a doctor's supervision (unless the body needs less even to stay the same). */
 const MIN_KCAL: Record<Sex, number> = { male: 1500, female: 1200 };
 
@@ -69,9 +77,17 @@ export function macroTargets({ sex, age, heightCm, weightKg, activity, goal }: B
   const level = ACTIVITY_LEVELS.find((a) => a.value === activity) ?? ACTIVITY_LEVELS[0];
   const aim = GOALS.find((g) => g.value === goal) ?? GOALS[1];
 
-  const resting = 10 * weightKg + 6.25 * heightCm - 5 * age + (sex === 'male' ? 5 : -161);
-  const maintenance = resting * level.factor;
-  const kcal = Math.max(maintenance * aim.calories, Math.min(MIN_KCAL[sex], maintenance));
+  const growing = age < ADULT_AGE;
+  const maintenance = growing
+    ? // Estimated energy requirement, ages 9 to 18 (Institute of Medicine, 2005), height in metres,
+      // with 25 kcal for growth.
+      sex === 'male'
+      ? 88.5 - 61.9 * age + level.teen.male * (26.7 * weightKg + 903 * (heightCm / 100)) + 25
+      : 135.3 - 30.8 * age + level.teen.female * (10 * weightKg + 934 * (heightCm / 100)) + 25
+    : (10 * weightKg + 6.25 * heightCm - 5 * age + (sex === 'male' ? 5 : -161)) * level.factor;
+  // A growing body isn't put on less than it needs: losing fat holds at what keeps the weight steady.
+  const aimFactor = growing ? Math.max(aim.calories, 1) : aim.calories;
+  const kcal = Math.max(maintenance * aimFactor, Math.min(MIN_KCAL[sex], maintenance));
 
   // Losing fat or building muscle takes more protein, and so does keeping muscle after 65.
   let perKg: number = level.proteinPerKg;

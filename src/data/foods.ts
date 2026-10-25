@@ -15,7 +15,7 @@ export interface Food {
   kcal: number | null;
   /** Amount per 100 g; a missing key means USDA has no data (not zero). */
   per100g: Partial<Record<NutrientKey, number>>;
-  /** Per 100 g, amino acids USDA left out, estimated from other cuts; only for judging the protein. */
+  /** Per 100 g, amino acids USDA left out or got wrong, estimated from other cuts; only for judging the protein. */
   aminoEstimates?: Partial<Record<NutrientKey, number>>;
 }
 

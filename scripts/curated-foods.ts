@@ -13,6 +13,7 @@
 // juices) say "fortified" in their name, so their numbers are never mistaken for
 // natural amounts.
 
+import type { NutrientKey } from '../src/data/nutrients.ts';
 import type { Diet, FoodGroup } from '../src/data/types.ts';
 
 export interface CuratedFood {
@@ -28,11 +29,18 @@ export interface CuratedFood {
   /** Explicit [label, grams] for the rare foods where USDA's portions read badly. */
   serving?: [string, number];
   /**
-   * Exact SR Legacy descriptions of the same food in other cuts or ways of cooking, for the amino
-   * acids USDA left out of this one: estimated from them per gram of protein, and used only to
-   * judge whether its protein is complete (its page still shows USDA's own figures alone).
+   * Exact SR Legacy descriptions of the same food in other cuts or ways of cooking (or of what
+   * it's made from, like milk for yogurt), for the amino acids USDA left out of this one or got
+   * wrong: estimated from them per gram of protein, and used only to judge whether its protein is
+   * complete (its page still shows USDA's own figures alone).
    */
   aminoAcidsFrom?: string[];
+  /**
+   * Amino acids USDA has a wrong figure for here, estimated from `aminoAcidsFrom` like missing
+   * ones; 'all' when they all read low together, as when USDA kept the raw food's figures for
+   * the cooked one.
+   */
+  aminoAcidsOff?: NutrientKey[] | 'all';
 }
 
 export const DEFAULT_DIET: Record<FoodGroup, Diet> = {
@@ -76,6 +84,34 @@ type Row = [sr: string, name: string, opts?: Omit<CuratedFood, 'sr' | 'name' | '
 
 const section = (group: FoodGroup, rows: Row[]): CuratedFood[] =>
   rows.map(([sr, name, opts]) => ({ sr, name, group, ...opts }));
+
+// Other analyses several foods' amino acids are estimated from (see CuratedFood.aminoAcidsFrom).
+// Lab tests often read amino acids low: tryptophan and cystine break down in the standard test,
+// and isoleucine and valine are slow to come free.
+const MILK = [
+  'Milk, whole, 3.25% milkfat, with added vitamin D',
+  'Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D',
+  'Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D',
+  'Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)',
+];
+const GREEK_YOGURT = ['Yogurt, Greek, nonfat, plain, CHOBANI', 'Yogurt, Greek, whole, plain, CHOBANI'];
+const SOYBEANS = ['Soybeans, mature cooked, boiled, without salt', 'Soybeans, mature seeds, raw'];
+const LEAN_BEEF = [
+  'Beef, ground, unspecified fat content, cooked',
+  'Beef, composite of trimmed retail cuts, separable lean only, trimmed to 0" fat, all grades, cooked',
+  'Beef, composite of trimmed retail cuts, separable lean only, trimmed to 1/8" fat, all grades, cooked',
+];
+const TURKEY_BREAST = [
+  'Turkey, all classes, breast, meat and skin, cooked, roasted',
+  'Turkey, retail parts, breast, meat only, cooked, roasted',
+  'Turkey, retail parts, breast, meat only, with added solution, cooked, roasted',
+  'Turkey breast, low salt, prepackaged or deli, luncheon meat',
+];
+const EASTERN_OYSTERS = [
+  'Mollusks, oyster, eastern, farmed, raw',
+  'Mollusks, oyster, eastern, farmed, cooked, dry heat',
+  'Mollusks, oyster, eastern, canned',
+];
 
 export const CURATED_FOODS: CuratedFood[] = [
   ...section('vegetables', [
@@ -217,16 +253,39 @@ export const CURATED_FOODS: CuratedFood[] = [
     ['Broadbeans (fava beans), mature seeds, cooked, boiled, without salt', 'Fava beans (cooked)'],
     ['Mung beans, mature seeds, cooked, boiled, without salt', 'Mung beans (cooked)'],
     ['Cowpeas, common (blackeyes, crowder, southern), mature seeds, cooked, boiled, without salt', 'Black-eyed peas (cooked)'],
-    ['Edamame, frozen, prepared', 'Edamame'],
-    ['Tofu, raw, firm, prepared with calcium sulfate', 'Tofu (firm, calcium-set)', { target: 85 }],
+    // Edamame are green soybeans, which USDA reads with far more isoleucine and valine.
+    [
+      'Edamame, frozen, prepared',
+      'Edamame',
+      {
+        aminoAcidsFrom: ['Soybeans, green, cooked, boiled, drained, without salt', 'Soybeans, green, raw'],
+        aminoAcidsOff: ['isoleucine', 'valine'],
+      },
+    ],
+    // USDA's firm tofu has a quarter of the cystine of its soft tofu and of soybeans.
+    [
+      'Tofu, raw, firm, prepared with calcium sulfate',
+      'Tofu (firm, calcium-set)',
+      {
+        target: 85,
+        aminoAcidsFrom: ['Tofu, soft, prepared with calcium sulfate and magnesium chloride (nigari)', ...SOYBEANS],
+        aminoAcidsOff: ['cystine'],
+      },
+    ],
     ['Tempeh', 'Tempeh', { target: 85 }],
-    ['Miso', 'Miso', { target: 17 }],
+    // USDA puts miso's cystine at zero; the soybeans it's made from have plenty.
+    ['Miso', 'Miso', { target: 17, aminoAcidsFrom: SOYBEANS, aminoAcidsOff: ['cystine'] }],
     ['Hummus, commercial', 'Hummus', { target: 30 }],
-    ['Soymilk, original and vanilla, unfortified', 'Soy milk (unfortified)', { target: 240 }],
+    // USDA's soy milks have no cystine, and their other amino acids don't add up to their protein.
+    [
+      'Soymilk, original and vanilla, unfortified',
+      'Soy milk (unfortified)',
+      { target: 240, aminoAcidsFrom: SOYBEANS, aminoAcidsOff: 'all' },
+    ],
     [
       'Soymilk, original and vanilla, with added calcium, vitamins A and D',
       'Soy milk (fortified)',
-      { target: 240 },
+      { target: 240, aminoAcidsFrom: SOYBEANS, aminoAcidsOff: 'all' },
     ],
     ['Beans, adzuki, mature seeds, cooked, boiled, without salt', 'Adzuki beans (cooked)'],
     ['Natto', 'Natto', { target: 50 }],
@@ -271,7 +330,8 @@ export const CURATED_FOODS: CuratedFood[] = [
     ['Buckwheat groats, roasted, cooked', 'Buckwheat (cooked)'],
     ['Barley, pearled, cooked', 'Barley (cooked)'],
     ['Millet, cooked', 'Millet (cooked)'],
-    ['Amaranth grain, cooked', 'Amaranth (cooked)'],
+    // USDA has no histidine for cooked amaranth.
+    ['Amaranth grain, cooked', 'Amaranth (cooked)', { aminoAcidsFrom: ['Amaranth grain, uncooked'] }],
     ['Teff, cooked', 'Teff (cooked)'],
     ['Couscous, cooked', 'Couscous (cooked)'],
     ['Pasta, whole-wheat, cooked', 'Whole-wheat pasta (cooked)'],
@@ -328,23 +388,59 @@ export const CURATED_FOODS: CuratedFood[] = [
       'Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)',
       'Skim milk (fortified)',
     ],
-    ['Yogurt, plain, whole milk', 'Plain yogurt (whole milk)', { target: 170 }],
-    ['Yogurt, plain, low fat', 'Plain yogurt (low fat)', { target: 170 }],
-    ['Yogurt, Greek, plain, nonfat', 'Greek yogurt (nonfat)', { target: 170 }],
-    ['Cheese, cheddar', 'Cheddar cheese', { target: 30 }],
-    ['Cheese, mozzarella, whole milk', 'Mozzarella', { target: 30 }],
+    // USDA reads half of milk's tryptophan in plain yogurt, though its protein is milk's.
+    [
+      'Yogurt, plain, whole milk',
+      'Plain yogurt (whole milk)',
+      { target: 170, aminoAcidsFrom: MILK, aminoAcidsOff: ['tryptophan'] },
+    ],
+    [
+      'Yogurt, plain, low fat',
+      'Plain yogurt (low fat)',
+      { target: 170, aminoAcidsFrom: MILK, aminoAcidsOff: ['tryptophan'] },
+    ],
+    // USDA has no amino acids for its plain Greek yogurts, nor for kefir or whole-milk ricotta.
+    ['Yogurt, Greek, plain, nonfat', 'Greek yogurt (nonfat)', { target: 170, aminoAcidsFrom: GREEK_YOGURT }],
+    // USDA's cheddar, whole-milk mozzarella and heavy cream share one set of figures with half
+    // the lysine of its other cheeses, cream and milk.
+    [
+      'Cheese, cheddar',
+      'Cheddar cheese',
+      {
+        target: 30,
+        aminoAcidsFrom: ['Cheese, cheddar, sharp, sliced', 'Cheese, colby', 'Cheese, monterey'],
+        aminoAcidsOff: ['lysine'],
+      },
+    ],
+    [
+      'Cheese, mozzarella, whole milk',
+      'Mozzarella',
+      {
+        target: 30,
+        aminoAcidsFrom: [
+          'Cheese, mozzarella, whole milk, low moisture',
+          'Cheese, mozzarella, part skim milk',
+          'Cheese, mozzarella, low moisture, part-skim, shredded',
+        ],
+        aminoAcidsOff: ['lysine'],
+      },
+    ],
     ['Cheese, parmesan, grated', 'Parmesan (grated)', { target: 5 }],
     ['Cheese, swiss', 'Swiss cheese', { target: 30 }],
     ['Cheese, feta', 'Feta', { target: 30 }],
     ['Cheese, cottage, lowfat, 2% milkfat', 'Cottage cheese (2%)', { target: 113 }],
-    ['Cheese, ricotta, whole milk', 'Ricotta', { target: 62 }],
+    ['Cheese, ricotta, whole milk', 'Ricotta', { target: 62, aminoAcidsFrom: ['Cheese, ricotta, part skim milk'] }],
     ['Egg, whole, cooked, hard-boiled', 'Egg (hard-boiled)', { target: 50 }],
     ['Egg, yolk, raw, fresh', 'Egg yolk', { target: 17 }],
     ['Egg, white, raw, fresh', 'Egg white', { target: 33 }],
     ['Egg, whole, cooked, fried', 'Egg (fried)', { target: 46 }],
     ['Egg, whole, cooked, scrambled', 'Scrambled eggs', { target: 61 }],
-    ['Yogurt, Greek, plain, whole milk', 'Greek yogurt (whole milk)', { serving: ['6 oz container', 170] }],
-    ['Kefir, lowfat, plain, LIFEWAY', 'Kefir (low fat)'],
+    [
+      'Yogurt, Greek, plain, whole milk',
+      'Greek yogurt (whole milk)',
+      { serving: ['6 oz container', 170], aminoAcidsFrom: GREEK_YOGURT },
+    ],
+    ['Kefir, lowfat, plain, LIFEWAY', 'Kefir (low fat)', { aminoAcidsFrom: MILK }],
     ['Milk, buttermilk, fluid, cultured, lowfat', 'Buttermilk (low fat)'],
     [
       'Milk, chocolate, fluid, commercial, reduced fat, with added vitamin A and vitamin D',
@@ -358,11 +454,21 @@ export const CURATED_FOODS: CuratedFood[] = [
     ['Cheese, pasteurized process, American, fortified with vitamin D', 'American cheese (fortified)', { target: 21 }],
     ['Cheese, cream', 'Cream cheese', { target: 30 }],
     ['Cream, sour, cultured', 'Sour cream', { target: 30 }],
-    ['Cream, fluid, heavy whipping', 'Heavy cream', { target: 15 }],
+    [
+      'Cream, fluid, heavy whipping',
+      'Heavy cream',
+      { target: 15, aminoAcidsFrom: ['Cream, fluid, light whipping', ...MILK], aminoAcidsOff: ['lysine'] },
+    ],
   ]),
 
   ...section('meat', [
-    ['Beef, ground, 85% lean meat / 15% fat, patty, cooked, broiled', 'Ground beef (85% lean, cooked)'],
+    // USDA reads every ground beef at half the tryptophan of its other beef, and kept the raw
+    // meat's figures for this one.
+    [
+      'Beef, ground, 85% lean meat / 15% fat, patty, cooked, broiled',
+      'Ground beef (85% lean, cooked)',
+      { aminoAcidsFrom: LEAN_BEEF, aminoAcidsOff: 'all' },
+    ],
     [
       'Beef, top sirloin, steak, separable lean only, trimmed to 1/8" fat, choice, cooked, broiled',
       'Sirloin steak (cooked)',
@@ -374,7 +480,11 @@ export const CURATED_FOODS: CuratedFood[] = [
       'Pork, fresh, loin, center loin (chops), bone-in, separable lean only, cooked, broiled',
       'Pork chop (cooked)',
     ],
-    ['Beef, ground, 95% lean meat / 5% fat, patty, cooked, broiled', 'Ground beef (95% lean, cooked)'],
+    [
+      'Beef, ground, 95% lean meat / 5% fat, patty, cooked, broiled',
+      'Ground beef (95% lean, cooked)',
+      { aminoAcidsFrom: LEAN_BEEF, aminoAcidsOff: ['tryptophan'] },
+    ],
     [
       'Beef, rib eye steak, boneless, lip-on, separable lean only, trimmed to 1/8" fat, all grades, cooked, grilled',
       'Ribeye steak (grilled)',
@@ -384,7 +494,12 @@ export const CURATED_FOODS: CuratedFood[] = [
       'Beef brisket (braised)',
     ],
     ['Beef, cured, corned beef, brisket, cooked', 'Corned beef'],
-    ['Snacks, beef jerky, chopped and formed', 'Beef jerky', { target: 28 }],
+    // USDA has no amino acids for beef jerky.
+    [
+      'Snacks, beef jerky, chopped and formed',
+      'Beef jerky',
+      { target: 28, aminoAcidsFrom: ['Beef, cured, dried', ...LEAN_BEEF] },
+    ],
     // USDA has no tryptophan or cystine for roasted bison, nor tryptophan for roasted venison;
     // their other cooked lean cuts have them.
     [
@@ -413,7 +528,19 @@ export const CURATED_FOODS: CuratedFood[] = [
     ],
     ['Lamb, loin, separable lean only, trimmed to 1/4" fat, choice, cooked, roasted', 'Lamb loin (roasted)'],
     ['Pork, fresh, spareribs, separable lean and fat, cooked, braised', 'Pork spareribs (braised)'],
-    ['Pork, cured, ham, boneless, regular (approximately 11% fat), roasted', 'Ham (roasted)'],
+    // USDA's amino acids for this ham are all about a tenth under its other roasted hams'.
+    [
+      'Pork, cured, ham, boneless, regular (approximately 11% fat), roasted',
+      'Ham (roasted)',
+      {
+        aminoAcidsFrom: [
+          'Pork, cured, ham, boneless, extra lean (approximately 5% fat), roasted',
+          'Pork, cured, ham, boneless, extra lean and regular, roasted',
+          'Pork, cured, ham, whole, separable lean only, roasted',
+        ],
+        aminoAcidsOff: 'all',
+      },
+    ],
     ['Pork, cured, bacon, pre-sliced, cooked, pan-fried', 'Bacon (cooked)', { target: 24 }],
     ['Sausage, pork and beef, fresh, cooked', 'Pork and beef sausage (cooked)', { target: 55 }],
     ['Frankfurter, beef, heated', 'Hot dog (beef)', { target: 50 }],
@@ -426,12 +553,19 @@ export const CURATED_FOODS: CuratedFood[] = [
     ['Chicken, broilers or fryers, thigh, meat only, cooked, roasted', 'Chicken thigh (roasted)'],
     ['Chicken, broilers or fryers, dark meat, drumstick, meat only, cooked, roasted', 'Chicken drumstick (roasted)'],
     ['Chicken, liver, all classes, cooked, simmered', 'Chicken liver (cooked)'],
-    ['Turkey, whole, breast, meat only, cooked, roasted', 'Turkey breast (roasted)'],
+    // USDA's whole-bird turkey reads low in isoleucine and valine, and this breast lower still
+    // across the board; its other turkey breast analyses don't.
+    [
+      'Turkey, whole, breast, meat only, cooked, roasted',
+      'Turkey breast (roasted)',
+      { aminoAcidsFrom: TURKEY_BREAST, aminoAcidsOff: 'all' },
+    ],
     ['Duck, domesticated, meat only, cooked, roasted', 'Duck (roasted)'],
     ['Chicken, broilers or fryers, wing, meat and skin, cooked, roasted', 'Chicken wings (roasted)'],
     ['Chicken, heart, all classes, cooked, simmered', 'Chicken hearts (cooked)'],
     ['Turkey, ground, 93% lean, 7% fat, pan-broiled crumbles', 'Ground turkey (93% lean, cooked)'],
-    ['Turkey breast, sliced, prepackaged', 'Deli turkey breast', { target: 56 }],
+    // USDA has no amino acids for this deli turkey.
+    ['Turkey breast, sliced, prepackaged', 'Deli turkey breast', { target: 56, aminoAcidsFrom: TURKEY_BREAST }],
   ]),
 
   ...section('seafood', [
@@ -449,24 +583,63 @@ export const CURATED_FOODS: CuratedFood[] = [
     ['Fish, halibut, Atlantic and Pacific, cooked, dry heat', 'Halibut (cooked)'],
     ['Fish, catfish, channel, farmed, cooked, dry heat', 'Catfish (cooked)'],
     ['Fish, anchovy, european, canned in oil, drained solids', 'Anchovies (canned)', { target: 20 }],
-    ['Crustaceans, shrimp, cooked', 'Shrimp (cooked)'],
+    // USDA has no amino acids for this shrimp or pollock; its other analyses of them have.
+    [
+      'Crustaceans, shrimp, cooked',
+      'Shrimp (cooked)',
+      {
+        aminoAcidsFrom: [
+          'Crustaceans, shrimp, mixed species, cooked, moist heat (may contain additives to retain moisture)',
+          'Crustaceans, shrimp, mixed species, raw (may contain additives to retain moisture)',
+          'Crustaceans, shrimp, mixed species, canned',
+        ],
+      },
+    ],
     ['Crustaceans, crab, alaska king, cooked, moist heat', 'King crab (cooked)'],
     ['Crustaceans, lobster, northern, cooked, moist heat', 'Lobster (cooked)'],
-    ['Mollusks, oyster, eastern, wild, cooked, moist heat', 'Oysters (cooked)'],
-    ['Mollusks, oyster, eastern, wild, raw', 'Oysters (raw)'],
+    // USDA's wild oysters have a tenth of the threonine of its farmed and canned ones.
+    [
+      'Mollusks, oyster, eastern, wild, cooked, moist heat',
+      'Oysters (cooked)',
+      { aminoAcidsFrom: EASTERN_OYSTERS, aminoAcidsOff: ['threonine'] },
+    ],
+    [
+      'Mollusks, oyster, eastern, wild, raw',
+      'Oysters (raw)',
+      { aminoAcidsFrom: EASTERN_OYSTERS, aminoAcidsOff: ['threonine'] },
+    ],
     ['Mollusks, mussel, blue, cooked, moist heat', 'Mussels (cooked)'],
     ['Mollusks, clam, mixed species, cooked, moist heat', 'Clams (cooked)'],
     ['Fish, salmon, pink, canned, total can contents', 'Canned pink salmon (with bones)'],
     ['Fish, salmon, chinook, smoked, (lox), regular', 'Smoked salmon (lox)', { target: 56 }],
     ['Fish, tuna, white, canned in water, drained solids', 'Canned albacore tuna'],
     ['Fish, swordfish, cooked, dry heat', 'Swordfish (cooked)'],
-    ['Fish, pollock, Alaska, cooked', 'Pollock (cooked)'],
+    [
+      'Fish, pollock, Alaska, cooked',
+      'Pollock (cooked)',
+      {
+        aminoAcidsFrom: [
+          'Fish, pollock, Alaska, cooked, dry heat (may contain additives to retain moisture)',
+          'Fish, pollock, Alaska, raw (may contain additives to retain moisture)',
+          'Fish, pollock, Atlantic, cooked, dry heat',
+          'Fish, pollock, Atlantic, raw',
+        ],
+      },
+    ],
     ['Fish, haddock, cooked, dry heat', 'Haddock (cooked)'],
     ['Fish, mahimahi, cooked, dry heat', 'Mahi-mahi (cooked)'],
     ['Fish, sea bass, mixed species, cooked, dry heat', 'Sea bass (cooked)'],
     ['Fish, caviar, black and red, granular', 'Caviar', { target: 16 }],
     ['Crustaceans, crab, blue, cooked, moist heat', 'Blue crab (cooked)'],
-    ['Mollusks, scallop, (bay and sea), cooked, steamed', 'Scallops (steamed)'],
+    // USDA's steamed scallops read low in valine; its other scallop analysis doesn't.
+    [
+      'Mollusks, scallop, (bay and sea), cooked, steamed',
+      'Scallops (steamed)',
+      {
+        aminoAcidsFrom: ['Mollusks, scallop, mixed species, cooked, breaded and fried'],
+        aminoAcidsOff: ['valine'],
+      },
+    ],
     ['Mollusks, octopus, common, cooked, moist heat', 'Octopus (cooked)'],
     ['Mollusks, squid, mixed species, cooked, fried', 'Calamari (fried)'],
   ]),
@@ -581,7 +754,12 @@ export const CURATED_FOODS: CuratedFood[] = [
 
   ...section('other', [
     ['Cocoa, dry powder, unsweetened', 'Cocoa powder', { target: 5 }],
-    ['Beverages, Protein powder whey based', 'Whey protein powder', { diet: 'vegetarian', target: 30 }],
+    // USDA has no amino acids for whey protein powder; dried whey is the same protein.
+    [
+      'Beverages, Protein powder whey based',
+      'Whey protein powder',
+      { diet: 'vegetarian', target: 30, aminoAcidsFrom: ['Whey, sweet, dried', 'Whey, acid, dried'] },
+    ],
     ['Beverages, Protein powder soy based', 'Soy protein powder', { serving: ['1 oz', 28.4] }],
     ['Vital wheat gluten', 'Vital wheat gluten (for seitan)', { serving: ['1/4 cup', 30] }],
     ['Soup, stock, chicken, home-prepared', 'Chicken stock (homemade)', { diet: 'omnivore', target: 240 }],

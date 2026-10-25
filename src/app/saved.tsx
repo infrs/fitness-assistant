@@ -65,9 +65,10 @@ export default function Saved() {
       ListHeaderComponent={
         <View style={styles.tabs}>
           <Segmented
+            // Each list in its side's colour: the highlight turns from the exercises' to the foods' as it slides.
             options={[
-              { value: 'exercises', label: `${t('Exercises')} · ${exercises.length}` },
-              { value: 'foods', label: `${t('Foods')} · ${foods.length}` },
+              { value: 'exercises', label: `${t('Exercises')} · ${exercises.length}`, color: palette.exercise },
+              { value: 'foods', label: `${t('Foods')} · ${foods.length}`, color: palette.food },
             ]}
             value={tab}
             color={palette.exercise}

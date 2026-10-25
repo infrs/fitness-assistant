@@ -1,0 +1,49 @@
+{
+  "title": "A new main menu for Body Atlas",
+  "question": "Three ways to lay out the main menu in the atlas look, each keeping your full descriptions with much more room. Pick the one to build as a preview.",
+  "options": [
+    {
+      "id": "assigned",
+      "kind": "assigned",
+      "label": "Chapter plates",
+      "kicker": "THE ROLL",
+      "lineage": "the coloured chapter openers of a bound anatomical atlas",
+      "thesis": "Each part of the app is a numbered chapter: colour carries only its number and name, the words sit on white paper below.",
+      "palette": ["#1a1a18", "#9e1b32", "#1f6b45", "#6b4e1f", "#ffffff"],
+      "materials": ["Old Standard titles", "Roman chapter numerals", "hairline plate frames", "white paper"],
+      "viewport": "A title page (Body Atlas, 'training and nutrition', a rule, the italic line) with the first chapter plate below it: a short colour band with I and the name, then the full sentence in larger type on paper, the counts in the chapter's colour.",
+      "risk": "Longer to scroll: about two chapters fit on the first screen instead of three and a half.",
+      "html": ".impeccable/mocks/decision/assigned.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "plate-index",
+      "kind": "dealt",
+      "label": "Plate index",
+      "lineage": "the list of plates at the front of an atlas, figures above, key below",
+      "thesis": "Four framed plates you tap, pictures from the app's own 3D body and its engraved emblems, with the sentences gathered in a numbered key underneath.",
+      "palette": ["#1a1a18", "#9e1b32", "#1f6b45", "#6b4e1f", "#ffffff"],
+      "materials": ["rendered body plates", "italic plate captions", "numbered key", "hairline frames"],
+      "viewport": "Title page at the top, then a two-by-two grid of square plates (Plate I to IV), each a body picture with its name and a colour edge; the key with the full sentences starts below the fold.",
+      "risk": "The sentences live apart from the plates, so a first-time reader scrolls down to learn what each plate holds.",
+      "html": ".impeccable/mocks/decision/plate-index.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "frontispiece",
+      "kind": "dealt",
+      "label": "Frontispiece and key",
+      "lineage": "an atlas's frontispiece figure with its numbered legend",
+      "thesis": "One large body figure opens the app, numbered where its parts lead, and the four chapters are its key below.",
+      "palette": ["#1a1a18", "#9e1b32", "#1f6b45", "#6b4e1f", "#ffffff"],
+      "materials": ["full-body render", "numbered markers", "hairline leaders", "numbered key"],
+      "viewport": "The figure fills most of the first screen with three numbered markers on it (the body, a crimson muscle, an organ); the key's first entry, with its full sentence, starts at the bottom edge.",
+      "risk": "Uses numbered markers and leader lines on the body, which you removed from the 3D screen earlier; the chapters start lower down.",
+      "html": ".impeccable/mocks/decision/frontispiece.html",
+      "htmlFrame": "390x844"
+    }
+  ],
+  "reroll": true,
+  "steer": true,
+  "buildPath": { "value": "code", "toggle": false }
+}

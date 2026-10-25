@@ -2032,4 +2032,248 @@ export const CONTENT: Record<string, string> = {
     'A maior articulação do corpo, onde o fêmur se apoia na tíbia e a patela desliza na frente. Dois meniscos em forma de meia-lua a amortecem, e quatro ligamentos principais, entre eles o LCA, impedem que os ossos se separem. Ela basicamente dobra e estica, com uma leve torção, por isso as viradas bruscas a prejudicam.',
   'A hinge where the ends of the tibia and fibula wrap around the talus, the top bone of the foot. It points the foot up and down; tipping it inward and outward happens in the joint just below. Its outer ligaments are the ones torn in a sprained ankle, the most common sports injury.':
     'Uma dobradiça em que as pontas da tíbia e da fíbula envolvem o tálus, o osso mais alto do pé. Ela levanta e abaixa o pé; incliná-lo para dentro e para fora acontece na articulação logo abaixo. Seus ligamentos externos são os que se rompem numa entorse de tornozelo, a lesão esportiva mais comum.',
+
+  // --- Progressions: calisthenics skills and flexibility
+  'Pike compression lifts build the hip strength to raise your legs higher.':
+    'A elevação de compressão em pike desenvolve a força no quadril para subir as pernas mais alto.',
+  'Move up a step when you can hold 3 × 45–60 seconds against the wall with a straight body.':
+    'Suba um degrau quando conseguir segurar 3 × 45–60 segundos na parede com o corpo reto.',
+  'Practice a little most days: balance improves with frequent short tries more than with long sessions.':
+    'Pratique um pouco na maioria dos dias: o equilíbrio melhora mais com tentativas curtas e frequentes do que com sessões longas.',
+  'Move up a step when you can hold 3 × 10–15 seconds with straight arms and good form.':
+    'Suba um degrau quando conseguir segurar 3 × 10–15 segundos com os braços esticados e boa execução.',
+  'Pseudo planche push-ups build the same straight-arm lean with movement.':
+    'A flexão pseudo planche desenvolve a mesma inclinação com braços esticados, só que em movimento.',
+  'Train it 2–3 times a week when you’re fresh, at the start of a session.':
+    'Treine 2–3 vezes por semana, descansado, no começo do treino.',
+  'From the top of a pull-up, lower yourself slowly into the hold and as far below it as you can control.':
+    'Do alto de uma barra fixa, desça devagar até a posição e o mais abaixo dela que conseguir controlar.',
+  'Strong pull-ups and rows make every step easier.':
+    'Barras fixas e remadas fortes deixam todos os degraus mais fáceis.',
+  'Build up the German hang slowly: it prepares your shoulders and biceps for the stretch of the back lever.':
+    'Evolua no German hang aos poucos: ele prepara os ombros e o bíceps para o alongamento do back lever.',
+  'Pull higher rather than harder: aim to get your chest, then your stomach, to the bar.':
+    'Puxe mais alto em vez de mais forte: tente levar o peito, e depois a barriga, até a barra.',
+  'Train both sides, and hold the side plank with your top leg raised to build the side of your body.':
+    'Treine os dois lados e segure a prancha lateral com a perna de cima elevada para fortalecer a lateral do corpo.',
+  'Move on when you can hold 60 seconds at your deepest point while breathing easily.':
+    'Avance quando conseguir segurar 60 segundos no seu ponto mais fundo respirando com tranquilidade.',
+  'Stretch when you’re warm, after training or a few minutes of easy movement.':
+    'Alongue com o corpo aquecido, depois do treino ou de alguns minutos de movimento leve.',
+  'Short sessions most days work better than one long session a week.':
+    'Sessões curtas na maioria dos dias funcionam melhor que uma sessão longa por semana.',
+  'Cossack squats and straddle leg lifts build strength in your new range, so it lasts.':
+    'O agachamento cossaco e a elevação de pernas abertas dão força na sua nova amplitude, para que ela dure.',
+  'Stretch the front of your shoulders and hips first, with puppy pose and the couch stretch.':
+    'Alongue antes a frente dos ombros e do quadril, com a postura do filhote e o alongamento no sofá.',
+
+  // --- Hormones and enzymes ------------------------------------------------------------
+  'Set how fast your cells use energy.': 'Definem a velocidade com que suas células usam energia.',
+  'Your thyroid gland, at the front of your neck, makes T4, which your cells switch into the more active T3. Together they set how fast your body uses energy, so they affect your heart rate, body temperature, weight and mood. Each one is built from the amino acid tyrosine and iodine, which comes mainly from iodized salt, dairy and seafood.':
+    'Sua glândula tireoide, na frente do pescoço, produz T4, que suas células transformam no T3, mais ativo. Juntos, eles definem a velocidade com que seu corpo usa energia, afetando os batimentos cardíacos, a temperatura do corpo, o peso e o humor. Cada um é feito a partir do aminoácido tirosina e de iodo, que vem principalmente do sal iodado, dos laticínios e dos frutos do mar.',
+  'Each thyroid hormone is built on this amino acid. Your body makes it from phenylalanine, so enough protein covers it.':
+    'Cada hormônio da tireoide é construído sobre este aminoácido. Seu corpo o produz a partir da fenilalanina, então comer proteína suficiente já cobre a necessidade.',
+  'If you salt your food, use iodized salt. Sea salt and the salt in most packaged foods have little or none.':
+    'Se você coloca sal na comida, use sal iodado. O sal marinho e o sal da maioria dos alimentos industrializados têm pouco ou nenhum iodo.',
+  'Fish, dairy and eggs give iodine too. Seaweed has so much that eating it every day can be too much.':
+    'Peixes, laticínios e ovos também fornecem iodo. As algas têm tanto que comê-las todos os dias pode ser demais.',
+  'One or two Brazil nuts give a day’s selenium; a handful every day gives too much.':
+    'Uma ou duas castanhas-do-pará fornecem o selênio de um dia; um punhado todos os dias é demais.',
+  'Worldwide, lack of iodine is the most common cause of an underactive thyroid; where salt is iodized, it’s rare.':
+    'No mundo, a falta de iodo é a causa mais comum de tireoide pouco ativa; onde o sal é iodado, ela é rara.',
+  'Cabbage, kale and soy only slow the thyroid when iodine is already low. In normal amounts they’re fine.':
+    'Repolho, couve e soja só deixam a tireoide mais lenta quando já falta iodo. Em quantidades normais, não causam problema.',
+  'Moves sugar from your blood into your cells.': 'Leva o açúcar do sangue para dentro das suas células.',
+  'When sugar from a meal reaches your blood, your pancreas releases insulin, which tells your muscles, liver and fat to take the sugar in, so your blood sugar comes back down. If cells stop answering it well, called insulin resistance, the pancreas has to make more and more, and type 2 diabetes can follow.':
+    'Quando o açúcar de uma refeição chega ao sangue, seu pâncreas libera insulina, que avisa seus músculos, seu fígado e sua gordura para absorver esse açúcar, e assim sua glicemia volta a cair. Se as células deixam de responder bem a ela, o que se chama resistência à insulina, o pâncreas precisa produzir cada vez mais, e o diabetes tipo 2 pode vir em seguida.',
+  'Helps cells answer insulin. People who get little of it are more likely to develop type 2 diabetes.':
+    'Ajuda as células a responder à insulina. Pessoas que consomem pouco têm mais chance de desenvolver diabetes tipo 2.',
+  'Pick whole grains, beans and fruit over refined carbs, and eat carbs with protein, fat or fiber, so sugar reaches your blood more slowly.':
+    'Prefira grãos integrais, feijões e frutas em vez de carboidratos refinados, e coma carboidratos junto com proteína, gordura ou fibras, para que o açúcar chegue ao sangue mais devagar.',
+  'Fat stored around the waist makes cells answer insulin less well; losing some of it helps.':
+    'A gordura acumulada na cintura faz as células responderem pior à insulina; perder um pouco dela ajuda.',
+  'Insulin is a small protein, so it would be digested if swallowed. That’s why people with diabetes inject it.':
+    'A insulina é uma proteína pequena, então seria digerida se fosse engolida. É por isso que pessoas com diabetes a injetam.',
+  'Your stress hormones: they ready your body for action.': 'Seus hormônios do estresse: preparam seu corpo para agir.',
+  'Your adrenal glands sit on top of your kidneys. In a scare or a hard workout they release adrenaline within seconds, raising your heart rate and freeing stored fuel. Cortisol works more slowly: it peaks soon after you wake, keeps your blood sugar up between meals and calms inflammation. Stress that never lets up keeps it high, which can disturb sleep and appetite.':
+    'Suas glândulas suprarrenais ficam em cima dos rins. Num susto ou num treino pesado, elas liberam adrenalina em segundos, acelerando o coração e liberando combustível guardado. O cortisol age mais devagar: atinge o pico logo depois que você acorda, mantém o açúcar no sangue entre as refeições e acalma a inflamação. Um estresse que nunca dá trégua o mantém alto, o que pode atrapalhar o sono e o apetite.',
+  'The adrenal glands hold more vitamin C than almost any other part of the body, and use it to make noradrenaline, which becomes adrenaline.':
+    'As glândulas suprarrenais guardam mais vitamina C do que quase qualquer outra parte do corpo, e a usam para produzir noradrenalina, que vira adrenalina.',
+  'Adrenaline is made from this amino acid. Enough protein covers it.':
+    'A adrenalina é feita a partir deste aminoácido. Comer proteína suficiente já cobre a necessidade.',
+  'Needed to make cortisol and the body’s other steroid hormones.':
+    'Necessário para produzir o cortisol e os outros hormônios esteroides do corpo.',
+  'Regular sleep keeps cortisol’s daily rhythm on time. Aim for 7 to 9 hours.':
+    'Dormir com horários regulares mantém o ritmo diário do cortisol em dia. Tente dormir de 7 a 9 horas.',
+  'Caffeine raises cortisol for a few hours, and late in the day it can cut into your sleep.':
+    'A cafeína aumenta o cortisol por algumas horas, e no fim do dia pode roubar seu sono.',
+  '“Adrenal fatigue” isn’t a recognized medical condition: tests don’t show the adrenal glands wearing out from stress.':
+    'A “fadiga adrenal” não é uma condição médica reconhecida: os exames não mostram as glândulas suprarrenais se desgastando por causa do estresse.',
+  'Help set your mood, appetite and sleep.': 'Ajudam a regular o humor, o apetite e o sono.',
+  'Serotonin carries signals in the brain that affect mood, appetite and sleep, though most of it is made in the gut, where it helps move food along. At night the brain’s pineal gland turns serotonin into melatonin, the hormone that tells your body it’s time to sleep. Darkness switches melatonin on, and bright light holds it back.':
+    'A serotonina leva sinais no cérebro que afetam o humor, o apetite e o sono, mas a maior parte dela é produzida no intestino, onde ajuda a movimentar os alimentos. À noite, a glândula pineal do cérebro transforma a serotonina em melatonina, o hormônio que avisa seu corpo que é hora de dormir. O escuro liga a melatonina, e a luz forte a segura.',
+  'Both are made from this amino acid. Enough protein covers it.':
+    'As duas são feitas a partir deste aminoácido. Comer proteína suficiente já cobre a necessidade.',
+  'Needed by the enzyme that makes serotonin in its last step.':
+    'Necessária para a enzima que produz a serotonina na última etapa.',
+  'Get daylight in the morning, and dim screens and lights in the hour before bed, to keep melatonin on time.':
+    'Pegue luz natural de manhã e diminua telas e luzes na hora antes de dormir, para a melatonina chegar na hora certa.',
+  'Protein foods through the day give your body all the tryptophan it needs.':
+    'Alimentos com proteína ao longo do dia dão ao seu corpo todo o triptofano de que ele precisa.',
+  'Turkey is famous for tryptophan, but it has no more than chicken or cheese. A big meal makes you sleepy for other reasons.':
+    'O peru é famoso pelo triptofano, mas não tem mais que o frango ou o queijo. Uma refeição grande dá sono por outros motivos.',
+  'Controls how much calcium you absorb.': 'Controla quanto cálcio você absorve.',
+  'Vitamin D from sunlight or food isn’t active yet. Your liver and then your kidneys turn it into calcitriol, a hormone that tells your gut to absorb calcium and phosphorus and keeps the calcium in your blood steady, for your bones, muscles and nerves.':
+    'A vitamina D do sol ou da comida ainda não está ativa. Seu fígado e depois seus rins a transformam em calcitriol, um hormônio que manda seu intestino absorver cálcio e fósforo e mantém estável o cálcio no sangue, para seus ossos, músculos e nervos.',
+  'The raw material. Your skin makes it in sunlight, and a few foods have it.':
+    'A matéria-prima. Sua pele a produz com a luz do sol, e poucos alimentos a têm.',
+  'What the hormone helps you absorb. When too little comes in, your body takes calcium from your bones instead.':
+    'O que esse hormônio ajuda você a absorver. Quando entra pouco, seu corpo tira o cálcio dos ossos.',
+  'Needed by the enzymes that turn vitamin D into its active form.':
+    'Necessário para as enzimas que transformam a vitamina D na sua forma ativa.',
+  'Far from the equator, your skin makes little vitamin D in winter, so food matters more then. Ask a doctor whether you need a supplement.':
+    'Longe da linha do equador, sua pele produz pouca vitamina D no inverno, então a comida conta mais nessa época. Pergunte a um médico se você precisa de suplemento.',
+  'Oily fish, egg yolks, UV-exposed mushrooms and fortified milks are among the few foods with vitamin D.':
+    'Peixes gordos, gemas de ovo, cogumelos expostos à luz UV e leites fortificados estão entre os poucos alimentos com vitamina D.',
+  'It’s called a vitamin, but with enough sun your body makes all it needs, which is what makes it a hormone.':
+    'Chama-se vitamina, mas com sol suficiente seu corpo produz toda a que precisa, e é isso que a torna um hormônio.',
+  'Run your periods and help keep your bones strong.': 'Comandam sua menstruação e ajudam a manter seus ossos fortes.',
+  'In the first half of each cycle, estrogen rises, building up the lining of the womb, and an egg is released. Progesterone then rises to ready the lining for a pregnancy. When no pregnancy starts, both fall and the lining is shed as your period. Estrogen also helps keep bones strong, which is why bone loss speeds up after menopause.':
+    'Na primeira metade de cada ciclo, o estrogênio sobe, engrossando o revestimento do útero, e um óvulo é liberado. Depois, a progesterona sobe para preparar esse revestimento para uma gravidez. Quando não há gravidez, os dois caem e o revestimento se desprende: é a sua menstruação. O estrogênio também ajuda a manter os ossos fortes, e é por isso que a perda óssea acelera depois da menopausa.',
+  'Periods lose iron with the blood, so women who have them need 18 mg a day, more than twice what men do.':
+    'A menstruação leva ferro junto com o sangue, então as mulheres que menstruam precisam de 18 mg por dia, mais que o dobro dos homens.',
+  'Eaten in the same meal, it helps you absorb the iron in plant foods.':
+    'Consumida na mesma refeição, ajuda você a absorver o ferro dos alimentos vegetais.',
+  'Estrogen helps keep calcium in your bones. When periods stop, from menopause or from eating too little, bones lose it faster.':
+    'O estrogênio ajuda a manter o cálcio nos ossos. Quando a menstruação para, pela menopausa ou por comer pouco demais, os ossos o perdem mais rápido.',
+  'Some studies find EPA and DHA, from oily fish, make period cramps a little milder.':
+    'Alguns estudos mostram que o EPA e o DHA dos peixes gordos deixam as cólicas menstruais um pouco mais leves.',
+  'Eat enough for the training you do. Too few calories for hard exercise can make periods irregular or stop them, and that weakens bones.':
+    'Coma o suficiente para o treino que você faz. Calorias de menos para um exercício pesado podem deixar a menstruação irregular ou fazê-la parar, e isso enfraquece os ossos.',
+  'Heavy periods are a common cause of low iron. If you often feel tired or out of breath, ask a doctor to check it.':
+    'Menstruações intensas são uma causa comum de ferro baixo. Se você sente cansaço ou falta de ar com frequência, peça a um médico para verificar.',
+  'Tea and coffee with a meal cut how much plant iron you absorb; have them between meals instead.':
+    'Chá e café junto com a refeição reduzem o ferro vegetal que você absorve; tome-os entre as refeições.',
+  'Missing periods for three months or more, when you’re not pregnant, is worth seeing a doctor about.':
+    'Ficar três meses ou mais sem menstruar, sem estar grávida, é motivo para procurar um médico.',
+  'Helps build muscle and bone, and drives sex drive.': 'Ajuda a construir músculos e ossos, e move o desejo sexual.',
+  'Men make most of theirs in the testes; women make much smaller amounts in the ovaries and adrenal glands. It helps build muscle and bone, makes red blood cells and drives sex drive. Levels are highest in the morning and slowly fall from about age 30.':
+    'Os homens produzem a maior parte nos testículos; as mulheres produzem quantidades bem menores nos ovários e nas glândulas suprarrenais. Ajuda a construir músculos e ossos, a produzir glóbulos vermelhos e move o desejo sexual. Os níveis são mais altos de manhã e caem devagar a partir dos 30 anos, mais ou menos.',
+  'Helps keep testosterone at normal levels; running low on zinc lowers it.':
+    'Ajuda a manter a testosterona em níveis normais; a falta de zinco a reduz.',
+  'Testosterone is made from cholesterol, and very low-fat diets lower it slightly.':
+    'A testosterona é feita a partir do colesterol, e dietas com muito pouca gordura a reduzem um pouco.',
+  'Sleep well: a week of 5-hour nights lowers it noticeably in young men.':
+    'Durma bem: uma semana de noites de 5 horas a reduz de forma clara em homens jovens.',
+  'Extra body fat lowers it, and so do long stretches of eating far too little.':
+    'Gordura corporal em excesso a reduz, assim como longos períodos comendo bem menos do que o necessário.',
+  'Most supplements sold as testosterone boosters have no good evidence that they raise it.':
+    'A maioria dos suplementos vendidos para aumentar a testosterona não tem boas provas de que funcione.',
+  'Break food down into pieces small enough to absorb.':
+    'Quebram os alimentos em pedaços pequenos o bastante para serem absorvidos.',
+  'Amylase in your saliva and from your pancreas breaks starch into sugars, proteases from your stomach and pancreas cut protein into amino acids, and lipase splits fat. Enzymes on the lining of the small intestine finish the job, like lactase, which splits the sugar in milk.':
+    'A amilase da saliva e do pâncreas quebra o amido em açúcares, as proteases do estômago e do pâncreas cortam as proteínas em aminoácidos, e a lipase quebra a gordura. Enzimas na parede do intestino delgado terminam o trabalho, como a lactase, que quebra o açúcar do leite.',
+  'Enzymes are proteins, built from the amino acids you eat.':
+    'Enzimas são proteínas, feitas dos aminoácidos que você come.',
+  'Several of the pancreas’s protein-cutting enzymes need zinc to work.':
+    'Várias enzimas do pâncreas que cortam proteínas precisam de zinco para funcionar.',
+  'Helps digestive enzymes work normally.': 'Ajuda as enzimas digestivas a funcionar normalmente.',
+  'Chewing well gives the amylase in your saliva a head start on starch.':
+    'Mastigar bem dá à amilase da saliva uma vantagem para começar a quebrar o amido.',
+  'If milk upsets your stomach, yogurt and hard cheeses have far less lactose, and lactose-free milk has its lactose already split by added lactase.':
+    'Se o leite não cai bem, o iogurte e os queijos curados têm bem menos lactose, e o leite sem lactose já vem com a lactose quebrada por lactase adicionada.',
+  'Most adults in the world make less lactase than they did as children. It’s normal, not an allergy.':
+    'A maioria dos adultos no mundo produz menos lactase do que na infância. Isso é normal, não é alergia.',
+  'Turn carbs, fat and protein into energy your cells can use.':
+    'Transformam carboidratos, gordura e proteína em energia que suas células conseguem usar.',
+  'Inside every cell, chains of enzymes break down sugar, fat and amino acids step by step and store their energy as ATP, the fuel for every movement and heartbeat. Many of these enzymes only work with a B vitamin attached, and ATP itself has to be bound to magnesium to be used.':
+    'Dentro de cada célula, cadeias de enzimas quebram açúcar, gordura e aminoácidos passo a passo e guardam a energia deles como ATP, o combustível de cada movimento e de cada batida do coração. Muitas dessas enzimas só funcionam com uma vitamina do complexo B ligada a elas, e o próprio ATP precisa estar ligado ao magnésio para ser usado.',
+  'Part of the enzymes that turn glucose into energy.': 'Faz parte das enzimas que transformam a glicose em energia.',
+  'Becomes FAD, a helper that passes energy along the chain.':
+    'Vira FAD, um ajudante que passa a energia adiante na cadeia.',
+  'Becomes NAD, a helper used in hundreds of energy reactions.':
+    'Vira NAD, um ajudante usado em centenas de reações de energia.',
+  'Becomes coenzyme A, which feeds carbs, fat and protein into energy-making.':
+    'Vira coenzima A, que leva carboidratos, gordura e proteína para a produção de energia.',
+  'ATP has to be bound to magnesium before cells can use it.':
+    'O ATP precisa estar ligado ao magnésio antes que as células possam usá-lo.',
+  'Part of the enzymes in the last steps of energy-making.':
+    'Faz parte das enzimas das últimas etapas da produção de energia.',
+  'B vitamins aren’t stored for long, so eat a mix of whole grains, meat, fish, eggs, dairy and legumes through the week.':
+    'As vitaminas do complexo B não ficam guardadas por muito tempo, então coma uma mistura de grãos integrais, carne, peixe, ovos, laticínios e leguminosas ao longo da semana.',
+  'Extra B vitamins don’t give extra energy when you already get enough. They help only when you’re short.':
+    'Vitaminas B extras não dão energia extra quando você já consome o suficiente. Elas só ajudam quando falta.',
+  'Clear away harmful by-products before they damage cells.':
+    'Eliminam subprodutos nocivos antes que danifiquem as células.',
+  'Making energy creates reactive molecules that can damage cells. Your own enzymes, superoxide dismutase, glutathione peroxidase and catalase, neutralize most of them, and each has a mineral at its core.':
+    'Produzir energia gera moléculas reativas que podem danificar as células. Suas próprias enzimas, a superóxido dismutase, a glutationa peroxidase e a catalase, neutralizam a maioria delas, e cada uma tem um mineral no centro.',
+  'The core of glutathione peroxidase.': 'O centro da glutationa peroxidase.',
+  'Part of superoxide dismutase, together with copper.': 'Parte da superóxido dismutase, junto com o cobre.',
+  'Part of superoxide dismutase, together with zinc.': 'Parte da superóxido dismutase, junto com o zinco.',
+  'The core of the superoxide dismutase inside your mitochondria.':
+    'O centro da superóxido dismutase dentro das suas mitocôndrias.',
+  'The core of catalase, which breaks down hydrogen peroxide.':
+    'O centro da catalase, que quebra o peróxido de hidrogênio.',
+  'Nuts, seeds, whole grains, shellfish and legumes give zinc, copper and manganese; seafood, eggs and Brazil nuts give selenium.':
+    'Castanhas, sementes, grãos integrais, frutos do mar e leguminosas fornecem zinco, cobre e manganês; peixes e frutos do mar, ovos e castanhas-do-pará fornecem selênio.',
+  'High-dose antioxidant pills haven’t been shown to protect health, and in some trials they raised risks.':
+    'Não foi demonstrado que comprimidos de antioxidantes em doses altas protejam a saúde, e em alguns estudos eles aumentaram riscos.',
+  'Build the collagen that holds your body together.': 'Constroem o colágeno que mantém seu corpo unido.',
+  'Collagen is the most common protein in your body, the rope that holds skin, tendons, ligaments, bones and blood vessels together. Enzymes twist and link its strands to make them strong, and they need vitamin C, iron and copper to do it.':
+    'O colágeno é a proteína mais comum do seu corpo, a corda que mantém unidos a pele, os tendões, os ligamentos, os ossos e os vasos sanguíneos. Enzimas torcem e ligam seus fios para deixá-los fortes, e para isso precisam de vitamina C, ferro e cobre.',
+  'Needed by the enzymes that strengthen collagen strands. Without it, gums bleed and wounds heal slowly, the signs of scurvy.':
+    'Necessária para as enzimas que fortalecem os fios de colágeno. Sem ela, as gengivas sangram e as feridas demoram a cicatrizar, os sinais do escorbuto.',
+  'Works alongside vitamin C in those same enzymes.': 'Trabalha junto com a vitamina C nessas mesmas enzimas.',
+  'Needed by the enzyme that links collagen and elastin fibers together.':
+    'Necessário para a enzima que liga entre si as fibras de colágeno e elastina.',
+  'Your body doesn’t store vitamin C, so have fruit or vegetables with it every day.':
+    'Seu corpo não guarda vitamina C, então coma todos os dias frutas ou verduras que a tenham.',
+  'Collagen supplements are digested into amino acids like any other protein, and your body decides where to use them.':
+    'Suplementos de colágeno são digeridos em aminoácidos como qualquer outra proteína, e seu corpo decide onde usá-los.',
+  'Seal a cut by turning blood into a clot.': 'Fecham um corte transformando o sangue num coágulo.',
+  'When a blood vessel is cut, a chain of clotting enzymes switches on, each one activating the next, until threads of fibrin knit a clot. Several of these enzymes only work once vitamin K has prepared them in the liver, and calcium is needed at several steps.':
+    'Quando um vaso sanguíneo é cortado, uma cadeia de enzimas da coagulação é ligada, cada uma ativando a seguinte, até que fios de fibrina tecem um coágulo. Várias dessas enzimas só funcionam depois que a vitamina K as prepara no fígado, e o cálcio é necessário em várias etapas.',
+  'Prepares several clotting enzymes so they can work.':
+    'Prepara várias enzimas da coagulação para que possam funcionar.',
+  'Needed at several steps of the clotting chain.': 'Necessário em várias etapas da cadeia de coagulação.',
+  'Leafy greens like kale, spinach and collards are the richest sources of vitamin K.':
+    'Verduras de folha como couve, espinafre e couve-manteiga são as fontes mais ricas de vitamina K.',
+  'If you take a blood thinner like warfarin, keep the vitamin K you eat steady rather than avoiding it, and follow your doctor’s advice.':
+    'Se você toma um anticoagulante como a varfarina, mantenha estável a vitamina K que come em vez de evitá-la, e siga a orientação do seu médico.',
+  'Copy your DNA so your body can make new cells.': 'Copiam seu DNA para que seu corpo possa produzir células novas.',
+  'Your body makes millions of new red blood cells every second and renews the lining of your gut every few days. For each new cell, enzymes copy all of its DNA. They need folate and vitamin B12 to make its building blocks, and zinc holds many of the proteins that read DNA in shape.':
+    'Seu corpo produz milhões de glóbulos vermelhos novos a cada segundo e renova a parede do intestino a cada poucos dias. Para cada célula nova, as enzimas copiam todo o seu DNA. Elas precisam de folato e vitamina B12 para produzir as peças dele, e o zinco mantém o formato de muitas das proteínas que leem o DNA.',
+  'Needed to make the building blocks of DNA.': 'Necessário para produzir as peças do DNA.',
+  'Works with folate. Without it, folate gets stuck in a form cells can’t use.':
+    'Trabalha junto com o folato. Sem ela, o folato fica preso numa forma que as células não conseguem usar.',
+  'Holds many of the proteins that read and copy DNA in shape.':
+    'Mantém o formato de muitas das proteínas que leem e copiam o DNA.',
+  'If you could become pregnant, folate matters most before you know you are. Leafy greens, beans and fortified grains help, and doctors advise a supplement when planning a pregnancy.':
+    'Se você pode engravidar, o folato importa mais antes de você saber que está grávida. Verduras de folha, feijões e grãos fortificados ajudam, e os médicos recomendam um suplemento quando se planeja uma gravidez.',
+  'Vegans need vitamin B12 from fortified foods or a supplement, as plants don’t make it.':
+    'Veganos precisam de vitamina B12 de alimentos fortificados ou de suplemento, porque as plantas não a produzem.',
+  'Low folate or B12 makes red blood cells large and few, a kind of anemia that leaves you tired.':
+    'Pouco folato ou pouca B12 deixa os glóbulos vermelhos grandes e escassos, um tipo de anemia que causa cansaço.',
+  'Protein and training build muscle; insulin mainly slows muscle breakdown, and a little above its fasting level is enough. Adding sugar to about 25 g of protein after lifting builds no extra muscle.':
+    'Proteína e treino constroem músculo; a insulina principalmente freia a quebra muscular, e basta ela estar um pouco acima do nível em jejum. Juntar açúcar a cerca de 25 g de proteína depois da musculação não constrói músculo a mais.',
+  'Carbs after training refill your muscles’ glycogen, which matters most if you train again within a day or do long, hard sessions.':
+    'Carboidratos depois do treino repõem o glicogênio dos seus músculos, o que importa mais se você treina de novo em menos de um dia ou faz sessões longas e pesadas.',
+  'Working muscles take in sugar even without insulin, and a session leaves them more sensitive to it for a day or two. More muscle also gives sugar more room to go.':
+    'Músculos em atividade absorvem açúcar mesmo sem insulina, e um treino os deixa mais sensíveis a ela por um ou dois dias. Mais músculo também dá ao açúcar mais lugar para ir.',
+  '“Insulin makes you fat” is overstated: with calories and protein matched, low-carb diets don’t lose more fat than higher-carb ones. Total calories decide fat gain.':
+    '“Insulina engorda” é exagero: com as mesmas calorias e proteína, dietas low-carb não fazem perder mais gordura que dietas com mais carboidratos. O que decide o ganho de gordura são as calorias totais.',
+  'Injecting insulin to build muscle is dangerous: blood sugar can fall low enough to cause seizures, coma or death. It’s also banned in sport.':
+    'Injetar insulina para ganhar músculo é perigoso: a glicemia pode cair tanto que causa convulsões, coma ou morte. Além disso, é proibido no esporte.',
+  'The cortisol rise in a hard workout is normal and brief. Studies find it doesn’t slow muscle growth; recovering between sessions is what matters.':
+    'A subida do cortisol num treino pesado é normal e rápida. Estudos mostram que ela não atrapalha o crescimento muscular; o que importa é se recuperar entre os treinos.',
+  'In long, hard sessions of over an hour, carbs during the session blunt the cortisol rise and help keep your performance up.':
+    'Em treinos longos e pesados, de mais de uma hora, carboidratos durante o treino amenizam a subida do cortisol e ajudam a manter seu desempenho.',
+  'Weeks of hard training with too little sleep, food or rest can leave you run down, with poor sleep, low mood and falling performance. A few easier days usually set it right.':
+    'Semanas de treino pesado com pouco sono, pouca comida ou pouco descanso podem esgotar você, com sono ruim, humor baixo e desempenho caindo. Alguns dias mais leves costumam resolver.',
+  'Lifting raises testosterone for less than an hour, and studies find that short rise doesn’t predict who gains more muscle. Training that gets harder over time and enough protein do.':
+    'A musculação aumenta a testosterona por menos de uma hora, e estudos mostram que essa subida rápida não prevê quem ganha mais músculo. O que prevê é um treino que fica mais pesado com o tempo e proteína suficiente.',
+  'Women have far less testosterone, yet in the same programs they gain muscle at a similar rate to men, relative to their starting size.':
+    'As mulheres têm muito menos testosterona, mas nos mesmos programas ganham músculo num ritmo parecido com o dos homens, em relação ao tamanho inicial.',
+  'Anabolic steroids push it far above normal. They can cause infertility, heart damage and mood swings, and can shut down your own production for months or for good.':
+    'Os esteroides anabolizantes a elevam muito acima do normal. Podem causar infertilidade, danos ao coração e mudanças de humor, e desligar a sua própria produção por meses ou para sempre.',
 };

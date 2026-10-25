@@ -4,7 +4,8 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SaveButton } from '../../components/SaveButton';
 import { HeaderActions, ShareButton } from '../../components/ShareButton';
-import { SharePrompt } from '../../components/SharePrompt';
+import { StartEndPictures } from '../../components/exercises/StartEndPictures';
+import { PagePrompts } from '../../components/PagePrompts';
 import { Segmented } from '../../components/ui/Segmented';
 import { Text } from '../../components/ui/Text';
 import { EQUIPMENT_NAMES, getExercise, LEVEL_LABELS, TYPE_NAMES, type Exercise } from '../../data/exercises';
@@ -17,6 +18,7 @@ import { exerciseText, type ExerciseText } from '../../i18n/exerciseText';
 import { toggleSavedExercise, useSaved } from '../../saved';
 import { APP_NAME, shareLines } from '../../share';
 import { usePalette } from '../../theme';
+import { useTour, useTourTarget } from '../../tour';
 
 type VariationText = ExerciseText['variations'][number];
 
@@ -31,7 +33,35 @@ export default function ExerciseDetail() {
   const exercise = getExercise(params.id);
   const saved = useSaved();
   // Ladder steps open on their Progress tab, so you can keep climbing.
-  const [tab, setTab] = useState<'how' | 'progress'>(params.tab === 'progress' ? 'progress' : 'how');
+  const firstTab = params.tab === 'progress' ? 'progress' : 'how';
+  const [tab, setTab] = useState<'how' | 'progress'>(firstTab);
+  // The first time an exercise opens: its two tabs, then what Progress holds.
+  useTour(
+    'exercise',
+    [
+      {
+        key: 'tabs',
+        target: 'exercise.tabs',
+        section: 'exercise',
+        enter: () => setTab('how'),
+        title: t('How to and Progress'),
+        text: t('How to shows the muscles it works and how to do it, step by step. Progress shows how to keep getting stronger at it.'),
+      },
+      {
+        key: 'progress',
+        target: 'exercise.tab',
+        section: 'exercise',
+        enter: () => setTab('progress'),
+        title: t('Your progress'),
+        text: t(
+          'When it gets easy, look here: the harder versions to move on to, one step at a time where there are some, and other ways to make it harder.',
+        ),
+      },
+    ],
+    { enabled: exercise !== undefined, onEnd: () => setTab(firstTab) },
+  );
+  const tabsTarget = useTourTarget('exercise.tabs');
+  const tabTarget = useTourTarget('exercise.tab');
 
   if (!exercise) {
     return (
@@ -71,6 +101,7 @@ export default function ExerciseDetail() {
           }}
         />
         <Text style={[styles.title, { color: palette.text }]}>{tn(exercise.name)}</Text>
+        <StartEndPictures exercise={exercise} />
 
         <View style={[styles.card, { backgroundColor: palette.card, borderColor: palette.border }]}>
           {facts.map(([label, value]) => (
@@ -81,14 +112,19 @@ export default function ExerciseDetail() {
           ))}
         </View>
 
-        <Segmented
-          options={TABS.map((option) => ({ ...option, label: t(option.label) }))}
-          value={tab}
-          color={palette.exercise}
-          onChange={setTab}
-        />
+        <View ref={tabsTarget} collapsable={false}>
+          <Segmented
+            options={TABS.map((option) => ({ ...option, label: t(option.label) }))}
+            value={tab}
+            color={palette.exercise}
+            onChange={setTab}
+          />
+        </View>
 
-        {tab === 'how' ? <HowTo exercise={exercise} /> : <Progress exercise={exercise} />}
+        {/* In a view of its own, for the tutorial to point at; spaced like the page. */}
+        <View ref={tabTarget} collapsable={false} style={styles.tab}>
+          {tab === 'how' ? <HowTo exercise={exercise} /> : <Progress exercise={exercise} />}
+        </View>
 
         <Text style={[styles.note, { color: palette.textMuted }]}>
           {t(
@@ -101,7 +137,7 @@ export default function ExerciseDetail() {
           </Text>
         )}
       </ScrollView>
-      <SharePrompt />
+      <PagePrompts />
     </View>
   );
 }
@@ -333,6 +369,7 @@ function MuscleTags({ muscles, strong = false }: { muscles: Muscle[]; strong?: b
 
 const styles = StyleSheet.create({
   content: { padding: 20, gap: 22, paddingBottom: 48 },
+  tab: { gap: 22 },
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: DISPLAY, fontSize: 32, lineHeight: 39 },
   card: { borderRadius: 10, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 6 },

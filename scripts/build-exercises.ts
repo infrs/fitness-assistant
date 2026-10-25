@@ -51,6 +51,8 @@ const wger: WgerSnapshot = JSON.parse(await readFile(WGER.snapshot, 'utf8'));
 type Draft = Omit<ExerciseRow, 'focus'>;
 
 const tidy = (s: string) => s.replace(/\s+/g, ' ').trim();
+/** A step without what was typed by mistake after its last full stop: "…your legs. 3", "…position.v". */
+const tidyStep = (s: string) => tidy(s).replace(/([.!?])(\s\d|[a-z])$/, '$1');
 
 function fail(message: string): never {
   console.error(`\n✗ ${message}`);
@@ -97,7 +99,7 @@ for (const e of freeDb) {
     secondary: e.secondaryMuscles,
     force: e.force,
     mechanic: e.mechanic,
-    steps: e.instructions.map(tidy).filter(Boolean),
+    steps: e.instructions.map(tidyStep).filter(Boolean),
     ...(tips.length ? { tips } : {}),
   });
 }
@@ -153,6 +155,7 @@ const skipped: Record<SkipReason | 'duplicate', number> = {
   'off-topic': 0,
   'no muscle': 0,
   'short description': 0,
+  'wrong description': 0,
   duplicate: 0,
 };
 let wgerAdded = 0;

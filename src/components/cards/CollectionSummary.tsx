@@ -1,46 +1,33 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { collectionProgress, useCollection } from '../../collection';
 import { CARD_CATEGORIES, type CardCategory } from '../../data/cards';
-import { CAPTION, DISPLAY } from '../../fonts';
+import { DISPLAY } from '../../fonts';
 import { count, dirIcon, t } from '../../i18n';
 import { usePalette } from '../../theme';
 import { Text } from '../ui/Text';
 import { CATEGORY_ICON, categoryColor, categoryName } from './cardStyle';
-import { FreeCard } from './FreeCard';
 
 export function openCollection(category?: CardCategory) {
   router.push(category ? { pathname: '/collection', params: { category } } : '/collection');
 }
 
 /**
- * The collection at a glance for Themes & badges: how many cards are found in each category,
- * today's free card, and the way to the full collection, which has a screen of its own.
- * `offer` goes under the count: the video offer, when there's no theme left for it to sit with.
+ * The collection at a glance for Themes & badges, folded under its heading there: how many cards
+ * are found in each category, and the way to the full collection, which has a screen of its own.
+ * Today's free card and the video offer sit outside the fold, on Themes & badges itself.
  */
-export function CollectionSummary({
-  offer,
-  onFreeCardOpened,
-}: {
-  offer?: ReactNode;
-  onFreeCardOpened: (cardId: string) => void;
-}) {
+export function CollectionSummary() {
   const palette = usePalette();
   const progress = collectionProgress(useCollection());
 
   return (
     <>
-      <Text style={[CAPTION, { color: palette.textMuted }]}>
-        {t('{found} of {cards} found', { found: progress.found, cards: count(progress.total, 'card') })}
-      </Text>
       {progress.found >= progress.total && (
         <Text style={[styles.note, { color: palette.text }]}>{t('You’ve found every card. New cards arrive with updates.')}</Text>
       )}
-      {offer}
-      <FreeCard onOpened={onFreeCardOpened} />
       <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
         {CARD_CATEGORIES.map(({ id }, i) => {
           const { found, total } = progress.byCategory[id];
