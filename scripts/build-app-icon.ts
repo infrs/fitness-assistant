@@ -32,11 +32,11 @@ const THEME_ICONS = join(ASSETS, 'theme-icons');
 const LAYER = 1024; // an adaptive icon layer is 108dp across
 const DP = LAYER / 108;
 const PLATE = 34 * DP; // the plate's radius: launchers show at least a 66dp circle, at most 72dp
-const FIT = 33.2 * DP; // the farthest ink from the centre
+const FIT = 32.6 * DP; // the farthest ink from the centre: room all round, as the owner set it (2026-11-04)
 const SHOWN = Math.round(72 * DP); // what a launcher shows of a layer: the middle 72dp
 const SPLASH_PLATE = 0.9; // the plate's share of the splash picture's width, clear of Android 12's circle mask
-// The tightest fit leaves the arms against the top of the plate; ease it this far back toward the middle.
-const PULL = 0.15;
+// The tightest fit leaves the arms against the top of the plate; ease it most of the way back toward the middle.
+const PULL = 0.65;
 const TILE = 96; // the Themes screen shows icons 28dp across; this is sharp at 3x
 const START = 600; // the start screen shows the plate 200dp across, like the splash screen
 

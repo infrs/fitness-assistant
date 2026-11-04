@@ -12,6 +12,12 @@ import { BackdropPage } from '../components/ui/Backdrop';
 import { arabicFamily, ARABIC_FONT_FILES, DISPLAY_BOLD, FONT_FILES, JAPANESE_FAMILY, weightOf } from '../fonts';
 import { direction, directionProps, loadLanguage, t, useLanguageLoaded, useLanguageSettings } from '../i18n';
 import { usePhoneIcon } from '../phoneIcon';
+import { loadPlanner } from '../data/planner';
+import { loadJournal } from '../journal';
+import { loadMeals } from '../meals';
+import { loadCustomFoods } from '../customFoods';
+import { useWaterReminders, useWorkoutReminders } from '../reminders';
+import { loadWater, useWaterLoaded } from '../water';
 import { loadProfile, useProfileLoaded } from '../profile';
 import { loadSaved, useSavedLoaded } from '../saved';
 import { startPurchases } from '../support/purchases';
@@ -20,7 +26,7 @@ import { onShell, shellColor, shellTextIsLight, usePalette, type Section } from 
 import { loadTour, useTourLoaded } from '../tour';
 
 // Whatever screen the app opens on, from a link, the tabs are under it to come back to.
-export const unstable_settings = { initialRouteName: '(tabs)' };
+export const unstable_settings = { anchor: '(tabs)' };
 
 // The phone's splash screen (the default icon's plate on crimson) stays until the start screen, in
 // the icon in use, is drawn over it; that stays until the app has loaded and drawn its first
@@ -55,6 +61,7 @@ export default function RootLayout() {
   const collectionLoaded = useCollectionLoaded();
   const languageLoaded = useLanguageLoaded();
   const tourLoaded = useTourLoaded();
+  const waterLoaded = useWaterLoaded();
   const loaded =
     supportLoaded &&
     savedLoaded &&
@@ -62,13 +69,22 @@ export default function RootLayout() {
     collectionLoaded &&
     languageLoaded &&
     tourLoaded &&
+    waterLoaded &&
     (fontsLoaded || fontError !== null) &&
     (language !== 'ar' || arabicFontsLoaded || arabicFontError !== null);
+
+  useWorkoutReminders();
+  useWaterReminders();
 
   useEffect(() => {
     loadSupport();
     loadSaved();
     loadProfile();
+    loadPlanner();
+    loadJournal();
+    loadMeals();
+    loadCustomFoods();
+    loadWater();
     loadCollection();
     loadLanguage();
     loadTour();
@@ -156,6 +172,13 @@ export default function RootLayout() {
             <Stack.Screen name="foods/hormone-enzyme/[key]" options={bar('food', '')} />
             <Stack.Screen name="collection" options={bar('anatomy', t('Collection'))} />
             <Stack.Screen name="saved" options={bar('body', t('Saved'))} />
+            <Stack.Screen name="themes" options={bar('body', t('Themes & badges'))} />
+            <Stack.Screen name="train/setup" options={bar('exercise', t('Tailor your plan'))} />
+            <Stack.Screen name="journal/[date]" options={bar('anatomy', '')} />
+            <Stack.Screen name="eat/add" options={bar('food', t('Add food'))} />
+            <Stack.Screen name="eat/custom" options={bar('food', t('Your own food'))} />
+            <Stack.Screen name="train/session/[id]" options={bar('exercise', t('Edit session'))} />
+            <Stack.Screen name="train/pick" options={bar('exercise', t('Add an exercise'))} />
           </Stack>
         </ThemeProvider>
       </LocaleProvider>

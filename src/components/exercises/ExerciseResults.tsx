@@ -21,7 +21,6 @@ import { usePalette } from '../../theme';
 import { useTour, useTourScroll, useTourTarget } from '../../tour';
 import { Chip } from '../ui/Chip';
 import { Text } from '../ui/Text';
-import { hasPictures, TestingPicturesTag } from './StartEndPictures';
 
 const LEVELS = Object.keys(LEVEL_LABELS) as Level[];
 
@@ -282,12 +281,6 @@ export const ExerciseRow = memo(
                 {tn(group.label)}
               </Text>
             ))}
-            {/* At the other end from the top pick: on its line when there's room, else at the end of the next. */}
-            {hasPictures(exercise.id) && (
-              <View style={styles.endTag}>
-                <TestingPicturesTag />
-              </View>
-            )}
           </View>
         </View>
         <Ionicons name={dirIcon('chevron-forward')} size={20} color={palette.textMuted} />
@@ -317,7 +310,6 @@ const styles = StyleSheet.create({
   name: { fontFamily: DISPLAY, fontSize: 18, lineHeight: 23 },
   meta: { fontSize: 13 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
-  endTag: { marginStart: 'auto' },
   tag: { fontSize: 12, fontWeight: '600', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4, overflow: 'hidden' },
   focusTag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 4 },
   focusLabel: { fontSize: 12, fontWeight: '700' },

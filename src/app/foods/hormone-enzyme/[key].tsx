@@ -1,13 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ShareButton } from '../../../components/ShareButton';
 import { Text } from '../../../components/ui/Text';
 import { HORMONE_ENZYME_BY_KEY, type HormoneEnzyme, type HormoneEnzymeKey } from '../../../data/hormonesEnzymes';
 import { NUTRIENTS_BY_KEY } from '../../../data/nutrients';
 import type { Need } from '../../../data/organInfo';
 import { CAPTION, DISPLAY, DISPLAY_ITALIC } from '../../../fonts';
 import { dirIcon, t } from '../../../i18n';
+import { APP_NAME, shareLines } from '../../../share';
 import { usePalette } from '../../../theme';
 
 /**
@@ -27,8 +29,16 @@ export default function HormoneEnzymePage() {
     );
   }
 
+  /** Shares the hormone or enzyme as a teaser: what it is and does, then an invitation to the app. */
+  const share = () =>
+    shareLines(
+      [`${t(item.name)}: ${t(item.subtitle)}`, t(item.summary)],
+      t('See what it needs and the foods richest in it in {name}. It’s free on Google Play:', { name: APP_NAME }),
+    );
+
   return (
     <ScrollView contentContainerStyle={styles.content}>
+      <Stack.Screen options={{ headerRight: () => <ShareButton onPress={share} /> }} />
       <View style={styles.header}>
         <Text style={[styles.title, { color: palette.text }]}>{t(item.name)}</Text>
         <Text style={[styles.subtitle, { color: palette.textMuted }]}>{t(item.subtitle)}</Text>

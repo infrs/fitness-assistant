@@ -1,0 +1,166 @@
+// Workout reminders: a local notification on each day the plan has a session, at the time the
+// person picked. Water reminders: a few through each day, each with a button that counts the water.
+// Nothing leaves the phone; the only permission is to show notifications, asked for when the
+// person turns reminders on. The web has reminders.web.ts.
+
+import { router } from 'expo-router';
+import * as Notifications from 'expo-notifications';
+import { useEffect } from 'react';
+import { Platform } from 'react-native';
+import { dayKey } from './data/journal';
+import { usePlan, usePlanner, type Session } from './data/planner';
+import { t } from './i18n';
+import { useJournalLoaded } from './journal';
+import { useProfile } from './profile';
+import { addWater, getWater, goalOf, reminderAmount, reminderTimes, updateWater, usesFlOz, useWaterLoaded, useWaterSettings, waterText } from './water';
+
+export const REMINDERS_SUPPORTED = true;
+
+const CHANNEL = 'workouts';
+const WATER_CHANNEL = 'water';
+const WATER_CATEGORY = 'water';
+const ADD_WATER = 'add-water';
+
+/** Each kind's notifications go by their own ids, so scheduling one kind leaves the other be. */
+const WATER_PREFIX = 'water-';
+
+async function cancelScheduled(water: boolean) {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    scheduled
+      .filter((n) => n.identifier.startsWith(WATER_PREFIX) === water)
+      .map((n) => Notifications.cancelScheduledNotificationAsync(n.identifier)),
+  );
+}
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+});
+
+/** Asks to show notifications, if it hasn't been allowed yet. True when they're allowed. */
+export async function allowReminders(channel: string = CHANNEL): Promise<boolean> {
+  if (Platform.OS === 'android') {
+    // Android 13 asks only once the app has a channel for its notifications.
+    await Notifications.setNotificationChannelAsync(channel, {
+      name: t(channel === WATER_CHANNEL ? 'Water reminders' : 'Workout reminders'),
+      // eslint-disable-next-line import/namespace -- re-exported with export *, which the rule can't follow
+      importance: Notifications.AndroidImportance.DEFAULT,
+    });
+  }
+  const current = await Notifications.getPermissionsAsync();
+  if (current.granted) return true;
+  const asked = await Notifications.requestPermissionsAsync();
+  return asked.granted;
+}
+
+export const allowWaterReminders = () => allowReminders(WATER_CHANNEL);
+
+/** Puts a weekly reminder on every training day of the plan, replacing the ones there were. */
+async function schedule(plan: Session[], at: { hour: number; minute: number } | null) {
+  await cancelScheduled(false);
+  if (!at || !(await Notifications.getPermissionsAsync()).granted) return;
+  for (const [i, session] of plan.entries()) {
+    if (session.weekday === null || !session.exercises.length) continue;
+    await Notifications.scheduleNotificationAsync({
+      identifier: `workout-${i}`,
+      content: {
+        title: t('Time to train: {session}', { session: t(session.name) }),
+        body: t('{n} exercises today. Your sets are ready in your Journal.', { n: session.exercises.length }),
+      },
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+        // The plan counts Monday as 0; notifications count Sunday as 1.
+        weekday: ((session.weekday + 1) % 7) + 1,
+        hour: at.hour,
+        minute: at.minute,
+        channelId: CHANNEL,
+      },
+    });
+  }
+}
+
+/**
+ * Keeps the reminders in step with the plan and the chosen time, and opens today's journal page
+ * when one is tapped. Used once, in the root layout.
+ */
+export function useWorkoutReminders() {
+  const plan = usePlan();
+  const { reminders } = usePlanner();
+  const at = reminders?.on ? { hour: reminders.hour, minute: reminders.minute } : null;
+  const key = JSON.stringify([at, plan.map((s) => [s.weekday, s.name, s.exercises.length])]);
+  useEffect(() => {
+    schedule(plan, at).catch(() => {});
+    // `key` holds everything the reminders depend on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      if (response.notification.request.content.data?.kind === 'water') {
+        // The button is counted in useWaterReminders; a tap on the notification opens the tracker.
+        if (response.actionIdentifier !== ADD_WATER) router.navigate('/eat');
+        return;
+      }
+      router.push({ pathname: '/journal/[date]', params: { date: dayKey(new Date()) } });
+    });
+    return () => sub.remove();
+  }, []);
+}
+
+/** Puts a daily reminder at each of the times, replacing the water reminders there were. */
+async function scheduleWater(times: { hour: number; minute: number }[] | null, ml: number, us: boolean, goal: number) {
+  await cancelScheduled(true);
+  if (!times || !(await Notifications.getPermissionsAsync()).granted) return;
+  const amount = waterText(ml, us);
+  await Notifications.setNotificationCategoryAsync(WATER_CATEGORY, [
+    { identifier: ADD_WATER, buttonTitle: t('Add {amount}', { amount }), options: { opensAppToForeground: true } },
+  ]);
+  for (const [i, at] of times.entries()) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: `${WATER_PREFIX}${i}`,
+      content: {
+        title: t('Time for some water'),
+        body: t('About {amount} now keeps you on track for {goal} today.', { amount, goal: waterText(goal, us) }),
+        categoryIdentifier: WATER_CATEGORY,
+        data: { kind: 'water', ml },
+      },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: at.hour, minute: at.minute, channelId: WATER_CHANNEL },
+    });
+  }
+}
+
+/**
+ * Keeps the water reminders in step with their settings, and counts the water when a
+ * reminder's "Add" button is pressed, also when that's what opened the app. Used once, in the
+ * root layout.
+ */
+export function useWaterReminders() {
+  const settings = useWaterSettings();
+  const loaded = useWaterLoaded();
+  const profile = useProfile();
+  const goal = goalOf(settings, profile);
+  const us = usesFlOz(profile);
+  const r = settings.reminders;
+  const ml = reminderAmount(r, goal);
+  const times = r.on ? reminderTimes(r) : null;
+  const key = JSON.stringify([loaded, times, ml, us, goal]);
+  useEffect(() => {
+    if (loaded) scheduleWater(times, ml, us, goal).catch(() => {});
+    // `key` holds everything the reminders depend on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  // Water is added to the journal only once it's read, so the day's food isn't written over.
+  const journalLoaded = useJournalLoaded();
+  const response = Notifications.useLastNotificationResponse();
+  useEffect(() => {
+    if (!loaded || !journalLoaded || !response || response.actionIdentifier !== ADD_WATER) return;
+    const { request, date } = response.notification;
+    const id = `${request.identifier}@${date}`;
+    // The last response stays the same after the app reopens: count each one once.
+    if (getWater().handled === id) return;
+    updateWater(() => ({ handled: id }));
+    const amount = Number(request.content.data?.ml);
+    if (amount > 0) addWater(dayKey(new Date(date)), amount);
+    Notifications.dismissNotificationAsync(request.identifier).catch(() => {});
+  }, [loaded, journalLoaded, response]);
+}

@@ -5,6 +5,7 @@
 import { requireOptionalNativeModule } from 'expo';
 import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
+import { setSplashTheme } from '../modules/splash-theme';
 import type { ThemeId } from './theme';
 
 interface AlternateAppIcons {
@@ -36,6 +37,8 @@ function apply(name: string | null) {
  */
 export function usePhoneIcon(id: ThemeId | null) {
   useEffect(() => {
+    // The phone's own splash screen, the next time the app opens, in the same icon (Android 13+).
+    if (id !== null) setSplashTheme(id === 'auto' ? 'light' : id);
     if (!native || id === null) return;
     const name = iconName(id);
     if (Platform.OS === 'ios') {

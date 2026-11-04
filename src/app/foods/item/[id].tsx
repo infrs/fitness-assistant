@@ -2,30 +2,24 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { memo, useDeferredValue, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { AmountPicker, amountText, type Amount } from '../../../components/eat/Amount';
 import { SaveButton } from '../../../components/SaveButton';
 import { HeaderActions, ShareButton } from '../../../components/ShareButton';
 import { PagePrompts } from '../../../components/PagePrompts';
 import { Chip } from '../../../components/ui/Chip';
-import { Segmented } from '../../../components/ui/Segmented';
 import { Text } from '../../../components/ui/Text';
 import { popularNutrientsOf, priceOf, PRICE_LABELS } from '../../../data/foodTags';
 import { getFood, servingText, type Food } from '../../../data/foods';
-import { DIET_LABELS, FOOD_GROUP_LABELS, formatAmount, formatNumber, formatPercent } from '../../../data/format';
+import { DIET_LABELS, FOOD_GROUP_LABELS, formatAmount, formatNumber, formatPercent, splitName } from '../../../data/format';
 import { NUTRIENTS, NUTRIENTS_BY_KEY, type NutrientCategory, type NutrientDef, type NutrientKey } from '../../../data/nutrients';
 import { proteinQuality } from '../../../data/proteinQuality';
 import { CAPTION, DISPLAY } from '../../../fonts';
 import { dirIcon, getLanguage, listSeparator, t } from '../../../i18n';
-import { dailyAmountOf, useMacroTargets } from '../../../profile';
+import { isPersonal } from '../../../data/dailyTargets';
+import { dailyTargetOf, useFoodUnit, useMacroTargets, usePerson } from '../../../profile';
 import { toggleSavedFood, useSaved } from '../../../saved';
 import { APP_NAME, shareLines } from '../../../share';
 import { usePalette } from '../../../theme';
-
-const BASIS_OPTIONS = [
-  { value: 'serving', label: 'Per serving' },
-  { value: '100g', label: 'Per 100 g' },
-] as const;
-
-type Basis = (typeof BASIS_OPTIONS)[number]['value'];
 
 const SECTIONS: { category: NutrientCategory; title: string; byDailyValue?: boolean }[] = [
   { category: 'macro', title: 'Macronutrients' },
@@ -42,6 +36,8 @@ interface Row {
   def: NutrientDef;
   amount: number;
   dvFraction?: number;
+  /** The share is of a limit to stay under. */
+  limit: boolean;
 }
 
 export default function FoodDetail() {
@@ -50,9 +46,11 @@ export default function FoodDetail() {
   const food = getFood(Number(id));
   const saved = useSaved();
   const targets = useMacroTargets();
-  const [basis, setBasis] = useState<Basis>('serving');
-  // The switch lights up straight away; the tables catch up right after, without holding it up.
-  const shownBasis = useDeferredValue(basis);
+  const person = usePerson();
+  const foodUnit = useFoodUnit();
+  const [amount, setAmount] = useState<Amount>({ servings: 1, unit: 'serving' });
+  // The picker answers straight away; the tables catch up right after, without holding it up.
+  const shownAmount = useDeferredValue(amount);
 
   if (!food) {
     return (
@@ -62,7 +60,9 @@ export default function FoodDetail() {
     );
   }
 
-  const scale = shownBasis === 'serving' ? food.serving.grams / 100 : 1;
+  const grams = shownAmount.servings * food.serving.grams;
+  const scale = grams / 100;
+  const amountLabel = amountText(shownAmount, food, servingText(food), foodUnit);
 
   return (
     <View style={{ flex: 1 }}>
@@ -86,14 +86,11 @@ export default function FoodDetail() {
         <PopularFor food={food} />
 
         <View style={[styles.servingCard, { backgroundColor: palette.foodSoft }]}>
-          <Text style={[styles.servingLabel, { color: palette.text }]}>
-            {t('One serving: {serving}', { serving: servingText(food) })}
-          </Text>
+          <Text style={[styles.servingLabel, { color: palette.text }]}>{t('How much?')}</Text>
+          <AmountPicker food={food} value={amount} onChange={setAmount} color={palette.food} />
           {food.kcal !== null && (
             <Text style={[styles.kcal, { color: palette.textMuted }]}>
-              {t(shownBasis === 'serving' ? '{kcal} kcal per serving' : '{kcal} kcal per 100 g', {
-                kcal: Math.round(food.kcal * scale),
-              })}
+              {t('{kcal} kcal in {amount}', { kcal: formatNumber(Math.round(food.kcal * scale)), amount: amountLabel })}
               {targets &&
                 ` · ${t('{percent} of your {kcal} kcal a day', {
                   percent: formatPercent((food.kcal * scale) / targets.kcal),
@@ -103,20 +100,19 @@ export default function FoodDetail() {
           )}
         </View>
 
-        <Segmented
-          options={BASIS_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
-          value={basis}
-          color={palette.food}
-          onChange={setBasis}
-        />
+        <Text style={[styles.basisText, { color: palette.textMuted }]}>{t('Every amount below is for {amount}.', { amount: amountLabel })}</Text>
 
-        <NutrientTables food={food} basis={shownBasis} />
+        <NutrientTables food={food} grams={grams} />
 
         <Text style={[styles.footer, { color: palette.textMuted }]}>
           {t(
             targets
-              ? '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.'
-              : '% = share of the Daily Value.',
+              ? isPersonal(person)
+                ? '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of what your age and sex need for the rest.'
+                : '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.'
+              : isPersonal(person)
+                ? '% = share of a day: of what your age and sex need, and of the Daily Value for protein, carbs, fat and fiber.'
+                : '% = share of the Daily Value.',
           )}{' '}
           {t(
             'Grey percentages are of a daily limit, for nutrients to keep low. Source: USDA FoodData Central (food #{id}).',
@@ -130,20 +126,21 @@ export default function FoodDetail() {
 }
 
 /**
- * Every nutrient the food has, by section. Memoized: it's most of the page, so a tap on the
- * serving switch draws the switch first and these right after.
+ * Every nutrient in the amount picked, by section. Memoized: it's most of the page, so a tap on
+ * the amount picker draws the picker first and these right after.
  */
-const NutrientTables = memo(function NutrientTables({ food, basis }: { food: Food; basis: Basis }) {
+const NutrientTables = memo(function NutrientTables({ food, grams }: { food: Food; grams: number }) {
   const palette = usePalette();
   const targets = useMacroTargets();
-  const scale = basis === 'serving' ? food.serving.grams / 100 : 1;
+  const person = usePerson();
+  const scale = grams / 100;
   const rowsFor = (category: NutrientCategory, byDailyValue = false): Row[] => {
     const rows = NUTRIENTS.filter((def) => def.category === category).flatMap((def) => {
       const per100g = food.per100g[def.key];
       if (per100g === undefined) return [];
       const amount = per100g * scale;
-      const daily = dailyAmountOf(def, targets);
-      return [{ def, amount, dvFraction: daily ? amount / daily : undefined }];
+      const daily = dailyTargetOf(def, targets, person);
+      return [{ def, amount, dvFraction: daily ? amount / daily.amount : undefined, limit: daily?.limit ?? !!def.limit }];
     });
     return byDailyValue ? rows.sort((a, b) => (b.dvFraction ?? -1) - (a.dvFraction ?? -1)) : rows;
   };
@@ -172,8 +169,9 @@ const NutrientTables = memo(function NutrientTables({ food, basis }: { food: Foo
 
 function NutrientRow({ row, first }: { row: Row; first: boolean }) {
   const palette = usePalette();
-  const { def, amount, dvFraction } = row;
-  const accent = def.limit ? palette.textMuted : palette.food;
+  const { def, amount, dvFraction, limit } = row;
+  const accent = limit ? palette.textMuted : palette.food;
+  const { name, alias } = splitName(t(def.name));
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/foods/nutrient/[key]', params: { key: def.key } })}
@@ -184,10 +182,22 @@ function NutrientRow({ row, first }: { row: Row; first: boolean }) {
         pressed && { backgroundColor: palette.cardPressed },
       ]}
     >
+      {/* The name and its longer one each on a line of their own, so long names never wrap. */}
       <View style={styles.rowTop}>
-        <Text style={[styles.nutrient, { color: palette.text }]}>{t(def.name)}</Text>
-        <Text style={[styles.amount, { color: palette.text }]}>{formatAmount(amount, def.unit)}</Text>
-        <Text style={[styles.percent, { color: accent }]}>
+        <View style={styles.names}>
+          <Text style={[styles.nutrient, { color: palette.text }]} numberOfLines={1}>
+            {name}
+          </Text>
+          {alias && (
+            <Text style={[styles.alias, { color: palette.textMuted }]} numberOfLines={1}>
+              {alias}
+            </Text>
+          )}
+        </View>
+        <Text style={[styles.amount, { color: palette.text }]} numberOfLines={1}>
+          {formatAmount(amount, def.unit)}
+        </Text>
+        <Text style={[styles.percent, { color: accent }]} numberOfLines={1}>
           {dvFraction !== undefined ? formatPercent(dvFraction) : ''}
         </Text>
       </View>
@@ -328,7 +338,7 @@ const styles = StyleSheet.create({
   popular: { gap: 8 },
   popularLabel: CAPTION,
   popularChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  servingCard: { borderRadius: 10, padding: 14, gap: 4 },
+  servingCard: { borderRadius: 10, padding: 14, gap: 10 },
   servingLabel: { fontSize: 15, fontWeight: '600' },
   kcal: { fontSize: 14 },
   sectionTitle: { fontFamily: DISPLAY, fontSize: 23, lineHeight: 29, marginTop: 6 },
@@ -339,9 +349,11 @@ const styles = StyleSheet.create({
   row: { paddingHorizontal: 14, paddingVertical: 10, gap: 6 },
   indented: { paddingStart: 30 },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  nutrient: { flex: 1, fontSize: 15, fontWeight: '600' },
-  amount: { fontSize: 14, fontWeight: '600' },
-  percent: { width: 52, textAlign: 'right', fontSize: 14, fontWeight: '700' },
+  names: { flex: 1, minWidth: 0 },
+  nutrient: { fontSize: 15, fontWeight: '600' },
+  alias: { fontSize: 13 },
+  amount: { fontSize: 14, fontWeight: '600', textAlign: 'right', fontVariant: ['tabular-nums'] },
+  percent: { width: 56, textAlign: 'right', fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
   barTrack: { height: 4, borderRadius: 2, overflow: 'hidden' },
   barFill: { height: 4, borderRadius: 2 },
   quality: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 8, padding: 12 },

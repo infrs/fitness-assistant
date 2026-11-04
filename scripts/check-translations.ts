@@ -104,6 +104,9 @@ const DATA: [file: string, properties: string[]][] = [
   ['src/app/foods/macros.tsx', ['label']],
   ['src/components/body/BoneLayer.tsx', ['label']],
   ['src/components/anatomy/BodyViewer.tsx', ['label']],
+  ['src/data/planner.ts', ['label', 'detail', 'name', 'trains']],
+  ['src/data/planCheck.ts', ['label', 'title', 'text']],
+  ['src/data/foodBenefits.ts', ['label']],
 ];
 for (const [file, properties] of DATA) {
   const source = readFileSync(file, 'utf8');
@@ -134,6 +137,9 @@ for (const [file, name] of [
 
 // Units, from formatAmount.
 for (const unit of ['g', 'mg', 'µg', 'kcal']) need(unit, 'src/data/format.ts');
+
+// The name a workout logged off the plan gets.
+need('Workout', 'src/components/journal/WorkoutEditor.tsx');
 
 // Store errors shown through t().
 need('The purchase did not go through.', 'src/support/purchases.ts');

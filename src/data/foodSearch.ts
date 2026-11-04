@@ -1,5 +1,6 @@
 import { searchWordsOf, t } from '../i18n';
 import { FOOD_GROUP_LABELS } from './format';
+import { asFood, getCustomFoods } from '../customFoods';
 import { FOODS, type Food } from './foods';
 import { HORMONES_ENZYMES, type HormoneEnzyme } from './hormonesEnzymes';
 import { NUTRIENTS, type NutrientDef } from './nutrients';
@@ -23,12 +24,17 @@ const foodIndex = perLanguage(() =>
 export function searchFoods(query: string): Food[] {
   const words = wordsOf(query);
   if (!words.length) return [];
+  // The person's own foods first, by name.
+  const own = getCustomFoods()
+    .filter((f) => words.every((w) => normalize(f.name).includes(w)))
+    .map(asFood);
   const rank = (entry: ReturnType<typeof foodIndex>[number]) =>
     Math.min(nameRank(entry.name, words), nameRank(entry.localName, words));
-  return foodIndex()
+  const usda = foodIndex()
     .filter(({ name, localName, group }) => words.every((w) => name.includes(w) || localName.includes(w) || group.includes(w)))
     .sort((a, b) => rank(a) - rank(b) || compareNames(a.name, b.name))
     .map(({ food }) => food);
+  return [...own, ...usda];
 }
 
 const nutrientIndex = perLanguage(() =>

@@ -712,4 +712,1219 @@ export const EXERCISE_PICTURES: Record<string, ExercisePictures> = {
     end: require('../../../assets/exercise-pictures/Natural_Glute_Ham_Raise-end.webp'),
     aspect: 0.945,
   },
+  'Plank': {
+    start: require('../../../assets/exercise-pictures/Plank-start.webp'),
+    end: require('../../../assets/exercise-pictures/Plank-end.webp'),
+    aspect: 1.798,
+  },
+  'Side_Plank_with_Leg_Lift': {
+    start: require('../../../assets/exercise-pictures/Side_Plank_with_Leg_Lift-start.webp'),
+    end: require('../../../assets/exercise-pictures/Side_Plank_with_Leg_Lift-end.webp'),
+    aspect: 1.799,
+  },
+  'Dead_Hang': {
+    start: require('../../../assets/exercise-pictures/Dead_Hang-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dead_Hang-end.webp'),
+    aspect: 0.851,
+  },
+  'Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench': {
+    start: require('../../../assets/exercise-pictures/Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench-start.webp'),
+    end: require('../../../assets/exercise-pictures/Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench-end.webp'),
+    aspect: 1.168,
+  },
+  'Isometric_Neck_Exercise_-_Front_And_Back': {
+    start: require('../../../assets/exercise-pictures/Isometric_Neck_Exercise_-_Front_And_Back-start.webp'),
+    end: require('../../../assets/exercise-pictures/Isometric_Neck_Exercise_-_Front_And_Back-end.webp'),
+    aspect: 0.849,
+  },
+  'Isometric_Neck_Exercise_-_Sides': {
+    start: require('../../../assets/exercise-pictures/Isometric_Neck_Exercise_-_Sides-start.webp'),
+    end: require('../../../assets/exercise-pictures/Isometric_Neck_Exercise_-_Sides-end.webp'),
+    aspect: 0.850,
+  },
+  'Donkey_Calf_Raises': {
+    start: require('../../../assets/exercise-pictures/Donkey_Calf_Raises-start.webp'),
+    end: require('../../../assets/exercise-pictures/Donkey_Calf_Raises-end.webp'),
+    aspect: 0.851,
+  },
+  'External_Rotation': {
+    start: require('../../../assets/exercise-pictures/External_Rotation-start.webp'),
+    end: require('../../../assets/exercise-pictures/External_Rotation-end.webp'),
+    aspect: 1.677,
+  },
+  'Triceps_Pushdown_-_Rope_Attachment': {
+    start: require('../../../assets/exercise-pictures/Triceps_Pushdown_-_Rope_Attachment-start.webp'),
+    end: require('../../../assets/exercise-pictures/Triceps_Pushdown_-_Rope_Attachment-end.webp'),
+    aspect: 0.850,
+  },
+  'Triceps_Pushdown_-_V-Bar_Attachment': {
+    start: require('../../../assets/exercise-pictures/Triceps_Pushdown_-_V-Bar_Attachment-start.webp'),
+    end: require('../../../assets/exercise-pictures/Triceps_Pushdown_-_V-Bar_Attachment-end.webp'),
+    aspect: 0.851,
+  },
+  'Close-Grip_Front_Lat_Pulldown': {
+    start: require('../../../assets/exercise-pictures/Close-Grip_Front_Lat_Pulldown-start.webp'),
+    end: require('../../../assets/exercise-pictures/Close-Grip_Front_Lat_Pulldown-end.webp'),
+    aspect: 0.850,
+  },
+  'Hammer_Grip_Incline_DB_Bench_Press': {
+    start: require('../../../assets/exercise-pictures/Hammer_Grip_Incline_DB_Bench_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Hammer_Grip_Incline_DB_Bench_Press-end.webp'),
+    aspect: 0.874,
+  },
+  'Incline_Dumbbell_Bench_With_Palms_Facing_In': {
+    start: require('../../../assets/exercise-pictures/Incline_Dumbbell_Bench_With_Palms_Facing_In-start.webp'),
+    end: require('../../../assets/exercise-pictures/Incline_Dumbbell_Bench_With_Palms_Facing_In-end.webp'),
+    aspect: 0.874,
+  },
+  'Seated_Dumbbell_Press': {
+    start: require('../../../assets/exercise-pictures/Seated_Dumbbell_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Dumbbell_Press-end.webp'),
+    aspect: 0.849,
+  },
+  'Seated_Dumbbell_Curl': {
+    start: require('../../../assets/exercise-pictures/Seated_Dumbbell_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Dumbbell_Curl-end.webp'),
+    aspect: 0.970,
+  },
+  'Preacher_Hammer_Dumbbell_Curl': {
+    start: require('../../../assets/exercise-pictures/Preacher_Hammer_Dumbbell_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Preacher_Hammer_Dumbbell_Curl-end.webp'),
+    aspect: 0.851,
+  },
+  'Seated_Dumbbell_Palms-Up_Wrist_Curl': {
+    start: require('../../../assets/exercise-pictures/Seated_Dumbbell_Palms-Up_Wrist_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Dumbbell_Palms-Up_Wrist_Curl-end.webp'),
+    aspect: 1.034,
+  },
+  'Seated_Dumbbell_Palms-Down_Wrist_Curl': {
+    start: require('../../../assets/exercise-pictures/Seated_Dumbbell_Palms-Down_Wrist_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Dumbbell_Palms-Down_Wrist_Curl-end.webp'),
+    aspect: 1.032,
+  },
+  'Alternate_Hammer_Curl': {
+    start: require('../../../assets/exercise-pictures/Alternate_Hammer_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Alternate_Hammer_Curl-end.webp'),
+    aspect: 0.850,
+  },
+  'Dumbbell_Alternate_Bicep_Curl': {
+    start: require('../../../assets/exercise-pictures/Dumbbell_Alternate_Bicep_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dumbbell_Alternate_Bicep_Curl-end.webp'),
+    aspect: 0.850,
+  },
+  'Incline_Hammer_Curls': {
+    start: require('../../../assets/exercise-pictures/Incline_Hammer_Curls-start.webp'),
+    end: require('../../../assets/exercise-pictures/Incline_Hammer_Curls-end.webp'),
+    aspect: 1.125,
+  },
+  'Alternate_Incline_Dumbbell_Curl': {
+    start: require('../../../assets/exercise-pictures/Alternate_Incline_Dumbbell_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Alternate_Incline_Dumbbell_Curl-end.webp'),
+    aspect: 1.129,
+  },
+  'Bent_Over_Two-Dumbbell_Row': {
+    start: require('../../../assets/exercise-pictures/Bent_Over_Two-Dumbbell_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Bent_Over_Two-Dumbbell_Row-end.webp'),
+    aspect: 0.851,
+  },
+  'Bent_Over_Two-Dumbbell_Row_With_Palms_In': {
+    start: require('../../../assets/exercise-pictures/Bent_Over_Two-Dumbbell_Row_With_Palms_In-start.webp'),
+    end: require('../../../assets/exercise-pictures/Bent_Over_Two-Dumbbell_Row_With_Palms_In-end.webp'),
+    aspect: 0.850,
+  },
+  'Reverse_Grip_Bent-Over_Rows': {
+    start: require('../../../assets/exercise-pictures/Reverse_Grip_Bent-Over_Rows-start.webp'),
+    end: require('../../../assets/exercise-pictures/Reverse_Grip_Bent-Over_Rows-end.webp'),
+    aspect: 0.921,
+  },
+  'Pendlay_Row': {
+    start: require('../../../assets/exercise-pictures/Pendlay_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Pendlay_Row-end.webp'),
+    aspect: 0.895,
+  },
+  'Seated_Barbell_Military_Press': {
+    start: require('../../../assets/exercise-pictures/Seated_Barbell_Military_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Barbell_Military_Press-end.webp'),
+    aspect: 0.849,
+  },
+  'Dumbbell_Bench_Press_with_Neutral_Grip': {
+    start: require('../../../assets/exercise-pictures/Dumbbell_Bench_Press_with_Neutral_Grip-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dumbbell_Bench_Press_with_Neutral_Grip-end.webp'),
+    aspect: 1.091,
+  },
+  'Front_Two-Dumbbell_Raise': {
+    start: require('../../../assets/exercise-pictures/Front_Two-Dumbbell_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Front_Two-Dumbbell_Raise-end.webp'),
+    aspect: 0.850,
+  },
+  'Seated_Side_Lateral_Raise': {
+    start: require('../../../assets/exercise-pictures/Seated_Side_Lateral_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Side_Lateral_Raise-end.webp'),
+    aspect: 1.053,
+  },
+  'Seated_Palm-Up_Barbell_Wrist_Curl': {
+    start: require('../../../assets/exercise-pictures/Seated_Palm-Up_Barbell_Wrist_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Palm-Up_Barbell_Wrist_Curl-end.webp'),
+    aspect: 1.121,
+  },
+  'Seated_Palms-Down_Barbell_Wrist_Curl': {
+    start: require('../../../assets/exercise-pictures/Seated_Palms-Down_Barbell_Wrist_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Palms-Down_Barbell_Wrist_Curl-end.webp'),
+    aspect: 1.123,
+  },
+  'Hollow_Body_Hold': {
+    start: require('../../../assets/exercise-pictures/Hollow_Body_Hold-start.webp'),
+    end: require('../../../assets/exercise-pictures/Hollow_Body_Hold-end.webp'),
+    aspect: 1.799,
+  },
+  'Dumbbell_Bulgarian_Split_Squat': {
+    start: require('../../../assets/exercise-pictures/Dumbbell_Bulgarian_Split_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dumbbell_Bulgarian_Split_Squat-end.webp'),
+    aspect: 0.849,
+  },
+  'Barbell_Walking_Lunge': {
+    start: require('../../../assets/exercise-pictures/Barbell_Walking_Lunge-start.webp'),
+    end: require('../../../assets/exercise-pictures/Barbell_Walking_Lunge-end.webp'),
+    aspect: 0.850,
+  },
+  'Front_Barbell_Squat': {
+    start: require('../../../assets/exercise-pictures/Front_Barbell_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Front_Barbell_Squat-end.webp'),
+    aspect: 0.851,
+  },
+  'Front_Barbell_Squat_To_A_Bench': {
+    start: require('../../../assets/exercise-pictures/Front_Barbell_Squat_To_A_Bench-start.webp'),
+    end: require('../../../assets/exercise-pictures/Front_Barbell_Squat_To_A_Bench-end.webp'),
+    aspect: 0.849,
+  },
+  'Barbell_Squat_To_A_Bench': {
+    start: require('../../../assets/exercise-pictures/Barbell_Squat_To_A_Bench-start.webp'),
+    end: require('../../../assets/exercise-pictures/Barbell_Squat_To_A_Bench-end.webp'),
+    aspect: 0.851,
+  },
+  'Lying_Dumbbell_Tricep_Extension': {
+    start: require('../../../assets/exercise-pictures/Lying_Dumbbell_Tricep_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Lying_Dumbbell_Tricep_Extension-end.webp'),
+    aspect: 1.102,
+  },
+  'Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head': {
+    start: require('../../../assets/exercise-pictures/Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head-start.webp'),
+    end: require('../../../assets/exercise-pictures/Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head-end.webp'),
+    aspect: 1.306,
+  },
+  'Decline_Dumbbell_Bench_Press': {
+    start: require('../../../assets/exercise-pictures/Decline_Dumbbell_Bench_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Decline_Dumbbell_Bench_Press-end.webp'),
+    aspect: 1.118,
+  },
+  'Decline_Dumbbell_Flyes': {
+    start: require('../../../assets/exercise-pictures/Decline_Dumbbell_Flyes-start.webp'),
+    end: require('../../../assets/exercise-pictures/Decline_Dumbbell_Flyes-end.webp'),
+    aspect: 0.937,
+  },
+  'One_Arm_Dumbbell_Bench_Press': {
+    start: require('../../../assets/exercise-pictures/One_Arm_Dumbbell_Bench_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/One_Arm_Dumbbell_Bench_Press-end.webp'),
+    aspect: 1.132,
+  },
+  'One-Arm_Flat_Bench_Dumbbell_Flye': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Flat_Bench_Dumbbell_Flye-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Flat_Bench_Dumbbell_Flye-end.webp'),
+    aspect: 0.966,
+  },
+  'Dumbbell_One-Arm_Shoulder_Press': {
+    start: require('../../../assets/exercise-pictures/Dumbbell_One-Arm_Shoulder_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dumbbell_One-Arm_Shoulder_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Seated_Dumbbell_Inner_Biceps_Curl': {
+    start: require('../../../assets/exercise-pictures/Seated_Dumbbell_Inner_Biceps_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Dumbbell_Inner_Biceps_Curl-end.webp'),
+    aspect: 0.850,
+  },
+  'Dumbbell_Incline_Row': {
+    start: require('../../../assets/exercise-pictures/Dumbbell_Incline_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dumbbell_Incline_Row-end.webp'),
+    aspect: 0.850,
+  },
+  'Dumbbell_Prone_Incline_Curl': {
+    start: require('../../../assets/exercise-pictures/Dumbbell_Prone_Incline_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dumbbell_Prone_Incline_Curl-end.webp'),
+    aspect: 0.849,
+  },
+  'Seated_Bent-Over_Rear_Delt_Raise': {
+    start: require('../../../assets/exercise-pictures/Seated_Bent-Over_Rear_Delt_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Bent-Over_Rear_Delt_Raise-end.webp'),
+    aspect: 1.015,
+  },
+  'Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension-end.webp'),
+    aspect: 1.239,
+  },
+  'Seated_Triceps_Press': {
+    start: require('../../../assets/exercise-pictures/Seated_Triceps_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Triceps_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Dumbbell_One-Arm_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Dumbbell_One-Arm_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dumbbell_One-Arm_Triceps_Extension-end.webp'),
+    aspect: 0.850,
+  },
+  'Rope_Straight-Arm_Pulldown': {
+    start: require('../../../assets/exercise-pictures/Rope_Straight-Arm_Pulldown-start.webp'),
+    end: require('../../../assets/exercise-pictures/Rope_Straight-Arm_Pulldown-end.webp'),
+    aspect: 0.850,
+  },
+  'Cable_Hammer_Curls_-_Rope_Attachment': {
+    start: require('../../../assets/exercise-pictures/Cable_Hammer_Curls_-_Rope_Attachment-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Hammer_Curls_-_Rope_Attachment-end.webp'),
+    aspect: 0.851,
+  },
+  'Reverse_Cable_Curl': {
+    start: require('../../../assets/exercise-pictures/Reverse_Cable_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Reverse_Cable_Curl-end.webp'),
+    aspect: 0.850,
+  },
+  'Seated_One-arm_Cable_Pulley_Rows': {
+    start: require('../../../assets/exercise-pictures/Seated_One-arm_Cable_Pulley_Rows-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_One-arm_Cable_Pulley_Rows-end.webp'),
+    aspect: 1.046,
+  },
+  'Low_Cable_Crossover': {
+    start: require('../../../assets/exercise-pictures/Low_Cable_Crossover-start.webp'),
+    end: require('../../../assets/exercise-pictures/Low_Cable_Crossover-end.webp'),
+    aspect: 0.979,
+  },
+  'Barbell_Seated_Calf_Raise': {
+    start: require('../../../assets/exercise-pictures/Barbell_Seated_Calf_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Barbell_Seated_Calf_Raise-end.webp'),
+    aspect: 1.097,
+  },
+  'Close-Grip_Dumbbell_Press': {
+    start: require('../../../assets/exercise-pictures/Close-Grip_Dumbbell_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Close-Grip_Dumbbell_Press-end.webp'),
+    aspect: 1.087,
+  },
+  'Cross_Body_Hammer_Curl': {
+    start: require('../../../assets/exercise-pictures/Cross_Body_Hammer_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cross_Body_Hammer_Curl-end.webp'),
+    aspect: 0.851,
+  },
+  'Drag_Curl': {
+    start: require('../../../assets/exercise-pictures/Drag_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Drag_Curl-end.webp'),
+    aspect: 0.849,
+  },
+  'Close-Grip_Standing_Barbell_Curl': {
+    start: require('../../../assets/exercise-pictures/Close-Grip_Standing_Barbell_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Close-Grip_Standing_Barbell_Curl-end.webp'),
+    aspect: 0.850,
+  },
+  'Reverse_Barbell_Preacher_Curls': {
+    start: require('../../../assets/exercise-pictures/Reverse_Barbell_Preacher_Curls-start.webp'),
+    end: require('../../../assets/exercise-pictures/Reverse_Barbell_Preacher_Curls-end.webp'),
+    aspect: 0.859,
+  },
+  'One_Arm_Dumbbell_Preacher_Curl': {
+    start: require('../../../assets/exercise-pictures/One_Arm_Dumbbell_Preacher_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/One_Arm_Dumbbell_Preacher_Curl-end.webp'),
+    aspect: 0.850,
+  },
+  'Cable_Preacher_Curl': {
+    start: require('../../../assets/exercise-pictures/Cable_Preacher_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Preacher_Curl-end.webp'),
+    aspect: 0.899,
+  },
+  'Overhead_Cable_Curl': {
+    start: require('../../../assets/exercise-pictures/Overhead_Cable_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Overhead_Cable_Curl-end.webp'),
+    aspect: 0.977,
+  },
+  'Lying_Supine_Dumbbell_Curl': {
+    start: require('../../../assets/exercise-pictures/Lying_Supine_Dumbbell_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Lying_Supine_Dumbbell_Curl-end.webp'),
+    aspect: 1.522,
+  },
+  'Lying_High_Bench_Barbell_Curl': {
+    start: require('../../../assets/exercise-pictures/Lying_High_Bench_Barbell_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Lying_High_Bench_Barbell_Curl-end.webp'),
+    aspect: 1.601,
+  },
+  'Cable_Chest_Press': {
+    start: require('../../../assets/exercise-pictures/Cable_Chest_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Chest_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Flat_Bench_Cable_Flyes': {
+    start: require('../../../assets/exercise-pictures/Flat_Bench_Cable_Flyes-start.webp'),
+    end: require('../../../assets/exercise-pictures/Flat_Bench_Cable_Flyes-end.webp'),
+    aspect: 0.849,
+  },
+  'Front_Cable_Raise': {
+    start: require('../../../assets/exercise-pictures/Front_Cable_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Front_Cable_Raise-end.webp'),
+    aspect: 0.849,
+  },
+  'Rocking_Standing_Calf_Raise': {
+    start: require('../../../assets/exercise-pictures/Rocking_Standing_Calf_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Rocking_Standing_Calf_Raise-end.webp'),
+    aspect: 0.850,
+  },
+  'Dumbbell_Lying_Rear_Lateral_Raise': {
+    start: require('../../../assets/exercise-pictures/Dumbbell_Lying_Rear_Lateral_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dumbbell_Lying_Rear_Lateral_Raise-end.webp'),
+    aspect: 1.335,
+  },
+  'Lying_Rear_Delt_Raise': {
+    start: require('../../../assets/exercise-pictures/Lying_Rear_Delt_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Lying_Rear_Delt_Raise-end.webp'),
+    aspect: 1.283,
+  },
+  'Lying_One-Arm_Lateral_Raise': {
+    start: require('../../../assets/exercise-pictures/Lying_One-Arm_Lateral_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Lying_One-Arm_Lateral_Raise-end.webp'),
+    aspect: 1.404,
+  },
+  'Cable_Internal_Rotation': {
+    start: require('../../../assets/exercise-pictures/Cable_Internal_Rotation-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Internal_Rotation-end.webp'),
+    aspect: 0.851,
+  },
+  'Seated_Cable_Shoulder_Press': {
+    start: require('../../../assets/exercise-pictures/Seated_Cable_Shoulder_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Cable_Shoulder_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Incline_Barbell_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Incline_Barbell_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Incline_Barbell_Triceps_Extension-end.webp'),
+    aspect: 1.018,
+  },
+  'Cable_Seated_Lateral_Raise': {
+    start: require('../../../assets/exercise-pictures/Cable_Seated_Lateral_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Seated_Lateral_Raise-end.webp'),
+    aspect: 0.850,
+  },
+  'Incline_Inner_Biceps_Curl': {
+    start: require('../../../assets/exercise-pictures/Incline_Inner_Biceps_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Incline_Inner_Biceps_Curl-end.webp'),
+    aspect: 1.040,
+  },
+  'High_Cable_Curls': {
+    start: require('../../../assets/exercise-pictures/High_Cable_Curls-start.webp'),
+    end: require('../../../assets/exercise-pictures/High_Cable_Curls-end.webp'),
+    aspect: 0.977,
+  },
+  'Elevated_Cable_Rows': {
+    start: require('../../../assets/exercise-pictures/Elevated_Cable_Rows-start.webp'),
+    end: require('../../../assets/exercise-pictures/Elevated_Cable_Rows-end.webp'),
+    aspect: 1.046,
+  },
+  'Cable_Rope_Rear-Delt_Rows': {
+    start: require('../../../assets/exercise-pictures/Cable_Rope_Rear-Delt_Rows-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Rope_Rear-Delt_Rows-end.webp'),
+    aspect: 0.851,
+  },
+  'Low_Pulley_Row_To_Neck': {
+    start: require('../../../assets/exercise-pictures/Low_Pulley_Row_To_Neck-start.webp'),
+    end: require('../../../assets/exercise-pictures/Low_Pulley_Row_To_Neck-end.webp'),
+    aspect: 1.056,
+  },
+  'Cable_One_Arm_Tricep_Extension': {
+    start: require('../../../assets/exercise-pictures/Cable_One_Arm_Tricep_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_One_Arm_Tricep_Extension-end.webp'),
+    aspect: 0.851,
+  },
+  'Low_Cable_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Low_Cable_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Low_Cable_Triceps_Extension-end.webp'),
+    aspect: 0.850,
+  },
+  'Kneeling_Cable_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Kneeling_Cable_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Kneeling_Cable_Triceps_Extension-end.webp'),
+    aspect: 0.872,
+  },
+  'Cable_Wrist_Curl': {
+    start: require('../../../assets/exercise-pictures/Cable_Wrist_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Wrist_Curl-end.webp'),
+    aspect: 1.271,
+  },
+  'Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl': {
+    start: require('../../../assets/exercise-pictures/Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl-end.webp'),
+    aspect: 1.271,
+  },
+  'One-Arm_Side_Laterals': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Side_Laterals-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Side_Laterals-end.webp'),
+    aspect: 0.849,
+  },
+  'Dumbbell_One-Arm_Upright_Row': {
+    start: require('../../../assets/exercise-pictures/Dumbbell_One-Arm_Upright_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dumbbell_One-Arm_Upright_Row-end.webp'),
+    aspect: 0.850,
+  },
+  'Alternating_Deltoid_Raise': {
+    start: require('../../../assets/exercise-pictures/Alternating_Deltoid_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Alternating_Deltoid_Raise-end.webp'),
+    aspect: 0.866,
+  },
+  'Incline_Cable_Chest_Press': {
+    start: require('../../../assets/exercise-pictures/Incline_Cable_Chest_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Incline_Cable_Chest_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Incline_Cable_Flye': {
+    start: require('../../../assets/exercise-pictures/Incline_Cable_Flye-start.webp'),
+    end: require('../../../assets/exercise-pictures/Incline_Cable_Flye-end.webp'),
+    aspect: 0.850,
+  },
+  'Seal_Row': {
+    start: require('../../../assets/exercise-pictures/Seal_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seal_Row-end.webp'),
+    aspect: 1.429,
+  },
+  'Barbell_Rear_Delt_Row': {
+    start: require('../../../assets/exercise-pictures/Barbell_Rear_Delt_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Barbell_Rear_Delt_Row-end.webp'),
+    aspect: 0.852,
+  },
+  'Incline_Bench_Pull': {
+    start: require('../../../assets/exercise-pictures/Incline_Bench_Pull-start.webp'),
+    end: require('../../../assets/exercise-pictures/Incline_Bench_Pull-end.webp'),
+    aspect: 0.934,
+  },
+  'Lying_Close-Grip_Barbell_Triceps_Press_To_Chin': {
+    start: require('../../../assets/exercise-pictures/Lying_Close-Grip_Barbell_Triceps_Press_To_Chin-start.webp'),
+    end: require('../../../assets/exercise-pictures/Lying_Close-Grip_Barbell_Triceps_Press_To_Chin-end.webp'),
+    aspect: 1.097,
+  },
+  'Reverse_Triceps_Bench_Press': {
+    start: require('../../../assets/exercise-pictures/Reverse_Triceps_Bench_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Reverse_Triceps_Bench_Press-end.webp'),
+    aspect: 1.017,
+  },
+  'One_Arm_Floor_Press': {
+    start: require('../../../assets/exercise-pictures/One_Arm_Floor_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/One_Arm_Floor_Press-end.webp'),
+    aspect: 1.344,
+  },
+  'Bent-Arm_Dumbbell_Pullover': {
+    start: require('../../../assets/exercise-pictures/Bent-Arm_Dumbbell_Pullover-start.webp'),
+    end: require('../../../assets/exercise-pictures/Bent-Arm_Dumbbell_Pullover-end.webp'),
+    aspect: 1.274,
+  },
+  'Bent-Arm_Barbell_Pullover': {
+    start: require('../../../assets/exercise-pictures/Bent-Arm_Barbell_Pullover-start.webp'),
+    end: require('../../../assets/exercise-pictures/Bent-Arm_Barbell_Pullover-end.webp'),
+    aspect: 1.428,
+  },
+  'Decline_Dumbbell_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Decline_Dumbbell_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Decline_Dumbbell_Triceps_Extension-end.webp'),
+    aspect: 1.142,
+  },
+  'Decline_EZ_Bar_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Decline_EZ_Bar_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Decline_EZ_Bar_Triceps_Extension-end.webp'),
+    aspect: 1.231,
+  },
+  'Lying_Cable_Curl': {
+    start: require('../../../assets/exercise-pictures/Lying_Cable_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Lying_Cable_Curl-end.webp'),
+    aspect: 1.674,
+  },
+  'Cable_Lying_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Cable_Lying_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Lying_Triceps_Extension-end.webp'),
+    aspect: 1.297,
+  },
+  'Kneeling_High_Pulley_Row': {
+    start: require('../../../assets/exercise-pictures/Kneeling_High_Pulley_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Kneeling_High_Pulley_Row-end.webp'),
+    aspect: 0.849,
+  },
+  'Kneeling_Single-Arm_High_Pulley_Row': {
+    start: require('../../../assets/exercise-pictures/Kneeling_Single-Arm_High_Pulley_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Kneeling_Single-Arm_High_Pulley_Row-end.webp'),
+    aspect: 0.851,
+  },
+  'Cable_Shoulder_Press': {
+    start: require('../../../assets/exercise-pictures/Cable_Shoulder_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Shoulder_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Alternating_Cable_Shoulder_Press': {
+    start: require('../../../assets/exercise-pictures/Alternating_Cable_Shoulder_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Alternating_Cable_Shoulder_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Cable_Iron_Cross': {
+    start: require('../../../assets/exercise-pictures/Cable_Iron_Cross-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Iron_Cross-end.webp'),
+    aspect: 0.993,
+  },
+  'Cable_Deadlifts': {
+    start: require('../../../assets/exercise-pictures/Cable_Deadlifts-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Deadlifts-end.webp'),
+    aspect: 0.851,
+  },
+  'Pull_Through': {
+    start: require('../../../assets/exercise-pictures/Pull_Through-start.webp'),
+    end: require('../../../assets/exercise-pictures/Pull_Through-end.webp'),
+    aspect: 0.931,
+  },
+  'Rope_Crunch': {
+    start: require('../../../assets/exercise-pictures/Rope_Crunch-start.webp'),
+    end: require('../../../assets/exercise-pictures/Rope_Crunch-end.webp'),
+    aspect: 0.849,
+  },
+  'Arch_Body_Hold': {
+    start: require('../../../assets/exercise-pictures/Arch_Body_Hold-start.webp'),
+    end: require('../../../assets/exercise-pictures/Arch_Body_Hold-end.webp'),
+    aspect: 1.802,
+  },
+  'Flat_Bench_Leg_Pull-In': {
+    start: require('../../../assets/exercise-pictures/Flat_Bench_Leg_Pull-In-start.webp'),
+    end: require('../../../assets/exercise-pictures/Flat_Bench_Leg_Pull-In-end.webp'),
+    aspect: 1.250,
+  },
+  'Seated_Leg_Tucks': {
+    start: require('../../../assets/exercise-pictures/Seated_Leg_Tucks-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Leg_Tucks-end.webp'),
+    aspect: 1.404,
+  },
+  'Leg_Lift': {
+    start: require('../../../assets/exercise-pictures/Leg_Lift-start.webp'),
+    end: require('../../../assets/exercise-pictures/Leg_Lift-end.webp'),
+    aspect: 1.430,
+  },
+  'Long-Lever_Plank': {
+    start: require('../../../assets/exercise-pictures/Long-Lever_Plank-start.webp'),
+    end: require('../../../assets/exercise-pictures/Long-Lever_Plank-end.webp'),
+    aspect: 1.799,
+  },
+  'Hollow_Body_Rock': {
+    start: require('../../../assets/exercise-pictures/Hollow_Body_Rock-start.webp'),
+    end: require('../../../assets/exercise-pictures/Hollow_Body_Rock-end.webp'),
+    aspect: 1.798,
+  },
+  'Butt-Ups': {
+    start: require('../../../assets/exercise-pictures/Butt-Ups-start.webp'),
+    end: require('../../../assets/exercise-pictures/Butt-Ups-end.webp'),
+    aspect: 1.798,
+  },
+  'Scapular_Push-Up': {
+    start: require('../../../assets/exercise-pictures/Scapular_Push-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Scapular_Push-Up-end.webp'),
+    aspect: 1.723,
+  },
+  'Standing_Dumbbell_Press': {
+    start: require('../../../assets/exercise-pictures/Standing_Dumbbell_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Dumbbell_Press-end.webp'),
+    aspect: 0.849,
+  },
+  'Standing_Palms-In_Dumbbell_Press': {
+    start: require('../../../assets/exercise-pictures/Standing_Palms-In_Dumbbell_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Palms-In_Dumbbell_Press-end.webp'),
+    aspect: 0.849,
+  },
+  'Standing_Alternating_Dumbbell_Press': {
+    start: require('../../../assets/exercise-pictures/Standing_Alternating_Dumbbell_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Alternating_Dumbbell_Press-end.webp'),
+    aspect: 0.849,
+  },
+  'Standing_Palm-In_One-Arm_Dumbbell_Press': {
+    start: require('../../../assets/exercise-pictures/Standing_Palm-In_One-Arm_Dumbbell_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Palm-In_One-Arm_Dumbbell_Press-end.webp'),
+    aspect: 0.849,
+  },
+  'Standing_Barbell_Press_Behind_Neck': {
+    start: require('../../../assets/exercise-pictures/Standing_Barbell_Press_Behind_Neck-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Barbell_Press_Behind_Neck-end.webp'),
+    aspect: 0.851,
+  },
+  'Standing_Dumbbell_Upright_Row': {
+    start: require('../../../assets/exercise-pictures/Standing_Dumbbell_Upright_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Dumbbell_Upright_Row-end.webp'),
+    aspect: 0.850,
+  },
+  'Standing_Dumbbell_Reverse_Curl': {
+    start: require('../../../assets/exercise-pictures/Standing_Dumbbell_Reverse_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Dumbbell_Reverse_Curl-end.webp'),
+    aspect: 0.850,
+  },
+  'Standing_Inner-Biceps_Curl': {
+    start: require('../../../assets/exercise-pictures/Standing_Inner-Biceps_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Inner-Biceps_Curl-end.webp'),
+    aspect: 0.851,
+  },
+  'Zottman_Curl': {
+    start: require('../../../assets/exercise-pictures/Zottman_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Zottman_Curl-end.webp'),
+    aspect: 0.850,
+  },
+  'Standing_Dumbbell_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Standing_Dumbbell_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Dumbbell_Triceps_Extension-end.webp'),
+    aspect: 0.849,
+  },
+  'Standing_One-Arm_Dumbbell_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Standing_One-Arm_Dumbbell_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_One-Arm_Dumbbell_Triceps_Extension-end.webp'),
+    aspect: 0.850,
+  },
+  'Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension-end.webp'),
+    aspect: 0.849,
+  },
+  'Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension-end.webp'),
+    aspect: 0.850,
+  },
+  'Standing_Biceps_Cable_Curl': {
+    start: require('../../../assets/exercise-pictures/Standing_Biceps_Cable_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Biceps_Cable_Curl-end.webp'),
+    aspect: 0.850,
+  },
+  'Standing_One-Arm_Cable_Curl': {
+    start: require('../../../assets/exercise-pictures/Standing_One-Arm_Cable_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_One-Arm_Cable_Curl-end.webp'),
+    aspect: 0.851,
+  },
+  'Triceps_Overhead_Extension_with_Rope': {
+    start: require('../../../assets/exercise-pictures/Triceps_Overhead_Extension_with_Rope-start.webp'),
+    end: require('../../../assets/exercise-pictures/Triceps_Overhead_Extension_with_Rope-end.webp'),
+    aspect: 0.850,
+  },
+  'Wide-Grip_Standing_Barbell_Curl': {
+    start: require('../../../assets/exercise-pictures/Wide-Grip_Standing_Barbell_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Wide-Grip_Standing_Barbell_Curl-end.webp'),
+    aspect: 0.849,
+  },
+  'Wide-Grip_Barbell_Bench_Press': {
+    start: require('../../../assets/exercise-pictures/Wide-Grip_Barbell_Bench_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Wide-Grip_Barbell_Bench_Press-end.webp'),
+    aspect: 1.047,
+  },
+  'Two-Arm_Dumbbell_Preacher_Curl': {
+    start: require('../../../assets/exercise-pictures/Two-Arm_Dumbbell_Preacher_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Two-Arm_Dumbbell_Preacher_Curl-end.webp'),
+    aspect: 0.851,
+  },
+  'V-Bar_Pulldown': {
+    start: require('../../../assets/exercise-pictures/V-Bar_Pulldown-start.webp'),
+    end: require('../../../assets/exercise-pictures/V-Bar_Pulldown-end.webp'),
+    aspect: 0.850,
+  },
+  'Underhand_Cable_Pulldowns': {
+    start: require('../../../assets/exercise-pictures/Underhand_Cable_Pulldowns-start.webp'),
+    end: require('../../../assets/exercise-pictures/Underhand_Cable_Pulldowns-end.webp'),
+    aspect: 0.850,
+  },
+  'Standing_Dumbbell_Calf_Raise': {
+    start: require('../../../assets/exercise-pictures/Standing_Dumbbell_Calf_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Dumbbell_Calf_Raise-end.webp'),
+    aspect: 0.851,
+  },
+  'Standing_Barbell_Calf_Raise': {
+    start: require('../../../assets/exercise-pictures/Standing_Barbell_Calf_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Barbell_Calf_Raise-end.webp'),
+    aspect: 0.849,
+  },
+  'Wall_Sit': {
+    start: require('../../../assets/exercise-pictures/Wall_Sit-start.webp'),
+    end: require('../../../assets/exercise-pictures/Wall_Sit-end.webp'),
+    aspect: 0.850,
+  },
+  'Side_Plank': {
+    start: require('../../../assets/exercise-pictures/Side_Plank-start.webp'),
+    end: require('../../../assets/exercise-pictures/Side_Plank-end.webp'),
+    aspect: 1.799,
+  },
+  'Standing_Cable_Chest_Press': {
+    start: require('../../../assets/exercise-pictures/Standing_Cable_Chest_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Cable_Chest_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Standing_Low-Pulley_Deltoid_Raise': {
+    start: require('../../../assets/exercise-pictures/Standing_Low-Pulley_Deltoid_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Low-Pulley_Deltoid_Raise-end.webp'),
+    aspect: 0.850,
+  },
+  'Standing_Low-Pulley_One-Arm_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Standing_Low-Pulley_One-Arm_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Low-Pulley_One-Arm_Triceps_Extension-end.webp'),
+    aspect: 0.850,
+  },
+  'Upright_Cable_Row': {
+    start: require('../../../assets/exercise-pictures/Upright_Cable_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Upright_Cable_Row-end.webp'),
+    aspect: 0.851,
+  },
+  'Single-Arm_Cable_Crossover': {
+    start: require('../../../assets/exercise-pictures/Single-Arm_Cable_Crossover-start.webp'),
+    end: require('../../../assets/exercise-pictures/Single-Arm_Cable_Crossover-end.webp'),
+    aspect: 0.851,
+  },
+  'Standing_Front_Barbell_Raise_Over_Head': {
+    start: require('../../../assets/exercise-pictures/Standing_Front_Barbell_Raise_Over_Head-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Front_Barbell_Raise_Over_Head-end.webp'),
+    aspect: 0.850,
+  },
+  'Standing_Dumbbell_Straight-Arm_Front_Delt_Raise_Above_Head': {
+    start: require('../../../assets/exercise-pictures/Standing_Dumbbell_Straight-Arm_Front_Delt_Raise_Above_Head-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Dumbbell_Straight-Arm_Front_Delt_Raise_Above_Head-end.webp'),
+    aspect: 0.849,
+  },
+  'Single_Dumbbell_Raise': {
+    start: require('../../../assets/exercise-pictures/Single_Dumbbell_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Single_Dumbbell_Raise-end.webp'),
+    aspect: 0.849,
+  },
+  'Side_Laterals_to_Front_Raise': {
+    start: require('../../../assets/exercise-pictures/Side_Laterals_to_Front_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Side_Laterals_to_Front_Raise-end.webp'),
+    aspect: 0.864,
+  },
+  'Tate_Press': {
+    start: require('../../../assets/exercise-pictures/Tate_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Tate_Press-end.webp'),
+    aspect: 1.084,
+  },
+  'Straight-Arm_Dumbbell_Pullover': {
+    start: require('../../../assets/exercise-pictures/Straight-Arm_Dumbbell_Pullover-start.webp'),
+    end: require('../../../assets/exercise-pictures/Straight-Arm_Dumbbell_Pullover-end.webp'),
+    aspect: 1.215,
+  },
+  'Wide-Grip_Decline_Barbell_Bench_Press': {
+    start: require('../../../assets/exercise-pictures/Wide-Grip_Decline_Barbell_Bench_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Wide-Grip_Decline_Barbell_Bench_Press-end.webp'),
+    aspect: 1.055,
+  },
+  'Wall_Push-Up': {
+    start: require('../../../assets/exercise-pictures/Wall_Push-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Wall_Push-Up-end.webp'),
+    aspect: 0.850,
+  },
+  'V-Sit': {
+    start: require('../../../assets/exercise-pictures/V-Sit-start.webp'),
+    end: require('../../../assets/exercise-pictures/V-Sit-end.webp'),
+    aspect: 1.258,
+  },
+  'Tuck_Crunch': {
+    start: require('../../../assets/exercise-pictures/Tuck_Crunch-start.webp'),
+    end: require('../../../assets/exercise-pictures/Tuck_Crunch-end.webp'),
+    aspect: 1.799,
+  },
+  'Stiff_Leg_Barbell_Good_Morning': {
+    start: require('../../../assets/exercise-pictures/Stiff_Leg_Barbell_Good_Morning-start.webp'),
+    end: require('../../../assets/exercise-pictures/Stiff_Leg_Barbell_Good_Morning-end.webp'),
+    aspect: 0.851,
+  },
+  'Push-Up_Wide': {
+    start: require('../../../assets/exercise-pictures/Push-Up_Wide-start.webp'),
+    end: require('../../../assets/exercise-pictures/Push-Up_Wide-end.webp'),
+    aspect: 1.798,
+  },
+  'Push-Ups_-_Close_Triceps_Position': {
+    start: require('../../../assets/exercise-pictures/Push-Ups_-_Close_Triceps_Position-start.webp'),
+    end: require('../../../assets/exercise-pictures/Push-Ups_-_Close_Triceps_Position-end.webp'),
+    aspect: 1.798,
+  },
+  'Incline_Push-Up': {
+    start: require('../../../assets/exercise-pictures/Incline_Push-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Incline_Push-Up-end.webp'),
+    aspect: 1.057,
+  },
+  'Incline_Push-Up_Wide': {
+    start: require('../../../assets/exercise-pictures/Incline_Push-Up_Wide-start.webp'),
+    end: require('../../../assets/exercise-pictures/Incline_Push-Up_Wide-end.webp'),
+    aspect: 1.054,
+  },
+  'Incline_Push-Up_Close-Grip': {
+    start: require('../../../assets/exercise-pictures/Incline_Push-Up_Close-Grip-start.webp'),
+    end: require('../../../assets/exercise-pictures/Incline_Push-Up_Close-Grip-end.webp'),
+    aspect: 1.059,
+  },
+  'Push-Ups_With_Feet_Elevated': {
+    start: require('../../../assets/exercise-pictures/Push-Ups_With_Feet_Elevated-start.webp'),
+    end: require('../../../assets/exercise-pictures/Push-Ups_With_Feet_Elevated-end.webp'),
+    aspect: 1.799,
+  },
+  'Floor_Press': {
+    start: require('../../../assets/exercise-pictures/Floor_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Floor_Press-end.webp'),
+    aspect: 1.354,
+  },
+  'Dumbbell_Floor_Press': {
+    start: require('../../../assets/exercise-pictures/Dumbbell_Floor_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dumbbell_Floor_Press-end.webp'),
+    aspect: 1.357,
+  },
+  'Negative_Pull-Up': {
+    start: require('../../../assets/exercise-pictures/Negative_Pull-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Negative_Pull-Up-end.webp'),
+    aspect: 0.849,
+  },
+  'Mixed_Grip_Chin': {
+    start: require('../../../assets/exercise-pictures/Mixed_Grip_Chin-start.webp'),
+    end: require('../../../assets/exercise-pictures/Mixed_Grip_Chin-end.webp'),
+    aspect: 0.850,
+  },
+  'Chest-to-Bar_Pull-Up': {
+    start: require('../../../assets/exercise-pictures/Chest-to-Bar_Pull-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Chest-to-Bar_Pull-Up-end.webp'),
+    aspect: 0.851,
+  },
+  'Parallel_Bar_Dip': {
+    start: require('../../../assets/exercise-pictures/Parallel_Bar_Dip-start.webp'),
+    end: require('../../../assets/exercise-pictures/Parallel_Bar_Dip-end.webp'),
+    aspect: 0.850,
+  },
+  'Narrow_Stance_Leg_Press': {
+    start: require('../../../assets/exercise-pictures/Narrow_Stance_Leg_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Narrow_Stance_Leg_Press-end.webp'),
+    aspect: 1.188,
+  },
+  'Calf_Press_On_The_Leg_Press_Machine': {
+    start: require('../../../assets/exercise-pictures/Calf_Press_On_The_Leg_Press_Machine-start.webp'),
+    end: require('../../../assets/exercise-pictures/Calf_Press_On_The_Leg_Press_Machine-end.webp'),
+    aspect: 1.020,
+  },
+  'Barbell_Ab_Rollout_-_On_Knees': {
+    start: require('../../../assets/exercise-pictures/Barbell_Ab_Rollout_-_On_Knees-start.webp'),
+    end: require('../../../assets/exercise-pictures/Barbell_Ab_Rollout_-_On_Knees-end.webp'),
+    aspect: 1.660,
+  },
+  'Seated_Close-Grip_Concentration_Barbell_Curl': {
+    start: require('../../../assets/exercise-pictures/Seated_Close-Grip_Concentration_Barbell_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Close-Grip_Concentration_Barbell_Curl-end.webp'),
+    aspect: 1.519,
+  },
+  'Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl': {
+    start: require('../../../assets/exercise-pictures/Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl-end.webp'),
+    aspect: 1.031,
+  },
+  'Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench': {
+    start: require('../../../assets/exercise-pictures/Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench-start.webp'),
+    end: require('../../../assets/exercise-pictures/Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench-end.webp'),
+    aspect: 1.150,
+  },
+  'Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension-end.webp'),
+    aspect: 1.242,
+  },
+  'One_Arm_Lat_Pulldown': {
+    start: require('../../../assets/exercise-pictures/One_Arm_Lat_Pulldown-start.webp'),
+    end: require('../../../assets/exercise-pictures/One_Arm_Lat_Pulldown-end.webp'),
+    aspect: 0.850,
+  },
+  'Decline_Push-Up': {
+    start: require('../../../assets/exercise-pictures/Decline_Push-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Decline_Push-Up-end.webp'),
+    aspect: 1.801,
+  },
+  'One_Arm_Chin-Up': {
+    start: require('../../../assets/exercise-pictures/One_Arm_Chin-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/One_Arm_Chin-Up-end.webp'),
+    aspect: 0.850,
+  },
+  'Gironda_Sternum_Chins': {
+    start: require('../../../assets/exercise-pictures/Gironda_Sternum_Chins-start.webp'),
+    end: require('../../../assets/exercise-pictures/Gironda_Sternum_Chins-end.webp'),
+    aspect: 0.851,
+  },
+  'L-Sit_Pull-Up': {
+    start: require('../../../assets/exercise-pictures/L-Sit_Pull-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/L-Sit_Pull-Up-end.webp'),
+    aspect: 0.849,
+  },
+  'Scapular_Pull-Up': {
+    start: require('../../../assets/exercise-pictures/Scapular_Pull-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Scapular_Pull-Up-end.webp'),
+    aspect: 0.851,
+  },
+  'Negative_Dip': {
+    start: require('../../../assets/exercise-pictures/Negative_Dip-start.webp'),
+    end: require('../../../assets/exercise-pictures/Negative_Dip-end.webp'),
+    aspect: 0.850,
+  },
+  'One-Arm_Kettlebell_Floor_Press': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Floor_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Floor_Press-end.webp'),
+    aspect: 1.245,
+  },
+  'Alternating_Floor_Press': {
+    start: require('../../../assets/exercise-pictures/Alternating_Floor_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Alternating_Floor_Press-end.webp'),
+    aspect: 1.170,
+  },
+  'Full_Range-Of-Motion_Lat_Pulldown': {
+    start: require('../../../assets/exercise-pictures/Full_Range-Of-Motion_Lat_Pulldown-start.webp'),
+    end: require('../../../assets/exercise-pictures/Full_Range-Of-Motion_Lat_Pulldown-end.webp'),
+    aspect: 0.851,
+  },
+  'Dumbbell_Lying_One-Arm_Rear_Lateral_Raise': {
+    start: require('../../../assets/exercise-pictures/Dumbbell_Lying_One-Arm_Rear_Lateral_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dumbbell_Lying_One-Arm_Rear_Lateral_Raise-end.webp'),
+    aspect: 1.002,
+  },
+  'Decline_Close-Grip_Bench_To_Skull_Crusher': {
+    start: require('../../../assets/exercise-pictures/Decline_Close-Grip_Bench_To_Skull_Crusher-start.webp'),
+    end: require('../../../assets/exercise-pictures/Decline_Close-Grip_Bench_To_Skull_Crusher-end.webp'),
+    aspect: 1.497,
+  },
+  'Janda_Sit-Up': {
+    start: require('../../../assets/exercise-pictures/Janda_Sit-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Janda_Sit-Up-end.webp'),
+    aspect: 1.338,
+  },
+  'Leg_Pull-In': {
+    start: require('../../../assets/exercise-pictures/Leg_Pull-In-start.webp'),
+    end: require('../../../assets/exercise-pictures/Leg_Pull-In-end.webp'),
+    aspect: 1.801,
+  },
+  'Bodyweight_Walking_Lunge': {
+    start: require('../../../assets/exercise-pictures/Bodyweight_Walking_Lunge-start.webp'),
+    end: require('../../../assets/exercise-pictures/Bodyweight_Walking_Lunge-end.webp'),
+    aspect: 0.851,
+  },
+  'Chair_Squat': {
+    start: require('../../../assets/exercise-pictures/Chair_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Chair_Squat-end.webp'),
+    aspect: 0.851,
+  },
+  'One_Leg_Barbell_Squat': {
+    start: require('../../../assets/exercise-pictures/One_Leg_Barbell_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/One_Leg_Barbell_Squat-end.webp'),
+    aspect: 0.852,
+  },
+  'B-Stance_Hip_Thrust': {
+    start: require('../../../assets/exercise-pictures/B-Stance_Hip_Thrust-start.webp'),
+    end: require('../../../assets/exercise-pictures/B-Stance_Hip_Thrust-end.webp'),
+    aspect: 1.763,
+  },
+  'Seated_Good_Mornings': {
+    start: require('../../../assets/exercise-pictures/Seated_Good_Mornings-start.webp'),
+    end: require('../../../assets/exercise-pictures/Seated_Good_Mornings-end.webp'),
+    aspect: 1.032,
+  },
+  'Hyperextensions_With_No_Hyperextension_Bench': {
+    start: require('../../../assets/exercise-pictures/Hyperextensions_With_No_Hyperextension_Bench-start.webp'),
+    end: require('../../../assets/exercise-pictures/Hyperextensions_With_No_Hyperextension_Bench-end.webp'),
+    aspect: 1.799,
+  },
+  'Floor_Glute-Ham_Raise': {
+    start: require('../../../assets/exercise-pictures/Floor_Glute-Ham_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Floor_Glute-Ham_Raise-end.webp'),
+    aspect: 1.094,
+  },
+  'Incline_Push-Up_Medium': {
+    start: require('../../../assets/exercise-pictures/Incline_Push-Up_Medium-start.webp'),
+    end: require('../../../assets/exercise-pictures/Incline_Push-Up_Medium-end.webp'),
+    aspect: 1.047,
+  },
+  'Alternating_Kettlebell_Press': {
+    start: require('../../../assets/exercise-pictures/Alternating_Kettlebell_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Alternating_Kettlebell_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'One-Arm_Kettlebell_Row': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Row-end.webp'),
+    aspect: 1.089,
+  },
+  'Two-Arm_Kettlebell_Row': {
+    start: require('../../../assets/exercise-pictures/Two-Arm_Kettlebell_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Two-Arm_Kettlebell_Row-end.webp'),
+    aspect: 0.851,
+  },
+  'Machine_Preacher_Curls': {
+    start: require('../../../assets/exercise-pictures/Machine_Preacher_Curls-start.webp'),
+    end: require('../../../assets/exercise-pictures/Machine_Preacher_Curls-end.webp'),
+    aspect: 0.851,
+  },
+  'Narrow_Stance_Hack_Squats': {
+    start: require('../../../assets/exercise-pictures/Narrow_Stance_Hack_Squats-start.webp'),
+    end: require('../../../assets/exercise-pictures/Narrow_Stance_Hack_Squats-end.webp'),
+    aspect: 0.849,
+  },
+  'Glute_Ham_Raise': {
+    start: require('../../../assets/exercise-pictures/Glute_Ham_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Glute_Ham_Raise-end.webp'),
+    aspect: 0.945,
+  },
+  'Reverse_Hyperextension': {
+    start: require('../../../assets/exercise-pictures/Reverse_Hyperextension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Reverse_Hyperextension-end.webp'),
+    aspect: 1.566,
+  },
+  'Romanian_Deadlift_from_Deficit': {
+    start: require('../../../assets/exercise-pictures/Romanian_Deadlift_from_Deficit-start.webp'),
+    end: require('../../../assets/exercise-pictures/Romanian_Deadlift_from_Deficit-end.webp'),
+    aspect: 0.850,
+  },
+  'Bench_Press_-_Powerlifting': {
+    start: require('../../../assets/exercise-pictures/Bench_Press_-_Powerlifting-start.webp'),
+    end: require('../../../assets/exercise-pictures/Bench_Press_-_Powerlifting-end.webp'),
+    aspect: 0.989,
+  },
+  'Olympic_Squat': {
+    start: require('../../../assets/exercise-pictures/Olympic_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Olympic_Squat-end.webp'),
+    aspect: 0.851,
+  },
+  'Overhead_Squat': {
+    start: require('../../../assets/exercise-pictures/Overhead_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Overhead_Squat-end.webp'),
+    aspect: 0.851,
+  },
+  'One-Arm_Overhead_Kettlebell_Squats': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Overhead_Kettlebell_Squats-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Overhead_Kettlebell_Squats-end.webp'),
+    aspect: 0.852,
+  },
+  'Front_Squats_With_Two_Kettlebells': {
+    start: require('../../../assets/exercise-pictures/Front_Squats_With_Two_Kettlebells-start.webp'),
+    end: require('../../../assets/exercise-pictures/Front_Squats_With_Two_Kettlebells-end.webp'),
+    aspect: 0.849,
+  },
+  'Kettlebell_Arnold_Press': {
+    start: require('../../../assets/exercise-pictures/Kettlebell_Arnold_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Kettlebell_Arnold_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Kettlebell_Sumo_High_Pull': {
+    start: require('../../../assets/exercise-pictures/Kettlebell_Sumo_High_Pull-start.webp'),
+    end: require('../../../assets/exercise-pictures/Kettlebell_Sumo_High_Pull-end.webp'),
+    aspect: 0.850,
+  },
+  'Bottoms_Up': {
+    start: require('../../../assets/exercise-pictures/Bottoms_Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Bottoms_Up-end.webp'),
+    aspect: 0.850,
+  },
+  'Gorilla_Chin_Crunch': {
+    start: require('../../../assets/exercise-pictures/Gorilla_Chin_Crunch-start.webp'),
+    end: require('../../../assets/exercise-pictures/Gorilla_Chin_Crunch-end.webp'),
+    aspect: 0.849,
+  },
+  'Press_Sit-Up': {
+    start: require('../../../assets/exercise-pictures/Press_Sit-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Press_Sit-Up-end.webp'),
+    aspect: 1.098,
+  },
+  'Kettlebell_Overhead_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Kettlebell_Overhead_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Kettlebell_Overhead_Triceps_Extension-end.webp'),
+    aspect: 0.849,
+  },
+  'Double_Kettlebell_Push_Press': {
+    start: require('../../../assets/exercise-pictures/Double_Kettlebell_Push_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Double_Kettlebell_Push_Press-end.webp'),
+    aspect: 0.849,
+  },
+  'Kettlebell_Thruster': {
+    start: require('../../../assets/exercise-pictures/Kettlebell_Thruster-start.webp'),
+    end: require('../../../assets/exercise-pictures/Kettlebell_Thruster-end.webp'),
+    aspect: 0.850,
+  },
+  'Alternating_Kettlebell_Row': {
+    start: require('../../../assets/exercise-pictures/Alternating_Kettlebell_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Alternating_Kettlebell_Row-end.webp'),
+    aspect: 0.851,
+  },
+  'One-Arm_Kettlebell_Push_Press': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Push_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Push_Press-end.webp'),
+    aspect: 0.851,
+  },
+  'Kettlebell_Seesaw_Press': {
+    start: require('../../../assets/exercise-pictures/Kettlebell_Seesaw_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Kettlebell_Seesaw_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Machine_Bicep_Curl': {
+    start: require('../../../assets/exercise-pictures/Machine_Bicep_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Machine_Bicep_Curl-end.webp'),
+    aspect: 0.851,
+  },
+  'Standing_Concentration_Curl': {
+    start: require('../../../assets/exercise-pictures/Standing_Concentration_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Concentration_Curl-end.webp'),
+    aspect: 0.852,
+  },
+  'Speed_Squats': {
+    start: require('../../../assets/exercise-pictures/Speed_Squats-start.webp'),
+    end: require('../../../assets/exercise-pictures/Speed_Squats-end.webp'),
+    aspect: 0.852,
+  },
+  'Wide-Grip_Decline_Barbell_Pullover': {
+    start: require('../../../assets/exercise-pictures/Wide-Grip_Decline_Barbell_Pullover-start.webp'),
+    end: require('../../../assets/exercise-pictures/Wide-Grip_Decline_Barbell_Pullover-end.webp'),
+    aspect: 1.479,
+  },
+  'Elevated_Back_Lunge': {
+    start: require('../../../assets/exercise-pictures/Elevated_Back_Lunge-start.webp'),
+    end: require('../../../assets/exercise-pictures/Elevated_Back_Lunge-end.webp'),
+    aspect: 0.851,
+  },
+  'Barbell_Hack_Squat': {
+    start: require('../../../assets/exercise-pictures/Barbell_Hack_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Barbell_Hack_Squat-end.webp'),
+    aspect: 0.850,
+  },
+  'Clean_Deadlift': {
+    start: require('../../../assets/exercise-pictures/Clean_Deadlift-start.webp'),
+    end: require('../../../assets/exercise-pictures/Clean_Deadlift-end.webp'),
+    aspect: 0.851,
+  },
+  'Clean_Pull': {
+    start: require('../../../assets/exercise-pictures/Clean_Pull-start.webp'),
+    end: require('../../../assets/exercise-pictures/Clean_Pull-end.webp'),
+    aspect: 0.851,
+  },
+  'Hang_Clean': {
+    start: require('../../../assets/exercise-pictures/Hang_Clean-start.webp'),
+    end: require('../../../assets/exercise-pictures/Hang_Clean-end.webp'),
+    aspect: 0.849,
+  },
+  'Power_Clean': {
+    start: require('../../../assets/exercise-pictures/Power_Clean-start.webp'),
+    end: require('../../../assets/exercise-pictures/Power_Clean-end.webp'),
+    aspect: 0.849,
+  },
+  'Power_Snatch': {
+    start: require('../../../assets/exercise-pictures/Power_Snatch-start.webp'),
+    end: require('../../../assets/exercise-pictures/Power_Snatch-end.webp'),
+    aspect: 0.849,
+  },
+  'Muscle_Snatch': {
+    start: require('../../../assets/exercise-pictures/Muscle_Snatch-start.webp'),
+    end: require('../../../assets/exercise-pictures/Muscle_Snatch-end.webp'),
+    aspect: 0.849,
+  },
+  'Push_Press_-_Behind_the_Neck': {
+    start: require('../../../assets/exercise-pictures/Push_Press_-_Behind_the_Neck-start.webp'),
+    end: require('../../../assets/exercise-pictures/Push_Press_-_Behind_the_Neck-end.webp'),
+    aspect: 0.850,
+  },
+  'Jerk_Dip_Squat': {
+    start: require('../../../assets/exercise-pictures/Jerk_Dip_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Jerk_Dip_Squat-end.webp'),
+    aspect: 0.850,
+  },
+  'Clean_and_Press': {
+    start: require('../../../assets/exercise-pictures/Clean_and_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Clean_and_Press-end.webp'),
+    aspect: 0.851,
+  },
 };

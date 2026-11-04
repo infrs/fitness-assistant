@@ -12,6 +12,8 @@ interface CollapsibleProps {
   titleStyle?: StyleProp<TextStyle>;
   /** A line under the title saying what's inside, there whether it's open or not. */
   summary?: string;
+  /** Shown under the title while it's closed, like a glimpse of what's inside; tapping it opens it. */
+  closed?: ReactNode;
   children: ReactNode;
 }
 
@@ -19,7 +21,7 @@ interface CollapsibleProps {
  * A section that folds away under its title, closed to start with: the title, a line saying
  * what's inside, and a chevron stay; tapping them opens or closes the rest.
  */
-export function Collapsible({ title, titleStyle, summary, children }: CollapsibleProps) {
+export function Collapsible({ title, titleStyle, summary, closed, children }: CollapsibleProps) {
   const palette = usePalette();
   const [open, setOpen] = useState(false);
   return (
@@ -39,6 +41,7 @@ export function Collapsible({ title, titleStyle, summary, children }: Collapsibl
         </View>
         <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={palette.textMuted} />
       </Pressable>
+      {!open && closed}
       {open && (
         <Animated.View entering={FadeIn.duration(180)} style={styles.section}>
           {children}

@@ -12,14 +12,14 @@ import {
 } from 'react-native-reanimated';
 
 /** How long a plate shows each of its pictures, the change into the next included. */
-export const STEP_MS = 3200;
+export const STEP_MS = 2400;
 /** How long the change into the next picture takes, at the end of each step. */
-export const CHANGE_MS = 900;
+export const CHANGE_MS = 650;
 /** How far into its step a plate starts changing. */
 const HOLD = 1 - CHANGE_MS / STEP_MS;
 
 /** How far the plates' changes are apart, so they run across the grid one after another. */
-export const WAVE_MS = 800;
+export const WAVE_MS = 450;
 
 /**
  * A plate's clock: counts up from 0 to `steps` once a picture and starts again, while the screen

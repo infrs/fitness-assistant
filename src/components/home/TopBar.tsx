@@ -7,10 +7,11 @@ import { useSaved } from '../../saved';
 import { perksOf, useSupport } from '../../support/store';
 import { usePalette } from '../../theme';
 import { useTourTarget } from '../../tour';
+import { unitLabel, useWeightUnit } from '../../weightUnits';
 import { SupporterBadge } from '../ui/SupporterBadge';
 import { Text } from '../ui/Text';
 
-/** The top of the home screen: a supporter's badge, then the language, saved and about buttons. */
+/** The top of the home screen: a supporter's badge, then the language, themes, saved and about buttons. */
 export function TopBar({ onLanguage, onAbout }: { onLanguage: () => void; onAbout: () => void }) {
   const saved = useSaved();
   const { badge } = perksOf(useSupport());
@@ -19,6 +20,7 @@ export function TopBar({ onLanguage, onAbout }: { onLanguage: () => void; onAbou
     <View style={styles.bar}>
       <View style={{ flex: 1, alignItems: 'flex-start' }}>{badge && <SupporterBadge badge={badge} />}</View>
       <LanguageButton onPress={onLanguage} />
+      <TopButton icon="color-palette-outline" label={t('Themes & badges')} onPress={() => router.push('/themes')} />
       <TopButton
         icon="bookmark-outline"
         label={t('Saved, {n} items', { n: savedCount })}
@@ -30,16 +32,17 @@ export function TopBar({ onLanguage, onAbout }: { onLanguage: () => void; onAbou
   );
 }
 
-/** Shows the app's language, and opens the menu to change it and how names are shown. */
+/** Shows the app's language and units, and opens the settings: the language, how names are shown, the units and sex. */
 function LanguageButton({ onPress }: { onPress: () => void }) {
   const palette = usePalette();
   const language = LANGUAGE_NAMES[getLanguage()];
+  const units = unitLabel(useWeightUnit());
   return (
     <Pressable
       ref={useTourTarget('home.language')}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${t('Language')}: ${language}`}
+      accessibilityLabel={`${t('Settings')}: ${language}, ${t('Units')}: ${units}`}
       style={({ pressed }) => [
         styles.language,
         { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
@@ -47,6 +50,9 @@ function LanguageButton({ onPress }: { onPress: () => void }) {
     >
       <Ionicons name="language" size={18} color={palette.text} />
       <Text style={[styles.languageLabel, { color: palette.text }]}>{language}</Text>
+      {/* The units live in the same settings, so the button says so. */}
+      <View style={[styles.unitsRule, { backgroundColor: palette.border }]} />
+      <Text style={[styles.unitsLabel, { color: palette.textMuted }]}>{units}</Text>
     </Pressable>
   );
 }
@@ -101,4 +107,6 @@ const styles = StyleSheet.create({
   countLabel: { fontSize: 10, fontWeight: '700' },
   language: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 44, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1 },
   languageLabel: { fontSize: 14, fontWeight: '600' },
+  unitsRule: { width: StyleSheet.hairlineWidth * 2, height: 16, marginHorizontal: 2 },
+  unitsLabel: { fontSize: 13, fontWeight: '600' },
 });

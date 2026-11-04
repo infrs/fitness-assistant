@@ -307,6 +307,19 @@ export default function Body() {
   };
   useCapturePlayer(capture, ready, stage);
   const showSheet = !capture || capture.sheet;
+  // Switching to Aches & pains slides the panel up with its areas, so the change can't be missed.
+  const viewer = layers[mode].viewer;
+  const views = 'views' in viewer ? viewer.views : undefined;
+  const boneViews =
+    views && mode === 'bones'
+      ? {
+          ...views,
+          onChange: (next: string) => {
+            views.onChange(next);
+            if (next === 'aches' && next !== views.value && !tour.running) setSheet(true);
+          },
+        }
+      : views;
 
   // Android's back button brings the buttons back before it leaves the screen.
   useEffect(() => {
@@ -344,6 +357,7 @@ export default function Body() {
         {...layers[mode].viewer}
         // With only the body showing, it just turns and zooms: taps don't pick anything. Nor during the tutorial.
         onSelect={focus || capture || tour.running ? ignoreTap : layers[mode].viewer.onSelect}
+        views={boneViews}
         mode={mode}
         onModeChange={switchLayer}
         camera={camera}

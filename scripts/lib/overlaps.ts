@@ -338,7 +338,12 @@ export function separate(solids: Indexed[], { gap, reach, rounds, meets }: Separ
       }
       const smoothed = softenShifts(shift, solid.neighbours, solid.twin, 2);
       for (let i = 0; i < p.length; i++) p[i] += smoothed[i];
-      solid.normals.set(vertexNormals(p, solid.indices));
+      // New normals where the surface moved, and around it; elsewhere they stay as they were.
+      const fresh = vertexNormals(p, solid.indices);
+      const moved = (v: number) => smoothed[v * 3] !== 0 || smoothed[v * 3 + 1] !== 0 || smoothed[v * 3 + 2] !== 0;
+      for (let v = 0; v < smoothed.length / 3; v++) {
+        if (moved(v) || solid.neighbours[solid.twin[v]].some(moved)) solid.normals.set(fresh.subarray(v * 3, v * 3 + 3), v * 3);
+      }
       solid.bvh.refit();
       solid.box.setFromArray(p);
     }

@@ -19,7 +19,7 @@ import { isOrganPartId, ORGAN_PART_BY_ID } from '../../../data/organs';
 import type { Diet } from '../../../data/types';
 import { CAPTION, DISPLAY, DISPLAY_ITALIC } from '../../../fonts';
 import { count, t, tn } from '../../../i18n';
-import { dailyAmountOf, useMacroTargets } from '../../../profile';
+import { dailyAmountOf, useMacroTargets, usePerson } from '../../../profile';
 import { APP_NAME, shareLines } from '../../../share';
 import { usePalette } from '../../../theme';
 import { useTour, useTourScroll, useTourTarget } from '../../../tour';
@@ -70,9 +70,11 @@ export default function NutrientFoods() {
   const shownDiet = useDeferredValue(diet);
   const shownBasis = useDeferredValue(basis);
 
-  // Protein, carbs, fat and fiber follow the user's own needs once the macro calculator is filled in.
+  // Protein, carbs, fat and fiber follow the user's own needs once the macro calculator is filled
+  // in, and the rest what their age and sex need once those are set.
   const targets = useMacroTargets();
-  const daily = nutrient ? dailyAmountOf(nutrient, targets) : undefined;
+  const person = usePerson();
+  const daily = nutrient ? dailyAmountOf(nutrient, targets, person) : undefined;
   const personal = nutrient !== undefined && daily !== nutrient.dv;
 
   const ranked = useMemo(

@@ -47,7 +47,7 @@ import { blobs, centreline, lymphatics, lymphNode, seeded, tonsil, type Geometry
 import { adjacency, vertexNormals } from './lib/mesh.ts';
 import { holesIn, indexSolid, pushOut, separate, type Solid } from './lib/overlaps.ts';
 import { ANATOMY_MODEL_OUT, Z_ANATOMY } from './lib/paths.ts';
-import { fillHoles, joinPieces, outerWall, smoothSurface } from './lib/repairs.ts';
+import { fillHoles, joinPieces, outerWall, smoothSurface, wrapOnto } from './lib/repairs.ts';
 
 /**
  * Largest allowed deviation from the source surface after simplifying, in centimeters.
@@ -60,6 +60,7 @@ function maxErrorCm(node: ModelNodeName): number {
   if (node.startsWith('muscle-')) return 0.04;
   if (node === 'skin') return 0.12;
   if (node in DETAIL_NODES) return 0.04; // thin tubes, which flatten into ribbons with any less detail
+  if (node === 'organ-small_intestine') return 0.02; // its tightest bends crumple into shards with any less
   const part = ORGAN_PART_BY_ID[node.slice('organ-'.length) as OrganPartId];
   if (part.area === 'brain' && part.kind === 'organ') return 0.15; // folded surface, seen through the skull
   if (part.area === 'eyes') return 0.025; // small, and framed up close
@@ -688,6 +689,8 @@ collect(
   ignored,
 );
 
+/** The whole liver, which the source has besides its segments: the smooth surface its lobes are wrapped onto. */
+let wholeLiver: Piece | undefined;
 for (const [source, nested, nestedIn] of [
   [Z_ANATOMY.organs, true, undefined],
   [Z_ANATOMY.heart, true, undefined],
@@ -695,8 +698,14 @@ for (const [source, nested, nestedIn] of [
   [Z_ANATOMY.nervous, false, NESTED_NERVE_GROUPS],
 ] as const) {
   console.log(`Loading ${source.file.split(/[\\/]/).pop()}…`);
+  const root = loadFbx(source.file);
+  if (source === Z_ANATOMY.organs) {
+    const liver = root.getObjectByName('Liver') as THREE.Mesh | undefined;
+    if (!liver?.isMesh) throw new Error('Cannot find the whole liver in the visceral file.');
+    wholeLiver = extract(liver);
+  }
   collect(
-    loadFbx(source.file),
+    root,
     (mesh, groups) => classifyWithGroups(mesh.name, groups, ORGAN_RULES, ORGAN_GROUP_RULES) ?? null,
     buckets,
     ignored,
@@ -728,6 +737,13 @@ for (const [node, minRadius, expected] of [
   if (holes.length < expected) throw new Error(`Expected at least ${expected} holes in ${node} to fill, found ${holes.length}.`);
   if (node === 'organ-small_intestine') smoothSurface(positions, indices, 5);
   buckets.set(node, [{ ...piece, positions, indices, normals: vertexNormals(positions, indices) }]);
+}
+// The liver's lobes are joined from its segments and wrapped onto the whole liver, so each is one
+// smooth closed surface, with no lines where the segments met.
+for (const name of SEGMENTED_NODES) {
+  const { positions, indices } = joinPieces(buckets.get(name)!);
+  const normals = wrapOnto({ positions, indices }, wholeLiver!, 0.8);
+  buckets.set(name, [{ source: name, positions, indices, normals }]);
 }
 
 // Organs that cut into each other are pushed apart (see scripts/lib/overlaps.ts).
@@ -761,9 +777,9 @@ for (const { pieces, solid } of solids) {
   buckets.set(
     solid.name as ModelNodeName,
     pieces.map((piece) => {
-      const positions = solid.positions.slice(offset, offset + piece.positions.length);
-      offset += piece.positions.length;
-      return { ...piece, positions, normals: vertexNormals(positions, piece.indices) };
+      const [start, end] = [offset, offset + piece.positions.length];
+      offset = end;
+      return { ...piece, positions: solid.positions.slice(start, end), normals: solid.normals.slice(start, end) };
     }),
   );
 }
@@ -852,11 +868,6 @@ for (const { node, uncover, side } of TRIMS) {
 for (const name of WELDED_NODES) {
   const pieces = buckets.get(name);
   if (pieces) buckets.set(name, [{ ...weld(pieces, name), open: name !== 'skin' }]);
-}
-// The liver's lobes are joined from its segments into one closed surface each.
-for (const name of SEGMENTED_NODES) {
-  const { positions, indices } = joinPieces(buckets.get(name)!);
-  buckets.set(name, [{ source: name, positions, indices, normals: vertexNormals(positions, indices) }]);
 }
 
 // Place the body with feet at y = 0, centered on x/z, in meters (the source is in centimeters).

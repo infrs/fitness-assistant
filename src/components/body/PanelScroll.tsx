@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, type ScrollViewInstance, type ViewInstance } from 'react-native';
 import { useTourTarget } from '../../tour';
 
 /**
@@ -20,10 +20,10 @@ export function PanelScroll({
   /** The descriptions. */
   children?: ReactNode;
 }) {
-  const frame = useRef<View>(null);
-  const scroll = useRef<ScrollView>(null);
-  const content = useRef<View>(null);
-  const descriptions = useRef<View>(null);
+  const frame = useRef<ViewInstance>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const content = useRef<ViewInstance>(null);
+  const descriptions = useRef<ViewInstance>(null);
   // The tutorial keeps its ring on the chips inside the part of the panel that shows.
   const panelTarget = useTourTarget('body.panel');
 

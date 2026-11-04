@@ -10,6 +10,9 @@
 //   a millimeter or two apart. The inner one never shows, and to the overlaps it made these tubes
 //   walls a millimeter thick that could never give way. Only the outer one is kept, capped at the
 //   ends.
+// - The liver's segments are modelled one by one, so where they meet their surfaces step and groove,
+//   and the liver looked like a pile of pebbles. Each lobe's segments are joined into one surface,
+//   which is laid onto the source's whole liver, one smooth surface.
 //
 // Everything is in Z-Anatomy's units (centimeters).
 
@@ -17,20 +20,18 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshBVH } from 'three-mesh-bvh';
 import type { Geometry } from './lymphatics.ts';
-import { adjacency } from './mesh.ts';
+import { adjacency, vertexNormals } from './mesh.ts';
 
 /**
  * Smooths a surface without shrinking it (Taubin's method: each pass moves every vertex toward the
- * middle of its neighbours, then a little further back out), all of it or only the vertices in
- * `only`. In place.
+ * middle of its neighbours, then a little further back out). In place.
  */
-export function smoothSurface(positions: Float32Array, indices: Uint32Array, passes: number, only?: Set<number>) {
+export function smoothSurface(positions: Float32Array, indices: Uint32Array, passes: number) {
   const neighbours = adjacency(positions.length / 3, indices);
   const next = positions.slice();
   for (let pass = 0; pass < passes * 2; pass++) {
     const factor = pass % 2 === 0 ? 0.5 : -0.53;
     for (let v = 0; v < neighbours.length; v++) {
-      if (only && !only.has(v)) continue;
       for (let k = 0; k < 3; k++) {
         let sum = 0;
         for (const w of neighbours[v]) sum += positions[w * 3 + k];
@@ -43,11 +44,9 @@ export function smoothSurface(positions: Float32Array, indices: Uint32Array, pas
 }
 
 /**
- * One surface for a solid cut into pieces, like a liver lobe from its segments, so no lines show
- * where they met. A face of a piece with another piece just off its outer side is a wall between
- * the two, inside the solid, and goes; what's left is welded, and the cracks where the pieces
- * didn't quite meet are filled. The pieces' surfaces don't line up exactly where they meet, so the
- * surface is smoothed along those seams, a centimeter or so either side, leaving sharp edges be.
+ * One closed surface for a solid cut into pieces, like a liver lobe from its segments. A face of a
+ * piece with another piece just off its outer side is a wall between the two, inside the solid, and
+ * goes; what's left is welded, and the cracks where the pieces didn't quite meet are filled.
  */
 export function joinPieces(pieces: Geometry[]): Geometry {
   const OFF = 0.03;
@@ -67,8 +66,6 @@ export function joinPieces(pieces: Geometry[]): Geometry {
     probes.filter((direction) => bvh.raycast(ray.set(point, direction), THREE.DoubleSide).length % 2 === 1).length >= 2;
   const positions: number[] = [];
   const indices: number[] = [];
-  /** Which piece each kept face came from. */
-  const from: number[] = [];
   const triangle = new THREE.Triangle();
   const point = new THREE.Vector3();
   const normal = new THREE.Vector3();
@@ -82,7 +79,6 @@ export function joinPieces(pieces: Geometry[]): Geometry {
       triangle.getMidpoint(point).addScaledVector(triangle.getNormal(normal), OFF);
       if (bvhs.some((bvh, j) => j !== i && boxes[j].containsPoint(point) && inside(bvh, point))) continue;
       indices.push(a + offset, b + offset, c + offset);
-      from.push(i);
     }
   });
   const geometry = new THREE.BufferGeometry();
@@ -92,53 +88,80 @@ export function joinPieces(pieces: Geometry[]): Geometry {
   const all = welded.index!.array;
   // Welding can fold a sliver of a face onto a line: those go.
   const kept: number[] = [];
-  const keptFrom: number[] = [];
   for (let t = 0; t < all.length; t += 3) {
-    if (all[t] === all[t + 1] || all[t + 1] === all[t + 2] || all[t] === all[t + 2]) continue;
-    kept.push(all[t], all[t + 1], all[t + 2]);
-    keptFrom.push(from[t / 3]);
+    if (all[t] !== all[t + 1] && all[t + 1] !== all[t + 2] && all[t] !== all[t + 2]) kept.push(all[t], all[t + 1], all[t + 2]);
   }
-  const filled = fillHoles(Float32Array.from(welded.attributes.position.array), Uint32Array.from(kept), 0);
-  const out = filled.positions;
-  const outIndices = filled.indices;
-  const count = out.length / 3;
-
-  // The seams: vertices where faces of different pieces meet, and the patches in the cracks.
-  const pieceOf = new Int32Array(count).fill(-1);
-  const seam = new Set<number>();
-  for (let t = 0; t < outIndices.length / 3; t++) {
-    const piece = keptFrom[t] ?? -2;
-    for (let k = 0; k < 3; k++) {
-      const v = outIndices[t * 3 + k];
-      if (piece === -2 || (pieceOf[v] !== -1 && pieceOf[v] !== piece)) seam.add(v);
-      pieceOf[v] = piece;
-    }
-  }
-  // Vertices on a sharp edge of one piece (the edge of a cut face, where a lobe meets the next) stay
-  // put; the seams themselves are grooves, sharp too, and are smoothed.
-  const sharp = new Set<number>();
-  const facesOf = new Map<string, number[]>();
-  for (let t = 0; t < outIndices.length / 3; t++) {
-    for (let e = 0; e < 3; e++) {
-      const [u, v] = [outIndices[t * 3 + e], outIndices[t * 3 + ((e + 1) % 3)]];
-      const key = u < v ? `${u},${v}` : `${v},${u}`;
-      facesOf.set(key, [...(facesOf.get(key) ?? []), t]);
-    }
-  }
-  const corners = new THREE.BufferAttribute(out, 3);
-  const faceNormal = (t: number) =>
-    triangle.setFromAttributeAndIndices(corners, outIndices[t * 3], outIndices[t * 3 + 1], outIndices[t * 3 + 2]).getNormal(new THREE.Vector3());
-  for (const [key, faces] of facesOf) {
-    if (faces.length === 2 && keptFrom[faces[0]] !== keptFrom[faces[1]]) continue;
-    if (faces.length === 2 && faceNormal(faces[0]).dot(faceNormal(faces[1])) > Math.cos(THREE.MathUtils.degToRad(50))) continue;
-    for (const v of key.split(',').map(Number)) sharp.add(v);
-  }
-  const neighbours = adjacency(count, outIndices);
-  let region = seam;
-  for (let ring = 0; ring < 5; ring++) region = new Set([...region].flatMap((v) => [v, ...neighbours[v]]));
-  for (const v of sharp) region.delete(v);
-  smoothSurface(out, outIndices, 10, region);
+  const { positions: out, indices: outIndices } = fillHoles(Float32Array.from(welded.attributes.position.array), Uint32Array.from(kept), 0);
   return { positions: out, indices: outIndices };
+}
+
+/**
+ * Lays a surface onto a smooth one it was cut from, like a liver lobe onto the whole liver, so the
+ * steps and grooves where its pieces met are gone. A vertex with a face around it that's near the
+ * smooth surface and faces the way it does moves onto it: all the way within half of `reach`
+ * (centimeters), then less the farther off it is. Faces facing elsewhere, like the cut faces between
+ * lobes, inside the liver, stay where they are. Moves the vertices in place, and returns their
+ * normals: the smooth surface's where they're on it, as the slivers left where the pieces met would
+ * shade unevenly.
+ */
+export function wrapOnto(geometry: Geometry, onto: Geometry, reach: number): Float32Array {
+  const target = new THREE.BufferGeometry();
+  target.setAttribute('position', new THREE.BufferAttribute(onto.positions, 3));
+  target.setIndex(new THREE.BufferAttribute(Uint32Array.from(onto.indices), 1));
+  const bvh = new MeshBVH(target);
+  // The index reorders its own copy of the triangles; the nearest point's face is one of those.
+  const faces = target.index!.array;
+  const ontoNormals = vertexNormals(onto.positions, onto.indices);
+  const nearest = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+  const triangle = new THREE.Triangle();
+  const ontoCorners = new THREE.BufferAttribute(onto.positions, 3);
+  const weights = new THREE.Vector3();
+  /** The smooth surface's normal at the nearest point found last. */
+  const facing = new THREE.Vector3();
+  const nearestFacing = () => {
+    const [a, b, c] = [faces[nearest.faceIndex * 3], faces[nearest.faceIndex * 3 + 1], faces[nearest.faceIndex * 3 + 2]];
+    triangle.setFromAttributeAndIndices(ontoCorners, a, b, c).getBarycoord(nearest.point, weights);
+    facing.set(0, 0, 0);
+    for (const [v, w] of [
+      [a, weights.x],
+      [b, weights.y],
+      [c, weights.z],
+    ]) {
+      facing.addScaledVector(new THREE.Vector3().fromArray(ontoNormals, v * 3), w);
+    }
+    return facing.normalize();
+  };
+  const { positions, indices } = geometry;
+  // How much each vertex goes onto the smooth surface: as much as the most outward-facing face around it.
+  const outer = new Float32Array(positions.length / 3);
+  const corners = new THREE.BufferAttribute(positions, 3);
+  const middle = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+  for (let t = 0; t < indices.length; t += 3) {
+    triangle.setFromAttributeAndIndices(corners, indices[t], indices[t + 1], indices[t + 2]);
+    if (!bvh.closestPointToPoint(triangle.getMidpoint(middle), nearest, 0, reach)) continue;
+    const agreement = nearestFacing().dot(triangle.getNormal(normal));
+    const weight = THREE.MathUtils.smoothstep(agreement, 0.3, 0.7);
+    for (let k = 0; k < 3; k++) outer[indices[t + k]] = Math.max(outer[indices[t + k]], weight);
+  }
+  const p = new THREE.Vector3();
+  const onSurface = new Float32Array(outer.length);
+  const surfaceNormals = new Float32Array(positions.length);
+  for (let v = 0; v < outer.length; v++) {
+    if (outer[v] === 0) continue;
+    p.fromArray(positions, v * 3);
+    if (!bvh.closestPointToPoint(p, nearest, 0, reach)) continue;
+    onSurface[v] = outer[v] * (1 - THREE.MathUtils.smoothstep(nearest.distance, reach / 2, reach));
+    p.lerp(nearest.point, onSurface[v]).toArray(positions, v * 3);
+    nearestFacing().toArray(surfaceNormals, v * 3);
+  }
+  const normals = vertexNormals(positions, indices);
+  const n = new THREE.Vector3();
+  for (let v = 0; v < outer.length; v++) {
+    if (onSurface[v] === 0) continue;
+    n.fromArray(normals, v * 3).lerp(new THREE.Vector3().fromArray(surfaceNormals, v * 3), onSurface[v]).normalize().toArray(normals, v * 3);
+  }
+  return normals;
 }
 
 /**

@@ -1,5 +1,5 @@
 // Renders the start and end pictures of exercises: the app's own 3D body (its muscles and bones,
-// the main muscles in crimson) posed as in scripts/exercise-poses-3d.ts, with its equipment.
+// the main muscles in crimson, the ones that help in a paler red) posed as in scripts/exercise-poses-3d.ts, with its equipment.
 //
 // The model has no skeleton, so the page gives it one: it finds the joints from the model's
 // bones (the top of each femur for the hip, the ends of the tibia and fibula for the ankle, and
@@ -43,18 +43,20 @@ const glb = Buffer.from(base64, 'base64');
 const { exercises } = JSON.parse(readFileSync(join(OUT_DIR, 'exercises.json'), 'utf8')) as ExercisesFile;
 const byId = new Map(exercises.map((e) => [e.id, e]));
 for (const id of Object.keys(EXERCISE_POSES_3D)) if (!byId.has(id)) throw new Error(`No exercise ${id} in exercises.json`);
-const musclesOf = (id: string) =>
-  (byId.get(id)?.primary ?? []).flatMap((m: Muscle) => subMusclesOf(MUSCLE_GROUP_BY_MUSCLE[m].id).map((s) => `muscle-${s.id}`));
+const musclesOf = (id: string, which: 'primary' | 'secondary') =>
+  (byId.get(id)?.[which] ?? []).flatMap((m: Muscle) => subMusclesOf(MUSCLE_GROUP_BY_MUSCLE[m].id).map((s) => `muscle-${s.id}`));
 
 const ids = Object.keys(EXERCISE_POSES_3D).filter((id) => !only || only.has(id));
 const setup = {
   jointsOnly,
   bones: ORGAN_PARTS.filter((p) => p.kind === 'bone').map((p) => `organ-${p.id}`),
   poses: Object.fromEntries(ids.map((id) => [id, EXERCISE_POSES_3D[id]])),
-  highlight: Object.fromEntries(ids.map((id) => [id, musclesOf(id)])),
+  highlight: Object.fromEntries(ids.map((id) => [id, musclesOf(id, 'primary')])),
+  // The muscles that help, minus any the exercise also works as a main one.
+  secondary: Object.fromEntries(ids.map((id) => [id, musclesOf(id, 'secondary').filter((m) => !musclesOf(id, 'primary').includes(m))])),
   size: 720,
   // As in the muscle-group pictures (scripts/render-group-images.ts), and equipment in dark greys.
-  colors: { highlight: '#8f1a2e', muscle: '#b8ae9f', bone: '#e4dccd', metal: '#5a5852', plate: '#34332f', frame: '#6f6c66', pad: '#3a3835', step: '#c9c3b6' },
+  colors: { highlight: '#8f1a2e', secondary: '#c98d8f', muscle: '#b8ae9f', bone: '#e4dccd', metal: '#5a5852', plate: '#34332f', frame: '#6f6c66', pad: '#3a3835', step: '#c9c3b6' },
 };
 
 const PAGE = /* html */ `<!doctype html>
@@ -74,6 +76,21 @@ mkdirSync(ASSETS, { recursive: true });
 const expected = jointsOnly ? ['joints-front', 'joints-side'] : ids.flatMap((id) => [`${id}-start`, `${id}-end`]);
 const saved = new Set<string>();
 let clipsDone = false;
+
+/**
+ * Writes a file, trying again a few times: on Windows a write now and then fails for a moment
+ * ("Invalid argument") while something else, like a file watcher, has the file open.
+ */
+async function writeRetrying(file: string, data: Buffer) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return writeFileSync(file, data);
+    } catch (error) {
+      if (attempt === 5) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 200 * attempt));
+    }
+  }
+}
 
 /** Says where the equipment cuts into the body, from the page's count (clips.json). */
 function printClips() {
@@ -184,7 +201,8 @@ async function finish() {
         .extract({ left: left + 400, top: top + 400, width, height })
         .resize(OUT_WIDTH)
         .webp({ quality: 82, alphaQuality: 90 })
-        .toFile(join(ASSETS, `${id}-${which}.webp`));
+        .toBuffer()
+        .then((webp) => writeRetrying(join(ASSETS, `${id}-${which}.webp`), webp));
     }
   }
   const lines = Object.keys(aspects)

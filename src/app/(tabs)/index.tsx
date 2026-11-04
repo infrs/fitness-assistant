@@ -8,8 +8,10 @@ import { CreditsPanel } from '../../components/CreditsPanel';
 import { AnatomyFigure } from '../../components/home/AnatomyFigure';
 import { EquipmentFigure } from '../../components/home/EquipmentFigure';
 import { FoodFigure } from '../../components/home/FoodFigure';
+import { JournalFigure } from '../../components/home/JournalFigure';
 import { usePlateClock, WAVE_MS } from '../../components/home/plateClock';
-import { ThemeFigure, THEME_FACES } from '../../components/home/ThemeFigure';
+import { ThemeBlock } from '../../components/home/ThemeBlock';
+import { THEME_FACES } from '../../components/home/ThemeFigure';
 import { TopBar } from '../../components/home/TopBar';
 import { LanguageMenu } from '../../components/LanguageMenu';
 import { RAIL_FROM, RAIL_WIDTH } from '../../components/ui/TabBar';
@@ -20,7 +22,8 @@ import { FOODS } from '../../data/foods';
 import { MUSCLE_GROUP_INFO, SUB_MUSCLES } from '../../data/muscles';
 import { NUTRIENTS } from '../../data/nutrients';
 import { DISPLAY_BOLD, DISPLAY_ITALIC } from '../../fonts';
-import { count, dirIcon, isRTL, t } from '../../i18n';
+import { count, isRTL, t } from '../../i18n';
+import { useJournal } from '../../journal';
 import { useSupport } from '../../support/store';
 import { isThemeUnlocked, onShell, readableOnWhite, shellColor, THEMES, usePalette, type Palette, type Section } from '../../theme';
 import { useTour, useTourScroll, useTourTarget } from '../../tour';
@@ -30,8 +33,12 @@ const NAME = 'Body Atlas';
 
 /** The page's width at most, centred on a tablet; and its side margins and the gap between plates. */
 const MAX_WIDTH = 680;
-const MARGIN = 20;
-const GAP = 12;
+const MARGIN = 16;
+const GAP = 10;
+/** A plate's caption under its figure: its name and two facts. */
+const CAPTION_HEIGHT = 76;
+/** A plate's coloured edge and its hairline frame, top and bottom. */
+const PLATE_CHROME = 4 + 2;
 
 /** A section's colour for text and marks on the page's paper. */
 function inkOf(palette: Palette, section: Section): string {
@@ -40,16 +47,21 @@ function inkOf(palette: Palette, section: Section): string {
 }
 
 /**
- * The home screen as an atlas's list of plates: four framed plates, each a figure of what its
- * part of the app holds, moving, and a key under them saying what each holds and how much.
- * The plates change one after another, in a wave across the grid.
+ * The home screen as an atlas's plates, all on one screen: four framed plates, each a figure of
+ * what its part of the app holds, moving, named with two facts of how much it holds; and the
+ * themes across the foot, painted in each theme in turn. The plates change one after another,
+ * in a wave across the grid. The plates take the height there is, so nothing needs scrolling.
  */
 export default function Home() {
   const palette = usePalette();
   const support = useSupport();
   const collection = useCollection();
   const screen = useWindowDimensions();
+  const journal = useJournal();
   const [creditsOpen, setCreditsOpen] = useState(false);
+  // The room there is: the screen under the safe area, and what the top bar and name take of it.
+  const [frameHeight, setFrameHeight] = useState(0);
+  const [headHeight, setHeadHeight] = useState(0);
   const [languageOpen, setLanguageOpen] = useState(false);
 
   // The first time: pick the language (the menu explains the names), then what each plate holds,
@@ -78,27 +90,34 @@ export default function Home() {
         ),
       },
       {
-        key: 'exercises',
+        key: 'train',
         target: 'home.exercises',
         section: 'exercise',
-        title: t('Exercises'),
+        title: t('Train'),
         text: t(
-          'Every exercise, by area of the body. Pick an area, a muscle group or a single muscle, and the best exercises come first. Or search for one by name.',
+          'A week of sessions tailored to your goal, days and equipment. Every exercise in the app is a switch away, by area of the body or by name.',
         ),
       },
       {
-        key: 'foods',
+        key: 'eat',
         target: 'home.foods',
         section: 'food',
-        title: t('Nutrients & Foods'),
+        title: t('Eat'),
         text: t(
-          'Pick a nutrient to see the foods richest in it, or search for a food to see what’s in it. The macro calculator works out the protein, carbs and fat you need each day.',
+          'Log what you eat and see which parts of your body each food helped, and why. Every nutrient and food is a switch away.',
         ),
+      },
+      {
+        key: 'journal',
+        target: 'home.journal',
+        section: 'anatomy',
+        title: t('Journal'),
+        text: t('Every day you trained and ate, a month at a time: your workouts with their weights and progress, and your food, kept apart.'),
       },
       {
         key: 'themes',
         target: 'home.themes',
-        section: 'anatomy',
+        section: 'body',
         title: t('Themes & badges'),
         text: t(
           'Watch a short video whenever you like to unlock color themes, Dark included, and to collect cards of facts and tips. One card is free every day.',
@@ -120,13 +139,22 @@ export default function Home() {
   const unlockedThemes = THEMES.filter((theme) => theme.palette && isThemeUnlocked(theme, support)).length;
   const allThemes = THEMES.filter((theme) => theme.palette).length;
 
+  const days = [...journal.values()];
+  const workouts = days.filter((d) => d.workout).length;
+  const daysLogged = days.filter((d) => d.workout || d.foods.length).length;
+
   // On a tablet the tabs' rail takes some of the width, down the side.
   const room = screen.width >= RAIL_FROM ? screen.width - RAIL_WIDTH : screen.width;
-  const plateWidth = Math.floor((Math.min(room, MAX_WIDTH) - MARGIN * 2 - GAP) / 2);
-  const figureHeight = Math.min(Math.round(plateWidth * 1.06), 300);
+  const pageWidth = Math.min(room, MAX_WIDTH) - MARGIN * 2;
+  const plateWidth = Math.floor((pageWidth - GAP) / 2);
+  // The plates share the height left under the name: two rows, then the themes, a little lower.
+  const gridHeight = (frameHeight || screen.height * 0.8) - (headHeight || 110) - 12 - 12 - GAP * 2;
+  const wideHeight = Math.round(Math.min(132, Math.max(100, gridHeight * 0.2)));
+  const rowHeight = (gridHeight - wideHeight - GAP * 2) / 2;
+  const figureHeight = Math.round(Math.min(300, plateWidth * 1.06, Math.max(84, rowHeight - CAPTION_HEIGHT - PLATE_CHROME)));
   const square = Math.min(plateWidth, figureHeight);
 
-  const clocks = [usePlateClock(3, 0), usePlateClock(4, WAVE_MS), usePlateClock(8, WAVE_MS * 2), usePlateClock(THEME_FACES.length, WAVE_MS * 3)];
+  const clocks = [usePlateClock(3, 0), usePlateClock(4, WAVE_MS), usePlateClock(8, WAVE_MS * 2), usePlateClock(5, WAVE_MS * 3), usePlateClock(THEME_FACES.length, WAVE_MS * 4)];
 
   const chapters: ChapterProps[] = [
     {
@@ -138,7 +166,7 @@ export default function Home() {
       description: t(
         'Explore muscles, organs and bones in 3D. Pick muscles to get exercises, or organs to see the nutrients they need.',
       ),
-      stat: `${count(SUB_MUSCLES.length, 'muscle')} · ${count(BODY_AREAS.length, 'body area')}`,
+      facts: [count(SUB_MUSCLES.length, 'muscle'), count(BODY_AREAS.length, 'body area')],
       figure: (
         <AnatomyFigure
           clock={clocks[0]}
@@ -153,22 +181,22 @@ export default function Home() {
     },
     {
       numeral: 'II',
-      href: '/exercises',
+      href: '/train',
       target: 'home.exercises',
       section: 'exercise',
-      title: t('Exercises'),
-      description: t('Pick a muscle group, then the exact muscle, and get the best exercises for it.'),
-      stat: `${count(EXERCISES.length, 'exercise')} · ${count(MUSCLE_GROUP_INFO.length, 'muscle group')}`,
+      title: t('Train'),
+      description: t('Your week of sessions, tailored to you, and the best exercises for any muscle.'),
+      facts: [count(EXERCISES.length, 'exercise'), count(MUSCLE_GROUP_INFO.length, 'muscle group')],
       figure: <EquipmentFigure fill={palette.exerciseSoft} ink={inkOf(palette, 'exercise')} clock={clocks[1]} size={square * 0.8} />,
     },
     {
       numeral: 'III',
-      href: '/foods',
+      href: '/eat',
       target: 'home.foods',
       section: 'food',
-      title: t('Nutrients & Foods'),
-      description: t('Pick a nutrient your body needs and see the foods richest in it.'),
-      stat: `${count(NUTRIENTS.filter((n) => n.listed).length, 'nutrient')} · ${count(FOODS.length, 'food')}`,
+      title: t('Eat'),
+      description: t('Log your meals and see what each food did for your body, nutrient by nutrient.'),
+      facts: [count(FOODS.length, 'food'), count(NUTRIENTS.filter((n) => n.listed).length, 'nutrient')],
       figure: (
         <FoodFigure
           wash={palette.foodSoft}
@@ -182,65 +210,61 @@ export default function Home() {
     },
     {
       numeral: 'IV',
+      href: '/journal',
+      target: 'home.journal',
+      section: 'anatomy',
+      title: t('Journal'),
+      description: t('Each day’s workout, weights and progress, and its food, in a calendar.'),
+      facts: [workouts === 1 ? t('1 workout') : t('{n} workouts', { n: workouts }), daysLogged === 1 ? t('1 day logged') : t('{n} days logged', { n: daysLogged })],
+      figure: (
+        <JournalFigure
+          clock={clocks[3]}
+          width={Math.round(square * 0.78)}
+          ink={inkOf(palette, 'anatomy')}
+          wash={palette.cardPressed}
+          paper={palette.card}
+        />
+      ),
+    },
+    {
+      numeral: 'V',
       href: '/themes',
       target: 'home.themes',
-      section: 'anatomy',
+      section: 'body',
       title: t('Themes & badges'),
       description: t('Unlock color themes, including Dark, and collect cards by watching short videos. Or get a supporter badge.'),
-      stat: `${t('{n} of {total} themes unlocked', { n: unlockedThemes, total: allThemes })} · ${t('{found} of {cards} found', { found: cards.found, cards: count(cards.total, 'card') })}`,
+      facts: [t('{n} of {total} themes unlocked', { n: unlockedThemes, total: allThemes }), t('{found} of {cards} found', { found: cards.found, cards: count(cards.total, 'card') })],
       flag: freeCardWaiting ? t('Free card ready') : undefined,
-      // Lower down when the flag is up, clear of it.
-      figure: (
-        <View style={{ marginTop: freeCardWaiting ? 22 : 0 }}>
-          <ThemeFigure clock={clocks[3]} height={Math.round(figureHeight * 0.56)} paper={palette.card} muted={palette.textMuted} />
-        </View>
-      ),
+      figure: null,
     },
   ];
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-      <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
+      <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }} onLayout={(event) => setFrameHeight(event.nativeEvent.layout.height)}>
         <ScrollView ref={scrollView} {...scroll} contentContainerStyle={styles.content}>
-          <TopBar onLanguage={() => setLanguageOpen(true)} onAbout={() => setCreditsOpen(true)} />
-
-          <View style={styles.masthead}>
-            {/* A Latin name sets itself left; in Arabic it goes to the start side with the rules under it. */}
-            <Text style={[styles.name, { color: palette.text, textAlign: isRTL() ? 'right' : 'left' }]}>{NAME}</Text>
-            {/* A title page's double rule, thick over thin. */}
-            <View style={[styles.rules, { borderColor: palette.text }]} />
-            <Text style={[styles.tagline, { color: palette.textMuted }]}>
-              {t('Pick a part of the body to train or feed, or start from a nutrient.')}
-            </Text>
-          </View>
-
-          <View style={styles.group}>
-            <Text style={[styles.caption, { color: palette.textMuted }]}>{t('Plates')}</Text>
-            {/* Two rows of two, each plate taking half of the row whatever its exact width. */}
-            <View style={styles.grid}>
-              {[chapters.slice(0, 2), chapters.slice(2)].map((row) => (
-                <View key={row[0].numeral} style={styles.row}>
-                  {row.map((chapter) => (
-                    <Plate key={chapter.numeral} {...chapter} figureHeight={figureHeight} />
-                  ))}
-                </View>
-              ))}
+          <View onLayout={(event) => setHeadHeight(event.nativeEvent.layout.height)}>
+            <TopBar onLanguage={() => setLanguageOpen(true)} onAbout={() => setCreditsOpen(true)} />
+            <View style={styles.masthead}>
+              {/* A Latin name sets itself left; in Arabic it goes to the start side with the rules under it. */}
+              <Text style={[styles.name, { color: palette.text, textAlign: isRTL() ? 'right' : 'left' }]}>{NAME}</Text>
+              {/* A title page's double rule, thick over thin. */}
+              <View style={[styles.rules, { borderColor: palette.text }]} />
             </View>
           </View>
 
-          <View style={styles.group}>
-            <Text style={[styles.caption, { color: palette.textMuted }]}>{t('Key to the plates')}</Text>
-            <View style={styles.key}>
-              {chapters.map((chapter) => (
-                <KeyEntry key={chapter.numeral} {...chapter} />
-              ))}
-            </View>
+          {/* Two rows of two, each plate taking half of the row whatever its exact width, then the
+              themes across a row of their own, like a fold-out plate at the back of the book. */}
+          <View style={styles.grid}>
+            {[chapters.slice(0, 2), chapters.slice(2, 4)].map((row) => (
+              <View key={row[0].numeral} style={styles.row}>
+                {row.map((chapter) => (
+                  <Plate key={chapter.numeral} {...chapter} figureHeight={figureHeight} />
+                ))}
+              </View>
+            ))}
+            <ThemesPlate {...chapters[4]} clock={clocks[4]} width={pageWidth - 2} height={wideHeight} />
           </View>
-
-          <Pressable style={styles.about} accessibilityRole="button" onPress={() => setCreditsOpen(true)}>
-            <Ionicons name="information-circle-outline" size={18} color={palette.textMuted} />
-            <Text style={[styles.aboutLabel, { color: palette.textMuted }]}>{t('About, sources & credits')}</Text>
-          </Pressable>
         </ScrollView>
       </View>
       <CreditsPanel open={creditsOpen} onClose={() => setCreditsOpen(false)} />
@@ -258,20 +282,22 @@ interface ChapterProps {
   section: Section;
   title: string;
   description: string;
-  stat: string;
+  /** How much it holds, two short facts, a line each. */
+  facts: [string, string];
   /** Something waiting inside, like today's free card. */
   flag?: string;
   figure: ReactNode;
 }
 
 /** A part of the app as a plate: its figure in a hairline frame, edged in its colour, numbered and named beneath. */
-function Plate({ numeral, href, target, section, title, description, flag, figure, figureHeight }: ChapterProps & { figureHeight: number }) {
+function Plate({ numeral, href, target, section, title, description, facts, flag, figure, figureHeight }: ChapterProps & { figureHeight: number }) {
   const palette = usePalette();
+  const ink = inkOf(palette, section);
   return (
     <Pressable
       ref={useTourTarget(target)}
       accessibilityRole="button"
-      accessibilityLabel={`${title}. ${description}${flag ? ` ${flag}.` : ''}`}
+      accessibilityLabel={`${title}. ${description} ${facts.join(', ')}.${flag ? ` ${flag}.` : ''}`}
       onPress={() => router.navigate(href)}
       style={[styles.plate, { borderColor: palette.border, backgroundColor: palette.card }]}
     >
@@ -286,11 +312,47 @@ function Plate({ numeral, href, target, section, title, description, flag, figur
               { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card },
             ]}
           >
-            <Text style={[styles.numeral, { color: palette.textMuted }]}>{numeral}</Text>
-            <Text style={[styles.plateTitle, { color: palette.text }]}>{title}</Text>
+            <View style={styles.titleRow}>
+              <Text style={[styles.numeral, { color: palette.textMuted }]}>{numeral}</Text>
+              <Text style={[styles.plateTitle, { color: palette.text }]} numberOfLines={1}>
+                {title}
+              </Text>
+            </View>
+            {facts.map((fact) => (
+              <Text key={fact} style={[styles.fact, { color: ink }]} numberOfLines={1}>
+                {fact}
+              </Text>
+            ))}
           </View>
         </>
       )}
+    </Pressable>
+  );
+}
+
+/** The themes plate across the foot: the block painted in each theme in turn (see ThemeBlock). */
+function ThemesPlate({
+  numeral,
+  href,
+  target,
+  title,
+  description,
+  facts,
+  flag,
+  clock,
+  width,
+  height,
+}: ChapterProps & { clock: ReturnType<typeof usePlateClock>; width: number; height: number }) {
+  const palette = usePalette();
+  return (
+    <Pressable
+      ref={useTourTarget(target)}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${description} ${facts.join(', ')}.${flag ? ` ${flag}.` : ''}`}
+      onPress={() => router.navigate(href)}
+      style={({ pressed }) => [styles.widePlate, { borderColor: palette.border, opacity: pressed ? 0.9 : 1 }]}
+    >
+      <ThemeBlock clock={clock} width={width} height={height} numeral={numeral} title={title} facts={facts} flag={flag} />
     </Pressable>
   );
 }
@@ -305,73 +367,49 @@ function Flag({ label, color, paper }: { label: string; color: string; paper: st
   );
 }
 
-/**
- * A plate's entry in the key, on its section's colour like the coloured tabs on an atlas's page
- * edge: its number in a ring, as on a plate's key, its name, what's in it, and how much.
- */
-function KeyEntry({ numeral, href, section, title, description, stat, flag }: ChapterProps) {
-  const palette = usePalette();
-  const on = onShell(palette);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${title}. ${description} ${stat}.${flag ? ` ${flag}.` : ''}`}
-      onPress={() => router.navigate(href)}
-      style={({ pressed }) => [styles.entry, { backgroundColor: shellColor(palette, section), opacity: pressed ? 0.88 : 1 }]}
-    >
-      <View style={styles.entryHead}>
-        <View style={[styles.entryRing, { borderColor: on }]}>
-          <Text style={[styles.entryNumeral, { color: on }]}>{numeral}</Text>
-        </View>
-        <Text style={[styles.entryTitle, { color: on }]}>{title}</Text>
-      </View>
-      <Text style={[styles.entryDescription, { color: on }]}>{description}</Text>
-      {flag && (
-        <View style={[styles.entryFlag, { borderColor: on }]}>
-          <Ionicons name="gift-outline" size={14} color={on} />
-          <Text style={[styles.flagLabel, { color: on }]}>{flag}</Text>
-        </View>
-      )}
-      <View style={[styles.entryFoot, { borderColor: `${on}59` }]}>
-        <Text style={[styles.entryStat, { color: on }]}>{stat}</Text>
-        <Ionicons name={dirIcon('arrow-forward')} size={18} color={on} />
-      </View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   // One column, centred on a tablet rather than stretched into bands.
-  content: { padding: MARGIN, paddingTop: 12, paddingBottom: 8, gap: 28, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
-  masthead: { marginTop: 4 },
-  name: { fontFamily: DISPLAY_BOLD, fontSize: 44, lineHeight: 50 },
-  rules: { height: 5, borderTopWidth: 2, borderBottomWidth: 1, marginTop: 10, marginBottom: 14 },
-  tagline: { fontFamily: DISPLAY_ITALIC, fontSize: 19, lineHeight: 26 },
-  group: { gap: 10 },
-  caption: { fontFamily: DISPLAY_ITALIC, fontSize: 15, lineHeight: 20 },
+  content: { paddingHorizontal: MARGIN, paddingTop: 12, paddingBottom: 12, gap: GAP, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  masthead: { marginTop: 2 },
+  name: { fontFamily: DISPLAY_BOLD, fontSize: 38, lineHeight: 44 },
+  rules: { height: 5, borderTopWidth: 2, borderBottomWidth: 1, marginTop: 6, marginBottom: 2 },
   grid: { gap: GAP },
   row: { flexDirection: 'row', gap: GAP },
   plate: { flex: 1, borderWidth: 1, borderRadius: 10, overflow: 'hidden' },
+  widePlate: { borderWidth: 1, borderRadius: 10, overflow: 'hidden' },
   edge: { height: 4 },
   figure: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   plateCaption: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 8,
+    height: CAPTION_HEIGHT,
+    gap: 1,
     paddingHorizontal: 12,
-    paddingTop: 9,
-    paddingBottom: 11,
+    paddingTop: 8,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  numeral: { fontFamily: DISPLAY_ITALIC, fontSize: 15, lineHeight: 22, minWidth: 18 },
-  plateTitle: { flex: 1, fontFamily: DISPLAY_BOLD, fontSize: 18, lineHeight: 22 },
+  titleRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 2 },
+  fact: { fontSize: 12, lineHeight: 16, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  numeral: { fontFamily: DISPLAY_ITALIC, fontSize: 15, lineHeight: 22, minWidth: 14 },
+  plateTitle: { flex: 1, fontFamily: DISPLAY_BOLD, fontSize: 17, lineHeight: 22 },
   flag: {
     position: 'absolute',
     top: 12,
     end: 8,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    borderWidth: 1,
+  },
+  wide: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingEnd: 14 },
+  wideFigure: { width: '46%', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  wideText: { flex: 1, gap: 8 },
+  wideTitleRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  wideFlag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
     gap: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,

@@ -422,7 +422,11 @@ function solve(spec, override = {}) {
   return { R, P, twist, curl, at };
 }
 
-/** For push-ups: tipped forward from the toes until the shoulders are high enough, hands flat under them. */
+/**
+ * For push-ups: tipped forward from the toes until the shoulders are high enough, hands flat under them.
+ * `width` sets the hands out from (or, negative, in from) under the shoulders, `raise` puts them that much
+ * above the toes (on a bench), or below them when negative (the feet up on a bench).
+ */
 function solvePlank(spec) {
   const straight = (pitch) => {
     const state = solve({ root: { pitch } });
@@ -431,8 +435,8 @@ function solvePlank(spec) {
   };
   const heightAt = (pitch) => straight(pitch).shoulder('L').y;
   const find = (height) => {
-    let lo = 40;
-    let hi = 89.5;
+    let lo = 10;
+    let hi = 130;
     for (let n = 0; n < 40; n++) {
       const m = (lo + hi) / 2;
       if (heightAt(m) > height) lo = m;
@@ -442,16 +446,21 @@ function solvePlank(spec) {
   };
   const J = JOINTS.L;
   const armLength = J.shoulder.distanceTo(J.elbow) + J.elbow.distanceTo(J.wrist);
-  const topPitch = find(armLength * 0.995 + 0.035);
+  const width = spec.plank.width ?? 0.05;
+  const raise = spec.plank.raise ?? 0;
+  const reach = Math.sqrt((armLength * 0.995) ** 2 - Math.max(0, Math.abs(width) - 0.05) ** 2);
+  const topPitch = find(reach + 0.035 + raise);
   const top = straight(topPitch);
   const hands = {};
   for (const [S, side] of [['L', 1], ['R', -1]]) {
     const s = top.shoulder(S);
-    hands[S] = new THREE.Vector3(s.x + side * 0.05, 0.004, s.z + 0.03);
+    hands[S] = new THREE.Vector3(s.x + side * width, 0.004 + raise, s.z + 0.03);
   }
-  const pitch = spec.plank.shoulders === 'straight' ? topPitch : find(spec.plank.shoulders);
+  const pitch = spec.plank.shoulders === 'straight' ? topPitch : find(spec.plank.shoulders + raise);
   const toes = straight(pitch).toes;
-  return solve(spec, { root: { pitch, offset: [0, -toes, 0] }, hands });
+  const lift = Math.max(0, -raise);
+  for (const S of ['L', 'R']) hands[S].y += lift;
+  return solve(spec, { root: { pitch, offset: [0, lift - toes, 0] }, hands });
 }
 
 // ---------------------------------------------------------------------------
@@ -585,14 +594,15 @@ const meshes = parts.map((part) => {
 const props = new THREE.Group();
 scene.add(props);
 
-function show(posed, highlighted) {
+function show(posed, highlighted, secondary = new Set()) {
   parts.forEach((part, k) => {
     const geometry = meshes[k].geometry;
     geometry.getAttribute('position').array.set(posed[k]);
     geometry.getAttribute('position').needsUpdate = true;
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
-    meshes[k].material.color.set(highlighted.has(part.name) ? setup.colors.highlight : part.muscle ? setup.colors.muscle : setup.colors.bone);
+    const { highlight, secondary: helper, muscle, bone } = setup.colors;
+    meshes[k].material.color.set(highlighted.has(part.name) ? highlight : secondary.has(part.name) ? helper : part.muscle ? muscle : bone);
   });
 }
 
@@ -976,6 +986,7 @@ if (setup.jointsOnly) {
 } else {
   for (const [id, poses] of Object.entries(setup.poses)) {
     const highlighted = new Set(setup.highlight[id]);
+    const secondary = new Set(setup.secondary[id]);
     const shots = {};
     let bounds = new THREE.Box3();
     for (const which of ['start', 'end']) {
@@ -1037,7 +1048,7 @@ if (setup.jointsOnly) {
     // Both framed alike, so the body stays put from one to the other.
     for (const which of ['start', 'end']) {
       const { state, posed, drop, list, fixedDrop } = shots[which];
-      show(posed, highlighted);
+      show(posed, highlighted, secondary);
       equip(list, state, drop, shifts[which], fixedDrop);
       frame(bounds, poses.camera.azimuth, poses.camera.elevation);
       clips[id + '-' + which] = [...clipsOf(posed), ...stretchesOf(posed).map((line) => 'stretched: ' + line)];

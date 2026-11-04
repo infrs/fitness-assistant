@@ -490,11 +490,12 @@ export const JOINED: [ModelNodeName, ModelNodeName][] = [
 export const NESTED_NERVE_GROUPS = /^peripheral nervous systemg$/;
 
 /**
- * Parts made of pieces cut from one solid, the liver's lobes from its segments: welded into one
- * closed surface, so no lines show where the pieces met, the walls between them dropped and the
- * cracks where they didn't quite meet filled.
+ * The liver's lobes, made of its segments, which the source models one by one, so their surfaces
+ * step and groove where they meet. Each lobe's segments are joined into one closed surface (the walls
+ * between them dropped, the cracks filled), which is then wrapped onto the source's whole liver, a
+ * single smooth surface (see scripts/lib/repairs.ts).
  */
-export const SEGMENTED_NODES = new Set<ModelNodeName>(['organ-liver_right_lobe', 'organ-liver_left_lobe']);
+export const SEGMENTED_NODES = new Set<ModelNodeName>(['organ-liver_right_lobe', 'organ-liver_left_lobe', 'organ-caudate_lobe']);
 
 /**
  * Nodes made of many touching patches, welded into one surface before simplifying.

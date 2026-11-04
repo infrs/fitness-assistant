@@ -38,6 +38,36 @@ function startAds(sdk: typeof GoogleAds): Promise<boolean> {
   return started;
 }
 
+/**
+ * Whether Google requires a way to change ad consent here (where its consent form shows, like
+ * the EEA and UK), and `show` to open Google's form for it. Checking doesn't show the form.
+ */
+export function useAdPrivacyOptions() {
+  const [required, setRequired] = useState(false);
+
+  useEffect(() => {
+    const sdk = adsSdk();
+    if (!sdk) return;
+    let active = true;
+    sdk.AdsConsent.requestInfoUpdate()
+      .then((info) => {
+        if (!active) return;
+        setRequired(info.privacyOptionsRequirementStatus === sdk.AdsConsentPrivacyOptionsRequirementStatus.REQUIRED);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return {
+    required,
+    show() {
+      adsSdk()?.AdsConsent.showPrivacyOptionsForm().catch(() => {});
+    },
+  };
+}
+
 export type VideoStatus = 'unavailable' | 'loading' | 'ready' | 'failed';
 
 /**

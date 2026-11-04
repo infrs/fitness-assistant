@@ -71,3 +71,12 @@ export const DIET_LABELS: Record<Diet, string> = {
   pescatarian: 'Pescatarian',
   omnivore: 'Contains meat',
 };
+
+/**
+ * A nutrient's name split from the longer one in brackets, so each can have a line of its own:
+ * "Vitamin B5 (Pantothenic acid)" is "Vitamin B5" and "Pantothenic acid".
+ */
+export function splitName(full: string): { name: string; alias: string | null } {
+  const match = full.match(/^(.*?)\s*[(（](.*)[)）]$/);
+  return match ? { name: match[1], alias: match[2] } : { name: full, alias: null };
+}

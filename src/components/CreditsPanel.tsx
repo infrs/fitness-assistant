@@ -4,6 +4,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SUPPORTERS } from '../data/supporters';
 import { DISPLAY } from '../fonts';
 import { dirIcon, t } from '../i18n';
+import { useAdPrivacyOptions } from '../support/ads';
 import { CONTACT_EMAIL } from '../support/config';
 import { perksOf, useSupport } from '../support/store';
 import { usePalette } from '../theme';
@@ -66,6 +67,7 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
   // Your own name shows straight away; everyone else's arrives with app updates.
   const ownName = perksOf(support).credits ? support.creditName : null;
   const supporters = ownName && !SUPPORTERS.includes(ownName) ? [...SUPPORTERS, ownName] : SUPPORTERS;
+  const adPrivacy = useAdPrivacyOptions();
 
   return (
     <SidePanel open={open} onClose={onClose} title={t('About & credits')}>
@@ -101,6 +103,22 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
         <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.textMuted} />
       </Pressable>
 
+      {/* Where the law asks for consent to ads (Google decides), a way to change that choice later. */}
+      {adPrivacy.required && (
+        <Pressable
+          onPress={adPrivacy.show}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.replay,
+            { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
+          ]}
+        >
+          <Ionicons name="shield-checkmark-outline" size={20} color={palette.text} />
+          <Text style={[styles.replayLabel, { color: palette.text }]}>{t('Ad privacy settings')}</Text>
+          <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.textMuted} />
+        </Pressable>
+      )}
+
       <Text style={[styles.heading, { color: palette.text }]}>{t('Free, offline, no account')}</Text>
       <Text style={[styles.body, { color: palette.textMuted }]}>
         {t(
@@ -108,10 +126,10 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
         )}
       </Text>
 
-      <Text style={[styles.heading, { color: palette.text }]}>{t('No permissions, no notifications')}</Text>
+      <Text style={[styles.heading, { color: palette.text }]}>{t('Only the permission you choose')}</Text>
       <Text style={[styles.body, { color: palette.textMuted }]}>
         {t(
-          'The app never asks for any permission: not your camera, location, contacts or files. And it never sends you notifications, so it won’t nag you.',
+          'The app never asks for your camera, location, contacts or files. It asks to send notifications only if you turn on workout reminders, and then sends nothing but those.',
         )}
       </Text>
 

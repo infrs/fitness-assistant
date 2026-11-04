@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useRef, useState, type ReactNode } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CAPTION, DISPLAY } from '../fonts';
 import {
@@ -14,16 +14,31 @@ import {
   t,
   type Language,
 } from '../i18n';
+import {
+  foodUnitOf,
+  heightUnitOf,
+  setFoodUnit,
+  setHeightUnit,
+  setSex,
+  setUnits,
+  useProfile,
+  type FoodUnit,
+  type HeightUnit,
+  type Units,
+} from '../profile';
+import type { Sex } from '../data/macros';
 import { usePalette } from '../theme';
+import { Segmented } from './ui/Segmented';
 import { Text } from './ui/Text';
 
 /** Names shown as examples of each names choice. */
 const EXAMPLE_NAMES = ['Barbell Curl', 'Biceps', 'Tennis elbow'];
 
 /**
- * Picks the app's language and, for any but English, whether the names of exercises, muscles,
- * bones, organs and aches follow it or stay in English. The choice applies on "Done": it redraws
- * the whole app. Mount it only while open, so it starts from the current settings each time.
+ * The app's settings: its language and, for any but English, whether the names of exercises,
+ * muscles, bones, organs and aches follow it or stay in English; then the units and the sex the
+ * whole app uses. The language applies on "Done", since it redraws the whole app; the units and
+ * sex straight away. Mount it only while open, so it starts from the current settings each time.
  * During the tutorial (`guide`) it says what each choice does.
  */
 export function LanguageMenu({ open, guide = false, onClose }: { open: boolean; guide?: boolean; onClose: () => void }) {
@@ -33,7 +48,7 @@ export function LanguageMenu({ open, guide = false, onClose }: { open: boolean; 
   const [language, setPendingLanguage] = useState<Language>(getLanguage);
   const [localNames, setLocalNames] = useState(getLocalNames);
   const directed = directionProps();
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   /** Whether the names choice was showing, so the tutorial can scroll to it as it appears. */
   const namesShown = useRef(language !== 'en');
 
@@ -58,7 +73,7 @@ export function LanguageMenu({ open, guide = false, onClose }: { open: boolean; 
             },
           ]}
         >
-          <Text style={[styles.title, { color: palette.text }]}>{t('Language')}</Text>
+          <Text style={[styles.title, { color: palette.text }]}>{t('Settings')}</Text>
           <ScrollView
             ref={scroll}
             style={styles.scroll}
@@ -69,6 +84,7 @@ export function LanguageMenu({ open, guide = false, onClose }: { open: boolean; 
               namesShown.current = shown;
             }}
           >
+            <Text style={[styles.label, { color: palette.textMuted }]}>{t('Language')}</Text>
             {guide && <GuideNote text={t('Pick the language for the whole app. You can change it here any time.')} />}
             <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
               {LANGUAGES.map((value, i) => (
@@ -127,6 +143,8 @@ export function LanguageMenu({ open, guide = false, onClose }: { open: boolean; 
                 </Text>
               </>
             )}
+
+            <UnitsAndSex guide={guide} />
           </ScrollView>
 
           <Pressable
@@ -139,6 +157,69 @@ export function LanguageMenu({ open, guide = false, onClose }: { open: boolean; 
         </View>
       </View>
     </Modal>
+  );
+}
+
+const WEIGHT_OPTIONS = [
+  { value: 'metric', label: 'kg' },
+  { value: 'us', label: 'lb' },
+] as const satisfies readonly { value: Units; label: string }[];
+
+const HEIGHT_OPTIONS = [
+  { value: 'cm', label: 'cm' },
+  { value: 'ftin', label: 'ft · in' },
+] as const satisfies readonly { value: HeightUnit; label: string }[];
+
+const FOOD_OPTIONS = [
+  { value: 'g', label: 'g' },
+  { value: 'oz', label: 'oz' },
+] as const satisfies readonly { value: FoodUnit; label: string }[];
+
+const SEX_OPTIONS = [
+  { value: 'female', label: 'Female' },
+  { value: 'male', label: 'Male' },
+] as const satisfies readonly { value: Sex; label: string }[];
+
+/** The units and the sex, used by the calculator, the tracker, the food pages and the journal. */
+function UnitsAndSex({ guide }: { guide: boolean }) {
+  const palette = usePalette();
+  const profile = useProfile();
+  const translated = <T extends string>(options: readonly { value: T; label: string }[]) =>
+    options.map((option) => ({ ...option, label: t(option.label) }));
+  return (
+    <>
+      <Text style={[styles.label, { color: palette.textMuted }]}>{t('Units')}</Text>
+      {guide && <GuideNote text={t('The units the whole app uses: in the journal, the food tracker, the food pages and the calculator.')} />}
+      <View style={[styles.list, styles.units, { backgroundColor: palette.card, borderColor: palette.border }]}>
+        <UnitRow label={t('Body weight')}>
+          <Segmented options={translated(WEIGHT_OPTIONS)} value={profile.units} color={palette.exercise} onChange={setUnits} />
+        </UnitRow>
+        <UnitRow label={t('Height')}>
+          <Segmented options={translated(HEIGHT_OPTIONS)} value={heightUnitOf(profile)} color={palette.exercise} onChange={setHeightUnit} />
+        </UnitRow>
+        <UnitRow label={t('Food')}>
+          <Segmented options={translated(FOOD_OPTIONS)} value={foodUnitOf(profile)} color={palette.exercise} onChange={setFoodUnit} />
+        </UnitRow>
+      </View>
+
+      <Text style={[styles.label, { color: palette.textMuted }]}>{t('Sex')}</Text>
+      <Segmented options={translated(SEX_OPTIONS)} value={profile.sex} color={palette.exercise} onChange={setSex} />
+      <Text style={[styles.note, { color: palette.textMuted }]}>
+        {t('Your daily needs of calories, vitamins and minerals depend on it, and on your age in the calculator.')}
+      </Text>
+    </>
+  );
+}
+
+function UnitRow({ label, children }: { label: string; children: ReactNode }) {
+  const palette = usePalette();
+  return (
+    <View style={styles.unitRow}>
+      <Text style={[styles.unitLabel, { color: palette.text }]} numberOfLines={1}>
+        {label}
+      </Text>
+      <View style={styles.unitChoice}>{children}</View>
+    </View>
   );
 }
 
@@ -213,6 +294,10 @@ const styles = StyleSheet.create({
   optionLabel: { fontSize: 16, fontWeight: '600' },
   example: { fontSize: 13 },
   note: { fontSize: 12, lineHeight: 17 },
+  units: { paddingVertical: 4 },
+  unitRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 6 },
+  unitLabel: { flex: 1, fontSize: 16, fontWeight: '600' },
+  unitChoice: { width: 150 },
   guide: { flexDirection: 'row', gap: 8, padding: 12, borderRadius: 10 },
   guideText: { flex: 1, fontSize: 14, lineHeight: 20 },
   done: { alignItems: 'center', paddingVertical: 12, borderRadius: 8, overflow: 'hidden', marginTop: 4 },

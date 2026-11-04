@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { Ref } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, type ViewInstance } from 'react-native';
 import { t } from '../../i18n';
 import { usePalette } from '../../theme';
 import { inputFont } from './Text';
@@ -18,7 +18,7 @@ export function SearchBar({
   placeholder: string;
   accessibilityLabel: string;
   /** For the field itself, like the tutorial pointing at it. */
-  fieldRef?: Ref<View>;
+  fieldRef?: Ref<ViewInstance>;
 }) {
   const palette = usePalette();
   return (

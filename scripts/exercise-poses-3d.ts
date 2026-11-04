@@ -101,8 +101,8 @@ export interface Pose {
   hand?: Hand;
   /** The right hand, when it does something else. */
   handR?: Hand;
-  /** For push-ups: straight from the toes, tipped until the shoulders are this high (or arm's length up). */
-  plank?: { shoulders: 'straight' | number };
+  /** Push-up: `shoulders` height over the hands, hands `width` out from under the shoulders, `raise` above the toes. */
+  plank?: { shoulders: 'straight' | number; width?: number; raise?: number };
   /**
    * Where the body rests: on the floor (the default), on the equipment marked `support` (a step,
    * a machine's seat), or (false) where the pose puts it, hanging.
@@ -171,6 +171,23 @@ const THIGH_MACHINE: Prop[] = [
 ];
 /** A cable machine's column, from the floor to its top pulley. */
 const COLUMN = (z: number, top = 2.3, x = 0): Prop => ({ kind: 'box', min: [x - 0.12, 0, z], max: [x + 0.12, top, z + 0.14], look: 'frame' });
+
+/** The leg press: back pad, seat, handles, the rails the plate runs on and the base. */
+const LEG_PRESS_FRAME: Prop[] = [
+  { kind: 'box', min: [-0.18, 0.22, -0.427], max: [0.18, 0.97, -0.367], look: 'pad', tilt: 55, fit: 'behind' },
+  { kind: 'box', min: [-0.18, 0.28, -0.25], max: [0.18, 0.34, 0.12], look: 'pad', fit: 'under' },
+  ...SEAT_POST(-0.08, 0.28),
+  { kind: 'post', from: [0.27, 0.32, 0.05], to: [0.27, 0.48, 0.05], radius: 0.015, held: true },
+  { kind: 'post', from: [-0.27, 0.32, 0.05], to: [-0.27, 0.48, 0.05], radius: 0.015, held: true },
+  // The rails the plate's lower edge runs on, and their legs.
+  { kind: 'post', from: [0.25, 0.25, 0.104], to: [0.25, 1.21, 1.07], radius: 0.025 },
+  { kind: 'post', from: [-0.25, 0.25, 0.104], to: [-0.25, 1.21, 1.07], radius: 0.025 },
+  { kind: 'post', from: [0.25, 0, 1.07], to: [0.25, 1.21, 1.07], radius: 0.03 },
+  { kind: 'post', from: [-0.25, 0, 1.07], to: [-0.25, 1.21, 1.07], radius: 0.03 },
+  { kind: 'post', from: [0.25, 0, 0.104], to: [0.25, 0.25, 0.104], radius: 0.03 },
+  { kind: 'post', from: [-0.25, 0, 0.104], to: [-0.25, 0.25, 0.104], radius: 0.03 },
+  { kind: 'box', min: [-0.4, 0, -0.55], max: [0.4, 0.04, 1.1], look: 'frame' },
+];
 
 export const EXERCISE_POSES_3D: Record<string, ExercisePoses> = {
   Barbell_Squat: {
@@ -1038,21 +1055,7 @@ export const EXERCISE_POSES_3D: Record<string, ExercisePoses> = {
       hand: NEUTRAL,
       props: [{ kind: 'box', min: [-0.35, 0.713, 0.398], max: [0.35, 1.263, 0.438], look: 'frame', tilt: 45, fit: 'front' }],
     },
-    props: [
-      { kind: 'box', min: [-0.18, 0.22, -0.427], max: [0.18, 0.97, -0.367], look: 'pad', tilt: 55, fit: 'behind' },
-      { kind: 'box', min: [-0.18, 0.28, -0.25], max: [0.18, 0.34, 0.12], look: 'pad', fit: 'under' },
-      ...SEAT_POST(-0.08, 0.28),
-      { kind: 'post', from: [0.27, 0.32, 0.05], to: [0.27, 0.48, 0.05], radius: 0.015, held: true },
-      { kind: 'post', from: [-0.27, 0.32, 0.05], to: [-0.27, 0.48, 0.05], radius: 0.015, held: true },
-      // The rails the plate's lower edge runs on, and their legs.
-      { kind: 'post', from: [0.25, 0.25, 0.104], to: [0.25, 1.21, 1.07], radius: 0.025 },
-      { kind: 'post', from: [-0.25, 0.25, 0.104], to: [-0.25, 1.21, 1.07], radius: 0.025 },
-      { kind: 'post', from: [0.25, 0, 1.07], to: [0.25, 1.21, 1.07], radius: 0.03 },
-      { kind: 'post', from: [-0.25, 0, 1.07], to: [-0.25, 1.21, 1.07], radius: 0.03 },
-      { kind: 'post', from: [0.25, 0, 0.104], to: [0.25, 0.25, 0.104], radius: 0.03 },
-      { kind: 'post', from: [-0.25, 0, 0.104], to: [-0.25, 0.25, 0.104], radius: 0.03 },
-      { kind: 'box', min: [-0.4, 0, -0.55], max: [0.4, 0.04, 1.1], look: 'frame' },
-    ],
+    props: LEG_PRESS_FRAME,
   },
 
   Sumo_Deadlift: {
@@ -2529,5 +2532,4318 @@ export const EXERCISE_POSES_3D: Record<string, ExercisePoses> = {
       { kind: 'post', from: [0, 0, -0.2], to: [0, 0.44, -0.2], radius: 0.03 },
       { kind: 'box', min: [-0.24, 0, -0.5], max: [0.24, 0.03, 0.1], look: 'frame' },
     ],
+  },
+  Plank: {
+    camera: { azimuth: -78, elevation: 10 },
+    // On the forearms, the elbows under the shoulders: from the knees (the feet up), then up on
+    // the toes with the body straight from the shoulders to the heels.
+    start: {
+      root: { pitch: 71, offset: [0, -0.672, 0] },
+      ground: false,
+      spine: { neck: -20 },
+      leg: { bend: 100, foot: -30 },
+      arm: { ik: [0.13, 0.035, 0.73], pole: [0.2, -1, -0.3] },
+      hand: { curl: 0.6, pronate: 90 },
+    },
+    end: {
+      root: { pitch: 80.3, offset: [0, -0.61, 0] },
+      ground: false,
+      spine: { neck: -20 },
+      leg: { foot: -10 },
+      arm: { ik: [0.13, 0.035, 0.75], pole: [0.2, -1, -0.3] },
+      hand: { curl: 0.6, pronate: 90 },
+    },
+  },
+
+  Side_Plank_with_Leg_Lift: {
+    camera: { azimuth: 0, elevation: 12 },
+    // On the right forearm, the elbow under the shoulder and the body straight from the head to
+    // the stacked feet; the top leg lifts toward the ceiling.
+    start: {
+      root: { roll: 75.5, offset: [0, -0.585, 0] },
+      ground: false,
+      leg: { abduct: -8 },
+      arm: HANG,
+      armR: { ik: [0.55, 0.035, 0.25], pole: [0, -1, -0.5] },
+      hand: { curl: 0.3 },
+      handR: { curl: 0.5 },
+    },
+    end: {
+      root: { roll: 75.5, offset: [0, -0.585, 0] },
+      ground: false,
+      leg: { abduct: 35 },
+      legR: { abduct: -8 },
+      arm: HANG,
+      armR: { ik: [0.55, 0.035, 0.25], pole: [0, -1, -0.5] },
+      hand: { curl: 0.3 },
+      handR: { curl: 0.5 },
+    },
+  },
+
+  Dead_Hang: {
+    camera: { azimuth: -55, elevation: 2 },
+    // Up on the toes to take the bar, then hanging from it on straight arms, the knees bent.
+    start: {
+      root: { offset: [0, 0.1, 0] },
+      ground: false,
+      leg: { foot: -35 },
+      arm: { ik: [0.3, 2.1, 0.08], pole: [0.8, -1, 0.5] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: -6, offset: [0, 0.14, -0.03] },
+      ground: false,
+      leg: { flex: 15, bend: 75, foot: -35 },
+      arm: { ik: [0.3, 2.1, 0.08], pole: [0.8, -1, 0.5] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'bar', at: [0, 2.1, 0.08], length: 1.3 }],
+  },
+
+  'Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench': {
+    camera: { azimuth: -70, elevation: 30 },
+    // As the barbell wrist curl over a bench, with a dumbbell in each hand.
+    start: { ...KNEEL(50), spine: { neck: -15 }, arm: { flex: 70, abduct: 4, bend: 70 }, hand: { curl: 1, flex: -45 } },
+    end: { ...KNEEL(50), spine: { neck: -15 }, arm: { flex: 70, abduct: 4, bend: 70 }, hand: { curl: 1, flex: 50 } },
+    props: [
+      { kind: 'box', min: [-0.45, 0.42, 0.4], max: [0.45, 0.48, 0.64], look: 'pad', fit: 'under' },
+      { kind: 'post', from: [0.38, 0, 0.52], to: [0.38, 0.44, 0.52], radius: 0.03 },
+      { kind: 'post', from: [-0.38, 0, 0.52], to: [-0.38, 0.44, 0.52], radius: 0.03 },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  'Isometric_Neck_Exercise_-_Front_And_Back': {
+    camera: { azimuth: -55, elevation: 6 },
+    // Standing tall, both palms on the forehead pushing back against it, then behind the head
+    // pushing forward.
+    start: { arm: { ik: { from: 'head', offset: [0.04, -0.03, 0.17] }, pole: [1, -1, 0.2] }, hand: { curl: 0.15, pronate: 90 } },
+    end: { arm: { ik: { from: 'head', offset: [0.05, 0.03, -0.12] }, pole: [1, -0.3, 0.4] }, hand: { curl: 0.15, pronate: 90 } },
+  },
+
+  'Isometric_Neck_Exercise_-_Sides': {
+    camera: { azimuth: -20, elevation: 6 },
+    // A palm on the side of the head, the head pushing into it: the left side, then the right.
+    start: { arm: { ik: { from: 'head', offset: [0.12, 0.02, 0.01] }, pole: [1, -0.6, 0] }, armR: HANG, hand: { curl: 0.15, pronate: 90 }, handR: { curl: 0.3 } },
+    end: { arm: HANG, armR: { ik: { from: 'head', offset: [0.12, 0.02, 0.01] }, pole: [1, -0.6, 0] }, hand: { curl: 0.3 }, handR: { curl: 0.15, pronate: 90 } },
+  },
+  Donkey_Calf_Raises: {
+    camera: { azimuth: -78, elevation: 8 },
+    // Bent over at the hips under the machine's pad (placed by hand: fit slides it off), which rests on the lower back, the hands on
+    // its handles and the balls of the feet on the step: the heels dropped, then raised.
+    start: {
+      root: { pitch: 80, offset: [0, 0.103, -0.052] },
+      ground: 'support',
+      spine: { neck: -30, head: -10 },
+      leg: { flex: 80, foot: 15 },
+      arm: { ik: [0.24, 0.86, 0.62], pole: [0.3, -1, -0.4] },
+      hand: NEUTRAL,
+      props: [{ kind: 'box', min: [-0.2, 1.1, -0.18], max: [0.2, 1.16, 0.1], look: 'pad' }],
+    },
+    end: {
+      root: { pitch: 80, offset: [0, 0.204, 0.022] },
+      ground: 'support',
+      spine: { neck: -30, head: -10 },
+      leg: { flex: 80, foot: -35 },
+      arm: { ik: [0.24, 0.86, 0.62], pole: [0.3, -1, -0.4] },
+      hand: NEUTRAL,
+      props: [{ kind: 'box', min: [-0.2, 1.2, -0.18], max: [0.2, 1.26, 0.1], look: 'pad' }],
+    },
+    props: [
+      { kind: 'box', min: [-0.3, 0, -0.02], max: [0.3, 0.15, 0.42], look: 'step', support: true },
+      { kind: 'post', from: [0.24, 0, 0.62], to: [0.24, 0.88, 0.62], radius: 0.022, held: true },
+      { kind: 'post', from: [-0.24, 0, 0.62], to: [-0.24, 0.88, 0.62], radius: 0.022, held: true },
+    ],
+  },
+
+  External_Rotation: {
+    camera: { azimuth: 0, elevation: 25 },
+    // Lying on the right side along a bench, the head on the right arm; the top elbow stays at the
+    // side, bent 90 degrees, and the forearm turns up from across the belly.
+    start: {
+      root: { roll: 90, offset: [0, -0.16, 0] },
+      ground: false,
+      arm: { abduct: 2, bend: 90, twist: -45 },
+      armR: { flex: 175 },
+      hand: FIST,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      root: { roll: 90, offset: [0, -0.16, 0] },
+      ground: false,
+      arm: { abduct: 2, bend: 90, twist: 40 },
+      armR: { flex: 175 },
+      hand: FIST,
+      handR: { curl: 0.3 },
+    },
+    props: [
+      { kind: 'box', min: [-0.75, 0.4, -0.18], max: [0.9, 0.46, 0.18], look: 'pad' },
+      { kind: 'post', from: [-0.55, 0, 0], to: [-0.55, 0.41, 0], radius: 0.03 },
+      { kind: 'post', from: [0.7, 0, 0], to: [0.7, 0.41, 0], radius: 0.03 },
+      { kind: 'dumbbells', side: 'L' },
+    ],
+  },
+  'Triceps_Pushdown_-_Rope_Attachment': {
+    camera: { azimuth: -64, elevation: 8 },
+    // As the triceps pushdown, the palms facing each other on the rope's ends, which part at the bottom.
+    start: { root: { pitch: 6 }, arm: { flex: 6, bend: 105, abduct: 3 }, hand: NEUTRAL },
+    end: { root: { pitch: 6 }, arm: { flex: 6, bend: 4, abduct: 9 }, hand: NEUTRAL },
+    props: [
+      { kind: 'cable', from: [0, 2.05, 0.5], rope: true },
+      { kind: 'box', min: [-0.15, 0, 0.53], max: [0.15, 2.15, 0.66], look: 'frame' },
+    ],
+  },
+
+  'Triceps_Pushdown_-_V-Bar_Attachment': {
+    camera: { azimuth: -64, elevation: 8 },
+    // As the triceps pushdown, the hands close together on a short bar.
+    start: { root: { pitch: 6 }, arm: { flex: 6, bend: 105, abduct: 1 }, hand: { curl: 1, pronate: 140 } },
+    end: { root: { pitch: 6 }, arm: { flex: 8, bend: 4, abduct: 1 }, hand: { curl: 1, pronate: 140 } },
+    props: [
+      { kind: 'handle', length: 0.22 },
+      { kind: 'cable', from: [0, 2.05, 0.5] },
+      { kind: 'box', min: [-0.15, 0, 0.53], max: [0.15, 2.15, 0.66], look: 'frame' },
+    ],
+  },
+
+  'Close-Grip_Front_Lat_Pulldown': {
+    camera: { azimuth: -58, elevation: 6 },
+    // As the wide-grip pulldown, the hands about shoulder-width apart, the bar coming down to the chest.
+    start: {
+      root: { pitch: -14, offset: [0, -0.29, 0] },
+      leg: { ik: [0.15, 0.076, 0.47], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { ik: [0.16, 1.98, 0.2], pole: [0.6, -1, -0.2] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: -14, offset: [0, -0.29, 0] },
+      spine: { neck: -10 },
+      leg: { ik: [0.15, 0.076, 0.47], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { ik: [0.16, 1.24, 0.2], pole: [0.4, -1, -0.8] },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'box', min: [-0.2, 0.45, -0.15], max: [0.2, 0.5, 0.3], look: 'pad', fit: 'under' },
+      ...SEAT_POST(0.05, 0.45),
+      { kind: 'roller', at: 'thighTop' },
+      { kind: 'handle', length: 0.7 },
+      { kind: 'cable', from: [0, 2.42, 0.18] },
+      { kind: 'box', min: [-0.1, 0, -0.56], max: [0.1, 2.52, -0.44], look: 'frame' },
+      { kind: 'box', min: [-0.05, 2.44, -0.56], max: [0.05, 2.52, 0.24], look: 'frame' },
+    ],
+  },
+
+  Hammer_Grip_Incline_DB_Bench_Press: {
+    camera: { azimuth: -68, elevation: 14 },
+    // As the incline dumbbell press, the palms facing each other.
+    start: { ...INCLINE_SEAT, arm: { ik: { from: 'shoulder', offset: [0.16, 0.1, 0.12] }, pole: [1, -1, -0.6] }, hand: NEUTRAL },
+    end: { ...INCLINE_SEAT, arm: { ik: { from: 'shoulder', offset: [0.04, 0.56, 0.1] }, pole: [1, -0.5, -0.5] }, hand: NEUTRAL },
+    props: [...INCLINE_BENCH(), { kind: 'dumbbells' }],
+  },
+
+  Incline_Dumbbell_Bench_With_Palms_Facing_In: {
+    camera: { azimuth: -68, elevation: 14 },
+    start: { ...INCLINE_SEAT, arm: { ik: { from: 'shoulder', offset: [0.16, 0.1, 0.12] }, pole: [1, -1, -0.6] }, hand: NEUTRAL },
+    end: { ...INCLINE_SEAT, arm: { ik: { from: 'shoulder', offset: [0.04, 0.56, 0.1] }, pole: [1, -0.5, -0.5] }, hand: NEUTRAL },
+    props: [...INCLINE_BENCH(), { kind: 'dumbbells' }],
+  },
+
+  Seated_Dumbbell_Press: {
+    camera: { azimuth: -50, elevation: 8 },
+    // As the dumbbell shoulder press, on a bench with an upright back.
+    start: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.14, 0.1, 0.03] }, pole: [1, -0.7, 0] },
+      hand: FIST,
+    },
+    end: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.4, -0.12], max: [0.18, 0.46, 0.3], look: 'pad', fit: 'under' },
+      { kind: 'box', min: [-0.16, 0.46, -0.21], max: [0.16, 1.32, -0.15], look: 'pad', fit: 'behind' },
+      { kind: 'post', from: [0, 0.46, -0.22], to: [0, 0.2, -0.22], radius: 0.025 },
+      ...SEAT_POST(0.05, 0.4),
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  Seated_Dumbbell_Curl: {
+    camera: { azimuth: -62, elevation: 8 },
+    // Sitting on the end of a flat bench, curling both dumbbells, palms up.
+    start: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { flex: 6, abduct: 20 },
+      hand: FIST,
+    },
+    end: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { flex: 12, abduct: 14, bend: 135 },
+      hand: { curl: 1, flex: 12 },
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  Preacher_Hammer_Dumbbell_Curl: {
+    camera: { azimuth: -70, elevation: 8 },
+    // As the preacher curl, a dumbbell in each hand, the palms facing each other.
+    start: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 10 },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 115 },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.36, -0.2], max: [0.18, 0.42, 0.15], look: 'pad', fit: 'under' },
+      ...SEAT_POST(-0.02, 0.36),
+      { kind: 'box', min: [-0.25, 0.682, 0.152], max: [0.25, 0.742, 0.352], look: 'pad', tilt: -45 },
+      { kind: 'post', from: [0, 0, 0.5], to: [0, 0.7, 0.24], radius: 0.03 },
+      { kind: 'dumbbells' },
+    ],
+  },
+  'Seated_Dumbbell_Palms-Up_Wrist_Curl': {
+    camera: { azimuth: -70, elevation: 20 },
+    // Leaning forward on the end of a bench, the forearms on the thighs and the wrists past the knees, palms up.
+    start: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, flex: -45 },
+    },
+    end: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, flex: 50 },
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  'Seated_Dumbbell_Palms-Down_Wrist_Curl': {
+    camera: { azimuth: -70, elevation: 20 },
+    // As the palms-up wrist curl, palms down, lifting the backs of the hands.
+    start: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, pronate: 170, flex: 45 },
+    },
+    end: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, pronate: 170, flex: -40 },
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells' },
+    ],
+  },
+  Alternate_Hammer_Curl: {
+    camera: { azimuth: -62, elevation: 8 },
+    // One arm at a time, palms facing in: the left curls up while the right hangs, then they swap.
+    start: { arm: HANG, armR: { flex: 12, abduct: 4, bend: 135 }, hand: NEUTRAL },
+    end: { arm: { flex: 12, abduct: 4, bend: 135 }, armR: HANG, hand: NEUTRAL },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  Dumbbell_Alternate_Bicep_Curl: {
+    camera: { azimuth: -62, elevation: 8 },
+    // One arm at a time, palms up: the left curls up while the right hangs, then they swap.
+    start: { arm: { abduct: 4 }, armR: { flex: 12, abduct: 4, bend: 138 }, hand: FIST, handR: { curl: 1, flex: 12 } },
+    end: { arm: { flex: 12, abduct: 4, bend: 138 }, armR: { abduct: 4 }, hand: { curl: 1, flex: 12 }, handR: FIST },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  Incline_Hammer_Curls: {
+    camera: { azimuth: -70, elevation: 10 },
+    // As the incline dumbbell curl, the palms facing in.
+    start: { ...INCLINE_SEAT, arm: { flex: -45, abduct: 6 }, hand: NEUTRAL },
+    end: { ...INCLINE_SEAT, arm: { flex: -45, abduct: 6, bend: 128 }, hand: NEUTRAL },
+    props: [...INCLINE_BENCH(0.26), { kind: 'dumbbells' }],
+  },
+
+  Alternate_Incline_Dumbbell_Curl: {
+    camera: { azimuth: -70, elevation: 10 },
+    // As the incline dumbbell curl, one arm at a time.
+    start: { ...INCLINE_SEAT, arm: { flex: -45, abduct: 6 }, armR: { flex: -45, abduct: 6, bend: 128 }, hand: FIST, handR: { curl: 1, flex: 10 } },
+    end: { ...INCLINE_SEAT, arm: { flex: -45, abduct: 6, bend: 128 }, armR: { flex: -45, abduct: 6 }, hand: { curl: 1, flex: 10 }, handR: FIST },
+    props: [...INCLINE_BENCH(0.26), { kind: 'dumbbells' }],
+  },
+
+  'Bent_Over_Two-Dumbbell_Row': {
+    camera: { azimuth: -66, elevation: 8 },
+    // As the bent-over barbell row, a dumbbell in each hand.
+    start: {
+      root: { pitch: 70, offset: [0, -0.07, -0.29] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { flex: 70, abduct: 6 },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: 70, offset: [0, -0.07, -0.29] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { ik: [0.25, 0.77, 0.02], pole: [0.4, 1, -0.6] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  'Bent_Over_Two-Dumbbell_Row_With_Palms_In': {
+    camera: { azimuth: -66, elevation: 8 },
+    // As the two-dumbbell row, the palms facing each other and the elbows close to the sides.
+    start: {
+      root: { pitch: 70, offset: [0, -0.07, -0.29] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { flex: 70, abduct: 4 },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 70, offset: [0, -0.07, -0.29] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { ik: [0.21, 0.77, -0.02], pole: [0.2, 1, -0.8] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  'Reverse_Grip_Bent-Over_Rows': {
+    camera: { azimuth: -66, elevation: 8 },
+    // As the bent-over barbell row, palms up, the bar pulled to the belly.
+    start: {
+      root: { pitch: 65, offset: [0, -0.07, -0.27] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { flex: 65, abduct: 4 },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: 65, offset: [0, -0.07, -0.27] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { ik: [0.2, 0.74, 0.08], pole: [0.2, 1, -0.8] },
+      hand: FIST,
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Pendlay_Row: {
+    camera: { azimuth: -66, elevation: 8 },
+    // Bent over until the back is level, the bar starting on the floor each time and pulled to
+    // the lower chest.
+    start: {
+      root: { pitch: 85, offset: [0, -0.2, -0.36] },
+      spine: { neck: -35, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { ik: [0.24, 0.24, 0.12], pole: [0.2, 0, -1] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: 85, offset: [0, -0.2, -0.36] },
+      spine: { neck: -35, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { ik: [0.25, 0.6, 0.12], pole: [0.4, 1, -0.6] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Seated_Barbell_Military_Press: {
+    camera: { azimuth: -50, elevation: 8 },
+    // On a bench with an upright back, pressing the bar from the top of the chest to overhead.
+    start: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.08, 0.03, 0.15] }, pole: [0.3, -1, 0.4] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { offset: [0, -0.322, 0.02] },
+      spine: { neck: -5 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.08, 0.6, 0.02] }, pole: [0.5, -0.3, 0.3] },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.4, -0.12], max: [0.18, 0.46, 0.3], look: 'pad', fit: 'under' },
+      { kind: 'box', min: [-0.16, 0.46, -0.21], max: [0.16, 1.32, -0.15], look: 'pad', fit: 'behind' },
+      { kind: 'post', from: [0, 0.46, -0.22], to: [0, 0.2, -0.22], radius: 0.025 },
+      ...SEAT_POST(0.05, 0.4),
+      { kind: 'barbell' },
+    ],
+  },
+
+  Dumbbell_Bench_Press_with_Neutral_Grip: {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the dumbbell bench press, the palms facing each other and the elbows closer in.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.02, 0.56, 0.05] }, pole: [1, -1, 0] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.12, 0.14, 0.06] }, pole: [1, -1, 0.3] },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  'Front_Two-Dumbbell_Raise': {
+    camera: { azimuth: -62, elevation: 8 },
+    // Both dumbbells raised together to shoulder height, palms down.
+    start: { arm: { abduct: 3 }, hand: OVERHAND },
+    end: { arm: { flex: 90, abduct: 15 }, hand: OVERHAND },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  Seated_Side_Lateral_Raise: {
+    camera: { azimuth: -20, elevation: 6 },
+    // As the lateral raise, sitting on the end of a flat bench.
+    start: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { abduct: 18 },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { abduct: 85, flex: 8, bend: 12 },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  'Seated_Palm-Up_Barbell_Wrist_Curl': {
+    camera: { azimuth: -70, elevation: 20 },
+    // As the seated dumbbell wrist curl, with a barbell.
+    start: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, flex: -45 },
+    },
+    end: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, flex: 50 },
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'barbell', plates: 'small' },
+    ],
+  },
+
+  'Seated_Palms-Down_Barbell_Wrist_Curl': {
+    camera: { azimuth: -70, elevation: 20 },
+    // As the seated palms-up barbell wrist curl, palms down.
+    start: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, pronate: 170, flex: 45 },
+    },
+    end: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, pronate: 170, flex: -40 },
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'barbell', plates: 'small' },
+    ],
+  },
+
+  Hollow_Body_Hold: {
+    camera: { azimuth: -72, elevation: 14 },
+    // Lying on the back with the arms overhead, then the shoulders and straight legs lifted a
+    // little off the floor, the lower back pressed down.
+    start: { root: { pitch: -90 }, arm: { flex: 170, abduct: 6 }, hand: { curl: 0.3 } },
+    end: {
+      root: { pitch: -90 },
+      spine: { chest: 22, neck: 10 },
+      leg: { flex: 28, foot: -30 },
+      arm: { flex: 150, abduct: 6 },
+      hand: { curl: 0.3 },
+    },
+  },
+  Dumbbell_Bulgarian_Split_Squat: {
+    camera: { azimuth: -75, elevation: 8 },
+    // As the Bulgarian split squat, a dumbbell hanging in each hand.
+    start: {
+      root: { offset: [0, -0.02, 0] },
+      leg: { ik: [0.1, 0.076, 0.35], pole: [0.1, 0, 1], foot: 0 },
+      legR: { ik: [0.09, 0.53, -0.62], pole: [0, 0, 1], foot: -70 },
+      arm: HANG,
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { offset: [0, -0.3, 0.02] },
+      leg: { ik: [0.1, 0.076, 0.35], pole: [0.1, 0, 1], foot: 0 },
+      legR: { ik: [0.09, 0.53, -0.62], pole: [0, 0, 1], foot: -70 },
+      arm: HANG,
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'bench', from: -0.45, to: -0.95, top: 0.45, fit: 'under' }, { kind: 'dumbbells' }],
+  },
+
+  Barbell_Walking_Lunge: {
+    camera: { azimuth: -72, elevation: 8 },
+    // As the barbell lunge, stepping forward into each one.
+    start: { arm: ON_BACK, hand: FIST },
+    end: {
+      root: { offset: [0, -0.33, 0.02] },
+      leg: { ik: [0.09, 0.076, 0.4], pole: [0.1, 0, 1], foot: 0 },
+      legR: { ik: [0.085, 0.2, -0.5], pole: [0, 0, 1], foot: -60 },
+      arm: ON_BACK,
+      hand: FIST,
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Front_Barbell_Squat: {
+    camera: { azimuth: -55, elevation: 8 },
+    // As the clean-grip front squat: the bar on the front of the shoulders, the torso upright.
+    start: {
+      leg: { ik: [0.14, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 15 },
+      arm: { flex: 50, bend: 125 },
+      hand: { curl: 0.6, pronate: 170, flex: -80 },
+    },
+    end: {
+      root: { pitch: 12, offset: [0, -0.44, -0.12] },
+      spine: { lumbar: -4, neck: -5 },
+      leg: { ik: [0.14, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 15 },
+      arm: { flex: 50, bend: 125 },
+      hand: { curl: 0.6, pronate: 170, flex: -80 },
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Front_Barbell_Squat_To_A_Bench: {
+    camera: { azimuth: -55, elevation: 8 },
+    // As the front squat, down until the hips touch a bench behind.
+    start: {
+      leg: { ik: [0.14, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 15 },
+      arm: { flex: 50, bend: 125 },
+      hand: { curl: 0.6, pronate: 170, flex: -80 },
+    },
+    end: {
+      root: { pitch: 18, offset: [0, -0.38, -0.24] },
+      spine: { lumbar: -4, neck: -5 },
+      leg: { ik: [0.14, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 15 },
+      arm: { flex: 50, bend: 125 },
+      hand: { curl: 0.6, pronate: 170, flex: -80 },
+    },
+    props: [{ kind: 'barbell' }, { kind: 'bench', from: -0.16, to: -1.05, top: 0.43, fit: 'under' }],
+  },
+
+  Barbell_Squat_To_A_Bench: {
+    camera: { azimuth: -62, elevation: 8 },
+    // As the box squat, sitting back until the hips touch a bench.
+    start: { leg: { ik: [0.18, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 15 }, arm: ON_BACK, hand: FIST },
+    end: {
+      root: { pitch: 40, offset: [0, -0.43, -0.22] },
+      spine: { lumbar: -6, chest: -4, neck: -14, head: -16 },
+      leg: { ik: [0.18, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 15 },
+      arm: ON_BACK,
+      hand: FIST,
+    },
+    props: [{ kind: 'barbell' }, { kind: 'bench', from: -0.2, to: -1.1, top: 0.43, fit: 'under' }],
+  },
+
+  Lying_Dumbbell_Tricep_Extension: {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the lying triceps press, a dumbbell in each hand, palms facing in.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.04, 0.56, 0.06] }, pole: [0.2, 0.3, 1] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.04, 0.16, -0.16] }, pole: [0.2, 1, 1] },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  'Lying_Close-Grip_Barbell_Triceps_Extension_Behind_The_Head': {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the lying triceps press, the upper arms leaned back so the bar comes down behind the head.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.05, 0.54, -0.16] }, pole: [0.2, 0.3, 1] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.05, 0.1, -0.38] }, pole: [0.2, 1, 0.6] },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'barbell', plates: 'small' },
+    ],
+  },
+
+  Decline_Dumbbell_Bench_Press: {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the decline barbell bench press, a dumbbell in each hand.
+    start: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.56, 0.08] }, pole: [1, -1, 0.3] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0.15, 0.24, 0.1] }, pole: [1, -1, 0.3] },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'box', min: [-0.15, 0.33, -0.885], max: [0.15, 0.39, 0.315], look: 'pad', tilt: 20, fit: 'under' },
+      { kind: 'roller', at: 'shinFront' },
+      { kind: 'post', from: [0, 0, 0.1], to: [0, 0.5, 0.1], radius: 0.03 },
+      { kind: 'post', from: [0, 0, -0.75], to: [0, 0.2, -0.75], radius: 0.03 },
+      { kind: 'post', from: [0.21, 0, 0.45], to: [0.21, 0.75, 0.45], radius: 0.02 },
+      { kind: 'box', min: [-0.24, 0, -0.85], max: [0.24, 0.03, 0.55], look: 'frame' },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  Decline_Dumbbell_Flyes: {
+    camera: { azimuth: -35, elevation: 30 },
+    // On the decline bench, the arms opening wide from straight up, the elbows a little bent.
+    start: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0, 0.55, 0.12] }, pole: [1, 0, 0] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0.5, -0.02, 0.1] }, pole: [0.2, -1, 0.3] },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'box', min: [-0.15, 0.33, -0.885], max: [0.15, 0.39, 0.315], look: 'pad', tilt: 20, fit: 'under' },
+      { kind: 'roller', at: 'shinFront' },
+      { kind: 'post', from: [0, 0, 0.1], to: [0, 0.5, 0.1], radius: 0.03 },
+      { kind: 'post', from: [0, 0, -0.75], to: [0, 0.2, -0.75], radius: 0.03 },
+      { kind: 'post', from: [0.21, 0, 0.45], to: [0.21, 0.75, 0.45], radius: 0.02 },
+      { kind: 'box', min: [-0.24, 0, -0.85], max: [0.24, 0.03, 0.55], look: 'frame' },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  One_Arm_Dumbbell_Bench_Press: {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the dumbbell bench press with one dumbbell, in the right hand; the left rests on the belly.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { onHips: [0.05, 0.25, 0.12] }, pole: [1, -1, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0.04, 0.56, 0.03] }, pole: [1, -1, 0] },
+      hand: { curl: 0.3 },
+      handR: FIST,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { onHips: [0.05, 0.25, 0.12] }, pole: [1, -1, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0.16, 0.12, 0.05] }, pole: [1, -1, 0] },
+      hand: { curl: 0.3 },
+      handR: FIST,
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells', side: 'R' },
+    ],
+  },
+
+  'One-Arm_Flat_Bench_Dumbbell_Flye': {
+    camera: { azimuth: -35, elevation: 30 },
+    // As the dumbbell flye with one dumbbell, in the right hand; the left rests on the belly.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { onHips: [0.05, 0.25, 0.12] }, pole: [1, -1, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0, 0.55, 0.03] }, pole: [1, 0, 0] },
+      hand: { curl: 0.3 },
+      handR: NEUTRAL,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { onHips: [0.05, 0.25, 0.12] }, pole: [1, -1, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0.5, -0.02, 0.03] }, pole: [0.2, -1, 0.3] },
+      hand: { curl: 0.3 },
+      handR: NEUTRAL,
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells', side: 'R' },
+    ],
+  },
+
+  'Dumbbell_One-Arm_Shoulder_Press': {
+    camera: { azimuth: -50, elevation: 8 },
+    // Standing, one dumbbell pressed from the shoulder to overhead; the other hand on the hip.
+    start: {
+      arm: { ik: { from: 'shoulder', offset: [0.14, 0.1, 0.03] }, pole: [1, -0.7, 0] },
+      armR: HANG,
+      hand: FIST,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      armR: HANG,
+      hand: FIST,
+      handR: { curl: 0.3 },
+    },
+    props: [{ kind: 'dumbbells', side: 'L' }],
+  },
+
+  Seated_Dumbbell_Inner_Biceps_Curl: {
+    camera: { azimuth: -40, elevation: 8 },
+    // As the seated dumbbell curl, the arms turned out so the dumbbells curl up wide of the shoulders.
+    start: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { flex: 6, abduct: 22, twist: 30 },
+      hand: FIST,
+    },
+    end: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { flex: 10, abduct: 22, twist: 30, bend: 130 },
+      hand: { curl: 1, flex: 12 },
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells' },
+    ],
+  },
+  Dumbbell_Incline_Row: {
+    camera: { azimuth: -120, elevation: 20 },
+    // Chest down on an incline bench, rowing both dumbbells up from hanging.
+    start: { ...CHEST_PAD_STANCE, arm: { flex: 45, abduct: 4 }, hand: NEUTRAL },
+    end: { ...CHEST_PAD_STANCE, arm: { ik: { from: 'shoulder', offset: [0.1, -0.177, -0.177] }, pole: [0.3, 1, -1] }, hand: NEUTRAL },
+    props: [...CHEST_PAD, { kind: 'dumbbells' }],
+  },
+
+  Dumbbell_Prone_Incline_Curl: {
+    camera: { azimuth: -110, elevation: 15 },
+    // Chest down on an incline bench, the arms hanging straight down, curling the dumbbells up.
+    start: { ...CHEST_PAD_STANCE, arm: { flex: 45, abduct: 4 }, hand: FIST },
+    end: { ...CHEST_PAD_STANCE, arm: { flex: 45, abduct: 4, bend: 125 }, hand: { curl: 1, flex: 10 } },
+    props: [...CHEST_PAD, { kind: 'dumbbells' }],
+  },
+
+  'Seated_Bent-Over_Rear_Delt_Raise': {
+    camera: { azimuth: -150, elevation: 22 },
+    // Sitting on the end of a bench, the chest down over the thighs, raising the dumbbells out to the sides.
+    start: {
+      root: { pitch: 55, offset: [0, -0.322, 0.02] },
+      spine: { chest: 10, neck: -20 },
+      leg: { ik: [0.16, 0.076, 0.42], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { flex: 60, abduct: 8, bend: 10 },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 55, offset: [0, -0.322, 0.02] },
+      spine: { chest: 10, neck: -20 },
+      leg: { ik: [0.16, 0.076, 0.42], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { flex: 25, abduct: 80, bend: 15 },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  'Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension': {
+    camera: { azimuth: -80, elevation: 10 },
+    // Sitting on the end of a bench, leaning forward, the upper arms along the torso: the
+    // forearms straighten back from hanging down.
+    start: {
+      root: { pitch: 50, offset: [0, -0.322, 0.02] },
+      spine: { neck: -20 },
+      leg: { ik: [0.16, 0.076, 0.42], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { flex: -22, abduct: 14, bend: 90 },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 50, offset: [0, -0.322, 0.02] },
+      spine: { neck: -20 },
+      leg: { ik: [0.16, 0.076, 0.42], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { flex: -22, abduct: 14, bend: 3 },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  Seated_Triceps_Press: {
+    camera: { azimuth: -70, elevation: 6 },
+    // Sitting on a bench with an upright back, one dumbbell held overhead in both hands, lowered
+    // behind the head and pressed back up.
+    start: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { flex: 172, abduct: 1, bend: 3 },
+      hand: { curl: 0.8, pronate: 170 },
+    },
+    end: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { flex: 165, abduct: 1, bend: 125 },
+      hand: { curl: 0.8, pronate: 170 },
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.4, -0.12], max: [0.18, 0.46, 0.3], look: 'pad', fit: 'under' },
+      { kind: 'box', min: [-0.16, 0.46, -0.21], max: [0.16, 1.2, -0.15], look: 'pad', fit: 'behind' },
+      { kind: 'post', from: [0, 0.46, -0.22], to: [0, 0.2, -0.22], radius: 0.025 },
+      ...SEAT_POST(0.05, 0.4),
+      { kind: 'dumbbell' },
+    ],
+  },
+
+  'Dumbbell_One-Arm_Triceps_Extension': {
+    camera: { azimuth: -70, elevation: 6 },
+    // Standing, one dumbbell straight overhead, lowered behind the head by bending the elbow.
+    start: { arm: { flex: 172, abduct: 4, bend: 3 }, armR: HANG, hand: NEUTRAL, handR: { curl: 0.3 } },
+    end: { arm: { flex: 168, abduct: 4, bend: 125 }, armR: HANG, hand: NEUTRAL, handR: { curl: 0.3 } },
+    props: [{ kind: 'dumbbells', side: 'L' }],
+  },
+
+  'Rope_Straight-Arm_Pulldown': {
+    camera: { azimuth: -66, elevation: 8 },
+    // As the straight-arm pulldown, holding the ends of a rope.
+    start: {
+      root: { pitch: 30, offset: [0, -0.03, -0.1] },
+      spine: { neck: -10 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { ik: [0.12, 1.5, 0.62], pole: [0.4, -1, 0] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 30, offset: [0, -0.03, -0.1] },
+      spine: { neck: -10 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { ik: [0.2, 0.76, 0.2], pole: [0.3, 0, -1] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'cable', from: [0, 2.2, 0.95], rope: true }, COLUMN(1)],
+  },
+
+  'Cable_Hammer_Curls_-_Rope_Attachment': {
+    camera: { azimuth: -62, elevation: 8 },
+    // Facing a low pulley, curling the rope's ends up, palms facing each other.
+    start: { arm: { flex: 4, abduct: 3 }, hand: NEUTRAL },
+    end: { arm: { flex: 14, abduct: 3, bend: 132 }, hand: NEUTRAL },
+    props: [{ kind: 'cable', from: [0, 0.2, 0.55], rope: true }, COLUMN(0.6, 2)],
+  },
+
+  Reverse_Cable_Curl: {
+    camera: { azimuth: -62, elevation: 8 },
+    // Facing a low pulley, curling a short bar up with the palms down.
+    start: { arm: { flex: 9, abduct: 4 }, hand: OVERHAND },
+    end: { arm: { flex: 14, abduct: 4, bend: 130 }, hand: OVERHAND },
+    props: [{ kind: 'handle', length: 0.5 }, { kind: 'cable', from: [0, 0.2, 0.55] }, COLUMN(0.6, 2)],
+  },
+
+  'Seated_One-arm_Cable_Pulley_Rows': {
+    camera: { azimuth: -72, elevation: 10 },
+    // As the seated cable row, one hand on a single handle; the other rests on the thigh.
+    start: {
+      root: { pitch: 6, offset: [0, -0.46, -0.02] },
+      leg: { ik: [0.13, 0.34, 0.78], pole: [0.1, 1, 0], foot: 70 },
+      arm: { ik: [0.04, 0.74, 0.64], pole: [0.3, -1, -0.3] },
+      armR: { ik: [0.16, 0.5, 0.35], pole: [0.3, -1, -0.5] },
+      hand: NEUTRAL,
+      handR: { flat: true },
+    },
+    end: {
+      root: { pitch: -6, offset: [0, -0.46, -0.02] },
+      leg: { ik: [0.13, 0.34, 0.78], pole: [0.1, 1, 0], foot: 70 },
+      arm: { ik: [0.12, 0.72, 0.16], pole: [0.2, -0.4, -1] },
+      armR: { ik: [0.16, 0.5, 0.35], pole: [0.3, -1, -0.5] },
+      hand: NEUTRAL,
+      handR: { flat: true },
+    },
+    props: [
+      { kind: 'box', min: [-0.17, 0.26, -0.35], max: [0.17, 0.31, 0.3], look: 'pad', fit: 'under' },
+      { kind: 'post', from: [0, 0, -0.1], to: [0, 0.26, -0.1], radius: 0.03 },
+      { kind: 'box', min: [-0.22, 0.1, 0.86], max: [0.22, 0.58, 0.9], look: 'frame', fit: 'front' },
+      { kind: 'box', min: [-0.12, 0, 0.95], max: [0.12, 1.3, 1.1], look: 'frame' },
+      { kind: 'cable', from: [0, 0.45, 0.94], side: 'L' },
+    ],
+  },
+
+  Low_Cable_Crossover: {
+    camera: { azimuth: -20, elevation: 10 },
+    // A low pulley on each side: the arms sweep up and in from low at the sides to together in
+    // front of the chest.
+    start: {
+      root: { pitch: 8 },
+      leg: { ik: [0.1, 0.076, 0.25], pole: [0, 0, 1], foot: 0 },
+      legR: { ik: [0.1, 0.076, -0.2], pole: [0, 0, 1], foot: 0 },
+      arm: { ik: [0.62, 0.8, 0.12], pole: [0, -1, -0.4] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 8 },
+      leg: { ik: [0.1, 0.076, 0.25], pole: [0, 0, 1], foot: 0 },
+      legR: { ik: [0.1, 0.076, -0.2], pole: [0, 0, 1], foot: 0 },
+      arm: { ik: [0.12, 1.28, 0.55], pole: [1, -0.6, -0.2] },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'cable', from: [0.95, 0.2, -0.2], side: 'L' },
+      { kind: 'cable', from: [-0.95, 0.2, -0.2], side: 'R' },
+      { kind: 'box', min: [0.98, 0, -0.27], max: [1.12, 2.15, -0.13], look: 'frame' },
+      { kind: 'box', min: [-1.12, 0, -0.27], max: [-0.98, 2.15, -0.13], look: 'frame' },
+    ],
+  },
+
+  Barbell_Seated_Calf_Raise: {
+    camera: { azimuth: -70, elevation: 8 },
+    // On a bench, the balls of the feet on a block, a barbell held across the knees: the heels
+    // down below the block, then up on the toes.
+    start: {
+      root: { offset: [0, -0.322, 0] },
+      ground: false,
+      leg: { ik: [0.12, 0.16, 0.437], pole: [0, 1, 0.3], foot: 25 },
+      arm: { ik: [0.24, 0.66, 0.4], pole: [0.3, -0.5, -1] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { offset: [0, -0.322, 0] },
+      ground: false,
+      leg: { ik: [0.12, 0.321, 0.522], pole: [0, 1, 0.3], foot: -40 },
+      arm: { ik: [0.24, 0.76, 0.36], pole: [0.3, -0.5, -1] },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'bench', from: 0.2, to: -0.95, top: 0.43, fit: 'under' },
+      { kind: 'box', min: [-0.3, 0, 0.565], max: [0.3, 0.145, 0.75], look: 'step' },
+      { kind: 'barbell' },
+    ],
+  },
+  'Close-Grip_Dumbbell_Press': {
+    camera: { azimuth: -68, elevation: 18 },
+    // On a flat bench, the two dumbbells pressed together over the chest, palms facing in.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [-0.05, 0.56, 0.08] }, pole: [1, -1, 0] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [-0.05, 0.22, 0.12] }, pole: [0.4, -1, 0.6] },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  Cross_Body_Hammer_Curl: {
+    camera: { azimuth: -30, elevation: 8 },
+    // Palms facing in, each dumbbell curled up across the body toward the other shoulder, one arm at a time.
+    start: { arm: HANG, armR: HANG, hand: NEUTRAL },
+    end: { arm: { flex: 25, abduct: -18, twist: -25, bend: 130 }, armR: HANG, hand: NEUTRAL },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  Drag_Curl: {
+    camera: { azimuth: -75, elevation: 8 },
+    // The bar dragged up the front of the body, the elbows drawing back instead of forward.
+    start: { arm: { abduct: 6 }, hand: FIST },
+    end: { arm: { flex: -34, abduct: 10, bend: 110 }, hand: { curl: 1, flex: 10 } },
+    props: [{ kind: 'barbell', plates: 'small' }],
+  },
+
+  'Close-Grip_Standing_Barbell_Curl': {
+    camera: { azimuth: -62, elevation: 8 },
+    // As the barbell curl, the hands closer than shoulder-width.
+    start: { arm: { abduct: 1 }, hand: FIST },
+    end: { arm: { flex: 14, abduct: 1, bend: 135 }, hand: { curl: 1, flex: 10 } },
+    props: [{ kind: 'barbell', plates: 'small' }],
+  },
+
+  Reverse_Barbell_Preacher_Curls: {
+    camera: { azimuth: -70, elevation: 8 },
+    // As the preacher curl, palms down.
+    start: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 10 },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 115 },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.36, -0.2], max: [0.18, 0.42, 0.15], look: 'pad', fit: 'under' },
+      ...SEAT_POST(-0.02, 0.36),
+      { kind: 'box', min: [-0.25, 0.682, 0.152], max: [0.25, 0.742, 0.352], look: 'pad', tilt: -45 },
+      { kind: 'post', from: [0, 0, 0.5], to: [0, 0.7, 0.24], radius: 0.03 },
+      { kind: 'barbell', plates: 'small' },
+    ],
+  },
+
+  One_Arm_Dumbbell_Preacher_Curl: {
+    camera: { azimuth: -70, elevation: 8 },
+    // As the preacher curl, one dumbbell in the left hand; the right arm rests on the pad's edge.
+    start: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 10 },
+      armR: { flex: 75, bend: 25 },
+      hand: FIST,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 115 },
+      armR: { flex: 75, bend: 25 },
+      hand: { curl: 1, flex: 10 },
+      handR: { curl: 0.3 },
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.36, -0.2], max: [0.18, 0.42, 0.15], look: 'pad', fit: 'under' },
+      ...SEAT_POST(-0.02, 0.36),
+      { kind: 'box', min: [-0.25, 0.682, 0.152], max: [0.25, 0.742, 0.352], look: 'pad', tilt: -45 },
+      { kind: 'post', from: [0, 0, 0.5], to: [0, 0.7, 0.24], radius: 0.03 },
+      { kind: 'dumbbells', side: 'L' },
+    ],
+  },
+
+  Cable_Preacher_Curl: {
+    camera: { azimuth: -70, elevation: 8 },
+    // As the preacher curl, a short bar on a cable from a low pulley in front of the pad.
+    start: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 10 },
+      hand: FIST,
+    },
+    end: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 115 },
+      hand: { curl: 1, flex: 10 },
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.36, -0.2], max: [0.18, 0.42, 0.15], look: 'pad', fit: 'under' },
+      ...SEAT_POST(-0.02, 0.36),
+      { kind: 'box', min: [-0.25, 0.682, 0.152], max: [0.25, 0.742, 0.352], look: 'pad', tilt: -45 },
+      { kind: 'post', from: [0, 0, 0.5], to: [0, 0.7, 0.24], radius: 0.03 },
+      { kind: 'handle', length: 0.45 },
+      { kind: 'cable', from: [0, 0.2, 0.85] },
+      COLUMN(0.9, 1.4),
+    ],
+  },
+
+  Overhead_Cable_Curl: {
+    camera: { azimuth: -15, elevation: 6 },
+    // Between two high pulleys, the arms out to the sides at shoulder height, curling the
+    // handles toward the ears.
+    start: { arm: { abduct: 88, flex: 6, bend: 8 }, hand: FIST },
+    end: { arm: { abduct: 88, flex: 6, bend: 120 }, hand: { curl: 1, flex: 10 } },
+    props: [
+      { kind: 'cable', from: [0.95, 1.55, 0.05], side: 'L' },
+      { kind: 'cable', from: [-0.95, 1.55, 0.05], side: 'R' },
+      { kind: 'box', min: [0.98, 0, -0.02], max: [1.12, 2.15, 0.12], look: 'frame' },
+      { kind: 'box', min: [-1.12, 0, -0.02], max: [-0.98, 2.15, 0.12], look: 'frame' },
+    ],
+  },
+
+  Lying_Supine_Dumbbell_Curl: {
+    camera: { azimuth: -68, elevation: 18 },
+    // Lying on a flat bench, the arms hanging straight down beside it, curling the dumbbells up.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { flex: -80, abduct: 12 },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { flex: -80, abduct: 12, bend: 125 },
+      hand: { curl: 1, flex: 10 },
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  Lying_High_Bench_Barbell_Curl: {
+    camera: { azimuth: -80, elevation: 12 },
+    // Face down on a high bench, the arms hanging straight down off its end, curling the bar up.
+    start: {
+      root: { pitch: 90, offset: [0, -0.03, -0.45] },
+      ground: false,
+      spine: { neck: -25 },
+      arm: { flex: 90, abduct: 5 },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: 90, offset: [0, -0.03, -0.45] },
+      ground: false,
+      spine: { neck: -25 },
+      arm: { flex: 90, abduct: 5, bend: 108 },
+      hand: { curl: 1, flex: 10 },
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.65, -1.4], max: [0.18, 0.71, 0.05], look: 'pad', fit: 'under' },
+      { kind: 'post', from: [0, 0, -0.1], to: [0, 0.66, -0.1], radius: 0.03 },
+      { kind: 'post', from: [0, 0, -1.2], to: [0, 0.66, -1.2], radius: 0.03 },
+      { kind: 'barbell', plates: 'small' },
+    ],
+  },
+
+  Cable_Chest_Press: {
+    camera: { azimuth: -40, elevation: 10 },
+    // Standing in a split stance between two pulleys at chest height behind, pressing the
+    // handles forward until the arms are straight.
+    start: {
+      root: { pitch: 10 },
+      leg: { ik: [0.1, 0.076, 0.3], pole: [0, 0, 1], foot: 0 },
+      legR: { ik: [0.1, 0.076, -0.25], pole: [0, 0, 1], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.12, -0.04, 0.12] }, pole: [1, -0.5, -0.5] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: 10 },
+      leg: { ik: [0.1, 0.076, 0.3], pole: [0, 0, 1], foot: 0 },
+      legR: { ik: [0.1, 0.076, -0.25], pole: [0, 0, 1], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [-0.04, -0.06, 0.58] }, pole: [1, -0.5, 0] },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'cable', from: [0.75, 1.3, -0.6], side: 'L' },
+      { kind: 'cable', from: [-0.75, 1.3, -0.6], side: 'R' },
+      { kind: 'box', min: [0.78, 0, -0.67], max: [0.92, 2.15, -0.53], look: 'frame' },
+      { kind: 'box', min: [-0.92, 0, -0.67], max: [-0.78, 2.15, -0.53], look: 'frame' },
+    ],
+  },
+
+  Flat_Bench_Cable_Flyes: {
+    camera: { azimuth: -35, elevation: 30 },
+    // As the dumbbell flye, the handles on cables from low pulleys beside the bench.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0, 0.55, 0.03] }, pole: [1, 0, 0] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.5, -0.02, 0.03] }, pole: [0.2, -1, 0.3] },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'cable', from: [0.9, 0.2, -0.55], side: 'L' },
+      { kind: 'cable', from: [-0.9, 0.2, -0.55], side: 'R' },
+      { kind: 'box', min: [0.93, 0, -0.62], max: [1.07, 2.15, -0.48], look: 'frame' },
+      { kind: 'box', min: [-1.07, 0, -0.62], max: [-0.93, 2.15, -0.48], look: 'frame' },
+    ],
+  },
+
+  Front_Cable_Raise: {
+    camera: { azimuth: -62, elevation: 8 },
+    // Back to a low pulley, the cable between the legs: a straight bar raised in front to shoulder height.
+    start: { arm: { flex: 10, abduct: 3 }, hand: OVERHAND },
+    end: { arm: { flex: 90, abduct: 3 }, hand: OVERHAND },
+    props: [{ kind: 'handle', length: 0.5 }, { kind: 'cable', from: [0, 0.2, -0.5] }, COLUMN(-0.68, 2)],
+  },
+
+  Rocking_Standing_Calf_Raise: {
+    camera: { azimuth: -72, elevation: 6 },
+    // On flat ground, rocking back on the heels with the toes lifted, then forward up onto the toes.
+    start: { root: { offset: [0, 0, 0.02] }, leg: { foot: 25 }, arm: HANG },
+    end: { root: { offset: [0, 0.1, 0.06] }, leg: { foot: -35 }, arm: HANG },
+  },
+  Dumbbell_Lying_Rear_Lateral_Raise: {
+    camera: { azimuth: -150, elevation: 25 },
+    // Face down on a flat bench, the arms hanging straight down beside it, raised out to the sides.
+    start: {
+      root: { pitch: 90, offset: [0, -0.31, -0.3] },
+      ground: false,
+      spine: { neck: -15 },
+      arm: { flex: 90, abduct: 6, bend: 10 },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 90, offset: [0, -0.31, -0.3] },
+      ground: false,
+      spine: { neck: -15 },
+      arm: { flex: 15, abduct: 82, bend: 15 },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'box', min: [-0.16, 0.37, -1.35], max: [0.16, 0.43, 0.15], look: 'pad', fit: 'under' },
+      { kind: 'post', from: [0, 0, -0.05], to: [0, 0.38, -0.05], radius: 0.03 },
+      { kind: 'post', from: [0, 0, -1.15], to: [0, 0.38, -1.15], radius: 0.03 },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  Lying_Rear_Delt_Raise: {
+    camera: { azimuth: -150, elevation: 25 },
+    // As the lying rear lateral raise, the elbows bent a little more.
+    start: {
+      root: { pitch: 90, offset: [0, -0.31, -0.3] },
+      ground: false,
+      spine: { neck: -15 },
+      arm: { flex: 90, abduct: 6, bend: 20 },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 90, offset: [0, -0.31, -0.3] },
+      ground: false,
+      spine: { neck: -15 },
+      arm: { flex: 20, abduct: 80, bend: 30 },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'box', min: [-0.16, 0.37, -1.35], max: [0.16, 0.43, 0.15], look: 'pad', fit: 'under' },
+      { kind: 'post', from: [0, 0, -0.05], to: [0, 0.38, -0.05], radius: 0.03 },
+      { kind: 'post', from: [0, 0, -1.15], to: [0, 0.38, -1.15], radius: 0.03 },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  'Lying_One-Arm_Lateral_Raise': {
+    camera: { azimuth: 0, elevation: 25 },
+    // Lying on the right side along a bench, the head on the right arm: the top arm raised from
+    // the thigh to straight up.
+    start: {
+      root: { roll: 90, offset: [0, -0.16, 0] },
+      ground: false,
+      arm: { flex: 8, abduct: 2, bend: 10 },
+      armR: { flex: 175 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      root: { roll: 90, offset: [0, -0.16, 0] },
+      ground: false,
+      arm: { flex: 8, abduct: 88, bend: 10 },
+      armR: { flex: 175 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    props: [
+      { kind: 'box', min: [-0.75, 0.4, -0.18], max: [0.9, 0.46, 0.18], look: 'pad' },
+      { kind: 'post', from: [-0.55, 0, 0], to: [-0.55, 0.41, 0], radius: 0.03 },
+      { kind: 'post', from: [0.7, 0, 0], to: [0.7, 0.41, 0], radius: 0.03 },
+      { kind: 'dumbbells', side: 'L' },
+    ],
+  },
+
+  Cable_Internal_Rotation: {
+    camera: { azimuth: -10, elevation: 28 },
+    // Right side to a pulley at elbow height; the right forearm turns in across the belly, the elbow at the side.
+    start: { arm: HANG, armR: { abduct: 5, bend: 90, twist: 45 }, hand: { curl: 0.3 }, handR: NEUTRAL },
+    end: { arm: HANG, armR: { abduct: 5, bend: 90, twist: -50 }, hand: { curl: 0.3 }, handR: NEUTRAL },
+    props: [{ kind: 'cable', from: [-0.7, 1.05, 0.25], side: 'R' }, COLUMN(0.18, 2, -0.84)],
+  },
+
+  Seated_Cable_Shoulder_Press: {
+    camera: { azimuth: -50, elevation: 8 },
+    // On a bench with an upright back between two low pulleys, pressing the handles from the
+    // shoulders to overhead.
+    start: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.14, 0.1, 0.03] }, pole: [1, -0.7, 0] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.4, -0.12], max: [0.18, 0.46, 0.3], look: 'pad', fit: 'under' },
+      { kind: 'box', min: [-0.16, 0.46, -0.21], max: [0.16, 1.32, -0.15], look: 'pad', fit: 'behind' },
+      { kind: 'post', from: [0, 0.46, -0.22], to: [0, 0.2, -0.22], radius: 0.025 },
+      ...SEAT_POST(0.05, 0.4),
+      { kind: 'cable', from: [0.75, 0.2, -0.1], side: 'L' },
+      { kind: 'cable', from: [-0.75, 0.2, -0.1], side: 'R' },
+      { kind: 'box', min: [0.78, 0, -0.17], max: [0.92, 2.15, -0.03], look: 'frame' },
+      { kind: 'box', min: [-0.92, 0, -0.17], max: [-0.78, 2.15, -0.03], look: 'frame' },
+    ],
+  },
+
+  Incline_Barbell_Triceps_Extension: {
+    camera: { azimuth: -68, elevation: 14 },
+    // On the incline bench, the bar straight up over the shoulders, lowered toward the forehead
+    // by bending the elbows.
+    start: { ...INCLINE_SEAT, arm: { flex: 140, abduct: 4, bend: 3 }, hand: OVERHAND },
+    end: { ...INCLINE_SEAT, arm: { flex: 150, abduct: 4, bend: 115 }, hand: OVERHAND },
+    props: [...INCLINE_BENCH(), { kind: 'barbell', plates: 'small' }],
+  },
+
+  Cable_Seated_Lateral_Raise: {
+    camera: { azimuth: -20, elevation: 6 },
+    // Sitting on a bench between two low pulleys, each hand holding the far one's handle, raised
+    // out to the sides.
+    start: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { abduct: 12, flex: 8 },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { abduct: 85, flex: 8, bend: 12 },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'cable', from: [-0.75, 0.2, 0.05], side: 'L' },
+      { kind: 'cable', from: [0.75, 0.2, 0.05], side: 'R' },
+      { kind: 'box', min: [0.78, 0, -0.02], max: [0.92, 2.15, 0.12], look: 'frame' },
+      { kind: 'box', min: [-0.92, 0, -0.02], max: [-0.78, 2.15, 0.12], look: 'frame' },
+    ],
+  },
+  Incline_Inner_Biceps_Curl: {
+    camera: { azimuth: -55, elevation: 10 },
+    // As the incline dumbbell curl, the arms turned out so the dumbbells curl up wide of the shoulders.
+    start: { ...INCLINE_SEAT, arm: { flex: -40, abduct: 22, twist: 30 }, hand: FIST },
+    end: { ...INCLINE_SEAT, arm: { flex: -40, abduct: 22, twist: 30, bend: 125 }, hand: { curl: 1, flex: 10 } },
+    props: [...INCLINE_BENCH(0.26), { kind: 'dumbbells' }],
+  },
+
+  High_Cable_Curls: {
+    camera: { azimuth: -15, elevation: 6 },
+    // As the overhead cable curl: between two high pulleys, the arms out at shoulder height.
+    start: { arm: { abduct: 88, flex: 6, bend: 8 }, hand: FIST },
+    end: { arm: { abduct: 88, flex: 6, bend: 120 }, hand: { curl: 1, flex: 10 } },
+    props: [
+      { kind: 'cable', from: [0.95, 1.55, 0.05], side: 'L' },
+      { kind: 'cable', from: [-0.95, 1.55, 0.05], side: 'R' },
+      { kind: 'box', min: [0.98, 0, -0.02], max: [1.12, 2.15, 0.12], look: 'frame' },
+      { kind: 'box', min: [-1.12, 0, -0.02], max: [-0.98, 2.15, 0.12], look: 'frame' },
+    ],
+  },
+
+  Elevated_Cable_Rows: {
+    camera: { azimuth: -72, elevation: 10 },
+    // As the seated cable row, on a raised seat.
+    start: {
+      root: { pitch: 6, offset: [0, -0.46, -0.02] },
+      leg: { ik: [0.13, 0.34, 0.78], pole: [0.1, 1, 0], foot: 70 },
+      arm: { ik: [0.09, 0.74, 0.64], pole: [0.3, -1, -0.3] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: -6, offset: [0, -0.46, -0.02] },
+      leg: { ik: [0.13, 0.34, 0.78], pole: [0.1, 1, 0], foot: 70 },
+      arm: { ik: [0.08, 0.72, 0.18], pole: [0.2, -0.4, -1] },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'box', min: [-0.17, 0.26, -0.35], max: [0.17, 0.31, 0.3], look: 'pad', fit: 'under' },
+      { kind: 'post', from: [0, 0, -0.1], to: [0, 0.26, -0.1], radius: 0.03 },
+      { kind: 'box', min: [-0.22, 0.1, 0.86], max: [0.22, 0.58, 0.9], look: 'frame', fit: 'front' },
+      { kind: 'box', min: [-0.12, 0, 0.95], max: [0.12, 1.3, 1.1], look: 'frame' },
+      { kind: 'cable', from: [0, 0.45, 0.94] },
+      { kind: 'handle', length: 0.14 },
+    ],
+  },
+
+  'Cable_Rope_Rear-Delt_Rows': {
+    camera: { azimuth: -55, elevation: 10 },
+    // Facing a pulley at chest height, the rope pulled to the face with the elbows high and wide.
+    start: {
+      root: { pitch: -4 },
+      leg: { ik: [0.12, 0.076, 0.1], pole: [0, 0, 1], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [-0.08, -0.05, 0.55] }, pole: [1, 0, 0] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: -4 },
+      leg: { ik: [0.12, 0.076, 0.1], pole: [0, 0, 1], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.08, 0.02, 0.18] }, pole: [1, 0.2, -0.5] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'cable', from: [0, 1.35, 1.1], rope: true }, COLUMN(1.15)],
+  },
+
+  Low_Pulley_Row_To_Neck: {
+    camera: { azimuth: -72, elevation: 10 },
+    // Sitting at a low pulley as in the cable row, the bar pulled up to the neck, elbows out.
+    start: {
+      root: { pitch: 6, offset: [0, -0.46, -0.02] },
+      leg: { ik: [0.13, 0.34, 0.78], pole: [0.1, 1, 0], foot: 70 },
+      arm: { ik: [0.22, 0.74, 0.64], pole: [0.5, -1, -0.3] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: -4, offset: [0, -0.46, -0.02] },
+      leg: { ik: [0.13, 0.34, 0.78], pole: [0.1, 1, 0], foot: 70 },
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.05, 0.2] }, pole: [1, 0.2, -0.5] },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'box', min: [-0.17, 0.26, -0.35], max: [0.17, 0.31, 0.3], look: 'pad', fit: 'under' },
+      { kind: 'post', from: [0, 0, -0.1], to: [0, 0.26, -0.1], radius: 0.03 },
+      { kind: 'box', min: [-0.22, 0.1, 0.86], max: [0.22, 0.58, 0.9], look: 'frame', fit: 'front' },
+      { kind: 'box', min: [-0.12, 0, 0.95], max: [0.12, 1.3, 1.1], look: 'frame' },
+      { kind: 'cable', from: [0, 0.45, 0.94] },
+      { kind: 'handle', length: 0.6 },
+    ],
+  },
+
+  Cable_One_Arm_Tricep_Extension: {
+    camera: { azimuth: -64, elevation: 8 },
+    // As the triceps pushdown, one hand on a single handle; the other rests on the hip.
+    start: { root: { pitch: 6 }, arm: { flex: 6, bend: 105, abduct: 3 }, armR: HANG, hand: OVERHAND, handR: { curl: 0.3 } },
+    end: { root: { pitch: 6 }, arm: { flex: 8, bend: 4, abduct: 3 }, armR: HANG, hand: OVERHAND, handR: { curl: 0.3 } },
+    props: [
+      { kind: 'cable', from: [0.05, 2.05, 0.5], side: 'L' },
+      { kind: 'box', min: [-0.15, 0, 0.53], max: [0.15, 2.15, 0.66], look: 'frame' },
+    ],
+  },
+
+  Low_Cable_Triceps_Extension: {
+    camera: { azimuth: -75, elevation: 6 },
+    // Back to a low pulley, the rope up behind the head: the forearms straighten up overhead.
+    start: {
+      root: { pitch: 6 },
+      leg: { ik: [0.1, 0.076, 0.2], pole: [0, 0, 1], foot: 0 },
+      legR: { ik: [0.1, 0.076, -0.2], pole: [0, 0, 1], foot: 0 },
+      arm: { flex: 160, abduct: 8, bend: 135 },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 6 },
+      leg: { ik: [0.1, 0.076, 0.2], pole: [0, 0, 1], foot: 0 },
+      legR: { ik: [0.1, 0.076, -0.2], pole: [0, 0, 1], foot: 0 },
+      arm: { flex: 168, abduct: 8, bend: 5 },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'cable', from: [0, 0.2, -0.6], rope: true }, COLUMN(-0.78, 2)],
+  },
+
+  Kneeling_Cable_Triceps_Extension: {
+    camera: { azimuth: -75, elevation: 8 },
+    // Kneeling with the back to a high pulley, leaning forward, the rope over the head: the
+    // forearms straighten forward.
+    start: {
+      ...KNEEL(30),
+      arm: { flex: 150, abduct: 8, bend: 130 },
+      hand: NEUTRAL,
+    },
+    end: {
+      ...KNEEL(30),
+      arm: { flex: 140, abduct: 8, bend: 5 },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'cable', from: [0, 1.3, -0.7], rope: true }, COLUMN(-0.88, 2)],
+  },
+
+  Cable_Wrist_Curl: {
+    camera: { azimuth: -70, elevation: 20 },
+    // As the seated wrist curl, a short bar on a cable from a low pulley in front.
+    start: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, flex: -45 },
+    },
+    end: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, flex: 50 },
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'handle', length: 0.45 },
+      { kind: 'cable', from: [0, 0.2, 0.85] },
+      COLUMN(0.9, 1.4),
+    ],
+  },
+
+  'Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl': {
+    camera: { azimuth: -70, elevation: 20 },
+    start: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, flex: -45 },
+    },
+    end: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, flex: 50 },
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'handle', length: 0.45 },
+      { kind: 'cable', from: [0, 0.2, 0.85] },
+      COLUMN(0.9, 1.4),
+    ],
+  },
+
+  'One-Arm_Side_Laterals': {
+    camera: { azimuth: -20, elevation: 6 },
+    // One dumbbell raised out to the side to shoulder height; the other hand holds the hip.
+    start: { arm: { abduct: 6 }, armR: HANG, hand: NEUTRAL, handR: { curl: 0.3 } },
+    end: { arm: { abduct: 85, flex: 8, bend: 12 }, armR: HANG, hand: NEUTRAL, handR: { curl: 0.3 } },
+    props: [{ kind: 'dumbbells', side: 'L' }],
+  },
+
+  'Dumbbell_One-Arm_Upright_Row': {
+    camera: { azimuth: -50, elevation: 8 },
+    // One dumbbell pulled straight up the front of the body to the chest, the elbow leading high.
+    start: { arm: { flex: 8, abduct: 1 }, armR: HANG, hand: OVERHAND, handR: { curl: 0.3 } },
+    end: { arm: { ik: { from: 'shoulder', offset: [-0.06, -0.06, 0.21] }, pole: [1, 0.8, -0.3] }, armR: HANG, hand: OVERHAND, handR: { curl: 0.3 } },
+    props: [{ kind: 'dumbbells', side: 'L' }],
+  },
+
+  Alternating_Deltoid_Raise: {
+    camera: { azimuth: -40, elevation: 6 },
+    // One arm raised to the front while the other is raised to the side, then they swap.
+    start: { arm: { flex: 90, abduct: 4 }, armR: { abduct: 85, flex: 8, bend: 10 }, hand: OVERHAND, handR: NEUTRAL },
+    end: { arm: { abduct: 85, flex: 8, bend: 10 }, armR: { flex: 90, abduct: 4 }, hand: NEUTRAL, handR: OVERHAND },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  Incline_Cable_Chest_Press: {
+    camera: { azimuth: -68, elevation: 14 },
+    // As the incline dumbbell press, the handles on cables from low pulleys behind the bench.
+    start: { ...INCLINE_SEAT, arm: { ik: { from: 'shoulder', offset: [0.2, 0.1, 0.1] }, pole: [1, -1, -0.3] }, hand: FIST },
+    end: { ...INCLINE_SEAT, arm: { ik: { from: 'shoulder', offset: [0.05, 0.56, 0.1] }, pole: [1, -0.5, -0.5] }, hand: FIST },
+    props: [
+      ...INCLINE_BENCH(),
+      { kind: 'cable', from: [0.8, 0.2, -0.6], side: 'L' },
+      { kind: 'cable', from: [-0.8, 0.2, -0.6], side: 'R' },
+      { kind: 'box', min: [0.83, 0, -0.67], max: [0.97, 2.15, -0.53], look: 'frame' },
+      { kind: 'box', min: [-0.97, 0, -0.67], max: [-0.83, 2.15, -0.53], look: 'frame' },
+    ],
+  },
+
+  Incline_Cable_Flye: {
+    camera: { azimuth: -40, elevation: 25 },
+    // On the incline bench between two low pulleys, the arms opening wide from together overhead.
+    start: { ...INCLINE_SEAT, arm: { flex: 130, abduct: 5, bend: 10 }, hand: NEUTRAL },
+    end: { ...INCLINE_SEAT, arm: { flex: 70, abduct: 80, bend: 15 }, hand: NEUTRAL },
+    props: [
+      ...INCLINE_BENCH(),
+      { kind: 'cable', from: [0.8, 0.2, -0.3], side: 'L' },
+      { kind: 'cable', from: [-0.8, 0.2, -0.3], side: 'R' },
+      { kind: 'box', min: [0.83, 0, -0.37], max: [0.97, 2.15, -0.23], look: 'frame' },
+      { kind: 'box', min: [-0.97, 0, -0.37], max: [-0.83, 2.15, -0.23], look: 'frame' },
+    ],
+  },
+  Seal_Row: {
+    camera: { azimuth: -80, elevation: 12 },
+    // Face down on a high bench, the arms hanging straight down off its sides: the bar rowed up
+    // to the underside of the bench.
+    start: {
+      root: { pitch: 90, offset: [0, -0.03, -0.45] },
+      ground: false,
+      spine: { neck: -25 },
+      arm: { flex: 90, abduct: 8 },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: 90, offset: [0, -0.03, -0.45] },
+      ground: false,
+      spine: { neck: -25 },
+      arm: { ik: [0.26, 0.6, 0.0], pole: [0.4, 1, -0.6] },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.65, -1.4], max: [0.18, 0.71, 0.05], look: 'pad', fit: 'under' },
+      { kind: 'post', from: [0, 0, -0.1], to: [0, 0.66, -0.1], radius: 0.03 },
+      { kind: 'post', from: [0, 0, -1.2], to: [0, 0.66, -1.2], radius: 0.03 },
+      { kind: 'barbell' },
+    ],
+  },
+
+  Barbell_Rear_Delt_Row: {
+    camera: { azimuth: -66, elevation: 8 },
+    // As the bent-over row, a wide grip pulled to the upper chest with the elbows out.
+    start: {
+      root: { pitch: 70, offset: [0, -0.07, -0.29] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { flex: 70, abduct: 18 },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: 70, offset: [0, -0.07, -0.29] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { ik: [0.34, 0.86, 0.24], pole: [1, 1, -0.3] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Incline_Bench_Pull: {
+    camera: { azimuth: -120, elevation: 20 },
+    // Chest down on an incline bench, a barbell rowed up from hanging.
+    start: { ...CHEST_PAD_STANCE, arm: { flex: 45, abduct: 7 }, hand: OVERHAND },
+    end: { ...CHEST_PAD_STANCE, arm: { ik: { from: 'shoulder', offset: [0.12, -0.3, -0.05] }, pole: [0.5, 1, -1] }, hand: OVERHAND },
+    props: [...CHEST_PAD, { kind: 'barbell', plates: 'small' }],
+  },
+
+  'Lying_Close-Grip_Barbell_Triceps_Press_To_Chin': {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the lying triceps press, the bar lowered to the chin.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.04, 0.56, 0.1] }, pole: [0.2, 0.3, 1] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.04, 0.24, 0.0] }, pole: [0.2, 1, 1] },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'barbell', plates: 'small' },
+    ],
+  },
+
+  Reverse_Triceps_Bench_Press: {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the bench press with the palms turned toward the face, the elbows kept in.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.04, 0.56, 0.06] }, pole: [0.4, -1, 0.5] },
+      hand: { curl: 1, pronate: 0 },
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.19, 0.14] }, pole: [0.3, -1, 0.8] },
+      hand: { curl: 1, pronate: 0 },
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'barbell' },
+    ],
+  },
+
+  One_Arm_Floor_Press: {
+    camera: { azimuth: -68, elevation: 18 },
+    // Lying on the floor, the knees bent: one dumbbell pressed up until the arm is straight,
+    // lowered until the upper arm meets the floor.
+    start: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      leg: { ik: [0.18, 0.076, 0.4], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.02, 0.56, 0.05] }, pole: [1, -1, 0] },
+      armR: { abduct: 25 },
+      hand: FIST,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      leg: { ik: [0.18, 0.076, 0.4], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.2, 0.2, 0.04] }, pole: [1, -1, 0] },
+      armR: { abduct: 25 },
+      hand: FIST,
+      handR: { curl: 0.3 },
+    },
+    props: [{ kind: 'dumbbells', side: 'L' }],
+  },
+
+  'Bent-Arm_Dumbbell_Pullover': {
+    camera: { azimuth: -70, elevation: 18 },
+    // On a flat bench, one dumbbell held in both hands with the elbows bent: from behind the head
+    // up over the chest.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [-0.12, 0.05, -0.42] }, pole: [1, 1, 0] },
+      hand: { curl: 0.8, pronate: 170 },
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [-0.12, 0.42, 0.1] }, pole: [1, 0.3, -0.5] },
+      hand: { curl: 0.8, pronate: 170 },
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'dumbbell' },
+    ],
+  },
+
+  'Bent-Arm_Barbell_Pullover': {
+    camera: { azimuth: -70, elevation: 18 },
+    // As the bent-arm dumbbell pullover, with a barbell.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.04, 0.05, -0.42] }, pole: [1, 1, 0] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.04, 0.42, 0.1] }, pole: [1, 0.3, -0.5] },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'barbell', plates: 'small' },
+    ],
+  },
+
+  Decline_Dumbbell_Triceps_Extension: {
+    camera: { azimuth: -68, elevation: 18 },
+    // On the decline bench, the dumbbells straight up over the shoulders, lowered beside the head
+    // by bending the elbows.
+    start: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0.04, 0.56, 0.12] }, pole: [0.2, 0.3, 1] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0.04, 0.2, -0.12] }, pole: [0.2, 1, 1] },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'box', min: [-0.15, 0.33, -0.885], max: [0.15, 0.39, 0.315], look: 'pad', tilt: 20, fit: 'under' },
+      { kind: 'roller', at: 'shinFront' },
+      { kind: 'post', from: [0, 0, 0.1], to: [0, 0.5, 0.1], radius: 0.03 },
+      { kind: 'post', from: [0, 0, -0.75], to: [0, 0.2, -0.75], radius: 0.03 },
+      { kind: 'post', from: [0.21, 0, 0.45], to: [0.21, 0.75, 0.45], radius: 0.02 },
+      { kind: 'box', min: [-0.24, 0, -0.85], max: [0.24, 0.03, 0.55], look: 'frame' },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  Decline_EZ_Bar_Triceps_Extension: {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the decline dumbbell triceps extension, with a bar.
+    start: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0.04, 0.56, 0.12] }, pole: [0.2, 0.3, 1] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0.04, 0.2, -0.12] }, pole: [0.2, 1, 1] },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'box', min: [-0.15, 0.33, -0.885], max: [0.15, 0.39, 0.315], look: 'pad', tilt: 20, fit: 'under' },
+      { kind: 'roller', at: 'shinFront' },
+      { kind: 'post', from: [0, 0, 0.1], to: [0, 0.5, 0.1], radius: 0.03 },
+      { kind: 'post', from: [0, 0, -0.75], to: [0, 0.2, -0.75], radius: 0.03 },
+      { kind: 'post', from: [0.21, 0, 0.45], to: [0.21, 0.75, 0.45], radius: 0.02 },
+      { kind: 'box', min: [-0.24, 0, -0.85], max: [0.24, 0.03, 0.55], look: 'frame' },
+      { kind: 'barbell', plates: 'small' },
+    ],
+  },
+  Lying_Cable_Curl: {
+    camera: { azimuth: -72, elevation: 16 },
+    // Lying on the back, the feet toward a low pulley, the bar curled up from the thighs to the chest.
+    start: {
+      root: { pitch: -90 },
+      arm: { flex: 10, abduct: 4 },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -90 },
+      arm: { flex: 10, abduct: 4, bend: 130 },
+      hand: { curl: 1, flex: 10 },
+    },
+    props: [{ kind: 'handle', length: 0.5 }, { kind: 'cable', from: [0, 0.2, 1.35] }, COLUMN(1.4, 1.2)],
+  },
+
+  Cable_Lying_Triceps_Extension: {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the lying triceps press, the bar on a cable from a low pulley behind the head.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.56, 0.06] }, pole: [0.2, 0.3, 1] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.16, -0.16] }, pole: [0.2, 1, 1] },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'handle', length: 0.4 },
+      { kind: 'cable', from: [0, 0.3, -1.6] },
+      COLUMN(-1.78, 1.4),
+    ],
+  },
+
+  Kneeling_High_Pulley_Row: {
+    camera: { azimuth: -70, elevation: 8 },
+    // Kneeling upright facing a high pulley, the bar pulled down to the chest, elbows back.
+    start: {
+      ...KNEEL(0),
+      arm: { ik: [0.25, 1.55, 0.5], pole: [0.6, -1, -0.4] },
+      hand: OVERHAND,
+    },
+    end: {
+      ...KNEEL(0),
+      arm: { ik: { from: 'shoulder', offset: [0.08, -0.1, 0.18] }, pole: [0.5, -1, -0.8] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'handle', length: 0.6 }, { kind: 'cable', from: [0, 2.2, 0.85] }, COLUMN(0.9)],
+  },
+
+  'Kneeling_Single-Arm_High_Pulley_Row': {
+    camera: { azimuth: -70, elevation: 8 },
+    // As the kneeling high pulley row, one hand on a single handle.
+    start: {
+      ...KNEEL(0),
+      arm: { ik: [0.12, 1.55, 0.5], pole: [0.6, -1, -0.4] },
+      armR: HANG,
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      ...KNEEL(0),
+      arm: { ik: { from: 'shoulder', offset: [0.04, -0.12, 0.16] }, pole: [0.3, -1, -0.8] },
+      armR: HANG,
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    props: [{ kind: 'cable', from: [0, 2.2, 0.85], side: 'L' }, COLUMN(0.9)],
+  },
+
+  Cable_Shoulder_Press: {
+    camera: { azimuth: -50, elevation: 8 },
+    // Standing between two low pulleys, pressing the handles from the shoulders to overhead.
+    start: { arm: { ik: { from: 'shoulder', offset: [0.14, 0.1, 0.03] }, pole: [1, -0.7, 0] }, hand: OVERHAND },
+    end: { arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] }, hand: OVERHAND },
+    props: [
+      { kind: 'cable', from: [0.75, 0.2, -0.1], side: 'L' },
+      { kind: 'cable', from: [-0.75, 0.2, -0.1], side: 'R' },
+      { kind: 'box', min: [0.78, 0, -0.17], max: [0.92, 2.15, -0.03], look: 'frame' },
+      { kind: 'box', min: [-0.92, 0, -0.17], max: [-0.78, 2.15, -0.03], look: 'frame' },
+    ],
+  },
+
+  Alternating_Cable_Shoulder_Press: {
+    camera: { azimuth: -50, elevation: 8 },
+    // As the cable shoulder press, one arm pressing up while the other comes down.
+    start: {
+      arm: { ik: { from: 'shoulder', offset: [0.14, 0.1, 0.03] }, pole: [1, -0.7, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      hand: OVERHAND,
+    },
+    end: {
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0.14, 0.1, 0.03] }, pole: [1, -0.7, 0] },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'cable', from: [0.75, 0.2, -0.1], side: 'L' },
+      { kind: 'cable', from: [-0.75, 0.2, -0.1], side: 'R' },
+      { kind: 'box', min: [0.78, 0, -0.17], max: [0.92, 2.15, -0.03], look: 'frame' },
+      { kind: 'box', min: [-0.92, 0, -0.17], max: [-0.78, 2.15, -0.03], look: 'frame' },
+    ],
+  },
+
+  Cable_Iron_Cross: {
+    camera: { azimuth: -15, elevation: 8 },
+    // Between two high pulleys, each hand holding the far one's handle: from the arms out at
+    // shoulder height down to the front of the thighs.
+    start: { arm: { abduct: 85, flex: 5, bend: 10 }, hand: NEUTRAL },
+    end: { arm: { abduct: 15, flex: 20, bend: 10 }, hand: NEUTRAL },
+    props: [
+      { kind: 'cable', from: [0.95, 2.05, -0.05], side: 'L' },
+      { kind: 'cable', from: [-0.95, 2.05, -0.05], side: 'R' },
+      { kind: 'box', min: [0.98, 0, -0.12], max: [1.12, 2.15, 0.02], look: 'frame' },
+      { kind: 'box', min: [-1.12, 0, -0.12], max: [-0.98, 2.15, 0.02], look: 'frame' },
+    ],
+  },
+
+  Cable_Deadlifts: {
+    camera: { azimuth: -66, elevation: 8 },
+    // As the deadlift, a straight bar on a cable from a low pulley in front of the feet.
+    start: {
+      root: { pitch: 60, offset: [0, -0.28, -0.36] },
+      spine: { neck: -25, head: -10 },
+      leg: { ik: 'stand', pole: [0.3, 0, 1] },
+      arm: { ik: [0.22, 0.24, 0.05], pole: [0.2, 0, -1] },
+      hand: OVERHAND,
+    },
+    end: { root: { pitch: -4 }, spine: { chest: -4 }, arm: { flex: 6, abduct: 2 }, hand: OVERHAND },
+    props: [{ kind: 'handle', length: 0.6 }, { kind: 'cable', from: [0, 0.15, 0.6] }, COLUMN(0.65, 1.4)],
+  },
+
+  Pull_Through: {
+    camera: { azimuth: -66, elevation: 8 },
+    // Back to a low pulley, the rope between the legs: hinged forward with the hands pulled back
+    // through the legs, then standing up tall, the hands in front of the hips.
+    start: {
+      root: { pitch: 65, offset: [0, -0.06, 0.05] },
+      spine: { neck: -20, head: -10 },
+      leg: { ik: [0.2, 0.076, 0.15], pole: [0.4, 0, 1], foot: 0, twist: 10 },
+      arm: { ik: [0.04, 0.5, -0.05], pole: [0.2, 0, -1] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: -3, offset: [0, 0, 0.15] },
+      leg: { ik: [0.2, 0.076, 0.15], pole: [0.4, 0, 1], foot: 0, twist: 10 },
+      arm: { ik: [0.05, 0.75, 0.32], pole: [0.2, 0, -1] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'cable', from: [0, 0.2, -0.75], rope: true }, COLUMN(-0.93, 1.6)],
+  },
+
+  Rope_Crunch: {
+    camera: { azimuth: -70, elevation: 8 },
+    // As the kneeling cable crunch.
+    start: {
+      root: { pitch: 25, offset: [0, -0.4, 0] },
+      spine: { lumbar: -5, chest: -5 },
+      leg: { flex: 25, bend: 90, foot: -80 },
+      arm: { ik: { from: 'head', offset: [0.09, -0.02, 0.07] }, pole: [0.5, -1, 0.6] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 45, offset: [0, -0.4, -0.11] },
+      spine: { lumbar: 35, chest: 40, neck: 15 },
+      leg: { flex: 30, bend: 90, foot: -80 },
+      arm: { ik: { from: 'head', offset: [0.09, -0.02, 0.07] }, pole: [0.5, -1, 0.6] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'cable', from: [0, 2.25, 0.75], rope: true }, COLUMN(0.8, 2.35)],
+  },
+  Arch_Body_Hold: {
+    camera: { azimuth: -72, elevation: 12 },
+    // Face down, the arms overhead: the chest, arms and straight legs lifted and held.
+    start: { root: { pitch: 90, offset: [0, -0.74, 0] }, leg: { foot: -60 }, arm: { flex: 170 }, hand: { curl: 0.2 } },
+    end: {
+      root: { pitch: 90, offset: [0, -0.74, 0] },
+      spine: { lumbar: -15, chest: -10, neck: -10 },
+      leg: { flex: -15, foot: -60 },
+      arm: { flex: 160 },
+      hand: { curl: 0.2 },
+    },
+  },
+
+  'Flat_Bench_Leg_Pull-In': {
+    camera: { azimuth: -72, elevation: 10 },
+    // As the seated leg pull-in on a bench: leaning back on the hands, the knees pulled in to the chest.
+    start: {
+      root: { pitch: -45, offset: [0, -0.33, 0] },
+      ground: 'support',
+      leg: { flex: 25, foot: -20 },
+      arm: { ik: [0.2, 0.45, -0.25], pole: [0.3, 0.2, -1] },
+      hand: { flat: true },
+    },
+    end: {
+      root: { pitch: -25, offset: [0, -0.33, 0] },
+      ground: 'support',
+      spine: { chest: 10 },
+      leg: { flex: 110, bend: 120, foot: -20 },
+      arm: { ik: [0.2, 0.45, -0.25], pole: [0.3, 0.2, -1] },
+      hand: { flat: true },
+    },
+    props: [
+      { kind: 'box', min: [-0.16, 0.37, -0.9], max: [0.16, 0.43, 0.08], look: 'pad', support: true },
+      { kind: 'post', from: [0, 0, -0.05], to: [0, 0.37, -0.05], radius: 0.03 },
+      { kind: 'post', from: [0, 0, -0.75], to: [0, 0.37, -0.75], radius: 0.03 },
+      { kind: 'box', min: [-0.2, 0, -0.11], max: [0.2, 0.03, 0.01], look: 'frame' },
+      { kind: 'box', min: [-0.2, 0, -0.81], max: [0.2, 0.03, -0.69], look: 'frame' },
+    ],
+  },
+
+  Seated_Leg_Tucks: {
+    camera: { azimuth: -72, elevation: 10 },
+    // Sitting on the floor leaning back on the hands, the legs stretched out off the floor, then
+    // the knees tucked in to the chest.
+    start: {
+      root: { pitch: -45, offset: [0, -0.72, 0] },
+      leg: { flex: 30, foot: -20 },
+      arm: { ik: [0.2, 0.004, -0.3], pole: [0.3, 0.2, -1] },
+      hand: { flat: true },
+    },
+    end: {
+      root: { pitch: -25, offset: [0, -0.72, 0] },
+      spine: { chest: 10 },
+      leg: { flex: 110, bend: 120, foot: -20 },
+      arm: { ik: [0.2, 0.004, -0.3], pole: [0.3, 0.2, -1] },
+      hand: { flat: true },
+    },
+  },
+
+  Leg_Lift: {
+    camera: { azimuth: -72, elevation: 14 },
+    // Lying on the back, the arms by the sides: one straight leg raised to upright, then the other.
+    start: { root: { pitch: -90 }, leg: { flex: 80, foot: -10 }, legR: {}, arm: { abduct: 12 }, hand: { flat: true } },
+    end: { root: { pitch: -90 }, leg: {}, legR: { flex: 80, foot: -10 }, arm: { abduct: 12 }, hand: { flat: true } },
+  },
+
+  'Long-Lever_Plank': {
+    camera: { azimuth: -78, elevation: 10 },
+    // As the plank, the elbows set further forward, ahead of the head.
+    start: {
+      root: { pitch: 80.3, offset: [0, -0.61, 0] },
+      ground: false,
+      spine: { neck: -20 },
+      leg: { foot: -10 },
+      arm: { ik: [0.13, 0.035, 0.75], pole: [0.2, -1, -0.3] },
+      hand: { curl: 0.6, pronate: 90 },
+    },
+    end: {
+      root: { pitch: 82, offset: [0, -0.62, -0.08] },
+      ground: false,
+      spine: { neck: -20 },
+      leg: { foot: -10 },
+      arm: { ik: [0.13, 0.035, 0.92], pole: [0.2, -1, 0.3] },
+      hand: { curl: 0.6, pronate: 90 },
+    },
+  },
+
+  Hollow_Body_Rock: {
+    camera: { azimuth: -72, elevation: 14 },
+    // Held in the hollow position, rocking back onto the upper back, then forward onto the hips.
+    start: {
+      root: { pitch: -100 },
+      spine: { chest: 22, neck: 10 },
+      leg: { flex: 28, foot: -30 },
+      arm: { flex: 150, abduct: 6 },
+      hand: { curl: 0.3 },
+    },
+    end: {
+      root: { pitch: -75 },
+      spine: { chest: 22, neck: 10 },
+      leg: { flex: 28, foot: -30 },
+      arm: { flex: 150, abduct: 6 },
+      hand: { curl: 0.3 },
+    },
+  },
+
+  'Butt-Ups': {
+    camera: { azimuth: -78, elevation: 10 },
+    // On the forearms and toes as in the plank, the hips pushed up high, then lowered back into line.
+    start: {
+      root: { pitch: 80.3, offset: [0, -0.61, 0] },
+      ground: false,
+      spine: { neck: -20 },
+      leg: { foot: -10 },
+      arm: { ik: [0.13, 0.035, 0.75], pole: [0.2, -1, -0.3] },
+      hand: { curl: 0.6, pronate: 90 },
+    },
+    end: {
+      root: { pitch: 115, offset: [0, -0.36, 0.06] },
+      ground: false,
+      spine: { neck: 10 },
+      leg: { flex: 70, foot: -10 },
+      arm: { ik: [0.13, 0.035, 0.6], pole: [0.2, -1, -0.3] },
+      hand: { curl: 0.6, pronate: 90 },
+    },
+  },
+
+  'Scapular_Push-Up': {
+    camera: { azimuth: -70, elevation: 9 },
+    // At the top of a push-up with the arms straight, the chest let sink between the shoulder
+    // blades, then pushed up away from the floor.
+    start: { plank: { shoulders: 'straight' }, spine: { chest: -6 }, arm: { pole: [0.7, 0.2, -0.7] }, hand: { flat: true } },
+    end: { plank: { shoulders: 'straight' }, spine: { chest: 8 }, arm: { pole: [0.7, 0.2, -0.7] }, hand: { flat: true } },
+  },
+  Standing_Dumbbell_Press: {
+    camera: { azimuth: -50, elevation: 8 },
+    // Standing, both dumbbells pressed from the shoulders to overhead, palms forward.
+    start: { arm: { ik: { from: 'shoulder', offset: [0.14, 0.1, 0.03] }, pole: [1, -0.7, 0] }, hand: FIST },
+    end: { arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] }, hand: FIST },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  'Standing_Palms-In_Dumbbell_Press': {
+    camera: { azimuth: -50, elevation: 8 },
+    // As the standing dumbbell press, the palms facing each other and the elbows forward.
+    start: { arm: { ik: { from: 'shoulder', offset: [0.06, 0.08, 0.12] }, pole: [0.4, -1, 0.5] }, hand: NEUTRAL },
+    end: { arm: { ik: { from: 'shoulder', offset: [0.04, 0.6, 0.05] }, pole: [0.5, -0.3, 0.5] }, hand: NEUTRAL },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  Standing_Alternating_Dumbbell_Press: {
+    camera: { azimuth: -50, elevation: 8 },
+    // As the standing dumbbell press, one arm pressing up while the other comes down.
+    start: {
+      arm: { ik: { from: 'shoulder', offset: [0.14, 0.1, 0.03] }, pole: [1, -0.7, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      hand: FIST,
+    },
+    end: {
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0.14, 0.1, 0.03] }, pole: [1, -0.7, 0] },
+      hand: FIST,
+    },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  'Standing_Palm-In_One-Arm_Dumbbell_Press': {
+    camera: { azimuth: -50, elevation: 8 },
+    // One dumbbell, palm facing in, pressed from the shoulder to overhead; the other hand on the hip.
+    start: { arm: { ik: { from: 'shoulder', offset: [0.06, 0.08, 0.12] }, pole: [0.4, -1, 0.5] }, armR: HANG, hand: NEUTRAL, handR: { curl: 0.3 } },
+    end: { arm: { ik: { from: 'shoulder', offset: [0.04, 0.6, 0.05] }, pole: [0.5, -0.3, 0.5] }, armR: HANG, hand: NEUTRAL, handR: { curl: 0.3 } },
+    props: [{ kind: 'dumbbells', side: 'L' }],
+  },
+
+  Standing_Barbell_Press_Behind_Neck: {
+    camera: { azimuth: -60, elevation: 8 },
+    // As the military press, the bar lowered behind the head to the base of the neck.
+    start: { spine: { neck: 10 }, arm: { ik: { from: 'shoulder', offset: [0.14, 0.12, -0.1] }, pole: [1, -1, 0] }, hand: OVERHAND },
+    end: { arm: { ik: { from: 'shoulder', offset: [0.1, 0.6, -0.02] }, pole: [1, -0.3, 0] }, hand: OVERHAND },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Standing_Dumbbell_Upright_Row: {
+    camera: { azimuth: -50, elevation: 8 },
+    // Both dumbbells pulled straight up the front of the body to the chest, the elbows leading high.
+    start: { arm: { flex: 8, abduct: 3 }, hand: OVERHAND },
+    end: { arm: { ik: { from: 'shoulder', offset: [0.02, -0.06, 0.2] }, pole: [1, 0.8, -0.3] }, hand: OVERHAND },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  Standing_Dumbbell_Reverse_Curl: {
+    camera: { azimuth: -62, elevation: 8 },
+    // As the dumbbell curl, palms down.
+    start: { arm: { abduct: 4 }, hand: OVERHAND },
+    end: { arm: { flex: 12, abduct: 4, bend: 132 }, hand: OVERHAND },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  'Standing_Inner-Biceps_Curl': {
+    camera: { azimuth: -40, elevation: 8 },
+    // As the dumbbell curl, the arms turned out so the dumbbells curl up wide of the shoulders.
+    start: { arm: { flex: 6, abduct: 20, twist: 30 }, hand: FIST },
+    end: { arm: { flex: 10, abduct: 20, twist: 30, bend: 130 }, hand: { curl: 1, flex: 12 } },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  Zottman_Curl: {
+    camera: { azimuth: -62, elevation: 8 },
+    // Curled up palms up, turned palms down at the top, and lowered that way.
+    start: { arm: { abduct: 4 }, hand: FIST },
+    end: { arm: { flex: 12, abduct: 4, bend: 135 }, hand: OVERHAND },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  Standing_Dumbbell_Triceps_Extension: {
+    camera: { azimuth: -70, elevation: 6 },
+    // Standing, one dumbbell held overhead in both hands, lowered behind the head and pressed back up.
+    start: { arm: { flex: 172, abduct: 1, bend: 3 }, hand: { curl: 0.8, pronate: 170 } },
+    end: { arm: { flex: 165, abduct: 1, bend: 125 }, hand: { curl: 0.8, pronate: 170 } },
+    props: [{ kind: 'dumbbell' }],
+  },
+
+  'Standing_One-Arm_Dumbbell_Triceps_Extension': {
+    camera: { azimuth: -70, elevation: 6 },
+    // One dumbbell straight overhead, lowered behind the head by bending the elbow.
+    start: { arm: { flex: 172, abduct: 4, bend: 3 }, armR: HANG, hand: NEUTRAL, handR: { curl: 0.3 } },
+    end: { arm: { flex: 168, abduct: 4, bend: 125 }, armR: HANG, hand: NEUTRAL, handR: { curl: 0.3 } },
+    props: [{ kind: 'dumbbells', side: 'L' }],
+  },
+
+  'Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension': {
+    camera: { azimuth: -80, elevation: 8 },
+    // As the triceps kickback.
+    start: {
+      root: { pitch: 70, offset: [0, -0.1, -0.25] },
+      spine: { neck: -30, head: -10 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { flex: -10, abduct: 3, bend: 90 },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 70, offset: [0, -0.1, -0.25] },
+      spine: { neck: -30, head: -10 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { flex: -10, abduct: 3, bend: 3 },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  'Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension': {
+    camera: { azimuth: -80, elevation: 8 },
+    // As the triceps kickback with one dumbbell; the other arm hangs.
+    start: {
+      root: { pitch: 70, offset: [0, -0.1, -0.25] },
+      spine: { neck: -30, head: -10 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { flex: -10, abduct: 3, bend: 90 },
+      armR: { flex: 60, abduct: 3 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      root: { pitch: 70, offset: [0, -0.1, -0.25] },
+      spine: { neck: -30, head: -10 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { flex: -10, abduct: 3, bend: 3 },
+      armR: { flex: 60, abduct: 3 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    props: [{ kind: 'dumbbells', side: 'L' }],
+  },
+
+  Standing_Biceps_Cable_Curl: {
+    camera: { azimuth: -62, elevation: 8 },
+    // Facing a low pulley, a straight bar curled up palms up.
+    start: { arm: { flex: 9, abduct: 5 }, hand: FIST },
+    end: { arm: { flex: 14, abduct: 5, bend: 132 }, hand: { curl: 1, flex: 10 } },
+    props: [{ kind: 'handle', length: 0.5 }, { kind: 'cable', from: [0, 0.2, 0.55] }, COLUMN(0.6, 2)],
+  },
+
+  'Standing_One-Arm_Cable_Curl': {
+    camera: { azimuth: -62, elevation: 8 },
+    // Facing a low pulley, one handle curled up palm up; the other arm hangs.
+    start: { arm: { flex: 8, abduct: 4 }, armR: HANG, hand: FIST, handR: { curl: 0.3 } },
+    end: { arm: { flex: 14, abduct: 4, bend: 132 }, armR: HANG, hand: { curl: 1, flex: 10 }, handR: { curl: 0.3 } },
+    props: [{ kind: 'cable', from: [0.1, 0.2, 0.55], side: 'L' }, COLUMN(0.6, 2)],
+  },
+
+  Triceps_Overhead_Extension_with_Rope: {
+    camera: { azimuth: -75, elevation: 6 },
+    // As the cable rope overhead triceps extension.
+    start: {
+      root: { pitch: 12, offset: [0, -0.04, 0] },
+      leg: { ik: [0.1, 0.076, 0.25], pole: [0, 0, 1], foot: 0 },
+      legR: { ik: [0.1, 0.076, -0.3], pole: [0, 0, 1], foot: 0 },
+      arm: { flex: 165, abduct: 8, bend: 5 },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 12, offset: [0, -0.04, 0] },
+      leg: { ik: [0.1, 0.076, 0.25], pole: [0, 0, 1], foot: 0 },
+      legR: { ik: [0.1, 0.076, -0.3], pole: [0, 0, 1], foot: 0 },
+      arm: { flex: 160, abduct: 8, bend: 135 },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'cable', from: [0, 0.25, -0.75], rope: true }, COLUMN(-0.95, 2.1)],
+  },
+
+  'Wide-Grip_Standing_Barbell_Curl': {
+    camera: { azimuth: -62, elevation: 8 },
+    // As the barbell curl, the hands wider than the shoulders.
+    start: { arm: { abduct: 14 }, hand: FIST },
+    end: { arm: { flex: 14, abduct: 14, bend: 132 }, hand: { curl: 1, flex: 10 } },
+    props: [{ kind: 'barbell', plates: 'small' }],
+  },
+
+  'Wide-Grip_Barbell_Bench_Press': {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the bench press, the hands well outside the shoulders.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.22, 0.54, 0.02] }, pole: [1, -1, 0.3] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.24, 0.16, 0.08] }, pole: [1, -1, 0.3] },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'barbell' },
+    ],
+  },
+
+  'Two-Arm_Dumbbell_Preacher_Curl': {
+    camera: { azimuth: -70, elevation: 8 },
+    // As the preacher curl, a dumbbell in each hand.
+    start: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 10 },
+      hand: FIST,
+    },
+    end: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 115 },
+      hand: { curl: 1, flex: 10 },
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.36, -0.2], max: [0.18, 0.42, 0.15], look: 'pad', fit: 'under' },
+      ...SEAT_POST(-0.02, 0.36),
+      { kind: 'box', min: [-0.25, 0.682, 0.152], max: [0.25, 0.742, 0.352], look: 'pad', tilt: -45 },
+      { kind: 'post', from: [0, 0, 0.5], to: [0, 0.7, 0.24], radius: 0.03 },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  'V-Bar_Pulldown': {
+    camera: { azimuth: -58, elevation: 6 },
+    // As the lat pulldown, the hands close together on a short bar, palms facing.
+    start: {
+      root: { pitch: -14, offset: [0, -0.29, 0] },
+      leg: { ik: [0.15, 0.076, 0.47], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { ik: [0.07, 1.98, 0.2], pole: [0.6, -1, -0.2] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: -18, offset: [0, -0.29, 0] },
+      spine: { neck: -10 },
+      leg: { ik: [0.15, 0.076, 0.47], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { ik: [0.07, 1.22, 0.22], pole: [0.3, -1, -0.8] },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'box', min: [-0.2, 0.45, -0.15], max: [0.2, 0.5, 0.3], look: 'pad', fit: 'under' },
+      ...SEAT_POST(0.05, 0.45),
+      { kind: 'roller', at: 'thighTop' },
+      { kind: 'handle', length: 0.16 },
+      { kind: 'cable', from: [0, 2.42, 0.18] },
+      { kind: 'box', min: [-0.1, 0, -0.56], max: [0.1, 2.52, -0.44], look: 'frame' },
+      { kind: 'box', min: [-0.05, 2.44, -0.56], max: [0.05, 2.52, 0.24], look: 'frame' },
+    ],
+  },
+
+  Underhand_Cable_Pulldowns: {
+    camera: { azimuth: -58, elevation: 6 },
+    // As the close-grip pulldown, palms facing back.
+    start: {
+      root: { pitch: -14, offset: [0, -0.29, 0] },
+      leg: { ik: [0.15, 0.076, 0.47], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { ik: [0.16, 1.98, 0.2], pole: [0.6, -1, -0.2] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -14, offset: [0, -0.29, 0] },
+      spine: { neck: -10 },
+      leg: { ik: [0.15, 0.076, 0.47], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { ik: [0.16, 1.24, 0.2], pole: [0.2, -1, -0.8] },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'box', min: [-0.2, 0.45, -0.15], max: [0.2, 0.5, 0.3], look: 'pad', fit: 'under' },
+      ...SEAT_POST(0.05, 0.45),
+      { kind: 'roller', at: 'thighTop' },
+      { kind: 'handle', length: 0.7 },
+      { kind: 'cable', from: [0, 2.42, 0.18] },
+      { kind: 'box', min: [-0.1, 0, -0.56], max: [0.1, 2.52, -0.44], look: 'frame' },
+      { kind: 'box', min: [-0.05, 2.44, -0.56], max: [0.05, 2.52, 0.24], look: 'frame' },
+    ],
+  },
+
+  Standing_Dumbbell_Calf_Raise: {
+    camera: { azimuth: -72, elevation: 6 },
+    // The balls of the feet on a step, a dumbbell hanging in each hand: the heels dropped, then raised.
+    start: { root: { offset: [0, 0.103, -0.052] }, ground: 'support', leg: { foot: 15 }, arm: HANG, hand: NEUTRAL },
+    end: { root: { offset: [0, 0.204, 0.022] }, ground: 'support', leg: { foot: -35 }, arm: HANG, hand: NEUTRAL },
+    props: [{ kind: 'box', min: [-0.3, 0, -0.02], max: [0.3, 0.15, 0.42], look: 'step', support: true }, { kind: 'dumbbells' }],
+  },
+
+  Standing_Barbell_Calf_Raise: {
+    camera: { azimuth: -72, elevation: 6 },
+    // The balls of the feet on a step, a barbell across the upper back: the heels dropped, then raised.
+    start: { root: { offset: [0, 0.103, -0.052] }, ground: 'support', leg: { foot: 15 }, arm: ON_BACK, hand: FIST },
+    end: { root: { offset: [0, 0.204, 0.022] }, ground: 'support', leg: { foot: -35 }, arm: ON_BACK, hand: FIST },
+    props: [{ kind: 'box', min: [-0.3, 0, -0.02], max: [0.3, 0.15, 0.42], look: 'step', support: true }, { kind: 'barbell' }],
+  },
+
+  Wall_Sit: {
+    camera: { azimuth: -75, elevation: 6 },
+    // The back against a wall, sliding down until the thighs are level, the knees over the ankles.
+    start: { root: { offset: [0, 0, 0.12] }, leg: { ik: [0.12, 0.076, 0.42], pole: [0.1, 0, 1], foot: 0 }, arm: HANG },
+    end: { root: { offset: [0, -0.43, 0.02] }, leg: { ik: [0.12, 0.076, 0.42], pole: [0.1, 0, 1], foot: 0 }, arm: { abduct: 10 }, hand: { flat: true } },
+    props: [{ kind: 'box', min: [-0.6, 0, -0.26], max: [0.6, 1.9, -0.16], look: 'step', fit: 'behind' }],
+  },
+
+  Side_Plank: {
+    camera: { azimuth: 0, elevation: 12 },
+    // On the right forearm, the hips resting on the floor, then lifted until the body is straight
+    // from the head to the stacked feet.
+    start: {
+      root: { roll: 82, offset: [0, -0.68, 0] },
+      ground: false,
+      leg: { abduct: -8 },
+      arm: HANG,
+      armR: { ik: [0.55, 0.035, 0.25], pole: [0, -1, -0.5] },
+      hand: { curl: 0.3 },
+      handR: { curl: 0.5 },
+    },
+    end: {
+      root: { roll: 75.5, offset: [0, -0.585, 0] },
+      ground: false,
+      leg: { abduct: -8 },
+      arm: HANG,
+      armR: { ik: [0.55, 0.035, 0.25], pole: [0, -1, -0.5] },
+      hand: { curl: 0.3 },
+      handR: { curl: 0.5 },
+    },
+  },
+  Standing_Cable_Chest_Press: {
+    camera: { azimuth: -40, elevation: 10 },
+    // As the cable chest press: in a split stance between two pulleys behind, the handles pressed forward.
+    start: {
+      root: { pitch: 10 },
+      leg: { ik: [0.1, 0.076, 0.3], pole: [0, 0, 1], foot: 0 },
+      legR: { ik: [0.1, 0.076, -0.25], pole: [0, 0, 1], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.12, -0.04, 0.12] }, pole: [1, -0.5, -0.5] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: 10 },
+      leg: { ik: [0.1, 0.076, 0.3], pole: [0, 0, 1], foot: 0 },
+      legR: { ik: [0.1, 0.076, -0.25], pole: [0, 0, 1], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [-0.04, -0.06, 0.58] }, pole: [1, -0.5, 0] },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'cable', from: [0.75, 1.3, -0.6], side: 'L' },
+      { kind: 'cable', from: [-0.75, 1.3, -0.6], side: 'R' },
+      { kind: 'box', min: [0.78, 0, -0.67], max: [0.92, 2.15, -0.53], look: 'frame' },
+      { kind: 'box', min: [-0.92, 0, -0.67], max: [-0.78, 2.15, -0.53], look: 'frame' },
+    ],
+  },
+
+  'Standing_Low-Pulley_Deltoid_Raise': {
+    camera: { azimuth: -20, elevation: 6 },
+    // Side-on to a low pulley, the far hand on the handle: the arm raised out to the side to shoulder height.
+    start: { arm: { abduct: 10, flex: 10 }, armR: HANG, hand: NEUTRAL, handR: { curl: 0.3 } },
+    end: { arm: { abduct: 85, flex: 8, bend: 10 }, armR: HANG, hand: NEUTRAL, handR: { curl: 0.3 } },
+    props: [{ kind: 'cable', from: [-0.6, 0.2, 0.05], side: 'L' }, COLUMN(-0.02, 2, -0.75)],
+  },
+
+  'Standing_Low-Pulley_One-Arm_Triceps_Extension': {
+    camera: { azimuth: -75, elevation: 6 },
+    // Back to a low pulley, one handle up behind the head: the forearm straightens up overhead.
+    start: { arm: { flex: 165, abduct: 6, bend: 130 }, armR: HANG, hand: NEUTRAL, handR: { curl: 0.3 } },
+    end: { arm: { flex: 170, abduct: 6, bend: 5 }, armR: HANG, hand: NEUTRAL, handR: { curl: 0.3 } },
+    props: [{ kind: 'cable', from: [0.1, 0.2, -0.5], side: 'L' }, COLUMN(-0.68, 2)],
+  },
+
+  Upright_Cable_Row: {
+    camera: { azimuth: -50, elevation: 8 },
+    // Facing a low pulley, a straight bar pulled up the front of the body to the chest, elbows high.
+    start: { arm: { flex: 10, abduct: 1 }, hand: OVERHAND },
+    end: { arm: { ik: { from: 'shoulder', offset: [-0.06, -0.04, 0.17] }, pole: [1, 0.8, -0.3] }, hand: OVERHAND },
+    props: [{ kind: 'handle', length: 0.4 }, { kind: 'cable', from: [0, 0.2, 0.55] }, COLUMN(0.6, 2)],
+  },
+
+  'Single-Arm_Cable_Crossover': {
+    camera: { azimuth: -20, elevation: 10 },
+    // As the cable crossover with one arm, from out to the side down across in front of the body.
+    start: {
+      root: { pitch: 10 },
+      leg: { ik: [0.12, 0.076, 0.1], pole: [0, 0, 1], foot: 0 },
+      arm: { ik: [0.75, 1.42, 0.08], pole: [0, -1, -0.4] },
+      armR: HANG,
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      root: { pitch: 10 },
+      leg: { ik: [0.12, 0.076, 0.1], pole: [0, 0, 1], foot: 0 },
+      arm: { ik: [-0.05, 1.0, 0.5], pole: [1, -0.3, -0.2] },
+      armR: HANG,
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    props: [{ kind: 'cable', from: [0.95, 2.05, -0.25], side: 'L' }, { kind: 'box', min: [0.98, 0, -0.32], max: [1.12, 2.15, -0.18], look: 'frame' }],
+  },
+
+  Standing_Front_Barbell_Raise_Over_Head: {
+    camera: { azimuth: -62, elevation: 8 },
+    // The bar raised in front with straight arms, all the way up over the head.
+    start: { arm: { flex: 10, abduct: 4 }, hand: OVERHAND },
+    end: { arm: { flex: 170, abduct: 6 }, hand: OVERHAND },
+    props: [{ kind: 'barbell', plates: 'small' }],
+  },
+
+  'Standing_Dumbbell_Straight-Arm_Front_Delt_Raise_Above_Head': {
+    camera: { azimuth: -62, elevation: 8 },
+    // The dumbbells raised in front with straight arms, palms down, all the way up overhead.
+    start: { arm: { abduct: 3 }, hand: OVERHAND },
+    end: { arm: { flex: 170, abduct: 10 }, hand: OVERHAND },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  Single_Dumbbell_Raise: {
+    camera: { azimuth: -62, elevation: 8 },
+    // One dumbbell held in both hands, raised in front with straight arms to shoulder height.
+    start: { arm: { flex: 15, abduct: 1 }, hand: { curl: 0.8, pronate: 170 } },
+    end: { arm: { flex: 90, abduct: 1 }, hand: { curl: 0.8, pronate: 170 } },
+    props: [{ kind: 'dumbbell' }],
+  },
+
+  Side_Laterals_to_Front_Raise: {
+    camera: { azimuth: -40, elevation: 6 },
+    // The dumbbells raised out to the sides, then swept round to the front at shoulder height.
+    start: { arm: { abduct: 85, flex: 8, bend: 10 }, hand: NEUTRAL },
+    end: { arm: { flex: 90, abduct: 8 }, hand: OVERHAND },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  Tate_Press: {
+    camera: { azimuth: -68, elevation: 18 },
+    // On a flat bench, the dumbbells up over the chest, palms toward the feet: the elbows bend out
+    // to the sides so the dumbbells come down to the chest.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.56, 0.08] }, pole: [1, -0.2, 0] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [-0.02, 0.24, 0.16] }, pole: [1, 0.4, 0] },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  'Straight-Arm_Dumbbell_Pullover': {
+    camera: { azimuth: -70, elevation: 18 },
+    // On a flat bench, one dumbbell held in both hands: with straight arms from behind the head
+    // up over the chest.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [-0.12, 0.12, -0.55] }, pole: [1, 1, 0] },
+      hand: { curl: 0.8, pronate: 170 },
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      leg: { ik: [0.22, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [-0.12, 0.55, 0.05] }, pole: [1, 0.3, -0.5] },
+      hand: { curl: 0.8, pronate: 170 },
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'dumbbell' },
+    ],
+  },
+
+  'Wide-Grip_Decline_Barbell_Bench_Press': {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the decline bench press, the hands well outside the shoulders.
+    start: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0.22, 0.54, 0.1] }, pole: [1, -1, 0.3] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0.24, 0.22, 0.1] }, pole: [1, -1, 0.3] },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'box', min: [-0.15, 0.33, -0.885], max: [0.15, 0.39, 0.315], look: 'pad', tilt: 20, fit: 'under' },
+      { kind: 'roller', at: 'shinFront' },
+      { kind: 'post', from: [0, 0, 0.1], to: [0, 0.5, 0.1], radius: 0.03 },
+      { kind: 'post', from: [0, 0, -0.75], to: [0, 0.2, -0.75], radius: 0.03 },
+      { kind: 'post', from: [0.21, 0, 0.45], to: [0.21, 0.75, 0.45], radius: 0.02 },
+      { kind: 'box', min: [-0.24, 0, -0.85], max: [0.24, 0.03, 0.55], look: 'frame' },
+      { kind: 'barbell' },
+    ],
+  },
+
+  'Wall_Push-Up': {
+    camera: { azimuth: -75, elevation: 8 },
+    // Leaning on a wall with straight arms, the body straight from the heels, then bending the
+    // elbows to bring the chest near the wall.
+    start: {
+      root: { pitch: 22, offset: [0, -0.06, -0.3] },
+      leg: { ik: [0.12, 0.076, -0.55], pole: [0, 0, 1], foot: -15 },
+      arm: { ik: [0.22, 1.3, 0.3], pole: [0.6, -1, -0.3] },
+      hand: { curl: 0, flex: -80 },
+    },
+    end: {
+      root: { pitch: 32, offset: [0, -0.1, -0.2] },
+      leg: { ik: [0.12, 0.076, -0.55], pole: [0, 0, 1], foot: -25 },
+      arm: { ik: [0.22, 1.3, 0.3], pole: [0.8, -0.3, -0.6] },
+      hand: { curl: 0, flex: -80 },
+    },
+    props: [{ kind: 'box', min: [-0.7, 0, 0.39], max: [0.7, 2.1, 0.49], look: 'step' }],
+  },
+
+  'V-Sit': {
+    camera: { azimuth: -72, elevation: 10 },
+    // Balanced on the seat, the torso leaned back and the straight legs raised into a V, the
+    // arms reaching forward; from sitting with the hands beside the hips.
+    start: {
+      root: { pitch: -35, offset: [0, -0.72, 0] },
+      leg: { flex: 50, foot: -20 },
+      arm: { flex: 20, abduct: 10 },
+      hand: { curl: 0.3 },
+    },
+    end: {
+      root: { pitch: -40, offset: [0, -0.72, 0] },
+      spine: { chest: 10 },
+      leg: { flex: 125, foot: -20 },
+      arm: { flex: 75, abduct: 6 },
+      hand: { curl: 0.3 },
+    },
+  },
+
+  Tuck_Crunch: {
+    camera: { azimuth: -70, elevation: 14 },
+    // On the back with the knees bent up and in, the hands by the head: curling the shoulders up
+    // toward the knees.
+    start: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      leg: { flex: 90, bend: 100, foot: -20 },
+      arm: { ik: { from: 'head', offset: [0.1, 0.02, 0] }, pole: [1, 0.5, 0.4] },
+      hand: { curl: 0.2 },
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      spine: { chest: 30, neck: 12, head: 8 },
+      leg: { flex: 110, bend: 110, foot: -20 },
+      arm: { ik: { from: 'head', offset: [0.1, 0.02, 0] }, pole: [1, 0.5, 0.4] },
+      hand: { curl: 0.2 },
+    },
+  },
+
+  Stiff_Leg_Barbell_Good_Morning: {
+    camera: { azimuth: -66, elevation: 8 },
+    // As the good morning, the knees kept straight.
+    start: { arm: ON_BACK, hand: FIST },
+    end: {
+      root: { pitch: 75, offset: [0, -0.02, -0.26] },
+      spine: { neck: -25, head: -10 },
+      leg: { flex: 75, bend: 2 },
+      arm: ON_BACK,
+      hand: FIST,
+    },
+    props: [{ kind: 'barbell' }],
+  },
+  'Push-Up_Wide': {
+    camera: { azimuth: -70, elevation: 9 },
+    // As the push-up, the hands set well outside the shoulders, the elbows flaring out.
+    start: { plank: { shoulders: 'straight', width: 0.2 }, arm: { pole: [1, 0.2, -0.3] }, hand: { flat: true } },
+    end: { plank: { shoulders: 0.16, width: 0.2 }, arm: { pole: [1, 0.2, -0.3] }, hand: { flat: true } },
+  },
+
+  'Push-Ups_-_Close_Triceps_Position': {
+    camera: { azimuth: -70, elevation: 9 },
+    // As the push-up, the hands close together under the chest, the elbows kept in by the sides.
+    start: { plank: { shoulders: 'straight', width: -0.07 }, arm: { pole: [0.2, 0.3, -1] }, hand: { flat: true } },
+    end: { plank: { shoulders: 0.18, width: -0.07 }, arm: { pole: [0.2, 0.3, -1] }, hand: { flat: true } },
+  },
+
+  'Incline_Push-Up': {
+    camera: { azimuth: -72, elevation: 9 },
+    // As the push-up, the hands up on a bench, so the body slopes up from the feet.
+    start: { plank: { shoulders: 'straight', raise: 0.45 }, arm: { pole: [0.7, 0.2, -0.7] }, hand: { flat: true } },
+    end: { plank: { shoulders: 0.24, raise: 0.45 }, arm: { pole: [0.7, 0.2, -0.7] }, hand: { flat: true } },
+    props: [{ kind: 'box', min: [-0.45, 0, 0.25], max: [0.45, 0.45, 0.6], look: 'step' }],
+  },
+
+  'Incline_Push-Up_Wide': {
+    camera: { azimuth: -72, elevation: 9 },
+    // As the incline push-up, the hands set wide on the bench.
+    start: { plank: { shoulders: 'straight', raise: 0.45, width: 0.2 }, arm: { pole: [1, 0.2, -0.3] }, hand: { flat: true } },
+    end: { plank: { shoulders: 0.24, raise: 0.45, width: 0.2 }, arm: { pole: [1, 0.2, -0.3] }, hand: { flat: true } },
+    props: [{ kind: 'box', min: [-0.55, 0, 0.25], max: [0.55, 0.45, 0.6], look: 'step' }],
+  },
+
+  'Incline_Push-Up_Close-Grip': {
+    camera: { azimuth: -72, elevation: 9 },
+    // As the incline push-up, the hands close together, the elbows kept in.
+    start: { plank: { shoulders: 'straight', raise: 0.45, width: -0.07 }, arm: { pole: [0.2, 0.3, -1] }, hand: { flat: true } },
+    end: { plank: { shoulders: 0.23, raise: 0.45, width: -0.07 }, arm: { pole: [0.2, 0.3, -1] }, hand: { flat: true } },
+    props: [{ kind: 'box', min: [-0.45, 0, 0.25], max: [0.45, 0.45, 0.6], look: 'step' }],
+  },
+
+  'Push-Ups_With_Feet_Elevated': {
+    camera: { azimuth: -70, elevation: 9 },
+    // As the push-up, the toes up on a bench, so the body slopes down to the hands.
+    start: { plank: { shoulders: 'straight', raise: -0.45 }, arm: { pole: [0.7, 0.2, -0.7] }, hand: { flat: true } },
+    end: { plank: { shoulders: 0.16, raise: -0.45 }, arm: { pole: [0.7, 0.2, -0.7] }, hand: { flat: true } },
+    props: [{ kind: 'box', min: [-0.4, 0, -1.25], max: [0.4, 0.45, -0.85], look: 'step' }],
+  },
+
+  Floor_Press: {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the bench press lying on the floor, the knees bent: lowered until the upper arms meet the floor.
+    start: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      leg: { ik: [0.18, 0.076, 0.4], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.12, 0.56, 0.02] }, pole: [1, -1, 0.3] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      leg: { ik: [0.18, 0.076, 0.4], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.12, 0.22, 0.08] }, pole: [1, -1, 0.3] },
+      hand: FIST,
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Dumbbell_Floor_Press: {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the one-arm floor press, a dumbbell in each hand.
+    start: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      leg: { ik: [0.18, 0.076, 0.4], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.02, 0.56, 0.05] }, pole: [1, -1, 0] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      leg: { ik: [0.18, 0.076, 0.4], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.2, 0.2, 0.04] }, pole: [1, -1, 0] },
+      hand: FIST,
+    },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  'Negative_Pull-Up': {
+    camera: { azimuth: -55, elevation: 2 },
+    // From the top of a pull-up, the chin over the bar, lowered slowly to hanging on straight arms.
+    start: {
+      root: { pitch: -18, offset: [0, 0.75, 0.02] },
+      spine: { neck: -20 },
+      ground: false,
+      leg: { flex: 15, bend: 75, foot: -35 },
+      arm: { ik: [0.3, 2.26, 0.08], pole: [0.8, -1, 0.5] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: -8, offset: [0, 0.29, -0.04] },
+      ground: false,
+      leg: { flex: 15, bend: 75, foot: -35 },
+      arm: { ik: [0.3, 2.26, 0.08], pole: [0.8, -1, 0.5] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'bar', at: PULL_UP_BAR, length: 1.3 }],
+  },
+
+  Mixed_Grip_Chin: {
+    camera: { azimuth: -55, elevation: 2 },
+    // As the chin-up, one palm facing in and the other facing away.
+    start: {
+      root: { pitch: -7, offset: [0, 0.29, -0.03] },
+      ground: false,
+      leg: { flex: 15, bend: 75, foot: -35 },
+      arm: { ik: [0.25, 2.26, 0.08], pole: [0.5, -1, 0.6] },
+      armR: { ik: [0.25, 2.26, 0.08], pole: [0.8, -1, 0.5] },
+      hand: FIST,
+      handR: OVERHAND,
+    },
+    end: {
+      root: { pitch: -16, offset: [0, 0.75, 0.02] },
+      spine: { neck: -20 },
+      ground: false,
+      leg: { flex: 15, bend: 75, foot: -35 },
+      arm: { ik: [0.25, 2.26, 0.08], pole: [0.5, -1, 0.6] },
+      armR: { ik: [0.25, 2.26, 0.08], pole: [0.8, -1, 0.5] },
+      hand: FIST,
+      handR: OVERHAND,
+    },
+    props: [{ kind: 'bar', at: PULL_UP_BAR, length: 1.3 }],
+  },
+
+  'Chest-to-Bar_Pull-Up': {
+    camera: { azimuth: -55, elevation: 2 },
+    // As the pull-up, pulled higher until the chest touches the bar, leaning back.
+    start: {
+      root: { pitch: -8, offset: [0, 0.29, -0.04] },
+      ground: false,
+      leg: { flex: 15, bend: 75, foot: -35 },
+      arm: { ik: [0.3, 2.26, 0.08], pole: [0.8, -1, 0.5] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: -28, offset: [0, 0.86, 0.06] },
+      spine: { chest: -8, neck: -25 },
+      ground: false,
+      leg: { flex: 20, bend: 75, foot: -35 },
+      arm: { ik: [0.3, 2.26, 0.08], pole: [0.8, -1, 0.3] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'bar', at: PULL_UP_BAR, length: 1.3 }],
+  },
+
+  Parallel_Bar_Dip: {
+    camera: { azimuth: -60, elevation: 6 },
+    // Between parallel bars on straight arms, lowered until the upper arms are level, leaning a little forward.
+    start: { root: { offset: [0, 0.45, 0.02] }, ground: false, leg: { flex: 20, bend: 70, foot: -30 }, arm: { ik: [0.25, 1.27, 0.04], pole: [0, 0.3, -1] }, hand: NEUTRAL },
+    end: {
+      root: { pitch: 20, offset: [0, 0.2, -0.07] },
+      ground: false,
+      leg: { flex: 10, bend: 80, foot: -30 },
+      arm: { ik: [0.25, 1.27, 0.04], pole: [0.35, 0.3, -1] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'bars', top: 1.25, apart: 0.5, from: -0.35, to: 0.45 }],
+  },
+
+  Narrow_Stance_Leg_Press: {
+    camera: { azimuth: -75, elevation: 10 },
+    // As the leg press, the feet close together on the plate.
+    start: {
+      root: { pitch: -55, offset: [0, -0.362, 0.004] },
+      ground: false,
+      leg: { ik: [0.1, 1.037, 0.537], pole: [0.6, 1, -0.4], foot: 135 },
+      arm: { ik: [0.27, 0.42, 0.05], pole: [0.3, 1, -0.5] },
+      hand: NEUTRAL,
+      props: [{ kind: 'box', min: [-0.35, 0.868, 0.553], max: [0.35, 1.418, 0.593], look: 'frame', tilt: 45, fit: 'front' }],
+    },
+    end: {
+      root: { pitch: -55, offset: [0, -0.362, 0.004] },
+      ground: false,
+      leg: { ik: [0.1, 0.882, 0.382], pole: [0.8, 1, -0.4], foot: 135 },
+      arm: { ik: [0.27, 0.42, 0.05], pole: [0.3, 1, -0.5] },
+      hand: NEUTRAL,
+      props: [{ kind: 'box', min: [-0.35, 0.713, 0.398], max: [0.35, 1.263, 0.438], look: 'frame', tilt: 45, fit: 'front' }],
+    },
+    props: LEG_PRESS_FRAME,
+  },
+
+  Calf_Press_On_The_Leg_Press_Machine: {
+    camera: { azimuth: -75, elevation: 10 },
+    // In the leg press with the legs straight, only the balls of the feet on the plate: the plate
+    // pushed away by pointing the toes.
+    start: {
+      root: { pitch: -55, offset: [0, -0.362, 0.004] },
+      ground: false,
+      leg: { ik: [0.15, 1.06, 0.56], pole: [0.2, 1, -0.4], foot: 150 },
+      arm: { ik: [0.27, 0.42, 0.05], pole: [0.3, 1, -0.5] },
+      hand: NEUTRAL,
+      props: [{ kind: 'box', min: [-0.35, 1.12, 0.4], max: [0.35, 1.67, 0.44], look: 'frame', tilt: 45, fit: 'front' }],
+    },
+    end: {
+      root: { pitch: -55, offset: [0, -0.362, 0.004] },
+      ground: false,
+      leg: { ik: [0.15, 1.06, 0.56], pole: [0.2, 1, -0.4], foot: 115 },
+      arm: { ik: [0.27, 0.42, 0.05], pole: [0.3, 1, -0.5] },
+      hand: NEUTRAL,
+      props: [{ kind: 'box', min: [-0.35, 1.12, 0.4], max: [0.35, 1.67, 0.44], look: 'frame', tilt: 45, fit: 'front' }],
+    },
+    props: LEG_PRESS_FRAME,
+  },
+
+  'Barbell_Ab_Rollout_-_On_Knees': {
+    camera: { azimuth: -75, elevation: 10 },
+    // As the ab roller, kneeling behind a loaded barbell and rolling it out.
+    start: { ...KNEEL(62), arm: { ik: [0.24, 0.225, 0.5], pole: [0.3, 0, -1] }, hand: OVERHAND },
+    end: {
+      root: { pitch: 62, offset: [0, -0.6, 0.34] },
+      spine: { neck: -10 },
+      leg: { bend: 28, foot: -80 },
+      arm: { ik: [0.24, 0.225, 1.3], pole: [0.3, -1, 0] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  'Seated_Close-Grip_Concentration_Barbell_Curl': {
+    camera: { azimuth: -25, elevation: 12 },
+    // As the concentration curl, both upper arms against the inner thighs, a barbell held close.
+    start: {
+      root: { pitch: 45, offset: [0, -0.32, 0] },
+      leg: { ik: [0.3, 0.076, 0.42], pole: [1, 0.5, 0.3], foot: 0 },
+      arm: { flex: 45, abduct: -14, bend: 10 },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: 45, offset: [0, -0.32, 0] },
+      leg: { ik: [0.3, 0.076, 0.42], pole: [1, 0.5, 0.3], foot: 0 },
+      arm: { flex: 45, abduct: -14, bend: 135 },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'box', min: [-0.55, 0.4, -0.2], max: [0.55, 0.46, 0.14], look: 'pad', fit: 'under' },
+      { kind: 'post', from: [0.45, 0, -0.03], to: [0.45, 0.4, -0.03], radius: 0.03 },
+      { kind: 'post', from: [-0.45, 0, -0.03], to: [-0.45, 0.4, -0.03], radius: 0.03 },
+      { kind: 'barbell' },
+    ],
+  },
+
+  'Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl': {
+    camera: { azimuth: -70, elevation: 20 },
+    // As the seated palms-down wrist curl, one dumbbell, the other hand resting on its thigh.
+    start: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, pronate: 170, flex: 45 },
+      handR: { curl: 0.3, pronate: 170 },
+    },
+    end: {
+      root: { pitch: 30, offset: [0, -0.322, 0.02] },
+      spine: { neck: -10 },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: [0.16, 0.53, 0.47], pole: [0.2, -0.3, -1] },
+      hand: { curl: 1, pronate: 170, flex: -40 },
+      handR: { curl: 0.3, pronate: 170 },
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells', side: 'L' },
+    ],
+  },
+
+  'Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench': {
+    camera: { azimuth: -70, elevation: 30 },
+    // As the palms-up dumbbell wrist curl over a bench, palms down, lifting the backs of the hands.
+    start: { ...KNEEL(50), spine: { neck: -15 }, arm: { flex: 70, abduct: 4, bend: 70 }, hand: { curl: 1, pronate: 170, flex: 45 } },
+    end: { ...KNEEL(50), spine: { neck: -15 }, arm: { flex: 70, abduct: 4, bend: 70 }, hand: { curl: 1, pronate: 170, flex: -40 } },
+    props: [
+      { kind: 'box', min: [-0.45, 0.42, 0.4], max: [0.45, 0.48, 0.64], look: 'pad', fit: 'under' },
+      { kind: 'post', from: [0.38, 0, 0.52], to: [0.38, 0.44, 0.52], radius: 0.03 },
+      { kind: 'post', from: [-0.38, 0, 0.52], to: [-0.38, 0.44, 0.52], radius: 0.03 },
+      { kind: 'dumbbells' },
+    ],
+  },
+
+  'Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension': {
+    camera: { azimuth: -80, elevation: 10 },
+    // As the two-arm version, one dumbbell, the other hand resting on its knee.
+    start: {
+      root: { pitch: 50, offset: [0, -0.322, 0.02] },
+      spine: { neck: -20 },
+      leg: { ik: [0.16, 0.076, 0.42], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { flex: -22, abduct: 14, bend: 90 },
+      armR: { flex: 30, abduct: 8, bend: 15 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      root: { pitch: 50, offset: [0, -0.322, 0.02] },
+      spine: { neck: -20 },
+      leg: { ik: [0.16, 0.076, 0.42], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { flex: -22, abduct: 14, bend: 3 },
+      armR: { flex: 30, abduct: 8, bend: 15 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    props: [
+      { kind: 'bench', from: 0.25, to: -0.9, top: 0.43, fit: 'under' },
+      { kind: 'dumbbells', side: 'L' },
+    ],
+  },
+
+  One_Arm_Lat_Pulldown: {
+    camera: { azimuth: -58, elevation: 6 },
+    // As the lat pulldown, one hand on a single handle pulled down to the shoulder.
+    start: {
+      root: { pitch: -10, offset: [0, -0.29, 0] },
+      leg: { ik: [0.15, 0.076, 0.47], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { ik: [0.2, 1.98, 0.15], pole: [0.6, -1, -0.4] },
+      armR: HANG,
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      root: { pitch: -10, offset: [0, -0.29, 0] },
+      leg: { ik: [0.15, 0.076, 0.47], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.05, 0.12] }, pole: [0.5, -1, -0.6] },
+      armR: HANG,
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    props: [
+      { kind: 'box', min: [-0.2, 0.45, -0.15], max: [0.2, 0.5, 0.3], look: 'pad', fit: 'under' },
+      ...SEAT_POST(0.05, 0.45),
+      { kind: 'roller', at: 'thighTop' },
+      { kind: 'cable', from: [0.15, 2.42, 0.18], side: 'L' },
+      { kind: 'box', min: [-0.1, 0, -0.56], max: [0.1, 2.52, -0.44], look: 'frame' },
+      { kind: 'box', min: [-0.05, 2.44, -0.56], max: [0.05, 2.52, 0.24], look: 'frame' },
+    ],
+  },
+  'Decline_Push-Up': {
+    camera: { azimuth: -70, elevation: 9 },
+    // As the push-up, the toes up on a low step.
+    start: { plank: { shoulders: 'straight', raise: -0.3 }, arm: { pole: [0.7, 0.2, -0.7] }, hand: { flat: true } },
+    end: { plank: { shoulders: 0.16, raise: -0.3 }, arm: { pole: [0.7, 0.2, -0.7] }, hand: { flat: true } },
+    props: [{ kind: 'box', min: [-0.4, 0, -1.25], max: [0.4, 0.3, -0.85], look: 'step' }],
+  },
+
+  'One_Arm_Chin-Up': {
+    camera: { azimuth: -55, elevation: 2 },
+    // Hanging from one hand, palm facing in, pulled up until the chin is over the bar.
+    start: {
+      root: { pitch: -6, offset: [0, 0.29, -0.02] },
+      ground: false,
+      leg: { flex: 15, bend: 75, foot: -35 },
+      arm: { ik: [0.12, 2.26, 0.08], pole: [0.5, -1, 0.6] },
+      armR: { flex: 15, abduct: 12, bend: 20 },
+      hand: FIST,
+      handR: { curl: 0.4 },
+    },
+    end: {
+      root: { pitch: -14, offset: [0, 0.72, 0.02] },
+      spine: { neck: -20 },
+      ground: false,
+      leg: { flex: 15, bend: 75, foot: -35 },
+      arm: { ik: [0.12, 2.26, 0.08], pole: [0.5, -1, 0.6] },
+      armR: { flex: 15, abduct: 12, bend: 20 },
+      hand: FIST,
+      handR: { curl: 0.4 },
+    },
+    props: [{ kind: 'bar', at: PULL_UP_BAR, length: 1.3 }],
+  },
+
+  Gironda_Sternum_Chins: {
+    camera: { azimuth: -55, elevation: 2 },
+    // As the chin-up, leaning far back at the top and pulling the breastbone to the bar.
+    start: {
+      root: { pitch: -6, offset: [0, 0.29, -0.02] },
+      ground: false,
+      leg: { flex: 15, bend: 75, foot: -35 },
+      arm: { ik: [0.2, 2.26, 0.08], pole: [0.5, -1, 0.6] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -38, offset: [0, 0.82, 0.12] },
+      spine: { chest: -15, neck: -30 },
+      ground: false,
+      leg: { flex: 25, bend: 75, foot: -35 },
+      arm: { ik: [0.2, 2.26, 0.08], pole: [0.5, -1, 0.3] },
+      hand: FIST,
+    },
+    props: [{ kind: 'bar', at: PULL_UP_BAR, length: 1.3 }],
+  },
+
+  'L-Sit_Pull-Up': {
+    camera: { azimuth: -62, elevation: 2 },
+    // As the pull-up, the straight legs held out level in front throughout.
+    start: {
+      root: { pitch: -8, offset: [0, 0.29, -0.04] },
+      ground: false,
+      leg: { flex: 88, foot: -20 },
+      arm: { ik: [0.3, 2.26, 0.08], pole: [0.8, -1, 0.5] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: -18, offset: [0, 0.75, 0.02] },
+      spine: { neck: -20 },
+      ground: false,
+      leg: { flex: 80, foot: -20 },
+      arm: { ik: [0.3, 2.26, 0.08], pole: [0.8, -1, 0.5] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'bar', at: PULL_UP_BAR, length: 1.3 }],
+  },
+
+  'Scapular_Pull-Up': {
+    camera: { azimuth: -55, elevation: 2 },
+    // Hanging on straight arms, the body lifted a little by pulling the shoulder blades down.
+    start: {
+      root: { pitch: -6, offset: [0, 0.14, -0.03] },
+      ground: false,
+      leg: { flex: 15, bend: 75, foot: -35 },
+      arm: { ik: [0.3, 2.1, 0.08], pole: [0.8, -1, 0.5] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: -10, offset: [0, 0.2, -0.02] },
+      spine: { chest: -8, neck: -5 },
+      ground: false,
+      leg: { flex: 15, bend: 75, foot: -35 },
+      arm: { ik: [0.3, 2.1, 0.08], pole: [0.8, -1, 0.5] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'bar', at: [0, 2.1, 0.08], length: 1.3 }],
+  },
+
+  Negative_Dip: {
+    camera: { azimuth: -60, elevation: 6 },
+    // From the top of a dip on straight arms, lowered slowly until the upper arms are level.
+    start: { root: { offset: [0, 0.45, 0.02] }, ground: false, leg: { flex: 20, bend: 70, foot: -30 }, arm: { ik: [0.25, 1.27, 0.04], pole: [0, 0.3, -1] }, hand: NEUTRAL },
+    end: {
+      root: { pitch: 10, offset: [0, 0.2, 0] },
+      ground: false,
+      leg: { flex: 20, bend: 70, foot: -30 },
+      arm: { ik: [0.25, 1.27, 0.04], pole: [0.2, 0.3, -1] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'bars', top: 1.25, apart: 0.5, from: -0.35, to: 0.45 }],
+  },
+
+  'One-Arm_Kettlebell_Floor_Press': {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the one-arm floor press, with a kettlebell resting on the back of the forearm.
+    start: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      leg: { ik: [0.18, 0.076, 0.4], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.02, 0.56, 0.05] }, pole: [1, -1, 0] },
+      armR: { abduct: 25 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      leg: { ik: [0.18, 0.076, 0.4], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.2, 0.2, 0.04] }, pole: [1, -1, 0] },
+      armR: { abduct: 25 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    props: [{ kind: 'kettlebell', side: 'L' }],
+  },
+
+  Alternating_Floor_Press: {
+    camera: { azimuth: -68, elevation: 18 },
+    // Lying on the floor with a kettlebell in each hand: one pressed up while the other comes down.
+    start: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      leg: { ik: [0.18, 0.076, 0.4], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.02, 0.56, 0.05] }, pole: [1, -1, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0.2, 0.2, 0.04] }, pole: [1, -1, 0] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      leg: { ik: [0.18, 0.076, 0.4], pole: [0, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.2, 0.2, 0.04] }, pole: [1, -1, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0.02, 0.56, 0.05] }, pole: [1, -1, 0] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'kettlebell', side: 'L' }, { kind: 'kettlebell', side: 'R' }],
+  },
+
+  'Full_Range-Of-Motion_Lat_Pulldown': {
+    camera: { azimuth: -58, elevation: 6 },
+    // As the lat pulldown, from the arms fully stretched overhead down to the bar at the chest.
+    start: {
+      root: { pitch: -6, offset: [0, -0.29, 0] },
+      leg: { ik: [0.15, 0.076, 0.47], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { ik: [0.36, 2.02, 0.16], pole: [0.6, -1, -0.4] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: -20, offset: [0, -0.29, 0] },
+      spine: { chest: -6, neck: -10 },
+      leg: { ik: [0.15, 0.076, 0.47], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { ik: [0.36, 1.12, 0.18], pole: [0.6, -1, -0.7] },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'box', min: [-0.2, 0.45, -0.15], max: [0.2, 0.5, 0.3], look: 'pad', fit: 'under' },
+      ...SEAT_POST(0.05, 0.45),
+      { kind: 'roller', at: 'thighTop' },
+      { kind: 'handle', length: 1.2 },
+      { kind: 'cable', from: [0, 2.42, 0.18] },
+      { kind: 'box', min: [-0.1, 0, -0.56], max: [0.1, 2.52, -0.44], look: 'frame' },
+      { kind: 'box', min: [-0.05, 2.44, -0.56], max: [0.05, 2.52, 0.24], look: 'frame' },
+    ],
+  },
+
+  'Dumbbell_Lying_One-Arm_Rear_Lateral_Raise': {
+    camera: { azimuth: -150, elevation: 25 },
+    // As the lying rear lateral raise, one dumbbell, the other arm hanging beside the bench.
+    start: {
+      root: { pitch: 90, offset: [0, -0.31, -0.3] },
+      ground: false,
+      spine: { neck: -15 },
+      arm: { flex: 90, abduct: 6, bend: 10 },
+      armR: { flex: 90, abduct: 6, bend: 10 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      root: { pitch: 90, offset: [0, -0.31, -0.3] },
+      ground: false,
+      spine: { neck: -15 },
+      arm: { flex: 15, abduct: 82, bend: 15 },
+      armR: { flex: 90, abduct: 6, bend: 10 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    props: [
+      { kind: 'box', min: [-0.16, 0.37, -1.35], max: [0.16, 0.43, 0.15], look: 'pad', fit: 'under' },
+      { kind: 'post', from: [0, 0, -0.05], to: [0, 0.38, -0.05], radius: 0.03 },
+      { kind: 'post', from: [0, 0, -1.15], to: [0, 0.38, -1.15], radius: 0.03 },
+      { kind: 'dumbbells', side: 'L' },
+    ],
+  },
+
+  'Decline_Close-Grip_Bench_To_Skull_Crusher': {
+    camera: { azimuth: -68, elevation: 18 },
+    // On a decline bench, a close-grip bar lowered to the chest, then pressed and lowered behind the head.
+    start: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0.0, 0.26, 0.14] }, pole: [0.35, -1, 1] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0.04, 0.2, -0.12] }, pole: [0.2, 1, 1] },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'box', min: [-0.15, 0.33, -0.885], max: [0.15, 0.39, 0.315], look: 'pad', tilt: 20, fit: 'under' },
+      { kind: 'roller', at: 'shinFront' },
+      { kind: 'post', from: [0, 0, 0.1], to: [0, 0.5, 0.1], radius: 0.03 },
+      { kind: 'post', from: [0, 0, -0.75], to: [0, 0.2, -0.75], radius: 0.03 },
+      { kind: 'post', from: [0.21, 0, 0.45], to: [0.21, 0.75, 0.45], radius: 0.02 },
+      { kind: 'box', min: [-0.24, 0, -0.85], max: [0.24, 0.03, 0.55], look: 'frame' },
+      { kind: 'barbell', plates: 'small' },
+    ],
+  },
+
+  'Janda_Sit-Up': {
+    camera: { azimuth: -70, elevation: 12 },
+    // As the sit-up, the arms reaching forward and the heels pressed into the floor.
+    start: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      leg: { ik: [0.12, 0.076, 0.4], pole: [0, 1, 0.2], foot: 0 },
+      arm: { flex: 60, abduct: 6 },
+      hand: { curl: 0.2 },
+    },
+    end: {
+      root: { pitch: -40, offset: [0, -0.75, 0] },
+      spine: { chest: 20, neck: 10 },
+      leg: { ik: [0.12, 0.076, 0.4], pole: [0, 1, 0.2], foot: 0 },
+      arm: { flex: 75, abduct: 6 },
+      hand: { curl: 0.2 },
+    },
+  },
+
+  'Leg_Pull-In': {
+    camera: { azimuth: -70, elevation: 14 },
+    // Lying on the back, the hands flat by the hips, the legs stretched out just off the floor,
+    // then the knees pulled in to the chest.
+    start: { root: { pitch: -90, offset: [0, -0.742, 0] }, leg: { flex: 12, foot: -20 }, arm: { flex: -5 }, hand: { flat: true } },
+    end: {
+      root: { pitch: -100, offset: [0, -0.73, 0.02] },
+      spine: { lumbar: 10 },
+      leg: { flex: 110, bend: 120, foot: -20 },
+      arm: { flex: -5 },
+      hand: { flat: true },
+    },
+  },
+
+  Bodyweight_Walking_Lunge: {
+    camera: { azimuth: -72, elevation: 8 },
+    // Stepping forward into a lunge without weights, the hands on the hips.
+    start: { arm: { ik: { from: 'shoulder', offset: [0.1, -0.42, -0.02] }, pole: [1, 0, -0.5] }, hand: { curl: 0.3 } },
+    end: {
+      root: { offset: [0, -0.33, 0.02] },
+      leg: { ik: [0.09, 0.076, 0.4], pole: [0.1, 0, 1], foot: 0 },
+      legR: { ik: [0.085, 0.2, -0.5], pole: [0, 0, 1], foot: -60 },
+      arm: { ik: { from: 'shoulder', offset: [0.1, -0.42, -0.02] }, pole: [1, 0, -0.5] },
+      hand: { curl: 0.3 },
+    },
+  },
+
+  Chair_Squat: {
+    camera: { azimuth: -62, elevation: 8 },
+    // Sitting back until the hips touch a bench behind, the arms reaching forward.
+    start: { leg: { ik: [0.15, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 15 }, arm: { flex: 85, abduct: 8 }, hand: { curl: 0.3 } },
+    end: {
+      root: { pitch: 30, offset: [0, -0.43, -0.15] },
+      spine: { lumbar: -4, neck: -8 },
+      leg: { ik: [0.15, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 15 },
+      arm: { flex: 70, abduct: 8 },
+      hand: { curl: 0.3 },
+    },
+    props: [
+      { kind: 'box', min: [-0.5, 0.4, -0.5], max: [0.5, 0.46, -0.2], look: 'pad', fit: 'under' },
+      { kind: 'post', from: [0.4, 0, -0.35], to: [0.4, 0.4, -0.35], radius: 0.03 },
+      { kind: 'post', from: [-0.4, 0, -0.35], to: [-0.4, 0.4, -0.35], radius: 0.03 },
+    ],
+  },
+
+  One_Leg_Barbell_Squat: {
+    camera: { azimuth: -75, elevation: 8 },
+    // As the split squat with the back foot on a bench, a barbell on the shoulders.
+    start: {
+      root: { offset: [0, -0.02, 0] },
+      leg: { ik: [0.1, 0.076, 0.35], pole: [0.1, 0, 1], foot: 0 },
+      legR: { ik: [0.09, 0.53, -0.62], pole: [0, 0, 1], foot: -70 },
+      arm: ON_BACK,
+      hand: FIST,
+    },
+    end: {
+      root: { offset: [0, -0.3, 0.02] },
+      leg: { ik: [0.1, 0.076, 0.35], pole: [0.1, 0, 1], foot: 0 },
+      legR: { ik: [0.09, 0.53, -0.62], pole: [0, 0, 1], foot: -70 },
+      arm: ON_BACK,
+      hand: FIST,
+    },
+    props: [{ kind: 'bench', from: -0.45, to: -0.95, top: 0.45, fit: 'under' }, { kind: 'barbell' }],
+  },
+
+  'B-Stance_Hip_Thrust': {
+    camera: { azimuth: -70, elevation: 14 },
+    // As the single-leg hip thrust, the other foot set forward on its heel for balance.
+    start: {
+      root: { pitch: -60, offset: [0, -0.64, 0] },
+      leg: { ik: [0.16, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      legR: { ik: [0.16, 0.1, 0.62], pole: [0, 1, 0.3], foot: 20 },
+      arm: { abduct: 70, bend: 10 },
+      hand: { curl: 0.3 },
+    },
+    end: {
+      root: { pitch: -88, offset: [0, -0.38, 0.03] },
+      leg: { ik: [0.16, 0.076, 0.42], pole: [0, 1, 0.3], foot: 0 },
+      legR: { ik: [0.16, 0.1, 0.62], pole: [0, 1, 0.3], foot: 20 },
+      arm: { abduct: 70, bend: 10 },
+      hand: { curl: 0.3 },
+    },
+    props: [{ kind: 'bench', from: -0.4, to: -0.95, top: 0.4, fit: 'under' }],
+  },
+
+  Seated_Good_Mornings: {
+    camera: { azimuth: -66, elevation: 8 },
+    // Sitting on a bench, a barbell on the shoulders, leaning forward from the hips with a flat back.
+    start: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.24, 0.076, 0.46], pole: [0.4, 1, 0.2], foot: 0 },
+      arm: ON_BACK,
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: 60, offset: [0, -0.322, 0.02] },
+      spine: { neck: -25, head: -10 },
+      leg: { ik: [0.24, 0.076, 0.46], pole: [0.4, 1, 0.2], foot: 0 },
+      arm: ON_BACK,
+      hand: FIST,
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.4, -0.2], max: [0.18, 0.46, 0.2], look: 'pad', fit: 'under' },
+      ...SEAT_POST(0, 0.4),
+      { kind: 'barbell' },
+    ],
+  },
+
+  Hyperextensions_With_No_Hyperextension_Bench: {
+    camera: { azimuth: -72, elevation: 12 },
+    // Face down on the floor, the arms by the sides: the chest and head lifted off the floor.
+    start: { root: { pitch: 90, offset: [0, -0.74, 0] }, leg: { foot: -60 }, arm: { flex: -8, abduct: 8 }, hand: { flat: true } },
+    end: {
+      root: { pitch: 90, offset: [0, -0.74, 0] },
+      spine: { lumbar: -18, chest: -14, neck: -10 },
+      leg: { foot: -60 },
+      arm: { flex: -20, abduct: 10 },
+      hand: { curl: 0.2 },
+    },
+  },
+
+  'Floor_Glute-Ham_Raise': {
+    camera: { azimuth: -75, elevation: 10 },
+    // Kneeling on the floor with the ankles held down, lowered forward from upright with the
+    // hands ready to catch.
+    start: {
+      ...KNEEL(0),
+      arm: { flex: 20, abduct: 8, bend: 70 },
+      hand: { curl: 0.2 },
+    },
+    end: {
+      ...KNEEL(55),
+      spine: { neck: -15 },
+      arm: { flex: 70, abduct: 10, bend: 60 },
+      hand: { curl: 0.2 },
+    },
+    props: [{ kind: 'roller', at: 'shinBack' }],
+  },
+  'Incline_Push-Up_Medium': {
+    camera: { azimuth: -72, elevation: 9 },
+    // As the incline push-up, the hands a little wider than the shoulders.
+    start: { plank: { shoulders: 'straight', raise: 0.45, width: 0.1 }, arm: { pole: [0.8, 0.2, -0.6] }, hand: { flat: true } },
+    end: { plank: { shoulders: 0.24, raise: 0.45, width: 0.1 }, arm: { pole: [0.8, 0.2, -0.6] }, hand: { flat: true } },
+    props: [{ kind: 'box', min: [-0.5, 0, 0.25], max: [0.5, 0.45, 0.6], look: 'step' }],
+  },
+
+  Alternating_Kettlebell_Press: {
+    camera: { azimuth: -50, elevation: 8 },
+    // A kettlebell racked on each forearm: one pressed overhead while the other comes down.
+    start: {
+      arm: { ik: { from: 'shoulder', offset: [0.14, 0.1, 0.03] }, pole: [1, -0.7, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      hand: NEUTRAL,
+    },
+    end: {
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0.14, 0.1, 0.03] }, pole: [1, -0.7, 0] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'kettlebell', side: 'L' }, { kind: 'kettlebell', side: 'R' }],
+  },
+
+  'One-Arm_Kettlebell_Row': {
+    camera: { azimuth: -80, elevation: 10 },
+    // As the one-arm dumbbell row, a kettlebell hanging from the hand.
+    start: {
+      root: { pitch: 80, offset: [0, 0, -0.05] },
+      spine: { neck: -20 },
+      leg: { flex: 80, bend: 90, foot: -80 },
+      legR: { ik: [0.14, 0.076, 0.1], pole: [0.2, 0, 1], foot: 0 },
+      arm: { ik: [0.14, 0.385, 0.5], pole: [0.2, 0, -1] },
+      hand: { flat: true },
+      armR: { flex: 80 },
+      handR: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 80, offset: [0, 0, -0.05] },
+      spine: { neck: -20 },
+      leg: { flex: 80, bend: 90, foot: -80 },
+      legR: { ik: [0.14, 0.076, 0.1], pole: [0.2, 0, 1], foot: 0 },
+      arm: { ik: [0.14, 0.385, 0.5], pole: [0.2, 0, -1] },
+      hand: { flat: true },
+      armR: { ik: [0.2, 0.86, 0.15], pole: [0.2, 1, -0.8] },
+      handR: NEUTRAL,
+    },
+    props: [
+      { kind: 'bench', from: -0.35, to: 0.7, top: 0.38, x: 0.14, width: 0.32, fit: 'under' },
+      { kind: 'kettlebell', side: 'R', hang: true },
+    ],
+  },
+
+  'Two-Arm_Kettlebell_Row': {
+    camera: { azimuth: -66, elevation: 8 },
+    // Bent over with a kettlebell hanging from each hand, both rowed up to the ribs.
+    start: {
+      root: { pitch: 70, offset: [0, -0.07, -0.29] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { flex: 70, abduct: 6 },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 70, offset: [0, -0.07, -0.29] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { ik: [0.22, 0.77, 0.02], pole: [0.2, 1, -0.8] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'kettlebell', side: 'L', hang: true }, { kind: 'kettlebell', side: 'R', hang: true }],
+  },
+
+  Machine_Preacher_Curls: {
+    camera: { azimuth: -70, elevation: 8 },
+    // As the preacher curl, on a machine's handle.
+    start: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 10 },
+      hand: FIST,
+    },
+    end: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 115 },
+      hand: { curl: 1, flex: 10 },
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.36, -0.2], max: [0.18, 0.42, 0.15], look: 'pad', fit: 'under' },
+      ...SEAT_POST(-0.02, 0.36),
+      { kind: 'box', min: [-0.25, 0.682, 0.152], max: [0.25, 0.742, 0.352], look: 'pad', tilt: -45 },
+      { kind: 'post', from: [0, 0, 0.5], to: [0, 0.7, 0.24], radius: 0.03 },
+      { kind: 'handle', length: 0.5 },
+    ],
+  },
+
+  Narrow_Stance_Hack_Squats: {
+    camera: { azimuth: -75, elevation: 8 },
+    // As the hack squat, the feet close together.
+    start: {
+      root: { pitch: -30, offset: [0, -0.045, 0] },
+      ground: false,
+      leg: { ik: [0.08, 0.15, 0.38], pole: [0.4, 0, 1], foot: 0, twist: 10 },
+      arm: { ik: { from: 'shoulder', offset: [0.08, 0.06, 0.16] }, pole: [1, -1, 0] },
+      hand: FIST,
+      props: [
+        { kind: 'box', min: [-0.18, 0.62, -0.348], max: [0.18, 1.46, -0.288], look: 'pad', tilt: 30, fit: 'behind' },
+        { kind: 'box', min: [0.08, 1.36, -0.37], max: [0.24, 1.42, -0.17], look: 'pad', fit: 'over' },
+        { kind: 'box', min: [-0.24, 1.36, -0.37], max: [-0.08, 1.42, -0.17], look: 'pad', fit: 'over' },
+      ],
+    },
+    end: {
+      root: { pitch: -30, offset: [0, -0.2615, 0.125] },
+      ground: false,
+      leg: { ik: [0.08, 0.15, 0.38], pole: [0.5, 0, 1], foot: 0, twist: 10 },
+      arm: { ik: { from: 'shoulder', offset: [0.08, 0.06, 0.16] }, pole: [1, -1, 0] },
+      hand: FIST,
+      props: [
+        { kind: 'box', min: [-0.18, 0.4035, -0.223], max: [0.18, 1.2435, -0.163], look: 'pad', tilt: 30, fit: 'behind' },
+        { kind: 'box', min: [0.08, 1.1435, -0.245], max: [0.24, 1.2035, -0.045], look: 'pad', fit: 'over' },
+        { kind: 'box', min: [-0.24, 1.1435, -0.245], max: [-0.08, 1.2035, -0.045], look: 'pad', fit: 'over' },
+      ],
+    },
+    props: [
+      { kind: 'box', min: [-0.32, 0, 0.2], max: [0.32, 0.08, 0.6], look: 'step', fit: 'under' },
+      { kind: 'post', from: [0.28, 0.279, 0.064], to: [0.28, 1.448, -0.611], radius: 0.025 },
+      { kind: 'post', from: [-0.28, 0.279, 0.064], to: [-0.28, 1.448, -0.611], radius: 0.025 },
+      { kind: 'post', from: [0.28, 0, 0.064], to: [0.28, 0.279, 0.064], radius: 0.03 },
+      { kind: 'post', from: [-0.28, 0, 0.064], to: [-0.28, 0.279, 0.064], radius: 0.03 },
+      { kind: 'post', from: [0.28, 0, -0.611], to: [0.28, 1.448, -0.611], radius: 0.03 },
+      { kind: 'post', from: [-0.28, 0, -0.611], to: [-0.28, 1.448, -0.611], radius: 0.03 },
+      { kind: 'box', min: [-0.35, 0, -0.7], max: [0.35, 0.03, 0.62], look: 'frame' },
+    ],
+  },
+
+  Glute_Ham_Raise: {
+    camera: { azimuth: -75, elevation: 10 },
+    // On the glute-ham machine: the knees on its pad and the ankles under its roller, lowered
+    // forward from upright and pulled back up with the hamstrings.
+    start: {
+      root: { offset: [0, 0.118, 0.004] },
+      ground: false,
+      leg: { bend: 90, foot: -80 },
+      arm: { ik: { onBack: [0.1, -0.2, 0.2] }, pole: [1, -1, 0] },
+      hand: { curl: 0.8 },
+    },
+    end: {
+      root: { pitch: 70, offset: [0, -0.165, 0.408] },
+      ground: false,
+      spine: { neck: -15 },
+      leg: { bend: 20, foot: -80 },
+      arm: { ik: { onBack: [0.1, -0.2, 0.2] }, pole: [1, -1, 0] },
+      hand: { curl: 0.8 },
+    },
+    props: [
+      { kind: 'box', min: [-0.2, 0.43, -0.45], max: [0.2, 0.49, 0.06], look: 'pad' },
+      { kind: 'roller', at: 'shinBack' },
+      { kind: 'post', from: [0, 0, -0.2], to: [0, 0.44, -0.2], radius: 0.03 },
+      { kind: 'box', min: [-0.24, 0, -0.5], max: [0.24, 0.03, 0.1], look: 'frame' },
+    ],
+  },
+
+  Reverse_Hyperextension: {
+    camera: { azimuth: -78, elevation: 10 },
+    // Face down on a high bench with the hips at its end, holding on: the legs hang down, then
+    // swing up straight until they're in line with the body.
+    start: {
+      root: { pitch: 90, offset: [0, 0.01, -0.3] },
+      ground: false,
+      spine: { neck: -15 },
+      leg: { flex: 75, bend: 10, foot: -30 },
+      arm: { ik: [0.2, 0.72, 0.45], pole: [0.5, 0, -1] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: 90, offset: [0, 0.01, -0.3] },
+      ground: false,
+      spine: { neck: -15 },
+      leg: { flex: -8, foot: -30 },
+      arm: { ik: [0.2, 0.72, 0.45], pole: [0.5, 0, -1] },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.69, -0.2], max: [0.18, 0.75, 0.75], look: 'pad', fit: 'under' },
+      { kind: 'post', from: [0, 0, 0.0], to: [0, 0.69, 0.0], radius: 0.03 },
+      { kind: 'post', from: [0, 0, 0.6], to: [0, 0.69, 0.6], radius: 0.03 },
+      { kind: 'box', min: [-0.24, 0, -0.1], max: [0.24, 0.03, 0.7], look: 'frame' },
+    ],
+  },
+
+  Romanian_Deadlift_from_Deficit: {
+    camera: { azimuth: -66, elevation: 8 },
+    // As the Romanian deadlift, standing on a low platform so the bar goes lower than the feet.
+    start: {
+      root: { pitch: -4, offset: [0, 0.05, 0] },
+      ground: 'support',
+      spine: { chest: -4 },
+      leg: { ik: [0.085, 0.126, -0.043], pole: [0.3, 0, 1], foot: 0 },
+      arm: { flex: 8, abduct: 2 },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: 76, offset: [0, 0.01, -0.29] },
+      ground: 'support',
+      spine: { neck: -20, head: -10 },
+      leg: { ik: [0.085, 0.126, -0.043], pole: [0.2, 0, 1], foot: 0 },
+      arm: { ik: [0.2, 0.36, 0.07], pole: [0.2, 0, -1] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'box', min: [-0.3, 0, -0.25], max: [0.3, 0.05, 0.25], look: 'step', support: true }, { kind: 'barbell' }],
+  },
+
+  'Bench_Press_-_Powerlifting': {
+    camera: { azimuth: -68, elevation: 18 },
+    // As the bench press with the powerlifter's set-up: the back arched, the feet drawn back
+    // under the knees, the grip a little wider, the bar touched low on the chest.
+    start: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      spine: { lumbar: -12, chest: -8 },
+      leg: { ik: [0.28, 0.076, 0.3], pole: [0.3, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.15, 0.55, 0.06] }, pole: [1, -1, 0.4] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -90, offset: [0, -0.322, 0] },
+      spine: { lumbar: -12, chest: -8 },
+      leg: { ik: [0.28, 0.076, 0.3], pole: [0.3, 1, 0.3], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.15, 0.24, 0.14] }, pole: [1, -1, 0.6] },
+      hand: FIST,
+    },
+    props: [
+      { kind: 'bench', from: 0.22, to: -0.98, top: 0.43, fit: 'under' },
+      { kind: 'barbell' },
+    ],
+  },
+
+  Olympic_Squat: {
+    camera: { azimuth: -62, elevation: 8 },
+    // The high-bar squat of weightlifters: feet about hip-width, the torso upright, all the way down.
+    start: { leg: { ik: [0.11, 0.076, -0.03], pole: [0.4, 0, 1], foot: 0, twist: 12 }, arm: ON_BACK, hand: FIST },
+    end: {
+      root: { pitch: 22, offset: [0, -0.54, -0.1] },
+      spine: { lumbar: -6, chest: -4, neck: -10, head: -10 },
+      leg: { ik: [0.11, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 12 },
+      arm: ON_BACK,
+      hand: FIST,
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Overhead_Squat: {
+    camera: { azimuth: -55, elevation: 8 },
+    // A barbell held overhead on straight arms, a wide grip, squatting down with the torso upright.
+    start: {
+      leg: { ik: [0.16, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 20 },
+      arm: { ik: { from: 'shoulder', offset: [0.3, 0.5, -0.04] }, pole: [1, -0.2, 0] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: 18, offset: [0, -0.5, -0.1] },
+      spine: { lumbar: -8, chest: -8, neck: -5 },
+      leg: { ik: [0.16, 0.076, -0.03], pole: [0.6, 0, 1], foot: 0, twist: 20 },
+      arm: { ik: { from: 'shoulder', offset: [0.3, 0.5, -0.1] }, pole: [1, -0.2, 0] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  'One-Arm_Overhead_Kettlebell_Squats': {
+    camera: { azimuth: -50, elevation: 8 },
+    // One kettlebell held overhead on a straight arm, the other arm out for balance, squatting down.
+    start: {
+      leg: { ik: [0.16, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 20 },
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, -0.02] }, pole: [1, -0.3, 0] },
+      armR: { abduct: 25, flex: 10 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      root: { pitch: 20, offset: [0, -0.48, -0.1] },
+      spine: { lumbar: -6, neck: -5 },
+      leg: { ik: [0.16, 0.076, -0.03], pole: [0.6, 0, 1], foot: 0, twist: 20 },
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, -0.06] }, pole: [1, -0.3, 0] },
+      armR: { abduct: 25, flex: 40 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    props: [{ kind: 'kettlebell', side: 'L' }],
+  },
+
+  Front_Squats_With_Two_Kettlebells: {
+    camera: { azimuth: -55, elevation: 8 },
+    // A kettlebell racked on each forearm at the shoulders, squatting down with the torso upright.
+    start: {
+      leg: { ik: [0.15, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 15 },
+      arm: { ik: { from: 'shoulder', offset: [-0.04, -0.12, 0.17] }, pole: [0.4, -1, 0] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 18, offset: [0, -0.46, -0.12] },
+      spine: { lumbar: -4, neck: -6 },
+      leg: { ik: [0.15, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 15 },
+      arm: { ik: { from: 'shoulder', offset: [-0.04, -0.12, 0.17] }, pole: [0.4, -1, 0] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'kettlebell', side: 'L' }, { kind: 'kettlebell', side: 'R' }],
+  },
+
+  Kettlebell_Arnold_Press: {
+    camera: { azimuth: -45, elevation: 8 },
+    // As the Arnold press, a kettlebell on each forearm.
+    start: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [-0.03, 0.06, 0.2] }, pole: [0.1, -1, 0.4] },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { offset: [0, -0.322, 0.02] },
+      leg: { ik: [0.18, 0.076, 0.46], pole: [0.2, 1, 0.2], foot: 0 },
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      hand: NEUTRAL,
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.4, -0.12], max: [0.18, 0.46, 0.3], look: 'pad', fit: 'under' },
+      { kind: 'box', min: [-0.16, 0.46, -0.21], max: [0.16, 1.32, -0.15], look: 'pad', fit: 'behind' },
+      { kind: 'post', from: [0, 0.46, -0.22], to: [0, 0.2, -0.22], radius: 0.025 },
+      ...SEAT_POST(0.05, 0.4),
+      { kind: 'kettlebell', side: 'L' },
+      { kind: 'kettlebell', side: 'R' },
+    ],
+  },
+
+  Kettlebell_Sumo_High_Pull: {
+    camera: { azimuth: -50, elevation: 8 },
+    // A wide stance, toes out, one kettlebell held in both hands: from low between the legs,
+    // standing up and pulling it to the chin, the elbows high.
+    start: {
+      root: { pitch: 35, offset: [0, -0.3, -0.12] },
+      spine: { neck: -15 },
+      leg: { ik: [0.3, 0.076, -0.03], pole: [1, 0, 1], foot: 0, twist: 35 },
+      arm: { flex: 35, abduct: -2 },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { offset: [0, -0.05, 0] },
+      leg: { ik: [0.3, 0.076, -0.03], pole: [1, 0, 1], foot: 0, twist: 35 },
+      arm: { ik: { from: 'shoulder', offset: [-0.08, -0.02, 0.3] }, pole: [1, 0.6, -0.3] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'kettlebell', hang: true }],
+  },
+
+  Bottoms_Up: {
+    camera: { azimuth: -70, elevation: 14 },
+    // Lying on the back, the straight legs pointing up: the hips lifted off the floor, the feet
+    // pushed toward the ceiling.
+    start: { root: { pitch: -90, offset: [0, -0.742, 0] }, leg: { flex: 88, foot: -20 }, arm: { flex: -5 }, hand: { flat: true } },
+    end: {
+      root: { pitch: -120, offset: [0, -0.68, 0.06] },
+      spine: { lumbar: 20, chest: 10 },
+      leg: { flex: 100, foot: -20 },
+      arm: { flex: -40 },
+      hand: { flat: true },
+    },
+  },
+
+  Gorilla_Chin_Crunch: {
+    camera: { azimuth: -60, elevation: 2 },
+    // Hanging from a chin-up grip: pulled up with the knees drawn up to the chest at the same time.
+    start: {
+      root: { pitch: -6, offset: [0, 0.29, -0.02] },
+      ground: false,
+      leg: { flex: 15, bend: 75, foot: -35 },
+      arm: { ik: [0.2, 2.26, 0.08], pole: [0.5, -1, 0.6] },
+      hand: FIST,
+    },
+    end: {
+      root: { pitch: -30, offset: [0, 0.68, 0.06] },
+      spine: { lumbar: 15, chest: 10, neck: -15 },
+      ground: false,
+      leg: { flex: 110, bend: 110, foot: -35 },
+      arm: { ik: [0.2, 2.26, 0.08], pole: [0.5, -1, 0.4] },
+      hand: FIST,
+    },
+    props: [{ kind: 'bar', at: PULL_UP_BAR, length: 1.3 }],
+  },
+
+  'Press_Sit-Up': {
+    camera: { azimuth: -70, elevation: 12 },
+    // As the sit-up, holding a light barbell up on straight arms over the chest, and pressing it
+    // overhead as the body comes up.
+    start: {
+      root: { pitch: -90, offset: [0, -0.742, 0] },
+      leg: { ik: [0.12, 0.076, 0.4], pole: [0, 1, 0.2], foot: 0 },
+      arm: { flex: 85, abduct: 8 },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: -35, offset: [0, -0.75, 0] },
+      spine: { chest: 20, neck: 10 },
+      leg: { ik: [0.12, 0.076, 0.4], pole: [0, 1, 0.2], foot: 0 },
+      arm: { flex: 150, abduct: 8 },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'barbell', plates: 'small' }],
+  },
+
+  Kettlebell_Overhead_Triceps_Extension: {
+    camera: { azimuth: -70, elevation: 6 },
+    // Standing, a kettlebell held by its handle overhead in both hands, lowered behind the head.
+    start: { arm: { flex: 172, abduct: 1, bend: 3 }, hand: { curl: 0.8, pronate: 170 } },
+    end: { arm: { flex: 165, abduct: 1, bend: 125 }, hand: { curl: 0.8, pronate: 170 } },
+    props: [{ kind: 'kettlebell', hang: true }],
+  },
+  Double_Kettlebell_Push_Press: {
+    camera: { azimuth: -50, elevation: 8 },
+    // A kettlebell racked on each forearm, a quick dip of the knees, then driven up overhead.
+    start: {
+      root: { offset: [0, -0.09, 0] },
+      leg: { ik: [0.15, 0.076, 0.01], pole: [0.4, 0, 1], foot: 0, twist: 10 },
+      arm: { ik: { from: 'shoulder', offset: [-0.04, -0.12, 0.17] }, pole: [0.4, -1, 0] },
+      hand: NEUTRAL,
+    },
+    end: {
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'kettlebell', side: 'L' }, { kind: 'kettlebell', side: 'R' }],
+  },
+
+  Kettlebell_Thruster: {
+    camera: { azimuth: -55, elevation: 8 },
+    // From the bottom of a front squat with two kettlebells racked, standing up and pressing them overhead in one go.
+    start: {
+      root: { pitch: 18, offset: [0, -0.46, -0.12] },
+      spine: { lumbar: -4, neck: -6 },
+      leg: { ik: [0.15, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 15 },
+      arm: { ik: { from: 'shoulder', offset: [-0.04, -0.12, 0.17] }, pole: [0.4, -1, 0] },
+      hand: NEUTRAL,
+    },
+    end: {
+      leg: { ik: [0.15, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 15 },
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.02] }, pole: [1, -0.3, 0] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'kettlebell', side: 'L' }, { kind: 'kettlebell', side: 'R' }],
+  },
+
+  Alternating_Kettlebell_Row: {
+    camera: { azimuth: -66, elevation: 8 },
+    // Bent over, a kettlebell hanging from each hand: one rowed up while the other comes down.
+    start: {
+      root: { pitch: 70, offset: [0, -0.07, -0.29] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { ik: [0.22, 0.77, 0.02], pole: [0.2, 1, -0.8] },
+      armR: { flex: 70, abduct: 6 },
+      hand: NEUTRAL,
+    },
+    end: {
+      root: { pitch: 70, offset: [0, -0.07, -0.29] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { flex: 70, abduct: 6 },
+      armR: { ik: [0.22, 0.77, 0.02], pole: [0.2, 1, -0.8] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'kettlebell', side: 'L', hang: true }, { kind: 'kettlebell', side: 'R', hang: true }],
+  },
+
+  'One-Arm_Kettlebell_Push_Press': {
+    camera: { azimuth: -50, elevation: 8 },
+    // One kettlebell racked, a dip of the knees, then driven overhead; the other arm out to the side.
+    start: {
+      root: { offset: [0, -0.09, 0] },
+      leg: { ik: [0.15, 0.076, 0.01], pole: [0.4, 0, 1], foot: 0, twist: 10 },
+      arm: { ik: { from: 'shoulder', offset: [-0.04, -0.12, 0.17] }, pole: [0.4, -1, 0] },
+      armR: { abduct: 20 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    end: {
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      armR: { abduct: 20 },
+      hand: NEUTRAL,
+      handR: { curl: 0.3 },
+    },
+    props: [{ kind: 'kettlebell', side: 'L' }],
+  },
+
+  Kettlebell_Seesaw_Press: {
+    camera: { azimuth: -50, elevation: 8 },
+    // A kettlebell racked on each forearm, pressed up in turn like a seesaw: one goes up as the other comes down.
+    start: {
+      arm: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0.14, 0.1, 0.03] }, pole: [1, -0.7, 0] },
+      hand: NEUTRAL,
+    },
+    end: {
+      arm: { ik: { from: 'shoulder', offset: [0.14, 0.1, 0.03] }, pole: [1, -0.7, 0] },
+      armR: { ik: { from: 'shoulder', offset: [0.06, 0.6, 0.03] }, pole: [1, -0.3, 0] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'kettlebell', side: 'L' }, { kind: 'kettlebell', side: 'R' }],
+  },
+
+  Machine_Bicep_Curl: {
+    camera: { azimuth: -70, elevation: 8 },
+    // Seated at the curl machine, the upper arms down its pad, the handle curled up.
+    start: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 15 },
+      hand: FIST,
+    },
+    end: {
+      root: { offset: [0, -0.36, 0] },
+      spine: { chest: 30, neck: -15, head: -5 },
+      leg: { ik: [0.16, 0.076, 0.36], pole: [0.2, 1, 0.3], foot: 0 },
+      arm: { flex: 75, bend: 120 },
+      hand: { curl: 1, flex: 10 },
+    },
+    props: [
+      { kind: 'box', min: [-0.18, 0.36, -0.2], max: [0.18, 0.42, 0.15], look: 'pad', fit: 'under' },
+      ...SEAT_POST(-0.02, 0.36),
+      { kind: 'box', min: [-0.25, 0.682, 0.152], max: [0.25, 0.742, 0.352], look: 'pad', tilt: -45 },
+      { kind: 'post', from: [0, 0, 0.5], to: [0, 0.7, 0.24], radius: 0.03 },
+      { kind: 'handle', length: 0.5 },
+    ],
+  },
+
+  Standing_Concentration_Curl: {
+    camera: { azimuth: -40, elevation: 10 },
+    // Bent forward from the hips, one hand on its knee, the other arm hanging straight down with a
+    // dumbbell, curled up toward the shoulder.
+    start: {
+      root: { pitch: 70, offset: [0, -0.1, -0.28] },
+      spine: { neck: -25 },
+      leg: { ik: [0.16, 0.076, -0.03], pole: [0.3, 0, 1], foot: 0 },
+      arm: { ik: [0.15, 0.5, 0.12], pole: [0.5, 0, -1] },
+      hand: { flat: true },
+      armR: { flex: 70, abduct: 2, bend: 8 },
+      handR: FIST,
+    },
+    end: {
+      root: { pitch: 70, offset: [0, -0.1, -0.28] },
+      spine: { neck: -25 },
+      leg: { ik: [0.16, 0.076, -0.03], pole: [0.3, 0, 1], foot: 0 },
+      arm: { ik: [0.15, 0.5, 0.12], pole: [0.5, 0, -1] },
+      hand: { flat: true },
+      armR: { flex: 70, abduct: 2, bend: 130 },
+      handR: FIST,
+    },
+    props: [{ kind: 'dumbbells', side: 'R' }],
+  },
+
+  Speed_Squats: {
+    camera: { azimuth: -62, elevation: 8 },
+    // A light bar on the back, squatted to parallel and back up fast.
+    start: { arm: ON_BACK, hand: FIST },
+    end: {
+      root: { pitch: 38, offset: [0, -0.42, -0.16] },
+      spine: { lumbar: -6, chest: -4, neck: -14, head: -16 },
+      leg: { ik: 'stand', pole: [0.35, 0, 1] },
+      arm: ON_BACK,
+      hand: FIST,
+    },
+    props: [{ kind: 'barbell', plates: 'small' }],
+  },
+
+  'Wide-Grip_Decline_Barbell_Pullover': {
+    camera: { azimuth: -68, elevation: 18 },
+    // On a decline bench, a barbell held wide on straight arms: from over the chest to behind the head and back.
+    start: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0.2, 0.52, 0.1] }, pole: [1, 0.3, -0.5] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: -110, offset: [0, -0.26, 0] },
+      ground: false,
+      leg: { ik: [0.1, 0.55, 0.45], pole: [0, 1, 0.3], foot: -30 },
+      arm: { ik: { from: 'shoulder', offset: [0.2, -0.05, -0.55] }, pole: [1, 1, 0] },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'box', min: [-0.15, 0.33, -0.885], max: [0.15, 0.39, 0.315], look: 'pad', tilt: 20, fit: 'under' },
+      { kind: 'roller', at: 'shinFront' },
+      { kind: 'post', from: [0, 0, 0.1], to: [0, 0.5, 0.1], radius: 0.03 },
+      { kind: 'post', from: [0, 0, -0.75], to: [0, 0.2, -0.75], radius: 0.03 },
+      { kind: 'post', from: [0.21, 0, 0.45], to: [0.21, 0.75, 0.45], radius: 0.02 },
+      { kind: 'box', min: [-0.24, 0, -0.85], max: [0.24, 0.03, 0.55], look: 'frame' },
+      { kind: 'barbell', plates: 'small' },
+    ],
+  },
+
+  Elevated_Back_Lunge: {
+    camera: { azimuth: -72, elevation: 8 },
+    // Standing on a low platform with a barbell on the back, stepping back off it into a deep lunge.
+    start: { ground: 'support', arm: ON_BACK, hand: FIST },
+    end: {
+      root: { offset: [0, -0.2, -0.38] },
+      ground: false,
+      leg: { ik: [0.09, 0.226, 0], pole: [0.1, 0, 1], foot: 0 },
+      legR: { ik: [0.085, 0.2, -0.95], pole: [0, 0, 1], foot: -60 },
+      arm: ON_BACK,
+      hand: FIST,
+    },
+    props: [{ kind: 'box', min: [-0.3, 0, -0.2], max: [0.3, 0.15, 0.25], look: 'step', support: true }, { kind: 'barbell' }],
+  },
+
+  Barbell_Hack_Squat: {
+    camera: { azimuth: -72, elevation: 8 },
+    // The barbell held behind the legs on straight arms, squatting down and standing back up.
+    start: {
+      leg: { ik: [0.15, 0.076, -0.02], pole: [0.4, 0, 1], foot: 0, twist: 12 },
+      arm: { ik: [0.22, 0.66, -0.15], pole: [0.3, 0, 1] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: 22, offset: [0, -0.42, -0.06] },
+      spine: { neck: -10 },
+      leg: { ik: [0.15, 0.076, -0.02], pole: [0.5, 0, 1], foot: 0, twist: 12 },
+      arm: { ik: [0.22, 0.3, -0.3], pole: [0.3, 0, 1] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Clean_Deadlift: {
+    camera: { azimuth: -66, elevation: 8 },
+    // As the deadlift from the clean's start: hips lower, chest up, the bar over the middle of the feet.
+    start: {
+      root: { pitch: 50, offset: [0, -0.33, -0.32] },
+      spine: { neck: -20, head: -10 },
+      leg: { ik: 'stand', pole: [0.4, 0, 1] },
+      arm: { ik: [0.22, 0.24, 0.07], pole: [0.2, 0, -1] },
+      hand: OVERHAND,
+    },
+    end: { root: { pitch: -4 }, spine: { chest: -4 }, arm: { flex: 6, abduct: 2 }, hand: OVERHAND },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Clean_Pull: {
+    camera: { azimuth: -66, elevation: 8 },
+    // From the clean's start, pulled up fast to full extension: up on the toes, leaning a little back, arms straight.
+    start: {
+      root: { pitch: 50, offset: [0, -0.33, -0.32] },
+      spine: { neck: -20, head: -10 },
+      leg: { ik: 'stand', pole: [0.4, 0, 1] },
+      arm: { ik: [0.22, 0.24, 0.07], pole: [0.2, 0, -1] },
+      hand: OVERHAND,
+    },
+    end: { root: { pitch: -10 }, spine: { chest: -6, neck: -5 }, leg: { foot: -35 }, arm: { flex: 4, abduct: 3 }, hand: OVERHAND },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Hang_Clean: {
+    camera: { azimuth: -55, elevation: 8 },
+    // From the bar hanging above the knees, hips back, pulled up and caught on the front of the
+    // shoulders in a quarter squat, the elbows high.
+    start: {
+      root: { pitch: 35, offset: [0, -0.1, -0.16] },
+      spine: { neck: -15 },
+      leg: { ik: [0.14, 0.076, -0.03], pole: [0.4, 0, 1], foot: 0 },
+      arm: { flex: 32, abduct: 3 },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: 10, offset: [0, -0.16, -0.05] },
+      leg: { ik: [0.15, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 12 },
+      arm: { flex: 50, bend: 125 },
+      hand: { curl: 0.6, pronate: 170, flex: -80 },
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Power_Clean: {
+    camera: { azimuth: -55, elevation: 8 },
+    // From the floor, pulled up in one go and caught on the front of the shoulders in a quarter squat.
+    start: {
+      root: { pitch: 50, offset: [0, -0.33, -0.32] },
+      spine: { neck: -20, head: -10 },
+      leg: { ik: 'stand', pole: [0.4, 0, 1] },
+      arm: { ik: [0.22, 0.24, 0.07], pole: [0.2, 0, -1] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: 10, offset: [0, -0.16, -0.05] },
+      leg: { ik: [0.15, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 12 },
+      arm: { flex: 50, bend: 125 },
+      hand: { curl: 0.6, pronate: 170, flex: -80 },
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Power_Snatch: {
+    camera: { azimuth: -55, elevation: 8 },
+    // A wide grip from the floor, pulled up in one go and caught overhead on straight arms in a quarter squat.
+    start: {
+      root: { pitch: 52, offset: [0, -0.36, -0.31] },
+      spine: { neck: -20, head: -10 },
+      leg: { ik: [0.16, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 12 },
+      arm: { ik: [0.36, 0.24, 0.07], pole: [0.3, 0, -1] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: 10, offset: [0, -0.16, -0.05] },
+      leg: { ik: [0.16, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 15 },
+      arm: { ik: { from: 'shoulder', offset: [0.3, 0.5, -0.05] }, pole: [1, -0.2, 0] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Muscle_Snatch: {
+    camera: { azimuth: -55, elevation: 8 },
+    // A wide grip from the floor, pulled and turned over straight up overhead, standing tall with no dip under it.
+    start: {
+      root: { pitch: 52, offset: [0, -0.36, -0.31] },
+      spine: { neck: -20, head: -10 },
+      leg: { ik: [0.16, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 12 },
+      arm: { ik: [0.36, 0.24, 0.07], pole: [0.3, 0, -1] },
+      hand: OVERHAND,
+    },
+    end: {
+      leg: { ik: [0.16, 0.076, -0.03], pole: [0.5, 0, 1], foot: 0, twist: 12 },
+      arm: { ik: { from: 'shoulder', offset: [0.3, 0.5, -0.04] }, pole: [1, -0.2, 0] },
+      hand: OVERHAND,
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  'Push_Press_-_Behind_the_Neck': {
+    camera: { azimuth: -60, elevation: 8 },
+    // The bar behind the neck, a quick dip of the knees, then driven up overhead.
+    start: {
+      root: { offset: [0, -0.09, 0] },
+      spine: { neck: 10 },
+      leg: { ik: [0.15, 0.076, 0.01], pole: [0.4, 0, 1], foot: 0, twist: 10 },
+      arm: { ik: { from: 'shoulder', offset: [0.14, 0.12, -0.1] }, pole: [1, -1, 0] },
+      hand: OVERHAND,
+    },
+    end: { arm: { ik: { from: 'shoulder', offset: [0.1, 0.6, -0.02] }, pole: [1, -0.3, 0] }, hand: OVERHAND },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Jerk_Dip_Squat: {
+    camera: { azimuth: -55, elevation: 8 },
+    // The bar racked on the front of the shoulders: a short, straight dip of the knees, the torso upright.
+    start: {
+      leg: { ik: [0.15, 0.076, -0.01], pole: [0.4, 0, 1], foot: 0, twist: 10 },
+      arm: { flex: 50, bend: 125 },
+      hand: { curl: 0.6, pronate: 170, flex: -80 },
+    },
+    end: {
+      root: { offset: [0, -0.11, 0.02] },
+      leg: { ik: [0.15, 0.076, -0.01], pole: [0.5, 0, 1], foot: 0, twist: 10 },
+      arm: { flex: 50, bend: 125 },
+      hand: { curl: 0.6, pronate: 170, flex: -80 },
+    },
+    props: [{ kind: 'barbell' }],
+  },
+
+  Clean_and_Press: {
+    camera: { azimuth: -60, elevation: 8 },
+    // From the floor, cleaned to the shoulders and pressed overhead.
+    start: {
+      root: { pitch: 50, offset: [0, -0.33, -0.32] },
+      spine: { neck: -20, head: -10 },
+      leg: { ik: 'stand', pole: [0.4, 0, 1] },
+      arm: { ik: [0.22, 0.24, 0.07], pole: [0.2, 0, -1] },
+      hand: OVERHAND,
+    },
+    end: { spine: { neck: -5 }, arm: { ik: { from: 'shoulder', offset: [0.08, 0.6, 0.02] }, pole: [0.5, -0.3, 0.3] }, hand: OVERHAND },
+    props: [{ kind: 'barbell' }],
   },
 };

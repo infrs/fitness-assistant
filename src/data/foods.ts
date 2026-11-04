@@ -1,3 +1,4 @@
+import { customFoodById } from '../customFoods';
 import { t } from '../i18n';
 import { formatNumber } from './format';
 import { isAffordable, isLowInSaltSugarFat, isPopularFor } from './foodTags';
@@ -43,8 +44,9 @@ export const FOODS: readonly Food[] = data.foods.map((row) => {
 
 const FOOD_BY_ID = new Map(FOODS.map((f) => [f.id, f]));
 
+/** A food by id: USDA's, or one the person added (negative ids). */
 export function getFood(id: number): Food | undefined {
-  return FOOD_BY_ID.get(id);
+  return FOOD_BY_ID.get(id) ?? customFoodById(id);
 }
 
 /** "1 cup (243 g)", or just "170 g" when the serving is already given in grams. */

@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
-import { AccessibilityInfo, Animated, BackHandler, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { AccessibilityInfo, Animated, BackHandler, Platform, Pressable, StyleSheet, View, type LayoutChangeEvent, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { directionProps, t } from '../../i18n';
@@ -85,7 +85,7 @@ const NATIVE_LTR = Platform.OS === 'web' ? null : ({ direction: 'ltr' } as const
 function Overlay({ id, step, number, total }: { id: TourId; step: TourStep; number: number; total: number }) {
   const palette = usePalette();
   const insets = useSafeAreaInsets();
-  const root = useRef<View>(null);
+  const root = useRef<ViewInstance>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const stepId = `${id}:${step.key}`;
   /**

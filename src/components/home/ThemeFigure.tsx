@@ -12,14 +12,16 @@ import { phase } from './plateClock';
  * Every theme with colours of its own, as a little home screen: its backdrop and ink, and the four
  * plates edged in the sections' colours, with the exercise and food plates in their washes.
  */
-export const THEME_FACES = THEMES.flatMap(({ name, palette }) =>
+export const THEME_FACES = THEMES.flatMap(({ id, name, palette }) =>
   palette
     ? [
         {
+          id,
           name,
           backdrop: palette.backdrop,
           border: palette.border,
           ink: palette.text,
+          muted: palette.textMuted,
           edges: [shellColor(palette, 'body'), shellColor(palette, 'exercise'), shellColor(palette, 'food'), shellColor(palette, 'anatomy')],
           plates: [palette.card, palette.exerciseSoft, palette.foodSoft, palette.card],
         },
@@ -202,6 +204,30 @@ function ThemeName({
         {t(theme.name)}
       </Text>
     </Animated.View>
+  );
+}
+
+/**
+ * A theme as a little home screen, still: its backdrop, the name and its double rule in its ink,
+ * and the four plates edged in its sections' colours. The cards on the themes screen.
+ */
+export function ThemeMiniCard({ face, height }: { face: Face; height: number }) {
+  const width = Math.round(height * 0.62);
+  return (
+    <View style={[styles.card, styles.face, { position: 'relative', width, height, borderRadius: 6, borderColor: face.border }]}>
+      <View style={StyleSheet.absoluteFill}>
+        <Backdrop backdrop={face.backdrop} scale={TEXTURE_SCALE} />
+      </View>
+      <View style={[styles.title, { backgroundColor: face.ink }]} />
+      <View style={[styles.rule, { backgroundColor: face.ink }]} />
+      <View style={styles.plates}>
+        {face.plates.map((plate, i) => (
+          <View key={i} style={[styles.plate, { backgroundColor: plate, borderColor: face.border }]}>
+            <View style={[styles.edge, { backgroundColor: face.edges[i] }]} />
+          </View>
+        ))}
+      </View>
+    </View>
   );
 }
 

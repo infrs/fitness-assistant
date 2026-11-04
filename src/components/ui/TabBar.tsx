@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { useState, useSyncExternalStore, type ComponentProps } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
-import Animated, { makeMutable, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { Easing, interpolateColor, makeMutable, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { readableOnWhite, shellColor, usePalette, type Section } from '../../theme';
 import { useTourTarget } from '../../tour';
@@ -55,6 +55,21 @@ function setBarHeight(height: number) {
   barListeners.forEach((listener) => listener());
 }
 
+/** The open tab's mark: the matte tile behind its icon. */
+const MARK_WIDTH = 56;
+const MARK_HEIGHT = 32;
+/** How far down its tab the mark sits, along the bottom and down the rail. */
+const MARK_TOP = { bar: 10, rail: 4 };
+
+/** "#rrggbb" (or "#rgb") as rgba at `alpha`, so tints can be blended on the UI thread. */
+function tint(color: string, alpha: number): string {
+  const hex = color.replace('#', '');
+  const full = hex.length === 3 ? hex.split('').map((c) => c + c).join('') : hex.slice(0, 6);
+  const n = parseInt(full, 16);
+  if (Number.isNaN(n)) return color;
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
 /** A tab: its label, its icon outlined and filled (open), and the section whose colour marks it open. */
 export interface TabItem {
   label: string;
@@ -71,7 +86,8 @@ export interface TabItem {
 export function TabBar({
   state,
   descriptors,
-  navigation,
+  emitter,
+  navigateToTab,
   insets,
   items,
   rail,
@@ -86,6 +102,52 @@ export function TabBar({
   const floats = !rail && style?.position === 'absolute';
   const [height, setHeight] = useState(0);
   const slide = useAnimatedStyle(() => ({ transform: [{ translateY: floats ? tabBarAway.get() * height : 0 }] }));
+
+  // The open tab's mark slides to the tab tapped, stretching as it goes: its leading edge gets
+  // there first and its trailing edge catches up, and its tint turns into the new tab's colour.
+  const [spots, setSpots] = useState<Record<number, { x: number; y: number; width: number; height: number }>>({});
+  const start = useSharedValue(-1);
+  const end = useSharedValue(-1);
+  const tintAt = useSharedValue(state.index);
+  const reduceMotion = useReducedMotion();
+  const placed = useRef(false);
+  const spot = spots[state.index];
+  const along = rail ? 'y' : 'x';
+  const size = rail ? MARK_HEIGHT : MARK_WIDTH;
+  useEffect(() => {
+    if (!spot) return;
+    const from = rail ? spot.y + MARK_TOP.rail : spot.x + (spot.width - MARK_WIDTH) / 2;
+    const to = from + size;
+    if (!placed.current || reduceMotion) {
+      placed.current = true;
+      start.set(from);
+      end.set(to);
+      tintAt.set(state.index);
+      return;
+    }
+    const forward = from > start.get();
+    const quick = { duration: 210, easing: Easing.out(Easing.cubic) };
+    const slow = { duration: 360, easing: Easing.out(Easing.cubic) };
+    start.set(withTiming(from, forward ? slow : quick));
+    end.set(withTiming(to, forward ? quick : slow));
+    tintAt.set(withTiming(state.index, { duration: 300 }));
+  }, [spot, state.index, rail, size, along, start, end, tintAt, reduceMotion]);
+  const tints = state.routes.map((route) => {
+    const item = items[route.name];
+    if (!item) return 'transparent';
+    const color = item.section === 'body' ? palette.text : palette.dark ? shellColor(palette, item.section) : readableOnWhite(palette[item.section]);
+    return tint(color, 0.14);
+  });
+  const markTop = rail ? 0 : MARK_TOP.bar;
+  const mark = useAnimatedStyle(() => {
+    const a = start.get();
+    const b = end.get();
+    const color = tints.length > 1 ? interpolateColor(tintAt.get(), tints.map((_, i) => i), tints) : tints[0];
+    return rail
+      ? { opacity: a < 0 ? 0 : 1, top: a, height: Math.max(0, b - a), backgroundColor: color }
+      : { opacity: a < 0 ? 0 : 1, left: a, width: Math.max(0, b - a), top: markTop, backgroundColor: color };
+  });
+
   if (style?.display === 'none') return null;
   const tabs = (
     <View
@@ -102,6 +164,7 @@ export function TabBar({
         { backgroundColor: rail ? palette.background : palette.backdrop.gradient[palette.backdrop.gradient.length - 1], borderColor: palette.border },
       ]}
     >
+      <Animated.View pointerEvents="none" style={[styles.slider, rail ? { left: (RAIL_WIDTH - MARK_WIDTH) / 2, width: MARK_WIDTH } : { height: MARK_HEIGHT }, mark]} />
       {state.routes.map((route, index) => {
         const item = items[route.name];
         if (!item) return null;
@@ -109,22 +172,29 @@ export function TabBar({
         // The ink section reads as the page's text; the others as their colour, dark enough on paper.
         const color = item.section === 'body' ? palette.text : palette.dark ? shellColor(palette, item.section) : readableOnWhite(palette[item.section]);
         const onPress = () => {
-          const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-          if (!open && !event.defaultPrevented) navigation.navigate(route.name, route.params);
+          const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+          if (!open && !event.defaultPrevented) navigateToTab(route.key);
         };
         return (
           <Pressable
             key={route.key}
             onPress={onPress}
-            onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })}
+            onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
             accessibilityRole="tab"
             aria-selected={open}
             accessibilityLabel={descriptors[route.key].options.tabBarAccessibilityLabel ?? item.label}
+            onLayout={(event) => {
+              const { x, y, width, height: h } = event.nativeEvent.layout;
+              setSpots((all) => {
+                const old = all[index];
+                return old && old.x === x && old.y === y && old.width === width && old.height === h ? all : { ...all, [index]: { x, y, width, height: h } };
+              });
+            }}
             style={rail ? styles.railTab : styles.tab}
           >
             {({ pressed }) => (
               <>
-                <View style={[styles.mark, { backgroundColor: open ? `${color}1f` : pressed ? palette.cardPressed : 'transparent' }]}>
+                <View style={[styles.mark, { backgroundColor: !open && pressed ? palette.cardPressed : 'transparent' }]}>
                   <Ionicons name={open ? item.openIcon : item.icon} size={22} color={open ? color : palette.textMuted} />
                 </View>
                 <Text numberOfLines={1} style={[styles.label, { color: open ? color : palette.textMuted, fontWeight: open ? '600' : '500' }]}>
@@ -149,6 +219,8 @@ const styles = StyleSheet.create({
   tab: { flex: 1, alignItems: 'center', gap: 4, paddingTop: 10, paddingBottom: 10, minHeight: 64 },
   railTab: { alignItems: 'center', gap: 4, width: RAIL_WIDTH, paddingVertical: 4 },
   // Behind the open tab's icon: matte, with the 8px corners of the app's controls, never a pill.
-  mark: { width: 56, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  mark: { width: MARK_WIDTH, height: MARK_HEIGHT, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  // The open tab's mark, sliding behind the icons from tab to tab.
+  slider: { position: 'absolute', borderRadius: 8 },
   label: { fontSize: 12, lineHeight: 15, paddingHorizontal: 2 },
 });
