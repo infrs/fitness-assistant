@@ -111,16 +111,30 @@ async function scheduleWater(times: { hour: number; minute: number }[] | null, m
   await cancelScheduled(true);
   if (!times || !(await Notifications.getPermissionsAsync()).granted) return;
   const amount = waterText(ml, us);
-  await Notifications.setNotificationCategoryAsync(WATER_CATEGORY, [
-    { identifier: ADD_WATER, buttonTitle: t('Add {amount}', { amount }), options: { opensAppToForeground: true } },
-  ]);
+  // The "Add" button. Should the phone (or Expo Go) not take it, the reminders still go out, without it.
+  let withButton = true;
+  try {
+    await Notifications.setNotificationCategoryAsync(WATER_CATEGORY, [
+      { identifier: ADD_WATER, buttonTitle: t('Add {amount}', { amount }), options: { opensAppToForeground: true } },
+    ]);
+  } catch {
+    withButton = false;
+  }
+  // A channel of its own, made again in case reminders were allowed before it existed (from the workouts').
+  if (Platform.OS === 'android') {
+    await Notifications.setNotificationChannelAsync(WATER_CHANNEL, {
+      name: t('Water reminders'),
+      // eslint-disable-next-line import/namespace -- re-exported with export *, which the rule can't follow
+      importance: Notifications.AndroidImportance.DEFAULT,
+    }).catch(() => {});
+  }
   for (const [i, at] of times.entries()) {
     await Notifications.scheduleNotificationAsync({
       identifier: `${WATER_PREFIX}${i}`,
       content: {
         title: t('Time for some water'),
         body: t('About {amount} now keeps you on track for {goal} today.', { amount, goal: waterText(goal, us) }),
-        categoryIdentifier: WATER_CATEGORY,
+        ...(withButton && { categoryIdentifier: WATER_CATEGORY }),
         data: { kind: 'water', ml },
       },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: at.hour, minute: at.minute, channelId: WATER_CHANNEL },

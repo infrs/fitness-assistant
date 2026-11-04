@@ -24,6 +24,7 @@ import { useTourTarget } from '../../tour';
 import { Text } from '../ui/Text';
 import { SheetBody, SheetHeader } from './BodySheet';
 import { PanelScroll } from './PanelScroll';
+import { ShareFooter, sharePart } from './ShareFooter';
 import { CloseButton, PartCard, partTools } from './PartCard';
 
 const BONES = partsOf('bones');
@@ -319,7 +320,17 @@ export function BonePanel({ layer }: { layer: BoneLayer }) {
         )}
       </SheetHeader>
 
-      <SheetBody>{view === 'names' ? <BoneNames layer={layer} /> : <AchesAndPains layer={layer} />}</SheetBody>
+      <SheetBody>
+        {view === 'names' ? <BoneNames layer={layer} /> : <AchesAndPains layer={layer} />}
+        {view === 'names' && (
+          <ShareFooter
+            name={openName}
+            hint={t('Pick a bone or joint to share it')}
+            color={palette.anatomy}
+            onShare={() => openName && sharePart('bone', openName, t((pickedBone ? ORGAN_INFO[pickedBone.id].about : openJoint?.about) ?? ''))}
+          />
+        )}
+      </SheetBody>
     </>
   );
 }

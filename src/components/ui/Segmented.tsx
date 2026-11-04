@@ -8,7 +8,8 @@ import { Text } from './Text';
 /** The track's padding, and the gap between options. */
 const SPACE = 3;
 
-const SLIDE = { duration: 220, easing: Easing.out(Easing.cubic) };
+// As long as a page takes to slide in under it (SwipeSwitch's PAGE_SLIDE), so they arrive together.
+const SLIDE = { duration: 360, easing: Easing.out(Easing.cubic) };
 
 /**
  * How long after a tap the screen starts updating for it: the slide plays first, and tapping

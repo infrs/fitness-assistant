@@ -14,7 +14,7 @@ import { FOODS, getFood, servingText, type Food } from '../../data/foods';
 import { formatNumber } from '../../data/format';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { count, t, tn } from '../../i18n';
-import { updateDay, useJournal } from '../../journal';
+import { updateDay, useJournal, useJournalDay } from '../../journal';
 import { asFood, useCustomFoods } from '../../customFoods';
 import { removeMeal, useMeals, type SavedMeal } from '../../meals';
 import { useFoodUnit } from '../../profile';
@@ -77,6 +77,8 @@ export default function AddFood() {
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
       <View style={styles.meal}>
         <Segmented options={MEALS.map((m) => ({ value: m.value, label: t(m.label) }))} value={meal} color={palette.food} onChange={setMeal} />
+        {/* What the meal picked already has, so adding to the wrong one by mistake is plain to see. */}
+        <InMeal date={params.date} meal={meal} />
       </View>
       <SearchBar
         value={query}
@@ -121,6 +123,40 @@ export default function AddFood() {
         )}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/**
+ * The foods already in the meal picked, as small tags, each with a cross to take it off; or a
+ * line saying there are none yet.
+ */
+function InMeal({ date, meal }: { date: string; meal: Meal }) {
+  const palette = usePalette();
+  const foods = (useJournalDay(date)?.foods ?? []).filter((f) => f.meal === meal);
+  const label = t(MEALS.find((m) => m.value === meal)?.label ?? '');
+  const ink = foodInk(palette);
+  if (!foods.length) return <Text style={[styles.inMealNone, { color: palette.textMuted }]}>{t('Nothing in {meal} yet.', { meal: label })}</Text>;
+  return (
+    <View style={styles.inMeal}>
+      <Text style={[styles.inMealTitle, { color: palette.textMuted }]}>{t('Already in {meal}:', { meal: label })}</Text>
+      <View style={styles.inMealTags}>
+        {foods.map((f) => (
+          <View key={`${f.food.id}-${f.position}`} style={[styles.inMealTag, { borderColor: palette.border, backgroundColor: palette.foodSoft }]}>
+            <Text style={[styles.inMealName, { color: palette.text }]} numberOfLines={1}>
+              {tn(f.food.name)}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('Take {food} off {meal}', { food: tn(f.food.name), meal: label })}
+              hitSlop={8}
+              onPress={() => updateDay(date, (day) => ({ foods: day.foods.filter((_, i) => i !== f.position) }))}
+            >
+              <Ionicons name="close" size={14} color={ink} />
+            </Pressable>
+          </View>
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -225,7 +261,13 @@ function MealChoice({ meal, onAdd }: { meal: SavedMeal; onAdd: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  meal: { paddingHorizontal: 16, paddingTop: 12, width: '100%', maxWidth: 680, alignSelf: 'center' },
+  inMeal: { gap: 6 },
+  inMealTitle: { fontSize: 12, lineHeight: 16, fontWeight: '600' },
+  inMealNone: { fontSize: 12, lineHeight: 16 },
+  inMealTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  inMealTag: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', paddingStart: 10, paddingEnd: 8, minHeight: 28, borderRadius: 14, borderWidth: 1 },
+  inMealName: { flexShrink: 1, fontSize: 13, fontWeight: '500' },
+  meal: { paddingHorizontal: 16, paddingTop: 12, gap: 8, width: '100%', maxWidth: 680, alignSelf: 'center' },
   content: { padding: 16, paddingTop: 8, paddingBottom: 40, gap: 20, width: '100%', maxWidth: 680, alignSelf: 'center' },
   caption: CAPTION,
   list: { borderWidth: 1, borderRadius: 10, overflow: 'hidden' },

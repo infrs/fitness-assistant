@@ -6,8 +6,10 @@ import { Segmented } from '../../components/ui/Segmented';
 import { SwipeSwitch } from '../../components/ui/SwipeSwitch';
 import { t } from '../../i18n';
 import { usePalette } from '../../theme';
+import { useTourTarget } from '../../tour';
 
 type Mode = 'plan' | 'library';
+const MODES = ['plan', 'library'] as const;
 
 /** Train: the person's plan first, and every exercise a switch away. */
 export default function Train() {
@@ -15,7 +17,7 @@ export default function Train() {
   const [view, setView] = useState<Mode>('plan');
   return (
     <View style={{ flex: 1 }}>
-      <View style={styles.switch}>
+      <View ref={useTourTarget('train.switch')} collapsable={false} style={styles.switch}>
         <Segmented
           options={[
             { value: 'plan', label: t('Your plan') },
@@ -26,13 +28,25 @@ export default function Train() {
           onChange={setView}
         />
       </View>
-      <SwipeSwitch options={['plan', 'library'] as const} value={view} onChange={setView}>
-        {view === 'plan' ? <PlanView /> : <ExerciseLibrary />}
-      </SwipeSwitch>
+      <SwipeSwitch
+        options={MODES}
+        value={view}
+        onChange={setView}
+        pages={{
+          plan: <PlanView active={view === 'plan'} />,
+          library: <ExerciseLibrary active={view === 'library'} />,
+        }}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  switch: { paddingHorizontal: 16, paddingTop: 12, width: '100%', maxWidth: 680, alignSelf: 'center' },
+  switch: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
+  },
 });

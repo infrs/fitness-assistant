@@ -87,8 +87,6 @@ export const UI: Record<string, string> = {
   '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.':
     '％＝1日分に対する割合。タンパク質・炭水化物・脂質・食物繊維はマクロ計算機で出したあなたの必要量、それ以外は1日の基準値に対する割合です。',
   '% = share of the Daily Value.': '％＝1日の基準値に対する割合。',
-  'Grey percentages are of a daily limit, for nutrients to keep low. Source: USDA FoodData Central (food #{id}).':
-    'グレーの％は、控えたい栄養素の1日の上限に対する割合です。出典：USDA FoodData Central（食品番号{id}）。',
   'Protein, carbs, fat and fiber: % of your own daily needs': 'タンパク質・炭水化物・脂質・食物繊維：あなたの1日の必要量に対する％',
   '% of the standard Daily Value': '標準的な1日の基準値に対する％',
   Adjust: '調整',
@@ -557,14 +555,7 @@ export const UI: Record<string, string> = {
   Minerals: 'ミネラル',
   'Build bones and blood, and keep nerves, muscles and fluids in balance.':
     '骨や血液をつくり、神経・筋肉・体液のバランスを保ちます。',
-  'Essential fats': '必須脂肪酸',
-  'Your body can’t make ALA or linoleic acid, and makes only a little EPA and DHA, so these come from food.':
-    'ALAやリノール酸は体内でつくれず、EPAとDHAもわずかしかつくれないため、食べ物からとる必要があります。',
   'Essential amino acids': '必須アミノ酸',
-  'The 9 protein building blocks your body can’t make. Enough protein from varied foods covers them.':
-    '体内でつくれない、タンパク質の材料となる9種類。いろいろな食品から十分なタンパク質をとれば補えます。',
-  'Most people get more than enough of these. Use the lists to spot the biggest sources.':
-    'ほとんどの人は十分以上にとれています。リストで主な供給源を確認しましょう。',
   Protein: 'タンパク質',
   Carbohydrates: '炭水化物',
   Fiber: '食物繊維',
@@ -572,7 +563,7 @@ export const UI: Record<string, string> = {
   'Added: under 50 g': '添加糖：50g未満',
   Fat: '脂質',
   'Total fat': '総脂質',
-  'Vitamin A (Retinol)': 'ビタミンA（レチノール）',
+  'Vitamin A (All forms)': 'ビタミンA（すべての形）',
   'Vitamin B1 (Thiamin)': 'ビタミンB1（チアミン）',
   'Vitamin B2 (Riboflavin)': 'ビタミンB2（リボフラビン）',
   'Vitamin B3 (Niacin)': 'ビタミンB3（ナイアシン）',
@@ -800,10 +791,6 @@ export const UI: Record<string, string> = {
   Next: '次へ',
   'Choose your language': '言語を選ぶ',
   'Tap here to pick the language of the app.': 'ここをタップしてアプリの言語を選びます。',
-  'A 3D body to turn and zoom. Tap its muscles to get exercises, its organs to see the nutrients they need, and its bones to learn their names and the aches around them.':
-    '回転・ズームできる3Dの体です。筋肉をタップするとエクササイズ、臓器をタップすると必要な栄養素、骨をタップすると名前とその周りの痛みがわかります。',
-  'Watch a short video whenever you like to unlock color themes, Dark included, and to collect cards of facts and tips. One card is free every day.':
-    '好きなときに短い動画を見ると、ダークを含むカラーテーマが解放され、豆知識やヒントのカードを集められます。カードは毎日1枚無料です。',
   'Pick the language for the whole app. You can change it here any time.': 'アプリ全体の言語を選びます。ここでいつでも変更できます。',
   'Pick any other language and you can also choose whether the names of muscles, bones and exercises follow it or stay in English.':
     '英語以外の言語を選ぶと、筋肉・骨・エクササイズの名前をその言語にするか英語のままにするかも選べます。',
@@ -908,11 +895,8 @@ export const UI: Record<string, string> = {
   'Today': '今日',
   'Nutrients & foods': '栄養素と食品',
   'Train': 'トレーニング',
-  'A week of sessions tailored to your goal, days and equipment. Every exercise in the app is a switch away, by area of the body or by name.': '目標・日数・器具に合わせた1週間のメニュー。アプリのすべての種目にも、体の部位や名前からすぐ切り替えられます。',
   'Eat': '食事',
-  'Log what you eat and see which parts of your body each food helped, and why. Every nutrient and food is a switch away.': '食べたものを記録すると、それぞれの食品が体のどこに役立ったか、その理由がわかります。すべての栄養素と食品にもすぐ切り替えられます。',
   'Journal': '記録',
-  'Every day you trained and ate, a month at a time: your workouts with their weights and progress, and your food, kept apart.': 'トレーニングと食事の毎日を月ごとに。重量や伸びを含むトレーニングと食事を、分けて見られます。',
   'Your week of sessions, tailored to you, and the best exercises for any muscle.': 'あなたに合わせた1週間のメニューと、どの筋肉にも最適な種目。',
   'Log your meals and see what each food did for your body, nutrient by nutrient.': '食事を記録して、それぞれの食品が体に何をしたかを栄養素ごとに確認。',
   'Each day’s workout, weights and progress, and its food, in a calendar.': '毎日のトレーニング・重量・伸び、そしてその日の食事をカレンダーで。',
@@ -1055,7 +1039,6 @@ export const UI: Record<string, string> = {
   'Your goal and experience': '目標と経験',
   'Build muscle, get stronger, lose fat or stay fit.': '筋肉をつける、強くなる、脂肪を落とす、体力を保つ。',
   'How many days a week you can train, and for how long.': '週に何日、どのくらいトレーニングできるか。',
-  'A full gym, dumbbells, bands, or nothing at all.': 'ジムの設備一式、ダンベル、チューブ、または何もなし。',
   'The ones you want to grow first.': '先に大きくしたい筋肉。',
   'Sore knees, a stiff lower back… their heaviest exercises are left out.': '痛むひざ、こわばった腰など…その部位に重い種目は外します。',
   'A plan made for you': 'あなたのためのプラン',
@@ -1229,6 +1212,350 @@ export const UI: Record<string, string> = {
   'Turn off': 'オフにする',
   'Time to train: {session}': 'トレーニングの時間です:{session}',
   '{n} exercises today. Your sets are ready in your Journal.': '今日は{n}種目。セットは記録で準備できています。',
+  // The day measured on a nutrient's page, and sharing a part of the body.
+  'Eaten today': '今日食べた量',
+  'Keep under, a day': '1日にこれ未満に',
+  'The most to have, a day': '1日の上限',
+  'Enough for you, a day': '1日に必要な量',
+  'enough': '十分',
+  'keep under': 'これ未満に',
+  'the most': '上限',
+  'Health guidelines advise staying under this each day. Past it, the bar turns red.': '健康のガイドラインでは、毎日これを超えないことがすすめられています。超えるとバーが赤くなります。',
+  'This is the most that’s safe a day from supplements and fortified foods. Ordinary food is safe, so only your own foods, like a multivitamin, count toward it.': 'サプリメントや栄養強化食品から1日にとっても安全な上限です。ふつうの食べ物は安全なので、マルチビタミンなど自分で登録した食品だけが数えられます。',
+  'Only retinol counts toward the most a day: the ready-made vitamin A in animal foods and supplements. Beta-carotene from plants doesn’t.': '1日の上限に数えるのはレチノールだけです。動物性食品やサプリメントに含まれる、そのままのビタミンAです。植物のβカロテンは数えません。',
+  'This is the most a day that’s safe for nearly everyone, from food and supplements together. Anywhere from enough up to it is fine.': 'ほとんどの人にとって、食べ物とサプリメントを合わせて1日に安全な上限です。必要な量からここまでなら問題ありません。',
+  'No safe maximum a day has been set for it.': '1日の安全な上限は定められていません。',
+  'See it on a 3D body, and the exercises that work it best, in {name}. It’s free on Google Play:': '{name}なら、3Dの体で見られて、いちばん効く運動もわかります。Google Playで無料：',
+  'See it on a 3D body, and the nutrients it relies on, in {name}. It’s free on Google Play:': '{name}なら、3Dの体で見られて、必要な栄養素もわかります。Google Playで無料：',
+  'See it on a 3D body, with every bone and joint named, in {name}. It’s free on Google Play:': '{name}なら、3Dの体ですべての骨と関節の名前がわかります。Google Playで無料：',
+  'Pick an organ or an area to share it': '臓器か部位を選ぶと共有できます',
+  'Pick a bone or joint to share it': '骨か関節を選ぶと共有できます',
+  'Tips and facts': 'ヒントと豆知識',
+  // --- Tours of Train, Eat and Journal; water, supplements, estimates and the plan’s splits
+  'Tracker, or every food':
+    '記録か、すべての食品か',
+  'Month, or list':
+    '月か、リストか',
+  'Your plan, or every exercise':
+    'プランか、すべての種目か',
+  'Your week':
+    'あなたの1週間',
+  'Nothing in {meal} yet.':
+    '{meal}にはまだ何もありません。',
+  'Already in {meal}:':
+    '{meal}に追加済み：',
+  'Take {food} off {meal}':
+    '{meal}から{food}を外す',
+  'Take a multivitamin? Add it here once, with the amounts on its label, and log it each day so its vitamins and minerals count.':
+    'マルチビタミンを飲んでいますか？ラベルの量でここに一度登録し、毎日記録すれば、そのビタミンとミネラルも数えられます。',
+  'Multivitamin':
+    'マルチビタミン',
+  '1 tablet':
+    '1錠',
+  'Set up a multivitamin':
+    'マルチビタミンを登録',
+  'See what it needs and the foods richest in it in {name}. It’s free on Google Play:':
+    '{name}で、必要なものとそれを多く含む食品をチェック。Google Playで無料です：',
+  'Grey percentages are of a daily limit, for nutrients to keep low; a red mark is the most a day that’s safe, and the bar turns red at it. Source: USDA FoodData Central (food #{id}); amounts marked estimate are from published tables.':
+    '灰色の割合は、控えたい栄養素の1日の上限に対するものです。赤い印は1日に安全な最大量で、そこに達するとバーが赤くなります。出典：USDA FoodData Central（食品番号 {id}）。推定と記した量は公表された表によるものです。',
+  'estimate':
+    '推定',
+  'USDA doesn’t measure it, so amounts are estimates from {source}, for the foods they cover.':
+    'USDAは測定していないため、量は{source}による推定値です（掲載されている食品のみ）。',
+  'Secs':
+    '秒',
+  'Body':
+    '自重',
+  'How to split the week':
+    '週の分け方',
+  'Pick everything you have. Exercises you can’t do are swapped for ones that train the same muscles.':
+    '持っているものをすべて選んでください。できない種目は、同じ筋肉を鍛える別の種目に置き換えます。',
+  'What your organs make to run the body, and the nutrients each one needs.':
+    '体を動かすために臓器がつくるもの、そしてそれぞれに必要な栄養素。',
+  '{n} past the upper limit':
+    '上限を{n}超えています',
+  'est.':
+    '推定',
+  'supplement limit {amount}':
+    'サプリの上限 {amount}',
+  'limit {amount}':
+    '上限 {amount}',
+  'A red mark on a bar is the most a day that’s safe; the bar turns red when you reach it.':
+    'バーの赤い印は1日に安全な最大量です。そこに達するとバーが赤くなります。',
+  'Amounts marked est. are estimates from published tables, for the foods they cover.':
+    '推定と記した量は、公表された表による推定値です（掲載されている食品のみ）。',
+  'Water':
+    '水',
+  'Plus about {amount} in your food':
+    'ほかに食事から約{amount}',
+  'Add {amount} of water':
+    '水を{amount}追加',
+  'Add your amount, {amount} of water':
+    '自分の量、水{amount}を追加',
+  'Long press to change it':
+    '長押しで変更',
+  'Take off {amount}':
+    '{amount}減らす',
+  'Water goal and reminders':
+    '水の目標とリマインダー',
+  'Remind me to drink through the day':
+    '1日を通して水を飲むよう知らせる',
+  'Next reminder at {time}':
+    '次のリマインダーは{time}',
+  'Next reminder tomorrow at {time}':
+    '次のリマインダーは明日の{time}',
+  'Daily goal':
+    '1日の目標',
+  'Your amount':
+    '自分の量',
+  'Reminders':
+    'リマインダー',
+  'On':
+    'オン',
+  'Turn on':
+    'オンにする',
+  '{n} a day, {from} to {to}, about {amount} each. Tap “Add” on one to count it.':
+    '1日{n}回、{from}から{to}まで、1回約{amount}。「追加」をタップすると数えられます。',
+  'First':
+    '最初',
+  'Last':
+    '最後',
+  'How many':
+    '回数',
+  'Daily amounts are what your age and sex need (the US Dietary Reference Intakes), and your own from the macro calculator. General information, not medical advice.':
+    '1日の量は、あなたの年齢と性別に必要な量（米国の食事摂取基準）と、マクロ計算機によるあなた自身の量です。一般的な情報であり、医学的な助言ではありません。',
+  '{amount} water':
+    '水 {amount}',
+  'Everything you have, from a full gym to nothing at all, and how to split the week.':
+    'フル装備のジムから何もない場合まで、持っているものすべてと、週の分け方。',
+  'Water reminders':
+    '水のリマインダー',
+  'Time for some water':
+    '水を飲む時間です',
+  'About {amount} now keeps you on track for {goal} today.':
+    '今約{amount}飲めば、今日の{goal}に向けて順調です。',
+  'What carbohydrates are made of: starch and sugars for energy, and fiber, which your gut feeds on.':
+    '炭水化物のなりたち：エネルギーになるでんぷんと糖、そして腸の栄養になる食物繊維。',
+  'Fats':
+    '脂質',
+  'The kinds of fat in food. Your body can’t make ALA or linoleic acid, and makes only a little EPA and DHA, so those come from food; saturated and trans fats are best kept low.':
+    '食品に含まれる脂肪の種類。体はALAとリノール酸をつくれず、EPAとDHAも少ししかつくれないので、食品からとる必要があります。飽和脂肪酸とトランス脂肪酸は控えめに。',
+  'The 9 protein building blocks your body can’t make, and the 2 it makes from them. Enough protein from varied foods covers them.':
+    '体がつくれない9種類のタンパク質の材料と、それらから体がつくる2種類。いろいろな食品から十分なタンパク質をとれば足ります。',
+  'Water, caffeine & more':
+    '水、カフェインなど',
+  'Water, and what drinks and plants bring besides nutrients: caffeine, and oxalate and phytate, which hold on to minerals.':
+    '水と、飲み物や植物が栄養素以外にもたらすもの：カフェイン、そしてミネラルと結びつくシュウ酸とフィチン酸。',
+  'Most people get more than enough of these, and some block other nutrients or harm in large amounts. Use the lists to spot the biggest sources.':
+    'ほとんどの人は十分すぎるほどとっています。ほかの栄養素を妨げたり、多量で害になるものもあります。リストで主な供給源を確かめましょう。',
+  'About 2.7 L a day for women and 3.7 L for men, from drinks and food together':
+    '女性は1日約2.7 L、男性は約3.7 L（飲み物と食事の合計）',
+  'Starch':
+    'でんぷん',
+  'Long chains of glucose':
+    'ブドウ糖の長い鎖',
+  'No set amount: it’s most of the carbohydrate in grains, potatoes and beans':
+    '決まった量はありません。穀物、いも、豆の炭水化物の大部分です',
+  'Soluble fiber':
+    '水溶性食物繊維',
+  'The kind that forms a gel':
+    'ゲルになるタイプ',
+  'No set amount. About 5–10 g a day helps lower LDL cholesterol':
+    '決まった量はありません。1日約5〜10gでLDLコレステロールが下がります',
+  'Insoluble fiber':
+    '不溶性食物繊維',
+  'The kind that adds bulk':
+    'かさを増やすタイプ',
+  'No set amount: most fiber is this kind':
+    '決まった量はありません。食物繊維の大部分はこのタイプです',
+  'Retinol (Preformed vitamin A)':
+    'レチノール（既成ビタミンA）',
+  'The ready-made vitamin A in animal foods':
+    '動物性食品に含まれる、そのまま使えるビタミンA',
+  'Stay under 3,000 µg a day (the adult upper limit)':
+    '1日3,000µg未満に（成人の上限）',
+  'Vitamin B7 (Biotin)':
+    'ビタミンB7（ビオチン）',
+  'Iodine':
+    'ヨウ素',
+  'Fluoride':
+    'フッ素',
+  'About 3 mg a day for women and 4 mg for men':
+    '女性は1日約3mg、男性は4mg',
+  'Chromium':
+    'クロム',
+  'Lycopene':
+    'リコピン',
+  'The red in tomatoes':
+    'トマトの赤',
+  'No set amount. Studies link around 10 mg a day or more with health benefits':
+    '決まった量はありません。1日約10mg以上で健康に良いとする研究があります',
+  'Caffeine':
+    'カフェイン',
+  'Up to 400 mg a day is safe for most healthy adults (FDA); 200 mg in pregnancy':
+    '健康な成人の多くは1日400mgまで安全（FDA）。妊娠中は200mg',
+  'Oxalate':
+    'シュウ酸塩',
+  'Oxalic acid':
+    'シュウ酸',
+  'Keep under about 200 mg a day, and 100 mg if you’ve had kidney stones (a guide, not an official limit)':
+    '1日約200mg未満に。腎臓結石になったことがあれば100mg（目安であり、公式の上限ではありません）',
+  'Phytate':
+    'フィチン酸塩',
+  'Phytic acid':
+    'フィチン酸',
+  'Keep under about 1,500 mg a day if you rely on plants for iron and zinc (a guide, not an official limit)':
+    '鉄と亜鉛を植物からとっているなら1日約1,500mg未満に（目安であり、公式の上限ではありません）',
+  'Made from methionine':
+    'メチオニンからつくられる',
+  'Made from phenylalanine':
+    'フェニルアラニンからつくられる',
+  'Types of carbohydrate':
+    '炭水化物の種類',
+  'Barbell & plates':
+    'バーベルとプレート',
+  'Weight machines':
+    'ウエイトマシン',
+  'Pull-up bar & bench':
+    '懸垂バーとベンチ',
+  'Best for my days':
+    '自分の日数に合わせて',
+  'Full body on 2 days, push/pull/legs on 3, upper/lower on 4…':
+    '2日なら全身、3日ならプッシュ/プル/脚、4日なら上半身/下半身…',
+  'Full body':
+    '全身',
+  'Every muscle each session':
+    '毎回すべての筋肉',
+  'Upper / lower':
+    '上半身 / 下半身',
+  'Upper body one day, legs the next':
+    '上半身の日と脚の日を交互に',
+  'Push / pull / legs':
+    'プッシュ / プル / 脚',
+  'Pushing muscles, pulling muscles, then legs':
+    '押す筋肉、引く筋肉、そして脚',
+  'Arnold split':
+    'アーノルド分割',
+  'Chest & back, shoulders & arms, legs':
+    '胸と背中、肩と腕、脚',
+  'Body-part split':
+    '部位別分割',
+  'Chest, back, shoulders, arms and legs, a day each':
+    '胸、背中、肩、腕、脚を1日ずつ',
+  'Chest, front shoulders, triceps':
+    '胸、肩の前部、上腕三頭筋',
+  'Lats, middle back, rear shoulders':
+    '広背筋、背中の中部、肩の後部',
+  'Front, side and rear shoulders, traps':
+    '肩の前部・側部・後部、僧帽筋',
+  'Biceps, triceps, forearms':
+    '上腕二頭筋、上腕三頭筋、前腕',
+  'Chest & back':
+    '胸と背中',
+  'Chest, back':
+    '胸、背中',
+  'Shoulders & arms':
+    '肩と腕',
+  'Shoulders, biceps, triceps':
+    '肩、上腕二頭筋、上腕三頭筋',
+  // --- The detailed tours of Train, Eat and Journal
+  'Vitamins, minerals and more':
+    'ビタミン、ミネラルなど',
+  'Every nutrient the day’s food gave, against what you need, in tabs: carbs, vitamins, minerals, fats, amino acids, water and things to keep low. A red mark is the most a day that’s safe. Tap a nutrient to see the foods richest in it.':
+    'その日の食事からとれた栄養素すべてを、必要量と比べてタブ別に表示します：炭水化物、ビタミン、ミネラル、脂質、アミノ酸、水、控えたいもの。赤い印は1日に安全な最大量です。栄養素をタップすると、それを多く含む食品が見られます。',
+  'The parts of your body the day’s food helped most, and the nutrients that did it.':
+    'その日の食事が特に役立った体の部位と、その働きをした栄養素。',
+  'Then, what it did for you':
+    'そのあと、体への効果',
+  'Once you log some food, two panels appear under the meals: every vitamin and mineral it gave against what you need, and the parts of your body it fed.':
+    '食事を記録すると、食事の下に2つの欄が出てきます。とれたビタミンとミネラルを必要量と比べたものと、栄養が届いた体の部位です。',
+  'Switch here, or swipe sideways, between what you ate and every nutrient and food in the app, ranked by how much they give.':
+    'ここで切り替えるか横にスワイプして、食べたものと、アプリのすべての栄養素・食品（含有量の多い順）を行き来できます。',
+  'Today, or a day before':
+    '今日、またはそれ以前の日',
+  'Step back with the arrows to log a day you missed; everything below follows the day shown.':
+    '矢印で前の日に戻れば、記録し忘れた日も入力できます。下の内容はすべて表示中の日のものです。',
+  'The day’s tally':
+    'その日の合計',
+  'Calories, protein, carbs, fiber and fat eaten so far, each against what you need for your goal.':
+    'これまでに食べたカロリー、タンパク質、炭水化物、食物繊維、脂質を、目標に必要な量と比べて表示します。',
+  'Calories, protein, carbs, fiber and fat eaten so far. Set your daily needs and each one gets a bar showing how far along you are.':
+    'これまでに食べたカロリー、タンパク質、炭水化物、食物繊維、脂質。1日の必要量を設定すると、それぞれにどこまで来たかを示すバーが付きます。',
+  'Fill in your sex, age, height, weight, how active you are and your goal, then tap Done. It works out your calories, protein, carbs and fat.':
+    '性別、年齢、身長、体重、活動量、目標を入力して「完了」をタップ。カロリー、タンパク質、炭水化物、脂質を計算します。',
+  'Tap a glass size to count what you drink. Long press your own amount to change it, and tap the gear for a daily goal and reminders to drink.':
+    'コップの大きさをタップして飲んだ量を数えます。自分の量は長押しで変更でき、歯車アイコンで1日の目標と水を飲むリマインダーを設定できます。',
+  'Tap Add food under a meal, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.':
+    '食事の下の「食品を追加」をタップし、食品や自分で作った食品を探して、量を人分、グラム、オンスで選びます。記録した食品をタップするとその栄養がわかり、2つ以上あれば「献立として保存」でワンタップで再記録できます。',
+  'See your days as a calendar, a month at a time, or as a list of the days you logged. Tap here or swipe sideways.':
+    '日々を1か月ずつのカレンダーで、または記録した日のリストで見られます。ここをタップするか横にスワイプします。',
+  'Your month':
+    'あなたの1か月',
+  'A day you trained is shaded red and shows its first exercise; a green line under a day means food was logged; today is ringed. Tap a day to open its page below. The arrows go to other months.':
+    'トレーニングした日は赤く塗られ、最初の種目が表示されます。日付の下の緑の線は食事の記録、丸で囲まれた日が今日です。日をタップすると、その日のページが下に開きます。矢印でほかの月へ移れます。',
+  'Your body weight':
+    '体重',
+  'Type the day’s body weight here, in kg or lb as set in the app. Leave it empty on days you don’t weigh yourself.':
+    'その日の体重をここに入力します（アプリの設定に合わせてkgまたはlb）。量らない日は空欄のままでかまいません。',
+  'The day’s training':
+    'その日のトレーニング',
+  'Tap Training to open the day’s workout. The session your plan has for that day is filled in: change any weight or reps, then tick each set as you do it, or tap All sets done. Last time’s numbers show with each exercise, so you can beat them.':
+    '「トレーニング」をタップすると、その日のワークアウトが開きます。プランのその日のメニューが入力済みなので、重量や回数を変え、行ったセットにチェックを入れるか「全セット完了」をタップします。前回の数字が各種目に表示されるので、それを超えましょう。',
+  'The day’s food':
+    'その日の食事',
+  'Its line shows the day’s calories, protein and water. Open it to see what you ate and what it fed, or to add food to that day.':
+    'この行にはその日のカロリー、タンパク質、水が表示されます。開くと食べたものと栄養が届いた部位が見られ、その日に食品を追加することもできます。',
+  'Keep a copy':
+    'コピーを残す',
+  'Your days stay on this phone, with no account. Save them to a file to keep a copy or to move to a new phone, then tap Read a file there to bring them back.':
+    'データはアカウントなしでこのスマホに残ります。ファイルに保存すればコピーを残したり新しいスマホに移したりでき、移した先で「ファイルを読み込む」をタップすると戻せます。',
+  'Switch here, or swipe sideways, between your week of sessions and every exercise in the app, by area of the body or by name.':
+    'ここで切り替えるか横にスワイプして、1週間のメニューと、アプリのすべての種目（部位別・名前別）を行き来できます。',
+  'Five questions':
+    '5つの質問',
+  'Your goal and experience, the days and time you have, your equipment, the muscles to focus on and any areas to go easy on. From them the app picks the split, the exercises, the sets and the reps.':
+    '目標と経験、使える日数と時間、器具、重点的に鍛えたい筋肉、無理をしたくない部位。これをもとに、アプリが分け方、種目、セット数、回数を選びます。',
+  'Tap here to answer them. A week of sessions is ready straight away, and every part of it can be changed later.':
+    'ここをタップして答えましょう。1週間のメニューがすぐにでき、あとからどこでも変更できます。',
+  'Or build your own':
+    'または自分で作る',
+  'Rather pick every exercise yourself? Start with an empty session and add exercises from the library, with your own sets, reps and weights.':
+    '種目を全部自分で選びたいですか？空のメニューから始めて、ライブラリから種目を追加し、セット数、回数、重量も自分で決められます。',
+  'Each training day shows its session’s numeral, and today is ringed. Tap any day to see its session below, or a rest day to add one.':
+    'トレーニング日にはメニューの番号が表示され、今日は丸で囲まれます。日をタップするとそのメニューが下に表示され、休養日ならメニューを追加できます。',
+  'The day’s session':
+    'その日のメニュー',
+  'Its exercises in order, each with its sets, reps and starting weight. Tap an exercise to see how to do it, with pictures; tap Edit to change, add, remove or reorder exercises.':
+    '種目が順番に並び、それぞれセット数、回数、開始重量が付いています。種目をタップすると画像付きでやり方が見られ、「編集」で種目の変更、追加、削除、並べ替えができます。',
+  'Log it':
+    '記録する',
+  'When you train, tap here. The session opens in your Journal with its weights filled in: tick each set as you do it.':
+    'トレーニングするときはここをタップ。重量が入力された状態で「記録」タブにメニューが開くので、行ったセットにチェックを入れていきます。',
+  'Every session in the plan, on a day or not. Open one to rename it, move it to another day or change its exercises; New session adds another.':
+    'プランのすべてのメニュー（曜日の有無を問わず）。開くと名前の変更、別の曜日への移動、種目の変更ができ、「新しいメニュー」で追加できます。',
+  'Turn these on for a notification on your training days, at the time you pick.':
+    'オンにすると、トレーニング日に選んだ時刻に通知が届きます。',
+  'It counts your sets a week for every muscle and checks each one is trained twice, rested 48 hours, and balanced, pushing against pulling. It lists anything worth changing.':
+    '筋肉ごとの週あたりのセット数を数え、それぞれが週2回鍛えられているか、48時間休めているか、押すと引くのバランスが取れているかを確かめます。見直すとよい点を一覧にします。',
+  'Start again':
+    'やり直す',
+  'Your goal or equipment changed? Answer the questions again for a new plan.':
+    '目標や器具が変わりましたか？質問にもう一度答えれば、新しいプランができます。',
+  // --- The tour of the plan questions
+  'How you train':
+    'トレーニングの種類',
+  'Weights, calisthenics, powerlifting, conditioning or mobility: the plan’s exercises and reps follow the kind of training you pick.':
+    'ウエイト、自重、パワーリフティング、コンディショニング、モビリティ。選んだ種類に合わせて、プランの種目と回数が決まります。',
+  'Goal and experience':
+    '目標と経験',
+  'The two answers the plan can’t do without. Everything else is filled in for you and can be changed.':
+    'プランづくりに欠かせない2つの答えです。ほかの項目は自動で入力され、あとから変更できます。',
+  'How many days a week you can train, and for how long. The number of sessions and their exercises fit what you pick.':
+    '週に何日、1回どれくらいの時間トレーニングできるか。メニューの数と種目が選んだ内容に合わせて決まります。',
+  'Tap Full gym or No equipment for a quick start, or pick each thing you have.':
+    '「ジムの設備一式」か「器具なし」をタップすればすぐ始められます。持っている器具を1つずつ選ぶこともできます。',
+  'Your answers are kept as you go. Once you’ve picked a goal and your experience, tap here and your week is ready.':
+    '答えはその都度保存されます。目標と経験を選んだらここをタップすると、1週間のメニューができあがります。',
 };
 
 /** Counted nouns, as in "12 exercises": the form for each plural category, with {n} for the number. */

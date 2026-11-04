@@ -3,7 +3,8 @@
 // and from then on the person's own sessions, which they can change in every way. Kept on the device.
 
 import { createStore } from '../storage';
-import { getExercise, type Exercise } from './exercises';
+import { TOP_PICKS_BY_GROUP, TOP_PICKS_BY_MUSCLE } from './exerciseRanking';
+import { EXERCISES, getExercise, type Exercise } from './exercises';
 import type { Equipment, Level, Muscle } from './types';
 
 export type PlanGoal = 'muscle' | 'strength' | 'fatLoss' | 'fitness';
@@ -12,6 +13,10 @@ export type TrainingStyle = 'weights' | 'calisthenics' | 'powerlifting' | 'condi
 export type PlanEquipment = 'gym' | 'dumbbells' | 'bands' | 'none';
 export type FocusArea = 'chest' | 'back' | 'shoulders' | 'arms' | 'core' | 'glutes' | 'legs';
 export type AvoidArea = 'shoulders' | 'elbows' | 'wrists' | 'lowerBack' | 'knees';
+/** The kit the person has; body weight always counts. 'other' is a pull-up bar, bench and the like. */
+export type KitItem = Exclude<Equipment, 'none'>;
+/** How the week's sessions are divided. 'auto' picks the usual one for the days a week. */
+export type SplitChoice = 'auto' | 'fullBody' | 'upperLower' | 'ppl' | 'bro' | 'arnold';
 
 export interface PlanSettings {
   style: TrainingStyle;
@@ -21,7 +26,12 @@ export interface PlanSettings {
   days: number;
   /** Minutes a session. */
   minutes: number;
+  /** The older single answer, read when `kit` isn't set (plans made before it). */
   equipment: PlanEquipment;
+  /** Every kind of equipment the person has; empty is body weight only. */
+  kit?: KitItem[];
+  /** How the week is divided (weights and calisthenics). */
+  split?: SplitChoice;
   focus: FocusArea[];
   avoid: AvoidArea[];
   /** The person has made a plan, so Train opens on it rather than on the questions. */
@@ -45,6 +55,14 @@ export interface Dose {
   kg?: number;
   bodyweight?: boolean;
 }
+
+/**
+ * Exercises done for time rather than reps: holds (planks, wall sits, hangs, L-sits), carries, and
+ * static stretches. Their sets are in seconds wherever they appear in a plan.
+ */
+const HELD = /Plank|Hold|_Hang$|^Dead_Hang|Wall_Sit|Carry|L-Sit$|Stretch|Childs_Pose|Downward_Dog|Couch_Stretch|90_90/;
+export const isHeld = (exercise: Exercise) =>
+  HELD.test(exercise.id) || (exercise.force === 'static' && exercise.category === 'stretching');
 
 /** Reps that are seconds held or worked ("30 s", "30–45 s"). */
 export const isTimed = (reps: string) => /s$/.test(reps.trim());
@@ -174,10 +192,25 @@ export function removeSession(id: string) {
 /** An exercise done with the body's own weight, needing no equipment. */
 export const isBodyweight = (exercise: Exercise) => exercise.equipment === 'none';
 
+/**
+ * An exercise's dose for the kind of training and the goal: reps for one done for reps, seconds
+ * for a hold or a stretch, so a session that mixes both gives each the right one.
+ */
+function doseFor(exercise: Exercise | undefined, settings: Pick<PlanSettings, 'style' | 'goal'>): { sets: number; reps: string; rest: number } {
+  const style = settings.style ?? 'weights';
+  const dose = STYLE_DOSE[style] ?? DOSE[settings.goal ?? 'fitness'];
+  if (!exercise) return dose;
+  // Circuits are worked for time, whatever the move.
+  if (style === 'conditioning') return dose;
+  const held = isHeld(exercise);
+  if (style === 'mobility') return held ? dose : { ...dose, reps: '8–10' };
+  if (held) return { ...dose, reps: /Carry/.test(exercise.id) ? '40 s' : HOLD_SECONDS[style === 'powerlifting' ? 'strength' : (settings.goal ?? 'fitness')] };
+  return dose;
+}
+
 /** The dose a newly added exercise starts with, from the person's goal (and body weight when it needs no equipment). */
 export function startingDose(exercise?: Exercise): Dose {
-  const s = store.get();
-  const dose = STYLE_DOSE[s.style] ?? DOSE[s.goal ?? 'fitness'];
+  const dose = doseFor(exercise, store.get());
   return exercise && isBodyweight(exercise) ? { ...dose, bodyweight: true } : dose;
 }
 
@@ -205,11 +238,40 @@ export const LEVEL_OPTIONS: readonly { value: Level; label: string }[] = [
 export const DAY_OPTIONS = [2, 3, 4, 5, 6] as const;
 export const MINUTE_OPTIONS = [30, 45, 60, 75] as const;
 
-export const EQUIPMENT_OPTIONS: readonly { value: PlanEquipment; label: string; icon: string }[] = [
-  { value: 'gym', label: 'Full gym', icon: 'business-outline' },
-  { value: 'dumbbells', label: 'Dumbbells', icon: 'barbell-outline' },
-  { value: 'bands', label: 'Bands', icon: 'git-commit-outline' },
-  { value: 'none', label: 'No equipment', icon: 'body-outline' },
+/** Every kind of equipment to pick from, any number of them. */
+export const KIT_OPTIONS: readonly { value: KitItem; label: string; icon: string }[] = [
+  { value: 'barbell', label: 'Barbell & plates', icon: 'barbell-outline' },
+  { value: 'dumbbell', label: 'Dumbbells', icon: 'barbell-outline' },
+  { value: 'kettlebells', label: 'Kettlebells', icon: 'fitness-outline' },
+  { value: 'cable', label: 'Cable machine', icon: 'git-pull-request-outline' },
+  { value: 'machine', label: 'Weight machines', icon: 'cog-outline' },
+  { value: 'bands', label: 'Resistance bands', icon: 'git-commit-outline' },
+  { value: 'other', label: 'Pull-up bar & bench', icon: 'remove-outline' },
+  { value: 'medicine ball', label: 'Medicine ball', icon: 'basketball-outline' },
+  { value: 'foam roll', label: 'Foam roller', icon: 'ellipse-outline' },
+];
+export const ALL_KIT: readonly KitItem[] = KIT_OPTIONS.map((o) => o.value);
+
+/** What the older single answer meant, for plans made before several could be picked. */
+const KIT_OF_EQUIPMENT: Record<PlanEquipment, readonly KitItem[]> = {
+  gym: ALL_KIT,
+  dumbbells: ['dumbbell', 'kettlebells', 'other'],
+  bands: ['bands', 'other'],
+  none: [],
+};
+
+/** The person's kit: what they picked, or what their older answer meant. */
+export const kitOf = (settings: Pick<PlanSettings, 'kit' | 'equipment'>): readonly KitItem[] =>
+  settings.kit ?? KIT_OF_EQUIPMENT[settings.equipment] ?? ALL_KIT;
+
+/** The ways to divide the week most programmes use. */
+export const SPLIT_OPTIONS: readonly { value: SplitChoice; label: string; detail: string; styles: TrainingStyle[] }[] = [
+  { value: 'auto', label: 'Best for my days', detail: 'Full body on 2 days, push/pull/legs on 3, upper/lower on 4…', styles: ['weights', 'calisthenics'] },
+  { value: 'fullBody', label: 'Full body', detail: 'Every muscle each session', styles: ['weights', 'calisthenics'] },
+  { value: 'upperLower', label: 'Upper / lower', detail: 'Upper body one day, legs the next', styles: ['weights', 'calisthenics'] },
+  { value: 'ppl', label: 'Push / pull / legs', detail: 'Pushing muscles, pulling muscles, then legs', styles: ['weights', 'calisthenics'] },
+  { value: 'arnold', label: 'Arnold split', detail: 'Chest & back, shoulders & arms, legs', styles: ['weights'] },
+  { value: 'bro', label: 'Body-part split', detail: 'Chest, back, shoulders, arms and legs, a day each', styles: ['weights'] },
 ];
 
 export const FOCUS_OPTIONS: readonly { value: FocusArea; label: string; muscles: Muscle[] }[] = [
@@ -285,6 +347,16 @@ const T = {
     trains: 'Every major muscle',
     ids: ['Barbell_Deadlift', 'Dumbbell_Bench_Press', 'Pullups', 'Dumbbell_Lunges', 'Side_Lateral_Raise', 'Pallof_Press', 'Bird_Dog'],
   },
+} satisfies Record<string, Template>;
+
+/** The body-part and Arnold splits' days. */
+const PART = {
+  chest: { name: 'Chest', trains: 'Chest, front shoulders, triceps', ids: ['Barbell_Bench_Press_-_Medium_Grip', 'Incline_Dumbbell_Press', 'Barbell_Incline_Bench_Press_-_Medium_Grip', 'Dumbbell_Flyes', 'Cable_Crossover', 'Dips_-_Chest_Version', 'Pushups'] },
+  back: { name: 'Back', trains: 'Lats, middle back, rear shoulders', ids: ['Pullups', 'Bent_Over_Barbell_Row', 'Wide-Grip_Lat_Pulldown', 'Seated_Cable_Rows', 'One-Arm_Dumbbell_Row', 'Face_Pull', 'Barbell_Shrug'] },
+  shoulders: { name: 'Shoulders', trains: 'Front, side and rear shoulders, traps', ids: ['Standing_Military_Press', 'Dumbbell_Shoulder_Press', 'Side_Lateral_Raise', 'Reverse_Flyes', 'Arnold_Dumbbell_Press', 'Front_Dumbbell_Raise', 'Face_Pull'] },
+  arms: { name: 'Arms', trains: 'Biceps, triceps, forearms', ids: ['Barbell_Curl', 'Lying_Triceps_Press', 'Hammer_Curls', 'Triceps_Pushdown', 'Incline_Dumbbell_Curl', 'Cable_Rope_Overhead_Triceps_Extension', 'Preacher_Curl'] },
+  chestBack: { name: 'Chest & back', trains: 'Chest, back', ids: ['Barbell_Bench_Press_-_Medium_Grip', 'Pullups', 'Incline_Dumbbell_Press', 'Bent_Over_Barbell_Row', 'Dumbbell_Flyes', 'Wide-Grip_Lat_Pulldown', 'Seated_Cable_Rows'] },
+  shouldersArms: { name: 'Shoulders & arms', trains: 'Shoulders, biceps, triceps', ids: ['Standing_Military_Press', 'Barbell_Curl', 'Lying_Triceps_Press', 'Side_Lateral_Raise', 'Hammer_Curls', 'Triceps_Pushdown', 'Reverse_Flyes'] },
 } satisfies Record<string, Template>;
 
 /** Moves that need nothing but the floor, to fill a session when the kit rules others out. */
@@ -365,12 +437,86 @@ const SPLITS: Split = {
   6: { templates: [T.push, T.pull, T.legs, { ...T.push, name: 'Push B' }, { ...T.pull, name: 'Pull B' }, { ...T.legs, name: 'Legs B' }], weekdays: [0, 1, 2, 3, 4, 5] },
 };
 
-const KIT: Record<PlanEquipment, readonly Equipment[] | null> = {
-  gym: null,
-  dumbbells: ['dumbbell', 'kettlebells', 'none', 'other'],
-  bands: ['bands', 'none', 'other'],
-  none: ['none', 'other'],
-};
+/** A split's sessions, the same rotation over however many days, named A, B… when they repeat. */
+const lettered = (templates: Template[]): Split =>
+  Object.fromEntries(
+    Object.entries(WEEKDAYS).map(([days, weekdays]) => {
+      const repeats = weekdays.length > templates.length;
+      return [
+        days,
+        {
+          weekdays,
+          templates: weekdays.map((_, i) => {
+            const t = templates[i % templates.length];
+            return repeats ? { ...t, name: `${t.name} ${'ABC'[Math.floor(i / templates.length)]}` } : t;
+          }),
+        },
+      ];
+    }),
+  );
+
+/** The splits the person can pick, by kind of training. */
+function chosenSplit(style: TrainingStyle, split: SplitChoice | undefined): Split | null {
+  const k = style === 'calisthenics' ? CAL : style === 'weights' ? T : null;
+  if (!k || !split || split === 'auto') return null;
+  switch (split) {
+    case 'fullBody':
+      return lettered([k.fullA, k.fullB]);
+    case 'upperLower':
+      return lettered([k.upper, k.lower]);
+    case 'ppl':
+      return lettered([k.push, k.pull, k.legs]);
+    case 'arnold':
+      return style === 'weights' ? lettered([PART.chestBack, PART.shouldersArms, T.legs]) : null;
+    case 'bro':
+      return style === 'weights' ? lettered([PART.chest, PART.back, T.legs, PART.shoulders, PART.arms]) : null;
+  }
+}
+
+/** The words of an exercise's name that say the movement, not the kit or the grip. */
+const KIT_WORDS = new Set(['barbell', 'dumbbell', 'dumbbells', 'cable', 'machine', 'kettlebell', 'band', 'smith', 'ez', 'bar', 'medium', 'grip', 'wide', 'close', 'seated', 'standing', 'lying', 'one', 'arm', 'two', 'with', 'the', 'on', 'and', 'version', 'a', 'b']);
+const movementWords = (id: string) => new Set(id.toLowerCase().split(/[_-]+/).filter((w) => w.length > 2 && !KIT_WORDS.has(w)));
+
+/** The muscle group a swap ranks its staples by: the muscle's own, or the nearest for the backs. */
+function groupPicks(muscle: Muscle): readonly string[] {
+  const near: Partial<Record<Muscle, string>> = { 'middle back': 'lats', 'lower back': 'hamstrings' };
+  const key = (near[muscle] ?? muscle) as keyof typeof TOP_PICKS_BY_GROUP;
+  return TOP_PICKS_BY_GROUP[key] ?? [];
+}
+
+/** Seconds a hold is done for, by goal. */
+const HOLD_SECONDS: Record<PlanGoal, string> = { muscle: '30–45 s', strength: '20–30 s', fatLoss: '30 s', fitness: '30 s' };
+
+/** The best-known exercises, which a swap for one the kit rules out picks from first. */
+const STAPLES = new Set([...Object.values(TOP_PICKS_BY_GROUP).flat(), ...Object.values(TOP_PICKS_BY_MUSCLE).flat()]);
+
+/**
+ * An exercise the kit allows for one it doesn't: the same main muscle and the same kind of move
+ * (compound or isolation), a staple if there is one, then the easier. Null when there's none.
+ */
+function swapFor(exercise: Exercise, allowed: (e: Exercise) => boolean, taken: Set<string>, level: Level | null): Exercise | null {
+  const muscle = exercise.primary[0];
+  const levels: Level[] = level === 'beginner' ? ['beginner'] : level === 'intermediate' ? ['beginner', 'intermediate'] : ['beginner', 'intermediate', 'expert'];
+  const candidates = EXERCISES.filter(
+    (e) =>
+      e.primary[0] === muscle &&
+      e.category === exercise.category &&
+      (e.mechanic ?? null) === (exercise.mechanic ?? null) &&
+      levels.includes(e.level) &&
+      !taken.has(e.id) &&
+      allowed(e),
+  );
+  // The same movement first (a bench press for a bench press, a squat for a squat), then the
+  // group's best-ranked staples, then weights the person has over body weight alone.
+  const words = movementWords(exercise.id);
+  const best = groupPicks(muscle);
+  const score = (e: Exercise) => {
+    const shared = [...movementWords(e.id)].some((w) => words.has(w)) ? 0 : 4;
+    const rank = best.indexOf(e.id);
+    return shared + (rank >= 0 ? rank * 0.1 : STAPLES.has(e.id) ? 1 : 2) + (e.equipment === 'none' ? 0.5 : 0);
+  };
+  return candidates.sort((a, b) => score(a) - score(b))[0] ?? null;
+}
 
 const DOSE: Record<PlanGoal, { sets: number; reps: string; rest: number }> = {
   muscle: { sets: 3, reps: '8–12', rest: 90 },
@@ -389,10 +535,11 @@ const STYLE_DOSE: Partial<Record<TrainingStyle, { sets: number; reps: string; re
 /** The week the settings make. */
 export function makePlan(settings: PlanSettings): Session[] {
   const style = settings.style ?? 'weights';
-  const splits = STYLE_SPLITS[style] ?? SPLITS;
+  const splits = chosenSplit(style, settings.split) ?? STYLE_SPLITS[style] ?? SPLITS;
   const split = splits[settings.days] ?? splits[3];
-  // The kit only limits weights and powerlifting: the other kinds bring their own.
-  const kit = style === 'weights' || style === 'powerlifting' ? KIT[settings.equipment] : null;
+  // The kit limits weights, powerlifting and calisthenics (a bar, a bench); the others bring their own.
+  const owned = new Set<Equipment>(['none', ...kitOf(settings)]);
+  const kit = style === 'weights' || style === 'powerlifting' || style === 'calisthenics' ? owned : null;
   const avoided = new Set(settings.avoid.flatMap((a) => AVOID_OPTIONS.find((o) => o.value === a)?.muscles ?? []));
   const focused = new Set(settings.focus.flatMap((f) => FOCUS_OPTIONS.find((o) => o.value === f)?.muscles ?? []));
   const perSession = { 30: 4, 45: 5, 60: 6, 75: 7 }[settings.minutes] ?? 5;
@@ -401,10 +548,21 @@ export function makePlan(settings: PlanSettings): Session[] {
   const sets = settings.level === 'beginner' ? dose.sets - 1 : dose.sets;
 
   const fits = (e: Exercise | undefined): e is Exercise =>
-    !!e && (!kit || kit.includes(e.equipment)) && !e.primary.some((m) => avoided.has(m));
+    !!e && (!kit || kit.has(e.equipment)) && !e.primary.some((m) => avoided.has(m));
 
   return split.templates.map((template, i) => {
-    const picked = template.ids.map(getExercise).filter(fits);
+    // Each move the kit rules out swaps for one it allows that trains the same, where there is one.
+    const taken = new Set(template.ids);
+    const picked: Exercise[] = [];
+    for (const id of template.ids) {
+      const e = getExercise(id);
+      if (!e || e.primary.some((m) => avoided.has(m))) continue;
+      const use = fits(e) ? e : kit ? swapFor(e, fits, taken, settings.level) : null;
+      if (use && !picked.includes(use)) {
+        picked.push(use);
+        taken.add(use.id);
+      }
+    }
     for (const id of style === 'weights' || style === 'calisthenics' ? BODYWEIGHT : []) {
       if (picked.length >= perSession + 2) break;
       const e = getExercise(id);
@@ -417,7 +575,10 @@ export function makePlan(settings: PlanSettings): Session[] {
       name: template.name,
       trains: template.trains,
       weekday: split.weekdays[i],
-      exercises: chosen.map((exercise) => ({ exercise, sets, reps: dose.reps, rest: dose.rest, bodyweight: isBodyweight(exercise) || undefined })),
+      exercises: chosen.map((exercise) => {
+        const own = doseFor(exercise, settings);
+        return { exercise, sets: own.sets === dose.sets ? sets : own.sets, reps: own.reps, rest: own.rest, bodyweight: isBodyweight(exercise) || undefined };
+      }),
     };
   });
 }

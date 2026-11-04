@@ -20,7 +20,7 @@ import { useTour, useTourTarget } from '../../tour';
  * The training areas as cards; each opens its best exercises, then its groups and muscles.
  * The search at the top finds any exercise (and muscle) by name.
  */
-export function ExerciseLibrary() {
+export function ExerciseLibrary({ active = true }: { active?: boolean }) {
   const palette = usePalette();
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
@@ -42,7 +42,7 @@ export function ExerciseLibrary() {
         'Or pick an area of the body. Its best exercises come first; narrow them down to a muscle group or a single muscle, and filter them by equipment, type and level.',
       ),
     },
-  ]);
+  ], { enabled: active });
   const counts = useMemo(
     () =>
       Object.fromEntries(

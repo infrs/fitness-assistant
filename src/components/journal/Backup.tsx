@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { sampleJournal } from '../../data/journal';
 import { DISPLAY } from '../../fonts';
 import { t } from '../../i18n';
-import { exportJournal, importJournal, storedOf, useJournal } from '../../journal';
+import { exportJournal, importJournal, storedOf, useJournalCounts } from '../../journal';
 import { pickFile, saveFile } from '../../journalFile';
 import { TEST_TOOLS } from '../../support/config';
 import { usePalette } from '../../theme';
@@ -17,7 +17,7 @@ import { Text } from '../ui/Text';
  */
 export function Backup() {
   const palette = usePalette();
-  const journal = useJournal();
+  const { kept } = useJournalCounts();
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -74,19 +74,19 @@ export function Backup() {
     <View style={[styles.box, { borderColor: palette.border, backgroundColor: palette.card }]}>
       <Text style={[styles.title, { color: palette.text }]}>{t('Your journal stays on this phone')}</Text>
       <Text style={[styles.body, { color: palette.textMuted }]}>
-        {journal.size
-          ? journal.size === 1
+        {kept
+          ? kept === 1
             ? t('1 day is kept here, with no account. Your phone’s own backup carries it to a new phone; or save it to a file and read it on any phone.')
-            : t('{n} days are kept here, with no account. Your phone’s own backup carries them to a new phone; or save them to a file and read it on any phone.', { n: journal.size })
+            : t('{n} days are kept here, with no account. Your phone’s own backup carries them to a new phone; or save them to a file and read it on any phone.', { n: kept })
           : t('Nothing is logged yet. What you log is kept here, with no account, and can be saved to a file for another phone.')}
       </Text>
       <View style={styles.buttons}>
-        <Button icon="share-outline" label={t('Save to a file')} disabled={busy || !journal.size} onPress={save} />
+        <Button icon="share-outline" label={t('Save to a file')} disabled={busy || !kept} onPress={save} />
         <Button icon="document-outline" label={t('Read a file')} disabled={busy} onPress={read} />
       </View>
       {note && <Text style={[styles.note, { color: palette.text }]}>{note}</Text>}
       {/* For testers: five weeks of sample days, to try the journal with something in it. */}
-      {TEST_TOOLS && !journal.size && (
+      {TEST_TOOLS && !kept && (
         <Pressable
           accessibilityRole="button"
           onPress={() => {

@@ -1,14 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { collectionProgress, useCollection } from '../../collection';
 import { CARD_CATEGORIES, type CardCategory } from '../../data/cards';
 import { DISPLAY } from '../../fonts';
 import { count, dirIcon, t } from '../../i18n';
-import { usePalette } from '../../theme';
+import { onShell, shellColor, usePalette } from '../../theme';
 import { Text } from '../ui/Text';
-import { CATEGORY_ICON, categoryColor, categoryName } from './cardStyle';
+import { CATEGORY_ICON, categoryColor, categoryName, categorySection } from './cardStyle';
 
 export function openCollection(category?: CardCategory) {
   router.push(category ? { pathname: '/collection', params: { category } } : '/collection');
@@ -72,7 +72,66 @@ export function CollectionSummary() {
   );
 }
 
+/**
+ * The collection while it's folded away on Themes & badges: a little card for each category, as
+ * the themes show little home screens but smaller, each banded in its category's colour like a
+ * card's page-edge tab, with lines of text drawn in as more of it is found. Tapping one opens it.
+ */
+export function CollectionStrip() {
+  const palette = usePalette();
+  const progress = collectionProgress(useCollection());
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
+      {CARD_CATEGORIES.map(({ id }) => {
+        const { found, total } = progress.byCategory[id];
+        const name = categoryName(id);
+        // Up to four lines of text, drawn in as the category's cards are found.
+        const lines = total ? Math.ceil((found / total) * LINES) : 0;
+        return (
+          <Pressable
+            key={id}
+            onPress={() => openCollection(id)}
+            accessibilityRole="button"
+            accessibilityLabel={`${name}, ${t('{found} of {cards} found', { found, cards: count(total, 'card') })}`}
+            style={({ pressed }) => [styles.stripItem, pressed && { opacity: 0.8 }]}
+          >
+            <View style={[styles.mini, { backgroundColor: palette.background, borderColor: palette.border }]}>
+              <View style={[styles.miniBand, { backgroundColor: shellColor(palette, categorySection(id)) }]}>
+                <MaterialCommunityIcons name={CATEGORY_ICON[id]} size={11} color={onShell(palette)} />
+              </View>
+              <View style={styles.miniLines}>
+                {Array.from({ length: LINES }, (_, i) => (
+                  <View
+                    key={i}
+                    style={[styles.miniLine, { width: i === LINES - 1 ? '60%' : '100%', backgroundColor: i < lines ? palette.textMuted : palette.cardPressed }]}
+                  />
+                ))}
+              </View>
+              <Text style={[styles.miniCount, { color: palette.textMuted }]}>{t('{found} of {total}', { found, total })}</Text>
+            </View>
+            <Text style={[styles.stripName, { color: palette.textMuted }]} numberOfLines={1}>
+              {name}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+/** The lines of text on a little card. */
+const LINES = 4;
+
 const styles = StyleSheet.create({
+  // As the themes' strip on Themes & badges, a size smaller.
+  strip: { gap: 8, paddingVertical: 2 },
+  stripItem: { alignItems: 'center', gap: 4, width: 60 },
+  mini: { width: 46, height: 64, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: 5, overflow: 'hidden' },
+  miniBand: { height: 15, alignItems: 'center', justifyContent: 'center' },
+  miniLines: { paddingHorizontal: 6, paddingTop: 7, gap: 4 },
+  miniLine: { height: 2.5, borderRadius: 1 },
+  miniCount: { position: 'absolute', bottom: 3, start: 0, end: 0, textAlign: 'center', fontSize: 8, lineHeight: 10, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  stripName: { fontSize: 11, lineHeight: 15, fontWeight: '600' },
   note: { fontSize: 14, lineHeight: 20 },
   list: { borderRadius: 10, borderWidth: 1, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 11 },

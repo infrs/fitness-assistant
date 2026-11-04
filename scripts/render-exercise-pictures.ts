@@ -24,6 +24,7 @@ import sharp, { type OverlayOptions } from 'sharp';
 import { MUSCLE_GROUP_BY_MUSCLE, subMusclesOf } from '../src/data/muscles.ts';
 import { ORGAN_PARTS } from '../src/data/organs.ts';
 import type { ExercisesFile, Muscle } from '../src/data/types.ts';
+import { ISOLATION } from './exercise-helpers.ts';
 import { EXERCISE_POSES_3D } from './exercise-poses-3d.ts';
 import { ANATOMY_MODEL_OUT, OUT_DIR, RAW_DIR, ROOT } from './lib/paths.ts';
 
@@ -47,6 +48,9 @@ const musclesOf = (id: string, which: 'primary' | 'secondary') =>
   (byId.get(id)?.[which] ?? []).flatMap((m: Muscle) => subMusclesOf(MUSCLE_GROUP_BY_MUSCLE[m].id).map((s) => `muscle-${s.id}`));
 
 const ids = Object.keys(EXERCISE_POSES_3D).filter((id) => !only || only.has(id));
+// Every picture shows its helper muscles too, unless the exercise really has none (scripts/exercise-helpers.ts).
+const noHelpers = ids.filter((id) => !ISOLATION.has(id) && !(byId.get(id)?.secondary ?? []).some((m) => !byId.get(id)?.primary.includes(m)));
+if (noHelpers.length) throw new Error(`No helper muscles for ${noHelpers.join(', ')}: add them to scripts/exercise-helpers.ts and run npm run data:exercises.`);
 const setup = {
   jointsOnly,
   bones: ORGAN_PARTS.filter((p) => p.kind === 'bone').map((p) => `organ-${p.id}`),

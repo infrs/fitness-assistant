@@ -3,7 +3,7 @@ import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider, usePathn
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { iconInUse, iconOf } from '../appIcons';
 import { loadCollection, useCollectionLoaded } from '../collection';
 import { StartScreen } from '../components/StartScreen';
@@ -35,6 +35,16 @@ void SplashScreen.preventAutoHideAsync();
 
 function backdropLayout({ children }: { children: ReactNode }) {
   return <BackdropPage>{children}</BackdropPage>;
+}
+
+/**
+ * Keeps the reminders in step with the plan and the water goal. On its own, so a change to the
+ * plan (each answer tapped while tailoring it) doesn't draw the whole app again.
+ */
+function Reminders() {
+  useWorkoutReminders();
+  useWaterReminders();
+  return null;
 }
 
 /**
@@ -72,9 +82,6 @@ export default function RootLayout() {
     waterLoaded &&
     (fontsLoaded || fontError !== null) &&
     (language !== 'ar' || arabicFontsLoaded || arabicFontError !== null);
-
-  useWorkoutReminders();
-  useWaterReminders();
 
   useEffect(() => {
     loadSupport();
@@ -123,6 +130,9 @@ export default function RootLayout() {
           ? { fontFamily: JAPANESE_FAMILY, fontWeight: weightOf(DISPLAY_BOLD), fontSize: 20 }
           : { fontFamily: language === 'ar' ? arabicFamily(DISPLAY_BOLD) : DISPLAY_BOLD, fontSize: 20 },
       contentStyle: { backgroundColor: palette.background, direction: direction() },
+      // A screen under the one on top doesn't draw again until it's back on top, so logging a set on a
+      // day's page doesn't redraw the tabs under it each time.
+      freezeOnBlur: Platform.OS !== 'web',
     }),
     [palette, language],
   );
@@ -132,13 +142,21 @@ export default function RootLayout() {
     if (loaded) SplashScreen.hide();
   }, [loaded]);
 
-  if (!icon) return null;
+  // The reminders come first in each of the returns below, so they stay put as the app loads.
+  if (!icon) {
+    return (
+      <>
+        <Reminders />
+      </>
+    );
+  }
   // Over the app, in the same place whether the app is drawn yet or not, so it isn't drawn anew.
   const start = starting ? <StartScreen icon={iconOf(icon)} ready={loaded} onShown={hideSplash} onDone={endStart} /> : null;
   // Wait for the saved theme, language and fonts, so the app doesn't flash in another look.
   if (!loaded) {
     return (
       <>
+        <Reminders />
         {null}
         {start}
       </>
@@ -189,6 +207,7 @@ export default function RootLayout() {
 
   return (
     <>
+      <Reminders />
       {app}
       {start}
     </>

@@ -24,6 +24,7 @@ import { useTourTarget } from '../../tour';
 import { Text } from '../ui/Text';
 import { SheetBody, SheetHeader } from './BodySheet';
 import { PanelScroll } from './PanelScroll';
+import { sharePart, ShareSquare } from './ShareFooter';
 import { CloseButton, partTools } from './PartCard';
 
 /**
@@ -252,6 +253,14 @@ export function MusclePanel({ layer }: { layer: MuscleLayer }) {
   const { selected, focusGroup, groupMuscles, allInGroup, count: exerciseCount, info } = layer;
   const chipsTarget = useTourTarget('body.muscle-chips');
   const goTarget = useTourTarget('body.show-exercises');
+  /** What the share button shares: the muscle last picked, else the group open, else the muscles picked. */
+  const share = info
+    ? () => sharePart('muscle', tn(info.label), t(MUSCLE_ABOUT[info.id]))
+    : focusGroup
+      ? () => sharePart('muscle', tn(MUSCLE_GROUP_BY_ID[focusGroup].label), t(GROUP_ABOUT[focusGroup]))
+      : selected.length
+        ? () => sharePart('muscle', describeMuscles(selected), '')
+        : null;
 
   return (
     <>
@@ -331,6 +340,7 @@ export function MusclePanel({ layer }: { layer: MuscleLayer }) {
               {selected.length ? count(exerciseCount, 'exercise') : t('Pick a group, then its muscles')}
             </Text>
           </View>
+          <ShareSquare color={palette.exercise} disabled={!share} onPress={() => share?.()} />
           <Pressable
             ref={goTarget}
             disabled={!selected.length}

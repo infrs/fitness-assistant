@@ -1,47 +1,152 @@
-import { useMemo, type ReactNode } from "react";
-import { PanResponder, View } from "react-native";
-import { isRTL } from "../../i18n";
+import { isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { PanResponder, StyleSheet, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { isRTL } from '../../i18n';
+
+/** How a page slides in: as the tabs do, and as long as the switch's highlight takes, so they arrive together. */
+export const PAGE_SLIDE = { duration: 360, easing: Easing.out(Easing.cubic) };
 
 /** How far a finger has to travel sideways, and how much more sideways than up or down. */
 const DISTANCE = 60;
-const sideways = (dx: number, dy: number) =>
-  Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 2;
+const sideways = (dx: number, dy: number) => Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 2;
+
+/** The pages not opened yet are drawn this long after the screen first shows, so the first switch slides straight away. */
+const WARM_AFTER_MS = 900;
 
 /**
- * A screen with a switch at its top (plan or all exercises, today or the library, month or list)
- * that a sideways swipe also turns: to the next option leftwards, the previous one rightwards,
- * mirrored in Arabic. Up-and-down scrolling inside is left alone.
+ * A screen with a switch at its top (plan or all exercises, today or the library, month or list):
+ * its pages lie side by side and the one picked slides into view, as the tabs do. A sideways swipe
+ * drags the pages with the finger and lets go onto the nearer one, mirrored in Arabic. Up-and-down
+ * scrolling inside is left alone. Every page stays drawn once it has been, so coming back is instant.
  */
 export function SwipeSwitch<T extends string>({
   options,
   value,
   onChange,
-  children,
+  pages,
 }: {
   options: readonly T[];
   value: T;
   onChange: (value: T) => void;
-  children: ReactNode;
+  /** Each option's page. */
+  pages: Record<T, ReactNode>;
 }) {
-  // Made again when the switch changes, so a swipe always starts from the option shown.
-  const responder = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponderCapture: (_, g) => sideways(g.dx, g.dy),
-        onPanResponderRelease: (_, g) => {
-          if (Math.abs(g.dx) < DISTANCE || !sideways(g.dx, g.dy)) return;
-          const forward = g.dx < 0 !== isRTL();
-          const next = options.indexOf(value) + (forward ? 1 : -1);
-          if (next >= 0 && next < options.length) onChange(options[next]);
-        },
-        onPanResponderTerminationRequest: () => true,
-      }),
-    [options, value, onChange],
-  );
+  const [width, setWidth] = useState(0);
+  const index = Math.max(0, options.indexOf(value));
+  const reduceMotion = useReducedMotion();
+  // Which way a page further along the switch lies: to the right, or the left in Arabic.
+  const sign = isRTL() ? 1 : -1;
+  const offset = useSharedValue(0);
+  const dragging = useSharedValue(false);
+
+  // Pages drawn so far: the one shown, then the rest a moment later.
+  const [drawn, setDrawn] = useState<Set<T>>(() => new Set([value]));
+  if (!drawn.has(value)) setDrawn(new Set([...drawn, value]));
+  useEffect(() => {
+    const timer = setTimeout(() => setDrawn(new Set(options)), WARM_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [options]);
+  // To the page picked: slid there, or put there before the width is known.
+  const placed = useRef(false);
+  useEffect(() => {
+    if (!width) return;
+    const to = sign * index * width;
+    if (!placed.current || reduceMotion) {
+      placed.current = true;
+      offset.set(to);
+    } else if (!dragging.get()) {
+      offset.set(withTiming(to, PAGE_SLIDE));
+    }
+  }, [index, width, sign, reduceMotion, offset, dragging]);
+
+  // Made again when the switch changes, so a swipe always starts from the page shown.
+  const responder = useMemo(() => {
+    const base = sign * index * width;
+    const last = options.length - 1;
+    const settle = (dx: number, dy: number) => {
+      dragging.set(false);
+      const forward = dx < 0 !== isRTL();
+      const next = index + (Math.abs(dx) >= Math.min(DISTANCE, width / 4) && sideways(dx, dy) ? (forward ? 1 : -1) : 0);
+      const target = Math.min(last, Math.max(0, next));
+      if (target !== index) onChange(options[target]);
+      else offset.set(withTiming(base, PAGE_SLIDE));
+    };
+    return PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) => sideways(g.dx, g.dy),
+      onPanResponderGrant: () => {
+        dragging.set(true);
+      },
+      onPanResponderMove: (_, g) => {
+        if (!width) return;
+        // Past the first or last page it gives a little, then stops.
+        const forward = g.dx < 0 !== isRTL();
+        const atEnd = (forward && index === last) || (!forward && index === 0);
+        offset.set(base + (atEnd ? g.dx * 0.25 : g.dx));
+      },
+      onPanResponderRelease: (_, g) => settle(g.dx, g.dy),
+      onPanResponderTerminate: (_, g) => settle(g.dx, g.dy),
+      onPanResponderTerminationRequest: () => true,
+    });
+  }, [options, index, width, sign, onChange, offset, dragging]);
+
+  const row = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
 
   return (
-    <View style={{ flex: 1 }} {...responder.panHandlers}>
-      {children}
+    <View style={styles.frame} onLayout={(event) => setWidth(event.nativeEvent.layout.width)} {...responder.panHandlers}>
+      <Animated.View style={[styles.row, { width: width * options.length || '100%' }, row]}>
+        {options.map((option) => {
+          const shown = option === value;
+          return (
+            <View
+              key={option}
+              style={{ width: width || '100%' }}
+              // Only the page shown is read out and takes taps.
+              pointerEvents={shown ? 'auto' : 'none'}
+              importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
+              accessibilityElementsHidden={!shown}
+            >
+              {drawn.has(option) ? <Page shown={shown}>{pages[option]}</Page> : null}
+            </View>
+          );
+        })}
+      </Animated.View>
     </View>
   );
 }
+
+/**
+ * A page that draws again only when it's in view and what's on it changed: a change (a set ticked
+ * on the page in view) draws only that page, and a switch draws neither page, unless the one coming
+ * in changed while it was away. Drawing both made each switch wait for them, about a second on a
+ * phone, before the page could start to slide. Handing React the very element it drew last time
+ * is what lets it skip the page. (Pages that follow the app's data themselves still keep up.)
+ */
+function Page({ shown, children }: { shown: boolean; children: ReactNode }) {
+  const last = useRef(children);
+  // eslint-disable-next-line react-hooks/refs -- what the page last drew, kept on purpose
+  if (shown && !sameNode(last.current, children)) last.current = children;
+  // eslint-disable-next-line react-hooks/refs
+  return last.current;
+}
+
+/** Whether two pages would draw the same: the same components given the same things. */
+function sameNode(a: unknown, b: unknown, depth = 6): boolean {
+  if (Object.is(a, b)) return true;
+  if (depth === 0 || typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false;
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((item, i) => sameNode(item, b[i], depth - 1));
+  if (isValidElement(a)) {
+    return isValidElement(b) && a.type === b.type && a.key === b.key && sameNode(a.props, b.props, depth - 1);
+  }
+  // Props and styles: plain objects with the same things in them.
+  if (Object.getPrototypeOf(a) !== Object.prototype || Object.getPrototypeOf(b) !== Object.prototype) return false;
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => sameNode((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key], depth - 1))
+  );
+}
+
+const styles = StyleSheet.create({
+  frame: { flex: 1, overflow: 'hidden' },
+  row: { flex: 1, flexDirection: 'row' },
+});

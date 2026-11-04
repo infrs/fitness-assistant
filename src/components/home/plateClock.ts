@@ -7,24 +7,26 @@ import {
   useSharedValue,
   withDelay,
   withRepeat,
+  withSequence,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 
 /** How long a plate shows each of its pictures, the change into the next included. */
-export const STEP_MS = 2400;
+export const STEP_MS = 3200;
 /** How long the change into the next picture takes, at the end of each step. */
-export const CHANGE_MS = 650;
+export const CHANGE_MS = 900;
 /** How far into its step a plate starts changing. */
 const HOLD = 1 - CHANGE_MS / STEP_MS;
 
 /** How far the plates' changes are apart, so they run across the grid one after another. */
-export const WAVE_MS = 450;
+export const WAVE_MS = 800;
 
 /**
- * A plate's clock: counts up from 0 to `steps` once a picture and starts again, while the screen
- * is in view, so its pictures go round on the UI thread. Under reduce motion it stays at 0, on
- * the first picture.
+ * A plate's clock: counts up from 0 to `steps` once a picture and starts again, so its pictures go
+ * round on the UI thread. It stops while the home screen is out of view (another tab, or a screen
+ * opened over it), and carries on from where it stopped when the screen is back, rather than
+ * starting the pictures again. Under reduce motion it stays at 0, on the first picture.
  */
 export function usePlateClock(steps: number, delay: number): SharedValue<number> {
   const clock = useSharedValue(0);
@@ -32,8 +34,20 @@ export function usePlateClock(steps: number, delay: number): SharedValue<number>
   useFocusEffect(
     useCallback(() => {
       if (reduceMotion) return;
-      clock.set(0);
-      clock.set(withDelay(delay, withRepeat(withTiming(steps, { duration: steps * STEP_MS, easing: Easing.linear }), -1)));
+      const linear = { easing: Easing.linear };
+      // Round and round: from the first picture (`steps` and 0 show the same one) to the last.
+      const round = withRepeat(
+        withSequence(withTiming(0, { duration: 0 }), withTiming(steps, { ...linear, duration: steps * STEP_MS })),
+        -1,
+      );
+      const at = clock.get() % steps;
+      clock.set(
+        at === 0
+          ? // The first time, a little after the plate before it, so the changes run across the grid.
+            withDelay(delay, round)
+          : // Back on the screen: the rest of the round it stopped in, at the same pace, then on as before.
+            withSequence(withTiming(steps, { ...linear, duration: (steps - at) * STEP_MS }), round),
+      );
       return () => cancelAnimation(clock);
     }, [clock, steps, delay, reduceMotion]),
   );

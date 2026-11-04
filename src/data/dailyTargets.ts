@@ -59,7 +59,16 @@ const NEEDS: Partial<Record<NutrientKey, ByAge>> = {
   selenium: same(40, 55, 55, 55, 55, 55),
   omega3Ala: [[1.2, 1.0], [1.6, 1.1], [1.6, 1.1], [1.6, 1.1], [1.6, 1.1], [1.6, 1.1]],
   omega6: [[12, 10], [16, 11], [17, 12], [17, 12], [14, 11], [14, 11]],
+  biotin: same(20, 25, 30, 30, 30, 30),
+  chromium: [[25, 21], [35, 24], [35, 25], [35, 25], [30, 20], [30, 20]],
+  fluoride: [[2, 2], [3, 3], [4, 3], [4, 3], [4, 3], [4, 3]],
+  iodine: same(120, 150, 150, 150, 150, 150),
+  // Total water from drinks and food, in grams (a gram is a millilitre).
+  water: [[2400, 2100], [3300, 2300], [3700, 2700], [3700, 2700], [3700, 2700], [3700, 2700]],
 };
+
+/** Where there's no need set until sex or age is: an adult's, the larger of the two sexes. */
+const ADULT_DEFAULTS: Partial<Record<NutrientKey, number>> = { fluoride: 4, water: 3700 };
 
 /** WHO/FAO/UNU (2007) adult requirements, mg per kg a day. */
 const AMINO_MG_PER_KG: Partial<Record<NutrientKey, number>> = {
@@ -112,7 +121,9 @@ export function targetOf(def: NutrientDef, person: Person): Target | null {
   const perKg = AMINO_MG_PER_KG[def.key];
   if (perKg) return { amount: perKg * (person.weightKg && person.weightKg > 20 ? person.weightKg : 70), limit: false };
   if (need !== undefined) return { amount: need, limit: !!def.limit };
-  return def.dv ? { amount: def.dv, limit: !!def.limit } : null;
+  if (def.dv) return { amount: def.dv, limit: !!def.limit };
+  const adult = ADULT_DEFAULTS[def.key];
+  return adult ? { amount: adult, limit: false } : null;
 }
 
 /** Whether the needs are the person's own (sex or age set), not the standard Daily Values. */

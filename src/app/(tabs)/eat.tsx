@@ -7,14 +7,19 @@ import { Segmented } from '../../components/ui/Segmented';
 import { SwipeSwitch } from '../../components/ui/SwipeSwitch';
 import { t } from '../../i18n';
 import { usePalette } from '../../theme';
+import { useTourTarget } from '../../tour';
 
 type Mode = 'today' | 'library';
+const MODES = ['today', 'library'] as const;
 
 /** Eat: today's food and what it did for the body, and every nutrient and food a switch away. */
 export default function Eat() {
   const palette = usePalette();
   // The journal sends a day here to show what its food fed.
-  const { date, show } = useLocalSearchParams<{ date?: string; show?: string }>();
+  const { date, show } = useLocalSearchParams<{
+    date?: string;
+    show?: string;
+  }>();
   const [view, setView] = useState<Mode>('today');
   const [jumped, setJumped] = useState<string | undefined>(undefined);
   if (date && date !== jumped) {
@@ -23,7 +28,7 @@ export default function Eat() {
   }
   return (
     <View style={{ flex: 1 }}>
-      <View style={styles.switch}>
+      <View ref={useTourTarget('eat.switch')} collapsable={false} style={styles.switch}>
         <Segmented
           options={[
             { value: 'today', label: t('Tracker') },
@@ -34,13 +39,25 @@ export default function Eat() {
           onChange={setView}
         />
       </View>
-      <SwipeSwitch options={['today', 'library'] as const} value={view} onChange={setView}>
-        {view === 'today' ? <TodayLog key={date ?? 'today'} date={date} showFed={show === 'fed'} /> : <FoodLibrary />}
-      </SwipeSwitch>
+      <SwipeSwitch
+        options={MODES}
+        value={view}
+        onChange={setView}
+        pages={{
+          today: <TodayLog key={date ?? 'today'} date={date} showFed={show === 'fed'} active={view === 'today'} />,
+          library: <FoodLibrary active={view === 'library'} />,
+        }}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  switch: { paddingHorizontal: 16, paddingTop: 12, width: '100%', maxWidth: 680, alignSelf: 'center' },
+  switch: {
+    paddingHorizontal: 16,
+    paddingTop: 12,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
+  },
 });

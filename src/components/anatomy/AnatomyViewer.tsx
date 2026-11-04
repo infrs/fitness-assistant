@@ -66,6 +66,11 @@ export interface AnatomyViewerProps {
   camera: CameraCommand;
   /** Pixels at the bottom covered by the app's panel; the body centers in the rest. */
   inset: number;
+  /**
+   * Goes up each time the body's tab comes back into view: the view is measured again then, as
+   * it can be resized while the tab is out of view without the page hearing of it.
+   */
+  refit?: number;
   colors: ViewerColors;
   /**
    * Painted behind the body instead of `colors.background`: a color, or 'transparent' (capture
@@ -288,6 +293,8 @@ interface SceneApi {
   update(look: Look): void;
   move(shot: CameraShot, duration?: number): void;
   setInset(pixels: number): void;
+  /** Measures the view again and redraws it at that size. */
+  refit(): void;
   dispose(): void;
 }
 
@@ -432,6 +439,8 @@ function createScene(
 
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
+    // Never draw at a stale size: that stretches the body.
+    if (container.clientWidth !== sizedWidth || container.clientHeight !== sizedHeight) resize();
     // Damped by the time that has passed rather than by the frame, so the camera feels the same
     // however fast the frames come.
     const elapsed = lastTick ? Math.min(100, now - lastTick) : FRAME_MS;
@@ -563,10 +572,15 @@ function createScene(
     const visible = Math.max(height * 0.3, height - inset);
     camera.setViewOffset(width, visible, 0, 0, width, height);
   }
+  // The size the drawing was last made at, so a view resized out of sight is caught on the next frame.
+  let sizedWidth = 0;
+  let sizedHeight = 0;
   const resize = () => {
     const width = container.clientWidth;
     const height = container.clientHeight;
     if (!width || !height) return;
+    sizedWidth = width;
+    sizedHeight = height;
     renderer.setSize(width, height, false);
     applyView();
     wake();
@@ -574,6 +588,13 @@ function createScene(
   const observer = new ResizeObserver(resize);
   observer.observe(container);
   resize();
+  // A page that was hidden or resized while out of view can miss the observer: measure again.
+  const onShown = () => {
+    if (document.visibilityState === 'visible') resize();
+  };
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', onShown);
+  let refitTimers: ReturnType<typeof setTimeout>[] = [];
 
   // --- Camera framing ------------------------------------------------------------
   /** Camera position that fits a box on screen when looking from `azimuthDeg` around the body. */
@@ -1232,8 +1253,17 @@ function createScene(
       insetSlide = { from: inset, to: pixels, start: performance.now() };
       wake();
     },
+    refit() {
+      resize();
+      // Again once the screen has settled after coming back.
+      for (const timer of refitTimers) clearTimeout(timer);
+      refitTimers = [80, 300].map((ms) => setTimeout(resize, ms));
+    },
     dispose() {
       cancelAnimationFrame(frame);
+      for (const timer of refitTimers) clearTimeout(timer);
+      window.removeEventListener('resize', resize);
+      document.removeEventListener('visibilitychange', onShown);
       if (indexTimer !== null) clearTimeout(indexTimer);
       observer.disconnect();
       controls.dispose();
@@ -1263,6 +1293,7 @@ export default function AnatomyViewer({
   isolatedGroup,
   camera,
   inset,
+  refit = 0,
   colors,
   backdrop = null,
   page = null,
@@ -1300,6 +1331,10 @@ export default function AnatomyViewer({
   useEffect(() => {
     sceneRef.current?.setInset(inset);
   }, [inset]);
+
+  useEffect(() => {
+    if (refit > 0) sceneRef.current?.refit();
+  }, [refit]);
 
   // Only a new command moves the camera; re-renders with the same key leave it alone.
   useEffect(() => {

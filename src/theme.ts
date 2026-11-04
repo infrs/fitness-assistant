@@ -732,3 +732,11 @@ export function shellColor(palette: Palette, section: Section): string {
   if (palette.shell) return palette.shell.color;
   return readableOnWhite(section === 'body' ? (palette.dark ? '#2b2f35' : palette.text) : palette[section]);
 }
+
+/**
+ * The red of a danger level: an upper limit reached on a nutrient's bar. The same in every theme,
+ * a shade lighter on dark ones so it reads there, as a warning should look the same everywhere.
+ */
+export function dangerColor(palette: Palette): string {
+  return palette.dark ? '#ff6b6b' : '#c62828';
+}

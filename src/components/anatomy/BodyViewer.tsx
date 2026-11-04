@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { isRunningInExpoGo } from 'expo';
+import { useIsFocused } from 'expo-router';
 import type { DOMProps } from 'expo/dom';
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -226,6 +227,14 @@ export function BodyViewer({
   const palette = usePalette();
   const insets = useSafeAreaInsets();
   const [turning, setTurning] = useState(false);
+  // Counts each time the tab comes back into view, for the viewer to measure itself again.
+  const tabFocused = useIsFocused();
+  const [refit, setRefit] = useState(0);
+  const [wasFocused, setWasFocused] = useState(tabFocused);
+  if (tabFocused !== wasFocused) {
+    setWasFocused(tabFocused);
+    if (tabFocused) setRefit((n) => n + 1);
+  }
   const [topHeight, setTopHeight] = useState(0);
   const [bottomHeight, setBottomHeight] = useState(0);
   useEffect(() => {
@@ -282,6 +291,7 @@ export function BodyViewer({
         onReady={handleReady}
         onCameraSettled={handleSettled}
         inset={inset}
+        refit={refit}
         dom={WEBVIEW}
       />
       {chrome && (

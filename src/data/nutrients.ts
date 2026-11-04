@@ -60,30 +60,53 @@ export type NutrientKey =
   | 'glycine'
   | 'proline'
   | 'serine'
-  | 'tyrosine';
+  | 'tyrosine'
+  | 'water'
+  | 'biotin'
+  | 'retinol'
+  | 'chromium'
+  | 'fluoride'
+  | 'iodine'
+  | 'lycopene'
+  | 'caffeine'
+  | 'oxalate'
+  | 'phytate'
+  | 'starch'
+  | 'solubleFiber'
+  | 'insolubleFiber';
 
 /** What a nutrient is. Food pages group their nutrients by this. */
-export type NutrientCategory = 'macro' | 'fat' | 'vitamin' | 'mineral' | 'aminoAcid';
+export type NutrientCategory = 'macro' | 'carb' | 'fat' | 'vitamin' | 'mineral' | 'aminoAcid' | 'other';
 
 /** Sections of the Nutrients menu, in order. */
 export const NUTRIENT_SECTIONS = [
   { id: 'macro', title: 'Macronutrients', note: 'The nutrients you need in grams: your energy and building blocks.' },
+  {
+    id: 'carbs',
+    title: 'Carbohydrates',
+    note: 'What carbohydrates are made of: starch and sugars for energy, and fiber, which your gut feeds on.',
+  },
   { id: 'vitamin', title: 'Vitamins', note: 'Needed in small amounts. Your body can’t make most of them.' },
   { id: 'mineral', title: 'Minerals', note: 'Build bones and blood, and keep nerves, muscles and fluids in balance.' },
   {
     id: 'essentialFat',
-    title: 'Essential fats',
-    note: 'Your body can’t make ALA or linoleic acid, and makes only a little EPA and DHA, so these come from food.',
+    title: 'Fats',
+    note: 'The kinds of fat in food. Your body can’t make ALA or linoleic acid, and makes only a little EPA and DHA, so those come from food; saturated and trans fats are best kept low.',
   },
   {
     id: 'essentialAmino',
     title: 'Essential amino acids',
-    note: 'The 9 protein building blocks your body can’t make. Enough protein from varied foods covers them.',
+    note: 'The 9 protein building blocks your body can’t make, and the 2 it makes from them. Enough protein from varied foods covers them.',
+  },
+  {
+    id: 'general',
+    title: 'Water, caffeine & more',
+    note: 'Water, and what drinks and plants bring besides nutrients: caffeine, and oxalate and phytate, which hold on to minerals.',
   },
   {
     id: 'keepLow',
     title: 'Keep low',
-    note: 'Most people get more than enough of these. Use the lists to spot the biggest sources.',
+    note: 'Most people get more than enough of these, and some block other nutrients or harm in large amounts. Use the lists to spot the biggest sources.',
   },
 ] as const;
 
@@ -100,11 +123,30 @@ export interface NutrientDef {
   category: NutrientCategory;
   /** Where it appears in the Nutrients menu. Absent: only on food pages. */
   listed?: NutrientSectionId;
+  /** Other sections it shows in as well, e.g. trans fat with the fats and with what to keep low. */
+  alsoIn?: NutrientSectionId[];
   unit: NutrientUnit;
   /** FDA Daily Value for adults and children 4+, in `unit`. Absent when there is no official DV. */
   dv?: number;
   /** The Daily Value is an upper limit (e.g. sodium, saturated fat), not a target. */
   limit?: true;
+  /**
+   * The adult Tolerable Upper Intake Level, in `unit`: the most a day that's safe, from food and
+   * supplements together. Bars mark it, and turn red at it.
+   */
+  ul?: number;
+  /**
+   * What the upper limit counts, where it's not all of the nutrient: 'supplements' for one that's
+   * only about supplements and fortified foods (niacin, folate, vitamin E, magnesium), which the
+   * app takes as the person's own foods, like a multivitamin; or the nutrient it's about (vitamin
+   * A's is about retinol, not beta-carotene).
+   */
+  ulCounts?: 'supplements' | NutrientKey;
+  /**
+   * USDA's data doesn't have it, so its amounts are estimates from published tables (see
+   * scripts/estimated-nutrients.ts), for the foods those tables cover. Says where they come from.
+   */
+  estimated?: string;
   /** Shown in the menu instead of a Daily Value when there is none, e.g. a recommended intake. */
   dailyNote?: string;
   /** FoodData Central nutrient ids; values are summed when there is more than one. */
@@ -177,10 +219,11 @@ export const NUTRIENTS: readonly NutrientDef[] = [
   {
     key: 'fiber',
     name: 'Fiber',
-    category: 'macro',
-    listed: 'macro',
+    category: 'carb',
+    listed: 'carbs',
     unit: 'g',
     dv: 28,
+    alsoIn: ['macro'],
     fdcIds: [1079],
     summary: 'Feeds your gut bacteria and supports digestion, fullness, cholesterol and blood sugar.',
     about:
@@ -198,10 +241,11 @@ export const NUTRIENTS: readonly NutrientDef[] = [
   {
     key: 'sugars',
     name: 'Sugars',
-    category: 'macro',
+    category: 'carb',
     listed: 'keepLow',
     unit: 'g',
     dailyNote: 'Added: under 50 g',
+    alsoIn: ['carbs'],
     fdcIds: [2000],
     summary: 'Natural and added sugars together.',
     about:
@@ -238,16 +282,94 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     ],
   },
 
+  {
+    key: 'water',
+    name: 'Water',
+    category: 'other',
+    listed: 'general',
+    unit: 'g',
+    dailyNote: 'About 2.7 L a day for women and 3.7 L for men, from drinks and food together',
+    fdcIds: [1051],
+    summary: 'More than half of your body. Food gives about a fifth of the water you need.',
+    about:
+      'Water carries nutrients to your cells and waste away, cushions your joints, and keeps you cool through sweat. You lose some all day through breath, sweat and urine, so it has to be topped up. Fruit, vegetables, soups and dairy are mostly water and count toward it.',
+    tips: [
+      'Drink more on hot days and when you exercise: about 0.5 to 1 L for each hour of hard training.',
+      'Pale yellow urine is a simple sign you’re drinking enough.',
+      'Cucumber, lettuce, watermelon, tomatoes and oranges are over 90% water.',
+    ],
+    facts: [
+      'Food gives about 20% of the water most people take in; drinks give the rest.',
+      'Feeling thirsty, tired or having a headache can be early signs of too little water.',
+      'Drinking very large amounts quickly can dilute the sodium in your blood, which is dangerous. It mostly happens in long endurance events.',
+    ],
+  },
+
+  {
+    key: 'starch',
+    name: 'Starch',
+    subtitle: 'Long chains of glucose',
+    category: 'carb',
+    listed: 'carbs',
+    unit: 'g',
+    dailyNote: 'No set amount: it’s most of the carbohydrate in grains, potatoes and beans',
+    fdcIds: [1009],
+    summary: 'The main carbohydrate in grains, potatoes, beans and bananas, and a steady source of energy.',
+    about:
+      'Starch is how plants store energy: long chains of glucose that your gut breaks back down into glucose. Whole grains, beans and potatoes with their skins bring it with fiber, so it’s absorbed more slowly than sugar. Some starch, called resistant starch, escapes digestion and feeds your gut bacteria like fiber does.',
+    tips: [
+      'Cooked and cooled rice, potatoes and pasta have more resistant starch, which raises blood sugar less.',
+      'Before and after training, starchy foods refill the glycogen your muscles burn.',
+    ],
+    facts: [
+      'USDA measures starch for only some foods; for the others the app works it out as the carbohydrates minus the sugars and fiber.',
+    ],
+  },
+  {
+    key: 'solubleFiber',
+    name: 'Soluble fiber',
+    subtitle: 'The kind that forms a gel',
+    category: 'carb',
+    listed: 'carbs',
+    unit: 'g',
+    dailyNote: 'No set amount. About 5–10 g a day helps lower LDL cholesterol',
+    fdcIds: [],
+    estimated: 'published fiber tables (Marlett and others), as a share of each food’s total fiber',
+    summary: 'Fiber that dissolves into a gel, slowing digestion and lowering cholesterol.',
+    about:
+      'Soluble fiber soaks up water in your gut and turns into a gel. It slows how fast sugar reaches your blood, keeps you full longer, and carries cholesterol-rich bile out, which lowers LDL cholesterol. Your gut bacteria ferment it into compounds that feed the cells of your colon.',
+    tips: ['Oats, barley, beans, lentils, apples, citrus and flaxseed are rich in it.'],
+    facts: ['The beta-glucan in oats and barley is the soluble fiber behind their heart-health claims: about 3 g a day lowers cholesterol.'],
+  },
+  {
+    key: 'insolubleFiber',
+    name: 'Insoluble fiber',
+    subtitle: 'The kind that adds bulk',
+    category: 'carb',
+    listed: 'carbs',
+    unit: 'g',
+    dailyNote: 'No set amount: most fiber is this kind',
+    fdcIds: [],
+    estimated: 'published fiber tables (Marlett and others), as a share of each food’s total fiber',
+    summary: 'Fiber that doesn’t dissolve. It adds bulk and keeps things moving through your gut.',
+    about:
+      'Insoluble fiber passes through your gut mostly whole, holding water and adding bulk, so food moves along and you stay regular. It’s in wheat bran, whole grains, nuts, seeds and the skins of fruit and vegetables.',
+    tips: ['Drink enough water as you eat more fiber, or it can make you constipated.'],
+    facts: ['Most foods have both kinds; about two thirds to three quarters of the fiber in a typical diet is insoluble.'],
+  },
+
   // ---------------------------------------------------------------------------
   // Vitamins
 
   {
     key: 'vitaminA',
-    name: 'Vitamin A (Retinol)',
+    name: 'Vitamin A (All forms)',
     category: 'vitamin',
     listed: 'vitamin',
     unit: 'µg',
     dv: 900,
+    ul: 3000,
+    ulCounts: 'retinol',
     fdcIds: [1106],
     summary: 'Needed for seeing in dim light, a strong immune system and healthy skin.',
     about:
@@ -265,6 +387,32 @@ export const NUTRIENTS: readonly NutrientDef[] = [
       fatFree(
         'Vitamin A and beta-carotene dissolve in fat. A little oil, nuts or avocado in the meal helps you absorb much more of them.',
       ),
+    ],
+  },
+  {
+    key: 'retinol',
+    name: 'Retinol (Preformed vitamin A)',
+    subtitle: 'The ready-made vitamin A in animal foods',
+    category: 'vitamin',
+    listed: 'vitamin',
+    unit: 'µg',
+    dv: 3000,
+    limit: true,
+    ul: 3000,
+    dailyNote: 'Stay under 3,000 µg a day (the adult upper limit)',
+    alsoIn: ['keepLow'],
+    fdcIds: [1105],
+    summary: 'The form of vitamin A that can build up to harmful levels. Liver is by far the richest source.',
+    about:
+      'Retinol is vitamin A as animal foods and supplements carry it, ready for your body to use. Unlike beta-carotene from plants, your body can’t slow down how much it takes in, so too much builds up in the liver. It counts toward your vitamin A, and it’s the part the upper limit is about.',
+    tips: [
+      'A single serving of beef or chicken liver can pass the daily upper limit. Once a week is plenty.',
+      'If you take a multivitamin, check how much of its vitamin A is retinol (or retinyl) and how much is beta-carotene.',
+    ],
+    facts: [
+      'The adult upper limit is 3,000 µg a day. Too much over time can harm the liver and bones and cause headaches and blurred vision.',
+      'During pregnancy, too much retinol can harm the baby, so liver and high-dose supplements are best avoided.',
+      'Beta-carotene from plants has no upper limit from food.',
     ],
   },
   {
@@ -320,6 +468,8 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'vitamin',
     unit: 'mg',
     dv: 16,
+    ul: 35,
+    ulCounts: 'supplements',
     fdcIds: [1167],
     summary: 'Supports energy use, skin, digestion and the nervous system.',
     about:
@@ -354,12 +504,34 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     ],
   },
   {
+    key: 'biotin',
+    name: 'Vitamin B7 (Biotin)',
+    category: 'vitamin',
+    listed: 'vitamin',
+    unit: 'µg',
+    dv: 30,
+    fdcIds: [],
+    estimated: 'NIH Office of Dietary Supplements tables and published food analyses',
+    summary: 'Helps turn fat, carbs and protein into energy, and supports hair, skin and nails.',
+    about:
+      'Biotin helps the enzymes that break down fat, carbohydrates and protein for energy, and the ones that build fatty acids. Your gut bacteria make some too, so a true shortage is rare.',
+    tips: [
+      'Eggs, liver, salmon, seeds and nuts are good sources.',
+      'Raw egg white holds a protein (avidin) that locks biotin away; cooking the egg breaks it down.',
+    ],
+    facts: [
+      'High-dose biotin supplements can throw off some blood tests, including thyroid and heart tests. Tell your doctor if you take them.',
+      'There’s no upper limit: extra biotin leaves in urine.',
+    ],
+  },
+  {
     key: 'vitaminB6',
     name: 'Vitamin B6 (Pyridoxine)',
     category: 'vitamin',
     listed: 'vitamin',
     unit: 'mg',
     dv: 1.7,
+    ul: 100,
     fdcIds: [1175],
     summary: 'Needed to use protein, make brain messengers and keep immunity strong.',
     about:
@@ -381,6 +553,8 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'vitamin',
     unit: 'µg',
     dv: 400,
+    ul: 1000,
+    ulCounts: 'supplements',
     fdcIds: [1190],
     summary: 'Needed to make DNA and red blood cells; especially important before and during pregnancy.',
     about:
@@ -423,6 +597,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'vitamin',
     unit: 'mg',
     dv: 90,
+    ul: 2000,
     fdcIds: [1162],
     summary: 'Needed for collagen, wound healing and immunity, and boosts iron absorption.',
     about:
@@ -445,6 +620,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'vitamin',
     unit: 'µg',
     dv: 20,
+    ul: 100,
     fdcIds: [1114],
     summary: 'Helps you absorb calcium and keeps bones and muscles strong.',
     about:
@@ -470,6 +646,8 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'vitamin',
     unit: 'mg',
     dv: 15,
+    ul: 1000,
+    ulCounts: 'supplements',
     fdcIds: [1109],
     summary: 'An antioxidant that protects your cells from damage.',
     about:
@@ -521,6 +699,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'vitamin',
     unit: 'mg',
     dv: 550,
+    ul: 3500,
     fdcIds: [1180],
     summary: 'Supports the brain, liver and muscles.',
     about:
@@ -545,6 +724,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'mineral',
     unit: 'mg',
     dv: 1300,
+    ul: 2500,
     fdcIds: [1087],
     summary: 'Builds bones and teeth and helps muscles, nerves and the heart work.',
     about:
@@ -581,6 +761,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'mineral',
     unit: 'mg',
     dv: 1250,
+    ul: 4000,
     fdcIds: [1091],
     summary: 'Builds bones and teeth and helps store and use energy.',
     about:
@@ -601,6 +782,8 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'mineral',
     unit: 'mg',
     dv: 420,
+    ul: 350,
+    ulCounts: 'supplements',
     fdcIds: [1090],
     summary: 'Involved in muscles, nerves, blood sugar, blood pressure and energy.',
     about:
@@ -650,6 +833,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     unit: 'mg',
     dv: 2300,
     limit: true,
+    alsoIn: ['keepLow'],
     fdcIds: [1093],
     summary: 'Balances fluids and helps nerves and muscles work. Most people eat far more than they need.',
     about:
@@ -671,6 +855,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'mineral',
     unit: 'mg',
     dv: 18,
+    ul: 45,
     fdcIds: [1089],
     summary: 'Carries oxygen in your blood and muscles.',
     about:
@@ -709,6 +894,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'mineral',
     unit: 'mg',
     dv: 11,
+    ul: 40,
     fdcIds: [1095],
     summary: 'Supports immunity, wound healing, growth, taste and smell.',
     about:
@@ -736,6 +922,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'mineral',
     unit: 'mg',
     dv: 0.9,
+    ul: 10,
     fdcIds: [1098],
     summary: 'Helps make red blood cells and supports nerves, immunity and energy.',
     about:
@@ -759,6 +946,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'mineral',
     unit: 'mg',
     dv: 2.3,
+    ul: 11,
     fdcIds: [1101],
     summary: 'Helps with bone formation, metabolism and antioxidant defenses.',
     about:
@@ -779,6 +967,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'mineral',
     unit: 'µg',
     dv: 55,
+    ul: 400,
     fdcIds: [1103],
     summary: 'Supports antioxidant enzymes, the thyroid and immunity.',
     about:
@@ -793,6 +982,170 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     ],
   },
 
+  {
+    key: 'iodine',
+    name: 'Iodine',
+    category: 'mineral',
+    listed: 'mineral',
+    unit: 'µg',
+    dv: 150,
+    ul: 1100,
+    fdcIds: [],
+    estimated: 'the USDA, FDA and NIH iodine database (2020) and published food analyses',
+    summary: 'Needed to make thyroid hormones, which set how fast your body uses energy.',
+    about:
+      'Your thyroid gland uses iodine to make the hormones that control your metabolism, and that a baby’s brain and bones need to grow. How much a food has depends a lot on the soil, the sea and the animal feed it came from.',
+    tips: [
+      'Fish, seaweed, dairy and eggs are the main sources, and iodized salt if you use it.',
+      'Sea salt, kosher salt and most salt in packaged food aren’t iodized.',
+      'Seaweed, kelp especially, can have very large amounts: a little goes a long way.',
+    ],
+    facts: [
+      'The adult upper limit is 1,100 µg a day. Too much, like too little, can upset the thyroid.',
+      'Pregnancy and breastfeeding raise the need to 220–290 µg a day.',
+    ],
+  },
+  {
+    key: 'fluoride',
+    name: 'Fluoride',
+    category: 'mineral',
+    listed: 'mineral',
+    unit: 'mg',
+    dailyNote: 'About 3 mg a day for women and 4 mg for men',
+    ul: 10,
+    fdcIds: [1099],
+    factor: 0.001,
+    summary: 'Hardens tooth enamel and helps protect teeth from decay.',
+    about:
+      'Fluoride becomes part of your teeth and bones and makes tooth enamel harder for acids to wear away. Most comes from fluoridated tap water, tea and toothpaste rather than food.',
+    tips: [
+      'Tea is one of the richest food sources.',
+      'Fluoride toothpaste works best spat out, not rinsed away, so some stays on your teeth.',
+    ],
+    facts: [
+      'The adult upper limit is 10 mg a day. In children, too much while teeth are forming can leave white marks on them.',
+      'USDA has fluoride for only some foods, mostly drinks, so a day’s total here is a minimum.',
+    ],
+  },
+  {
+    key: 'chromium',
+    name: 'Chromium',
+    category: 'mineral',
+    listed: 'mineral',
+    unit: 'µg',
+    dv: 35,
+    fdcIds: [],
+    estimated: 'NIH Office of Dietary Supplements tables; few foods have been measured',
+    summary: 'Helps insulin move sugar from your blood into your cells.',
+    about:
+      'Chromium helps insulin do its work, moving sugar from your blood into your cells. It’s needed in tiny amounts, and how much a food has varies a lot with where it was grown and how it was made.',
+    tips: ['Broccoli, whole grains, meat and grape juice are among the better sources.'],
+    facts: [
+      'A shortage is very rare in people who eat a varied diet.',
+      'Few foods have been measured for chromium, so these amounts are rough estimates for the ones that have.',
+    ],
+  },
+
+  // ---------------------------------------------------------------------------
+  // Other compounds and things to keep low
+
+  {
+    key: 'lycopene',
+    name: 'Lycopene',
+    subtitle: 'The red in tomatoes',
+    category: 'vitamin',
+    listed: 'vitamin',
+    unit: 'mg',
+    dailyNote: 'No set amount. Studies link around 10 mg a day or more with health benefits',
+    fdcIds: [1122],
+    factor: 0.001,
+    summary: 'A red plant pigment and antioxidant, richest in cooked tomatoes.',
+    about:
+      'Lycopene is the carotenoid that colours tomatoes, watermelon, pink grapefruit and guava red. It’s an antioxidant, and diets rich in it are linked with healthier hearts and a lower risk of some cancers. Unlike beta-carotene, your body doesn’t turn it into vitamin A.',
+    tips: [
+      'Cooking tomatoes and eating them with a little oil makes far more of their lycopene available: tomato paste and sauce beat raw tomatoes.',
+    ],
+    facts: ['Tomato paste has many times the lycopene of fresh tomatoes, gram for gram.'],
+    avoidWith: [fatFree('Lycopene dissolves in fat. A little olive oil with tomatoes helps you absorb much more of it.')],
+  },
+  {
+    key: 'caffeine',
+    name: 'Caffeine',
+    category: 'other',
+    listed: 'keepLow',
+    unit: 'mg',
+    dv: 400,
+    limit: true,
+    dailyNote: 'Up to 400 mg a day is safe for most healthy adults (FDA); 200 mg in pregnancy',
+    alsoIn: ['general'],
+    fdcIds: [1057],
+    summary: 'A stimulant in coffee, tea, cola and chocolate that wakes you up and can help training.',
+    about:
+      'Caffeine blocks the brain signal that builds tiredness through the day, so you feel more alert. Before exercise it can help you go a little harder and longer. Too much brings jitters, a racing heart, an upset stomach and poor sleep.',
+    tips: [
+      'Its effect lasts hours: stopping 8 hours before bed protects your sleep.',
+      'About 3 mg per kg of body weight an hour before training is the amount studies use to improve performance.',
+    ],
+    facts: [
+      'A cup of brewed coffee has about 95 mg; black tea about 47 mg; a can of cola about 34 mg.',
+      'Over 400 mg a day raises the risk of side effects; very large doses (over 1,200 mg at once) can be dangerous.',
+    ],
+  },
+  {
+    key: 'oxalate',
+    name: 'Oxalate',
+    subtitle: 'Oxalic acid',
+    category: 'other',
+    listed: 'keepLow',
+    unit: 'mg',
+    dv: 200,
+    limit: true,
+    dailyNote: 'Keep under about 200 mg a day, and 100 mg if you’ve had kidney stones (a guide, not an official limit)',
+    alsoIn: ['general'],
+    fdcIds: [],
+    estimated: 'the Harvard T.H. Chan School of Public Health oxalate table and published food analyses',
+    summary: 'A natural compound in some plants that blocks calcium and can form kidney stones.',
+    about:
+      'Oxalate binds calcium (and some iron and magnesium) in your gut, so less of them is absorbed. What gets into your blood leaves through the kidneys, where in some people it joins calcium to form the most common kind of kidney stone. Spinach, rhubarb, beet greens, almonds and cocoa are the biggest sources.',
+    tips: [
+      'Boiling high-oxalate greens and throwing the water away removes a large part of it.',
+      'Eating calcium-rich food in the same meal binds oxalate in the gut, so less reaches the kidneys.',
+      'Drinking plenty of water dilutes it in your urine.',
+    ],
+    facts: [
+      'Most people eat 100–250 mg a day without trouble. People who form kidney stones are often advised to stay under 100 mg, or even 50 mg.',
+      'Very large amounts, such as big daily servings of spinach juice or rhubarb leaves, can harm the kidneys.',
+      'Amounts here are estimates: oxalate varies a lot with the plant’s variety and how it’s cooked.',
+    ],
+  },
+  {
+    key: 'phytate',
+    name: 'Phytate',
+    subtitle: 'Phytic acid',
+    category: 'other',
+    listed: 'keepLow',
+    unit: 'mg',
+    dv: 1500,
+    limit: true,
+    dailyNote: 'Keep under about 1,500 mg a day if you rely on plants for iron and zinc (a guide, not an official limit)',
+    alsoIn: ['general'],
+    fdcIds: [],
+    estimated: 'published food analyses (Schlemmer et al., 2009, and others)',
+    summary: 'The phosphorus store of seeds, grains and beans. It holds on to iron, zinc and calcium.',
+    about:
+      'Phytate is how seeds, nuts, grains and beans store phosphorus. In your gut it binds iron, zinc and calcium so you absorb less of them from the same meal. It’s also an antioxidant, and foods rich in it are generally healthy, so it’s about balance rather than avoiding them.',
+    tips: [
+      'Soaking, sprouting, fermenting and sourdough baking break much of it down.',
+      'Vitamin C in the same meal (citrus, peppers, tomatoes) helps you absorb iron despite phytate.',
+      'Eat meat, fish or eggs with grains and beans if you can: they help iron and zinc get absorbed.',
+    ],
+    facts: [
+      'Western diets have about 250–800 mg a day; vegetarian and vegan diets often 1,000–2,000 mg.',
+      'Large amounts every day, with little meat, can lead to low iron and zinc over time.',
+      'Amounts here are estimates: phytate varies with the crop and drops a lot with soaking and cooking.',
+    ],
+  },
+
   // ---------------------------------------------------------------------------
   // Types of fat
 
@@ -804,6 +1157,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     unit: 'g',
     dv: 20,
     limit: true,
+    alsoIn: ['essentialFat'],
     fdcIds: [1258],
     summary: 'Mostly from animal fats and tropical oils. Too much raises LDL (“bad”) cholesterol.',
     about:
@@ -822,6 +1176,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     key: 'monounsaturatedFat',
     name: 'Monounsaturated fat',
     category: 'fat',
+    listed: 'essentialFat',
     unit: 'g',
     fdcIds: [1292],
     summary: 'A heart-friendly fat found in olive oil, avocados and most nuts.',
@@ -834,6 +1189,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     key: 'polyunsaturatedFat',
     name: 'Polyunsaturated fat',
     category: 'fat',
+    listed: 'essentialFat',
     unit: 'g',
     fdcIds: [1293],
     summary: 'Includes the essential omega-3 and omega-6 fats. Found in seeds, nuts, fish and vegetable oils.',
@@ -849,6 +1205,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'keepLow',
     unit: 'g',
     limit: true,
+    alsoIn: ['essentialFat'],
     fdcIds: [1257],
     summary: 'Raises LDL and lowers HDL cholesterol. Keep it as low as possible.',
     about:
@@ -870,6 +1227,7 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     unit: 'mg',
     dv: 300,
     limit: true,
+    alsoIn: ['essentialFat'],
     fdcIds: [1253],
     summary: 'Your body makes all it needs. In food it comes only from animal products.',
     about:
@@ -1084,8 +1442,10 @@ export const NUTRIENTS: readonly NutrientDef[] = [
   aminoAcid({
     key: 'cystine',
     name: 'Cystine',
+    subtitle: 'Made from methionine',
     fdcId: 1216,
     essential: false,
+    listed: true,
     summary: 'A sulfur-containing amino acid that strengthens hair, skin and nails.',
     about:
       'Cystine is made of two linked cysteines, which your body makes from methionine. Its sulfur bonds strengthen keratin in your hair, skin and nails, and it’s needed to make the antioxidant glutathione.',
@@ -1129,8 +1489,10 @@ export const NUTRIENTS: readonly NutrientDef[] = [
   aminoAcid({
     key: 'tyrosine',
     name: 'Tyrosine',
+    subtitle: 'Made from phenylalanine',
     fdcId: 1218,
     essential: false,
+    listed: true,
     summary: 'Made from phenylalanine. Used to make thyroid hormones and dopamine.',
     about: 'Your body makes tyrosine from phenylalanine and uses it to make dopamine, adrenaline, thyroid hormones and melanin, the pigment in your skin and hair.',
   }),
@@ -1143,6 +1505,8 @@ interface AminoAcidInfo {
   fdcId: number;
   /** Essential ones are listed in the Nutrients menu; the rest only show on food pages. */
   essential: boolean;
+  /** Listed with the essential ones though the body makes it, from one of them (cystine, tyrosine). */
+  listed?: boolean;
   summary: string;
   about: string;
   tips?: string[];
@@ -1150,13 +1514,13 @@ interface AminoAcidInfo {
 }
 
 /** Amino acids come in grams from USDA; they are stored in mg, which reads better per serving. */
-function aminoAcid({ key, name, subtitle, fdcId, essential, summary, about, tips = [], facts = [] }: AminoAcidInfo): NutrientDef {
+function aminoAcid({ key, name, subtitle, fdcId, essential, listed, summary, about, tips = [], facts = [] }: AminoAcidInfo): NutrientDef {
   return {
     key,
     name,
     subtitle,
     category: 'aminoAcid',
-    listed: essential ? 'essentialAmino' : undefined,
+    listed: essential || listed ? 'essentialAmino' : undefined,
     unit: 'mg',
     fdcIds: [fdcId],
     factor: 1000,
@@ -1175,6 +1539,19 @@ function aminoAcid({ key, name, subtitle, fdcId, essential, summary, about, tips
 }
 
 export const NUTRIENT_KEYS: readonly NutrientKey[] = NUTRIENTS.map((n) => n.key);
+
+/** Whether a nutrient shows in a section of the lists: its own, or one it's also in. */
+export const inSection = (def: NutrientDef, section: NutrientSectionId) => def.listed === section || !!def.alsoIn?.includes(section);
+
+/** The carbohydrates in the order they make up a food: starch, sugars, then fiber and its two kinds. */
+export const CARB_ORDER: readonly NutrientKey[] = ['starch', 'sugars', 'fiber', 'solubleFiber', 'insolubleFiber'];
+const carbRank = (def: NutrientDef) => CARB_ORDER.indexOf(def.key);
+
+/** A section's nutrients, in order. */
+export function sectionNutrients(section: NutrientSectionId): NutrientDef[] {
+  const list = NUTRIENTS.filter((n) => inSection(n, section));
+  return section === 'carbs' ? list.sort((a, b) => carbRank(a) - carbRank(b)) : list;
+}
 
 export const NUTRIENTS_BY_KEY = Object.fromEntries(NUTRIENTS.map((n) => [n.key, n])) as Record<
   NutrientKey,

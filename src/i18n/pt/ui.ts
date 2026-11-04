@@ -209,8 +209,6 @@ export const UI: Record<string, string> = {
   '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.':
     '% = parte de um dia: das suas próprias necessidades, pela calculadora de macros, para proteína, carboidratos, gordura e fibras, e do Valor Diário para o resto.',
   '% = share of the Daily Value.': '% = parte do Valor Diário.',
-  'Grey percentages are of a daily limit, for nutrients to keep low. Source: USDA FoodData Central (food #{id}).':
-    'As porcentagens em cinza são de um limite diário, para nutrientes que devem ficar baixos. Fonte: USDA FoodData Central (alimento nº {id}).',
   'Protein, carbs, fat and fiber: % of your own daily needs':
     'Proteína, carboidratos, gordura e fibras: % das suas próprias necessidades diárias',
   '% of the standard Daily Value': '% do Valor Diário padrão',
@@ -398,14 +396,7 @@ export const UI: Record<string, string> = {
   Minerals: 'Minerais',
   'Build bones and blood, and keep nerves, muscles and fluids in balance.':
     'Formam ossos e sangue e mantêm nervos, músculos e líquidos em equilíbrio.',
-  'Essential fats': 'Gorduras essenciais',
-  'Your body can’t make ALA or linoleic acid, and makes only a little EPA and DHA, so these come from food.':
-    'Seu corpo não produz ALA nem ácido linoleico, e produz só um pouco de EPA e DHA, então eles vêm da alimentação.',
   'Essential amino acids': 'Aminoácidos essenciais',
-  'The 9 protein building blocks your body can’t make. Enough protein from varied foods covers them.':
-    'Os 9 blocos de construção da proteína que seu corpo não produz. Proteína suficiente de alimentos variados dá conta deles.',
-  'Most people get more than enough of these. Use the lists to spot the biggest sources.':
-    'A maioria das pessoas consome mais do que o suficiente destes. Use as listas para identificar as maiores fontes.',
   Protein: 'Proteína',
   Carbohydrates: 'Carboidratos',
   Fiber: 'Fibras',
@@ -413,7 +404,7 @@ export const UI: Record<string, string> = {
   'Added: under 50 g': 'Adicionados: menos de 50 g',
   Fat: 'Gordura',
   'Total fat': 'Gordura total',
-  'Vitamin A (Retinol)': 'Vitamina A (Retinol)',
+  'Vitamin A (All forms)': 'Vitamina A (todas as formas)',
   'Vitamin B1 (Thiamin)': 'Vitamina B1 (Tiamina)',
   'Vitamin B2 (Riboflavin)': 'Vitamina B2 (Riboflavina)',
   'Vitamin B3 (Niacin)': 'Vitamina B3 (Niacina)',
@@ -821,10 +812,6 @@ export const UI: Record<string, string> = {
   Next: 'Próximo',
   'Choose your language': 'Escolha seu idioma',
   'Tap here to pick the language of the app.': 'Toque aqui para escolher o idioma do app.',
-  'A 3D body to turn and zoom. Tap its muscles to get exercises, its organs to see the nutrients they need, and its bones to learn their names and the aches around them.':
-    'Um corpo em 3D para girar e ampliar. Toque nos músculos para ver exercícios, nos órgãos para ver os nutrientes de que precisam e nos ossos para aprender seus nomes e as dores ao redor deles.',
-  'Watch a short video whenever you like to unlock color themes, Dark included, and to collect cards of facts and tips. One card is free every day.':
-    'Assista a um vídeo curto quando quiser para desbloquear temas de cores, inclusive o Escuro, e colecionar cartas de fatos e dicas. Uma carta é grátis todo dia.',
   'Pick the language for the whole app. You can change it here any time.':
     'Escolha o idioma de todo o app. Você pode mudá-lo aqui quando quiser.',
   'Pick any other language and you can also choose whether the names of muscles, bones and exercises follow it or stay in English.':
@@ -932,11 +919,8 @@ export const UI: Record<string, string> = {
   'Today': 'Hoje',
   'Nutrients & foods': 'Nutrientes e alimentos',
   'Train': 'Treinar',
-  'A week of sessions tailored to your goal, days and equipment. Every exercise in the app is a switch away, by area of the body or by name.': 'Uma semana de sessões feita para o seu objetivo, seus dias e seu equipamento. Todos os exercícios do app estão a um toque, por região do corpo ou por nome.',
   'Eat': 'Comer',
-  'Log what you eat and see which parts of your body each food helped, and why. Every nutrient and food is a switch away.': 'Registre o que você come e veja quais partes do corpo cada alimento ajudou, e por quê. Todos os nutrientes e alimentos estão a um toque.',
   'Journal': 'Diário',
-  'Every day you trained and ate, a month at a time: your workouts with their weights and progress, and your food, kept apart.': 'Cada dia em que você treinou e comeu, mês a mês: seus treinos com cargas e progresso, e sua comida, separados.',
   'Your week of sessions, tailored to you, and the best exercises for any muscle.': 'Sua semana de sessões, feita para você, e os melhores exercícios para cada músculo.',
   'Log your meals and see what each food did for your body, nutrient by nutrient.': 'Registre suas refeições e veja o que cada alimento fez pelo seu corpo, nutriente por nutriente.',
   'Each day’s workout, weights and progress, and its food, in a calendar.': 'O treino, as cargas e o progresso de cada dia, e a comida dele, num calendário.',
@@ -1079,7 +1063,6 @@ export const UI: Record<string, string> = {
   'Your goal and experience': 'Seu objetivo e experiência',
   'Build muscle, get stronger, lose fat or stay fit.': 'Ganhar músculo, ficar mais forte, perder gordura ou manter a forma.',
   'How many days a week you can train, and for how long.': 'Quantos dias por semana você pode treinar, e por quanto tempo.',
-  'A full gym, dumbbells, bands, or nothing at all.': 'Uma academia completa, halteres, elásticos ou nada.',
   'The ones you want to grow first.': 'Os que você quer fazer crescer primeiro.',
   'Sore knees, a stiff lower back… their heaviest exercises are left out.': 'Joelhos doendo, lombar rígida… os exercícios mais pesados para eles ficam de fora.',
   'A plan made for you': 'Um plano feito para você',
@@ -1253,6 +1236,350 @@ export const UI: Record<string, string> = {
   'Turn off': 'Desativar',
   'Time to train: {session}': 'Hora de treinar: {session}',
   '{n} exercises today. Your sets are ready in your Journal.': '{n} exercícios hoje. Suas séries estão prontas no seu Diário.',
+  // The day measured on a nutrient's page, and sharing a part of the body.
+  'Eaten today': 'Comido hoje',
+  'Keep under, a day': 'Não passar disto por dia',
+  'The most to have, a day': 'O máximo por dia',
+  'Enough for you, a day': 'O suficiente para você por dia',
+  'enough': 'suficiente',
+  'keep under': 'não passar',
+  'the most': 'o máximo',
+  'Health guidelines advise staying under this each day. Past it, the bar turns red.': 'As orientações de saúde recomendam ficar abaixo disto todos os dias. Acima, a barra fica vermelha.',
+  'This is the most that’s safe a day from supplements and fortified foods. Ordinary food is safe, so only your own foods, like a multivitamin, count toward it.': 'É o máximo seguro por dia vindo de suplementos e alimentos fortificados. A comida comum é segura, então só contam os seus próprios alimentos, como um multivitamínico.',
+  'Only retinol counts toward the most a day: the ready-made vitamin A in animal foods and supplements. Beta-carotene from plants doesn’t.': 'Para o máximo por dia só conta o retinol: a vitamina A pronta dos alimentos de origem animal e dos suplementos. O betacaroteno das plantas não conta.',
+  'This is the most a day that’s safe for nearly everyone, from food and supplements together. Anywhere from enough up to it is fine.': 'É o máximo por dia seguro para quase todos, somando comida e suplementos. Qualquer quantidade do suficiente até ele está bem.',
+  'No safe maximum a day has been set for it.': 'Não há um máximo seguro por dia definido.',
+  'See it on a 3D body, and the exercises that work it best, in {name}. It’s free on Google Play:': 'Veja-o num corpo em 3D, com os exercícios que melhor o trabalham, no {name}. É grátis no Google Play:',
+  'See it on a 3D body, and the nutrients it relies on, in {name}. It’s free on Google Play:': 'Veja-o num corpo em 3D, com os nutrientes de que depende, no {name}. É grátis no Google Play:',
+  'See it on a 3D body, with every bone and joint named, in {name}. It’s free on Google Play:': 'Veja-o num corpo em 3D, com cada osso e articulação nomeados, no {name}. É grátis no Google Play:',
+  'Pick an organ or an area to share it': 'Escolha um órgão ou uma área para compartilhar',
+  'Pick a bone or joint to share it': 'Escolha um osso ou uma articulação para compartilhar',
+  'Tips and facts': 'Dicas e fatos',
+  // --- Tours of Train, Eat and Journal; water, supplements, estimates and the plan’s splits
+  'Tracker, or every food':
+    'Registro, ou todos os alimentos',
+  'Month, or list':
+    'Mês, ou lista',
+  'Your plan, or every exercise':
+    'Seu plano, ou todos os exercícios',
+  'Your week':
+    'Sua semana',
+  'Nothing in {meal} yet.':
+    'Nada em {meal} ainda.',
+  'Already in {meal}:':
+    'Já em {meal}:',
+  'Take {food} off {meal}':
+    'Tirar {food} de {meal}',
+  'Take a multivitamin? Add it here once, with the amounts on its label, and log it each day so its vitamins and minerals count.':
+    'Toma um multivitamínico? Adicione aqui uma vez, com as quantidades do rótulo, e registre todo dia para que as vitaminas e os minerais contem.',
+  'Multivitamin':
+    'Multivitamínico',
+  '1 tablet':
+    '1 comprimido',
+  'Set up a multivitamin':
+    'Configurar um multivitamínico',
+  'See what it needs and the foods richest in it in {name}. It’s free on Google Play:':
+    'Veja do que ele precisa e os alimentos mais ricos nisso em {name}. É grátis no Google Play:',
+  'Grey percentages are of a daily limit, for nutrients to keep low; a red mark is the most a day that’s safe, and the bar turns red at it. Source: USDA FoodData Central (food #{id}); amounts marked estimate are from published tables.':
+    'As porcentagens cinzas são de um limite diário, para nutrientes a manter baixos; uma marca vermelha é o máximo seguro por dia, e a barra fica vermelha ao chegar nela. Fonte: USDA FoodData Central (alimento nº {id}); as quantidades marcadas como estimativa vêm de tabelas publicadas.',
+  'estimate':
+    'estimativa',
+  'USDA doesn’t measure it, so amounts are estimates from {source}, for the foods they cover.':
+    'O USDA não mede isso, então as quantidades são estimativas de {source}, para os alimentos que abrangem.',
+  'Secs':
+    'Seg',
+  'Body':
+    'Corpo',
+  'How to split the week':
+    'Como dividir a semana',
+  'Pick everything you have. Exercises you can’t do are swapped for ones that train the same muscles.':
+    'Escolha tudo o que você tem. Exercícios que você não pode fazer são trocados por outros que treinam os mesmos músculos.',
+  'What your organs make to run the body, and the nutrients each one needs.':
+    'O que seus órgãos produzem para o corpo funcionar, e os nutrientes de que cada um precisa.',
+  '{n} past the upper limit':
+    '{n} acima do limite máximo',
+  'est.':
+    'est.',
+  'supplement limit {amount}':
+    'limite de suplementos {amount}',
+  'limit {amount}':
+    'limite {amount}',
+  'A red mark on a bar is the most a day that’s safe; the bar turns red when you reach it.':
+    'Uma marca vermelha numa barra é o máximo seguro por dia; a barra fica vermelha quando você chega nela.',
+  'Amounts marked est. are estimates from published tables, for the foods they cover.':
+    'As quantidades marcadas como est. são estimativas de tabelas publicadas, para os alimentos que abrangem.',
+  'Water':
+    'Água',
+  'Plus about {amount} in your food':
+    'Mais cerca de {amount} na sua comida',
+  'Add {amount} of water':
+    'Adicionar {amount} de água',
+  'Add your amount, {amount} of water':
+    'Adicionar sua quantidade, {amount} de água',
+  'Long press to change it':
+    'Toque e segure para mudar',
+  'Take off {amount}':
+    'Tirar {amount}',
+  'Water goal and reminders':
+    'Meta de água e lembretes',
+  'Remind me to drink through the day':
+    'Lembrar-me de beber ao longo do dia',
+  'Next reminder at {time}':
+    'Próximo lembrete às {time}',
+  'Next reminder tomorrow at {time}':
+    'Próximo lembrete amanhã às {time}',
+  'Daily goal':
+    'Meta diária',
+  'Your amount':
+    'Sua quantidade',
+  'Reminders':
+    'Lembretes',
+  'On':
+    'Ativados',
+  'Turn on':
+    'Ativar',
+  '{n} a day, {from} to {to}, about {amount} each. Tap “Add” on one to count it.':
+    '{n} por dia, das {from} às {to}, cerca de {amount} cada. Toque em “Adicionar” em um para contar.',
+  'First':
+    'Primeiro',
+  'Last':
+    'Último',
+  'How many':
+    'Quantos',
+  'Daily amounts are what your age and sex need (the US Dietary Reference Intakes), and your own from the macro calculator. General information, not medical advice.':
+    'As quantidades diárias são as que sua idade e sexo precisam (as Ingestões Dietéticas de Referência dos EUA), e as suas da calculadora de macros. Informação geral, não conselho médico.',
+  '{amount} water':
+    '{amount} de água',
+  'Everything you have, from a full gym to nothing at all, and how to split the week.':
+    'Tudo o que você tem, de uma academia completa a nada, e como dividir a semana.',
+  'Water reminders':
+    'Lembretes de água',
+  'Time for some water':
+    'Hora de beber água',
+  'About {amount} now keeps you on track for {goal} today.':
+    'Cerca de {amount} agora mantém você no caminho dos {goal} de hoje.',
+  'What carbohydrates are made of: starch and sugars for energy, and fiber, which your gut feeds on.':
+    'Do que os carboidratos são feitos: amido e açúcares para energia, e fibra, que alimenta seu intestino.',
+  'Fats':
+    'Gorduras',
+  'The kinds of fat in food. Your body can’t make ALA or linoleic acid, and makes only a little EPA and DHA, so those come from food; saturated and trans fats are best kept low.':
+    'Os tipos de gordura dos alimentos. Seu corpo não consegue fazer ALA nem ácido linoleico, e faz só um pouco de EPA e DHA, então eles vêm da comida; gorduras saturadas e trans é melhor manter baixas.',
+  'The 9 protein building blocks your body can’t make, and the 2 it makes from them. Enough protein from varied foods covers them.':
+    'Os 9 componentes das proteínas que seu corpo não consegue fazer, e os 2 que ele faz a partir deles. Proteína suficiente de alimentos variados os cobre.',
+  'Water, caffeine & more':
+    'Água, cafeína e mais',
+  'Water, and what drinks and plants bring besides nutrients: caffeine, and oxalate and phytate, which hold on to minerals.':
+    'A água, e o que bebidas e plantas trazem além de nutrientes: cafeína, e oxalato e fitato, que prendem minerais.',
+  'Most people get more than enough of these, and some block other nutrients or harm in large amounts. Use the lists to spot the biggest sources.':
+    'A maioria das pessoas obtém mais que o suficiente, e alguns bloqueiam outros nutrientes ou fazem mal em grande quantidade. Use as listas para achar as maiores fontes.',
+  'About 2.7 L a day for women and 3.7 L for men, from drinks and food together':
+    'Cerca de 2,7 L por dia para mulheres e 3,7 L para homens, somando bebidas e comida',
+  'Starch':
+    'Amido',
+  'Long chains of glucose':
+    'Longas cadeias de glicose',
+  'No set amount: it’s most of the carbohydrate in grains, potatoes and beans':
+    'Sem quantidade definida: é a maior parte dos carboidratos dos grãos, batatas e feijões',
+  'Soluble fiber':
+    'Fibra solúvel',
+  'The kind that forms a gel':
+    'A que forma gel',
+  'No set amount. About 5–10 g a day helps lower LDL cholesterol':
+    'Sem quantidade definida. Cerca de 5–10 g por dia ajudam a baixar o colesterol LDL',
+  'Insoluble fiber':
+    'Fibra insolúvel',
+  'The kind that adds bulk':
+    'A que dá volume',
+  'No set amount: most fiber is this kind':
+    'Sem quantidade definida: a maior parte da fibra é desse tipo',
+  'Retinol (Preformed vitamin A)':
+    'Retinol (vitamina A pré-formada)',
+  'The ready-made vitamin A in animal foods':
+    'A vitamina A pronta dos alimentos de origem animal',
+  'Stay under 3,000 µg a day (the adult upper limit)':
+    'Fique abaixo de 3.000 µg por dia (o limite máximo adulto)',
+  'Vitamin B7 (Biotin)':
+    'Vitamina B7 (biotina)',
+  'Iodine':
+    'Iodo',
+  'Fluoride':
+    'Flúor',
+  'About 3 mg a day for women and 4 mg for men':
+    'Cerca de 3 mg por dia para mulheres e 4 mg para homens',
+  'Chromium':
+    'Cromo',
+  'Lycopene':
+    'Licopeno',
+  'The red in tomatoes':
+    'O vermelho do tomate',
+  'No set amount. Studies link around 10 mg a day or more with health benefits':
+    'Sem quantidade definida. Estudos ligam cerca de 10 mg por dia ou mais a benefícios para a saúde',
+  'Caffeine':
+    'Cafeína',
+  'Up to 400 mg a day is safe for most healthy adults (FDA); 200 mg in pregnancy':
+    'Até 400 mg por dia é seguro para a maioria dos adultos saudáveis (FDA); 200 mg na gravidez',
+  'Oxalate':
+    'Oxalato',
+  'Oxalic acid':
+    'Ácido oxálico',
+  'Keep under about 200 mg a day, and 100 mg if you’ve had kidney stones (a guide, not an official limit)':
+    'Fique abaixo de cerca de 200 mg por dia, e 100 mg se já teve pedra nos rins (uma referência, não um limite oficial)',
+  'Phytate':
+    'Fitato',
+  'Phytic acid':
+    'Ácido fítico',
+  'Keep under about 1,500 mg a day if you rely on plants for iron and zinc (a guide, not an official limit)':
+    'Fique abaixo de cerca de 1.500 mg por dia se depende das plantas para ferro e zinco (uma referência, não um limite oficial)',
+  'Made from methionine':
+    'Feita a partir da metionina',
+  'Made from phenylalanine':
+    'Feita a partir da fenilalanina',
+  'Types of carbohydrate':
+    'Tipos de carboidrato',
+  'Barbell & plates':
+    'Barra e anilhas',
+  'Weight machines':
+    'Máquinas de musculação',
+  'Pull-up bar & bench':
+    'Barra fixa e banco',
+  'Best for my days':
+    'O melhor para meus dias',
+  'Full body on 2 days, push/pull/legs on 3, upper/lower on 4…':
+    'Corpo inteiro em 2 dias, empurrar/puxar/pernas em 3, superior/inferior em 4…',
+  'Full body':
+    'Corpo inteiro',
+  'Every muscle each session':
+    'Todos os músculos em cada sessão',
+  'Upper / lower':
+    'Superior / inferior',
+  'Upper body one day, legs the next':
+    'Parte de cima num dia, pernas no outro',
+  'Push / pull / legs':
+    'Empurrar / puxar / pernas',
+  'Pushing muscles, pulling muscles, then legs':
+    'Músculos de empurrar, músculos de puxar, depois pernas',
+  'Arnold split':
+    'Divisão Arnold',
+  'Chest & back, shoulders & arms, legs':
+    'Peito e costas, ombros e braços, pernas',
+  'Body-part split':
+    'Divisão por grupo',
+  'Chest, back, shoulders, arms and legs, a day each':
+    'Peito, costas, ombros, braços e pernas, um dia cada',
+  'Chest, front shoulders, triceps':
+    'Peito, ombros da frente, tríceps',
+  'Lats, middle back, rear shoulders':
+    'Dorsais, meio das costas, ombros de trás',
+  'Front, side and rear shoulders, traps':
+    'Ombros da frente, laterais e de trás, trapézios',
+  'Biceps, triceps, forearms':
+    'Bíceps, tríceps, antebraços',
+  'Chest & back':
+    'Peito e costas',
+  'Chest, back':
+    'Peito, costas',
+  'Shoulders & arms':
+    'Ombros e braços',
+  'Shoulders, biceps, triceps':
+    'Ombros, bíceps, tríceps',
+  // --- The detailed tours of Train, Eat and Journal
+  'Vitamins, minerals and more':
+    'Vitaminas, minerais e mais',
+  'Every nutrient the day’s food gave, against what you need, in tabs: carbs, vitamins, minerals, fats, amino acids, water and things to keep low. A red mark is the most a day that’s safe. Tap a nutrient to see the foods richest in it.':
+    'Cada nutriente que a comida do dia te deu, comparado ao que você precisa, em abas: carboidratos, vitaminas, minerais, gorduras, aminoácidos, água e o que é melhor manter baixo. Uma marca vermelha é o máximo seguro por dia. Toque em um nutriente para ver os alimentos mais ricos nele.',
+  'The parts of your body the day’s food helped most, and the nutrients that did it.':
+    'As partes do seu corpo que a comida do dia mais ajudou, e os nutrientes que fizeram isso.',
+  'Then, what it did for you':
+    'Depois, o que ela fez por você',
+  'Once you log some food, two panels appear under the meals: every vitamin and mineral it gave against what you need, and the parts of your body it fed.':
+    'Assim que você registrar alguma comida, dois painéis aparecem abaixo das refeições: cada vitamina e mineral que ela deu comparado ao que você precisa, e as partes do corpo que ela alimentou.',
+  'Switch here, or swipe sideways, between what you ate and every nutrient and food in the app, ranked by how much they give.':
+    'Troque aqui, ou deslize para o lado, entre o que você comeu e todos os nutrientes e alimentos do app, ordenados pelo quanto oferecem.',
+  'Today, or a day before':
+    'Hoje, ou um dia anterior',
+  'Step back with the arrows to log a day you missed; everything below follows the day shown.':
+    'Volte com as setas para registrar um dia que ficou para trás; tudo abaixo segue o dia mostrado.',
+  'The day’s tally':
+    'O balanço do dia',
+  'Calories, protein, carbs, fiber and fat eaten so far, each against what you need for your goal.':
+    'Calorias, proteínas, carboidratos, fibras e gorduras ingeridas até agora, cada uma comparada ao que você precisa para seu objetivo.',
+  'Calories, protein, carbs, fiber and fat eaten so far. Set your daily needs and each one gets a bar showing how far along you are.':
+    'Calorias, proteínas, carboidratos, fibras e gorduras ingeridas até agora. Defina suas necessidades diárias e cada uma ganha uma barra mostrando quanto falta.',
+  'Fill in your sex, age, height, weight, how active you are and your goal, then tap Done. It works out your calories, protein, carbs and fat.':
+    'Informe seu sexo, idade, altura, peso, quanto você se movimenta e seu objetivo, e toque em Pronto. Ele calcula suas calorias, proteínas, carboidratos e gorduras.',
+  'Tap a glass size to count what you drink. Long press your own amount to change it, and tap the gear for a daily goal and reminders to drink.':
+    'Toque em um tamanho de copo para contar o que você bebe. Toque e segure sua própria quantidade para mudá-la, e toque na engrenagem para uma meta diária e lembretes para beber.',
+  'Tap Add food under a meal, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.':
+    'Toque em Adicionar alimento abaixo de uma refeição, procure qualquer alimento ou um que você criou, e escolha a quantidade em porções, gramas ou onças. Toque em um alimento registrado para ver o que ele te deu; com dois ou mais, Salvar como refeição registra todos de novo com um toque.',
+  'See your days as a calendar, a month at a time, or as a list of the days you logged. Tap here or swipe sideways.':
+    'Veja seus dias como um calendário, um mês por vez, ou como uma lista dos dias que você registrou. Toque aqui ou deslize para o lado.',
+  'Your month':
+    'Seu mês',
+  'A day you trained is shaded red and shows its first exercise; a green line under a day means food was logged; today is ringed. Tap a day to open its page below. The arrows go to other months.':
+    'Um dia em que você treinou fica sombreado de vermelho e mostra o primeiro exercício; uma linha verde abaixo de um dia indica comida registrada; hoje fica circulado. Toque em um dia para abrir a página dele abaixo. As setas levam a outros meses.',
+  'Your body weight':
+    'Seu peso',
+  'Type the day’s body weight here, in kg or lb as set in the app. Leave it empty on days you don’t weigh yourself.':
+    'Digite aqui seu peso do dia, em kg ou lb conforme o app. Deixe em branco nos dias em que não se pesar.',
+  'The day’s training':
+    'O treino do dia',
+  'Tap Training to open the day’s workout. The session your plan has for that day is filled in: change any weight or reps, then tick each set as you do it, or tap All sets done. Last time’s numbers show with each exercise, so you can beat them.':
+    'Toque em Treino para abrir o treino do dia. A sessão que seu plano tem para esse dia já vem preenchida: mude qualquer peso ou repetições, e marque cada série ao fazê-la, ou toque em Todas as séries feitas. Os números da última vez aparecem com cada exercício, para você superá-los.',
+  'The day’s food':
+    'A comida do dia',
+  'Its line shows the day’s calories, protein and water. Open it to see what you ate and what it fed, or to add food to that day.':
+    'A linha dela mostra as calorias, a proteína e a água do dia. Abra para ver o que você comeu e o que isso alimentou, ou para adicionar comida a esse dia.',
+  'Keep a copy':
+    'Guarde uma cópia',
+  'Your days stay on this phone, with no account. Save them to a file to keep a copy or to move to a new phone, then tap Read a file there to bring them back.':
+    'Seus dias ficam neste celular, sem conta. Salve-os em um arquivo para ter uma cópia ou passar para um celular novo, e lá toque em Abrir um arquivo para trazê-los de volta.',
+  'Switch here, or swipe sideways, between your week of sessions and every exercise in the app, by area of the body or by name.':
+    'Troque aqui, ou deslize para o lado, entre sua semana de sessões e todos os exercícios do app, por área do corpo ou por nome.',
+  'Five questions':
+    'Cinco perguntas',
+  'Your goal and experience, the days and time you have, your equipment, the muscles to focus on and any areas to go easy on. From them the app picks the split, the exercises, the sets and the reps.':
+    'Seu objetivo e experiência, os dias e o tempo que você tem, seu equipamento, os músculos para focar e as áreas para poupar. A partir delas o app escolhe a divisão, os exercícios, as séries e as repetições.',
+  'Tap here to answer them. A week of sessions is ready straight away, and every part of it can be changed later.':
+    'Toque aqui para respondê-las. Uma semana de sessões fica pronta na hora, e tudo pode ser mudado depois.',
+  'Or build your own':
+    'Ou monte o seu',
+  'Rather pick every exercise yourself? Start with an empty session and add exercises from the library, with your own sets, reps and weights.':
+    'Prefere escolher cada exercício você mesmo? Comece com uma sessão vazia e adicione exercícios da biblioteca, com suas próprias séries, repetições e cargas.',
+  'Each training day shows its session’s numeral, and today is ringed. Tap any day to see its session below, or a rest day to add one.':
+    'Cada dia de treino mostra o número da sua sessão, e hoje fica circulado. Toque em qualquer dia para ver a sessão dele abaixo, ou em um dia de descanso para adicionar uma.',
+  'The day’s session':
+    'A sessão do dia',
+  'Its exercises in order, each with its sets, reps and starting weight. Tap an exercise to see how to do it, with pictures; tap Edit to change, add, remove or reorder exercises.':
+    'Os exercícios em ordem, cada um com suas séries, repetições e carga inicial. Toque em um exercício para ver como fazer, com imagens; toque em Editar para mudar, adicionar, remover ou reordenar exercícios.',
+  'Log it':
+    'Registre',
+  'When you train, tap here. The session opens in your Journal with its weights filled in: tick each set as you do it.':
+    'Quando treinar, toque aqui. A sessão abre no seu Diário com as cargas preenchidas: marque cada série ao fazê-la.',
+  'Every session in the plan, on a day or not. Open one to rename it, move it to another day or change its exercises; New session adds another.':
+    'Todas as sessões do plano, com dia ou não. Abra uma para renomear, mudar de dia ou trocar os exercícios; Nova sessão adiciona outra.',
+  'Turn these on for a notification on your training days, at the time you pick.':
+    'Ative para receber uma notificação nos seus dias de treino, no horário que você escolher.',
+  'It counts your sets a week for every muscle and checks each one is trained twice, rested 48 hours, and balanced, pushing against pulling. It lists anything worth changing.':
+    'Ela conta suas séries por semana de cada músculo e verifica se cada um é treinado duas vezes, com 48 horas de descanso, e com equilíbrio entre empurrar e puxar. Ela lista o que vale a pena mudar.',
+  'Start again':
+    'Começar de novo',
+  'Your goal or equipment changed? Answer the questions again for a new plan.':
+    'Seu objetivo ou equipamento mudou? Responda às perguntas de novo para um novo plano.',
+  // --- The tour of the plan questions
+  'How you train':
+    'Como você treina',
+  'Weights, calisthenics, powerlifting, conditioning or mobility: the plan’s exercises and reps follow the kind of training you pick.':
+    'Musculação, calistenia, powerlifting, condicionamento ou mobilidade: os exercícios e as repetições do plano seguem o tipo de treino que você escolher.',
+  'Goal and experience':
+    'Objetivo e experiência',
+  'The two answers the plan can’t do without. Everything else is filled in for you and can be changed.':
+    'As duas respostas sem as quais o plano não sai. Todo o resto é preenchido para você e pode ser mudado.',
+  'How many days a week you can train, and for how long. The number of sessions and their exercises fit what you pick.':
+    'Quantos dias por semana você pode treinar, e por quanto tempo. O número de sessões e os exercícios se ajustam ao que você escolher.',
+  'Tap Full gym or No equipment for a quick start, or pick each thing you have.':
+    'Toque em Academia completa ou Sem equipamento para começar rápido, ou escolha cada coisa que você tem.',
+  'Your answers are kept as you go. Once you’ve picked a goal and your experience, tap here and your week is ready.':
+    'Suas respostas ficam salvas enquanto você responde. Assim que escolher um objetivo e sua experiência, toque aqui e sua semana fica pronta.',
 };
 
 /** Counted nouns, as in "12 exercises": the form for each plural category, with {n} for the number. */

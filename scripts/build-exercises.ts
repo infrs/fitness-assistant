@@ -21,6 +21,7 @@ import type {
   Muscle,
 } from '../src/data/types.ts';
 import { AUTHORED_EXERCISES } from './authored-exercises.ts';
+import { HELPER_MUSCLES, ISOLATION } from './exercise-helpers.ts';
 import { BALL_TIP, EZ_BAR_TIP, FOLD, RELABEL } from './exercise-variations.ts';
 import { nameTokens, sameExercise, sameTokens } from './lib/exercise-names.ts';
 import { EXERCISE_DB, OUT_DIR, WGER } from './lib/paths.ts';
@@ -206,6 +207,22 @@ for (const candidate of candidates) {
   rows.set(row.id, row);
   known.push({ row, tokens });
   wgerAdded++;
+}
+
+// ---------------------------------------------------------------------------
+// 4b. Helper muscles for exercises whose source gives none (scripts/exercise-helpers.ts)
+
+for (const [id, helpers] of Object.entries(HELPER_MUSCLES)) {
+  const row = rows.get(id);
+  if (!row) fail(`HELPER_MUSCLES lists an unknown exercise: ${id}`);
+  if (row.secondary.length > 0) fail(`HELPER_MUSCLES lists ${id}, which has helper muscles already: ${row.secondary.join(', ')}`);
+  if (helpers.some((m) => row.primary.includes(m))) fail(`HELPER_MUSCLES gives ${id} one of its main muscles`);
+  row.secondary = helpers;
+}
+for (const id of ISOLATION) {
+  const row = rows.get(id);
+  if (!row) fail(`ISOLATION lists an unknown exercise: ${id}`);
+  if (row.secondary.length > 0) fail(`ISOLATION lists ${id}, which has helper muscles`);
 }
 
 // ---------------------------------------------------------------------------

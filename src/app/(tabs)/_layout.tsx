@@ -1,15 +1,25 @@
-import { Tabs, type BottomTabHeaderProps } from 'expo-router/js-tabs';
-import { getHeaderTitle, Header } from 'expo-router/react-navigation';
-import { router, useIsFocused, usePathname } from 'expo-router';
-import { useEffect, useState, type ReactNode } from 'react';
-import { BackHandler, Platform, useWindowDimensions, View } from 'react-native';
+import { Tabs } from 'expo-router/js-tabs';
+import { router, usePathname } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import { Animated, BackHandler, Easing, Platform, useWindowDimensions } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
+import { takeBackStep } from '../../backSteps';
 import { RAIL_FROM, TabBar, type TabItem } from '../../components/ui/TabBar';
 import { arabicFamily, DISPLAY_BOLD, JAPANESE_FAMILY, weightOf } from '../../fonts';
-import { direction, t, useLanguageSettings } from '../../i18n';
+import { direction, isRTL, t, useLanguageSettings } from '../../i18n';
 import { onShell, shellColor, usePalette, type Section } from '../../theme';
 
 // Back from any tab comes to the main menu first, as it's the one the app opens on.
 export const unstable_settings = { anchor: 'index' };
+
+/**
+ * How a tab slides in: as long as the tab bar's mark takes to reach the tab tapped, and eased
+ * the same way, so the page and the mark arrive together. It starts fast, so it answers the tap.
+ */
+const SLIDE = { animation: 'timing', config: { duration: 360, easing: Easing.out(Easing.cubic) } } as const;
+
+/** A moment after the app opens, the tabs not yet opened are drawn out of sight, so none waits on its first tap. */
+const WARM_AFTER_MS = 1500;
 
 /**
  * The app's tabs, along the bottom (down the side on a tablet): the 3D body first, then training,
@@ -19,8 +29,27 @@ export const unstable_settings = { anchor: 'index' };
 export default function TabsLayout() {
   const palette = usePalette();
   const { language } = useLanguageSettings();
-  const rail = useWindowDimensions().width >= RAIL_FROM;
+  const { width } = useWindowDimensions();
+  const rail = width >= RAIL_FROM;
+  const reduceMotion = useReducedMotion();
   useBackToHome();
+  const [warm, setWarm] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setWarm(true), WARM_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  // The pages lie side by side in the tabs' order, and the one tapped slides across into view
+  // while the one left slides out the other way, on the native driver, with the tab bar's mark.
+  // Each page's progress runs from -1 (off to the start side) through 0 (in view) to 1 (off to
+  // the end side). Arabic mirrors the tabs, so the pages slide the other way.
+  const slide = useMemo(() => {
+    const across = width * (isRTL() ? -1 : 1);
+    return ({ current }: { current: { progress: Animated.AnimatedInterpolation<number> } }) => ({
+      sceneStyle: { transform: [{ translateX: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-across, 0, across] }) }] },
+    });
+    // The language's direction comes with `language`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [width, language]);
   const bar = (section: Section, title: string) => ({ title, headerStyle: { backgroundColor: shellColor(palette, section) } });
   const items: Record<string, TabItem> = {
     body: { label: t('Anatomy'), section: 'body', icon: 'body-outline', openIcon: 'body' },
@@ -33,7 +62,6 @@ export default function TabsLayout() {
     <Tabs
       backBehavior="initialRoute"
       tabBar={(props) => <TabBar {...props} items={items} rail={rail} />}
-      screenLayout={Platform.OS === 'web' ? ({ children }) => <WebScene>{children}</WebScene> : undefined}
       screenOptions={() => ({
         // The rail goes on the start side; in Arabic the layout mirrors and takes it to the right.
         tabBarPosition: rail ? 'left' : 'bottom',
@@ -43,10 +71,12 @@ export default function TabsLayout() {
           language === 'ja'
             ? { fontFamily: JAPANESE_FAMILY, fontWeight: weightOf(DISPLAY_BOLD), fontSize: 20 }
             : { fontFamily: language === 'ar' ? arabicFamily(DISPLAY_BOLD) : DISPLAY_BOLD, fontSize: 20 },
-        // See-through, over the theme's backdrop that the root stack paints behind the tabs. The
-        // tabs left open stay mounted just behind the one shown; on the web WebScene and
-        // webHeader hide them and their header bars.
-        ...(Platform.OS === 'web' && { header: webHeader }),
+        // Sliding, unless the phone asks for less motion. A page out of view sits a screen's width
+        // away, so the see-through tabs never show through one another.
+        ...(reduceMotion ? { animation: 'none' as const } : { transitionSpec: SLIDE, sceneStyleInterpolator: slide }),
+        // Drawn ahead once the app has settled (see WARM_AFTER_MS), so a first tap slides straight away.
+        lazy: !warm,
+        // See-through, over the theme's backdrop that the root stack paints behind the tabs.
         sceneStyle: {
           backgroundColor: 'transparent',
           direction: direction(),
@@ -79,42 +109,11 @@ function useBackToHome() {
   useEffect(() => {
     if (Platform.OS !== 'android' || !TAB_PATHS.has(path)) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      // A step of the screen's own first, like lowering the body's panel (see backSteps.ts).
+      if (takeBackStep()) return true;
       router.navigate('/');
       return true;
     });
     return () => subscription.remove();
   }, [path]);
-}
-
-/**
- * On a phone react-native-screens takes the tabs out of view off screen; on the web nothing does,
- * so the see-through tabs behind would show through the one open. This hides them, reading focus
- * with the hook, which is up to date (asking the navigation while drawing lags a tab behind).
- * (Hiding them on a phone too made it lay a whole tab out again each time.)
- */
-function WebScene({ children }: { children: ReactNode }) {
-  const focused = useIsFocused();
-  return <View style={{ flex: 1, display: focused ? 'flex' : 'none' }}>{children}</View>;
-}
-
-/** The usual header bar, shown only while its tab is open (the header sits outside the scene). */
-function webHeader({ navigation, options, route, layout }: BottomTabHeaderProps) {
-  return (
-    <FocusedOnly navigation={navigation}>
-      <Header {...options} layout={layout} title={getHeaderTitle(options, route.name)} />
-    </FocusedOnly>
-  );
-}
-
-function FocusedOnly({ navigation, children }: { navigation: BottomTabHeaderProps['navigation']; children: ReactNode }) {
-  const [focused, setFocused] = useState(() => navigation.isFocused());
-  useEffect(() => {
-    const offFocus = navigation.addListener('focus', () => setFocused(true));
-    const offBlur = navigation.addListener('blur', () => setFocused(false));
-    return () => {
-      offFocus();
-      offBlur();
-    };
-  }, [navigation]);
-  return focused ? children : null;
 }

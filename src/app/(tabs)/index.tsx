@@ -23,10 +23,10 @@ import { MUSCLE_GROUP_INFO, SUB_MUSCLES } from '../../data/muscles';
 import { NUTRIENTS } from '../../data/nutrients';
 import { DISPLAY_BOLD, DISPLAY_ITALIC } from '../../fonts';
 import { count, isRTL, t } from '../../i18n';
-import { useJournal } from '../../journal';
+import { useJournalCounts } from '../../journal';
 import { useSupport } from '../../support/store';
 import { isThemeUnlocked, onShell, readableOnWhite, shellColor, THEMES, usePalette, type Palette, type Section } from '../../theme';
-import { useTour, useTourScroll, useTourTarget } from '../../tour';
+import { useTour, useTourScroll, useTourTarget, type TourStep } from '../../tour';
 
 /** The app's name, a brand word, so it isn't translated. */
 const NAME = 'Body Atlas';
@@ -35,8 +35,10 @@ const NAME = 'Body Atlas';
 const MAX_WIDTH = 680;
 const MARGIN = 16;
 const GAP = 10;
-/** A plate's caption under its figure: its name and two facts. */
+/** A plate's caption under its figure: its name and two facts, at the phone's usual text size. */
 const CAPTION_HEIGHT = 76;
+/** The most the plates' words grow with the phone's text size, so the plates still fit one screen. */
+const PLATE_TEXT_SCALE = 1.4;
 /** A plate's coloured edge and its hairline frame, top and bottom. */
 const PLATE_CHROME = 4 + 2;
 
@@ -57,81 +59,16 @@ export default function Home() {
   const support = useSupport();
   const collection = useCollection();
   const screen = useWindowDimensions();
-  const journal = useJournal();
+  const logged = useJournalCounts();
   const [creditsOpen, setCreditsOpen] = useState(false);
   // The room there is: the screen under the safe area, and what the top bar and name take of it.
   const [frameHeight, setFrameHeight] = useState(0);
   const [headHeight, setHeadHeight] = useState(0);
   const [languageOpen, setLanguageOpen] = useState(false);
+  // How much taller than the screen the page came out, should the sums below fall short (an
+  // unusual font, say): the figures give that up, so the themes plate at the foot is never cut.
+  const [shrink, setShrink] = useState({ frame: 0, by: 0 });
 
-  // The first time: pick the language (the menu explains the names), then what each plate holds,
-  // and the tabs that lead to them from anywhere.
-  const tour = useTour(
-    'home',
-    [
-      {
-        key: 'language',
-        target: 'home.language',
-        tap: true,
-        // Next keeps the language the app is in; picking another one is the tap.
-        optional: true,
-        done: languageOpen,
-        title: t('Choose your language'),
-        text: t('Tap here to pick the language of the app.'),
-      },
-      // The language menu says the rest itself. Picking a language draws the app again from here.
-      { key: 'language-menu', offstage: true, done: !languageOpen, title: '', text: '' },
-      {
-        key: 'body',
-        target: 'home.body',
-        title: t('Body Anatomy'),
-        text: t(
-          'A 3D body to turn and zoom. Tap its muscles to get exercises, its organs to see the nutrients they need, and its bones to learn their names and the aches around them.',
-        ),
-      },
-      {
-        key: 'train',
-        target: 'home.exercises',
-        section: 'exercise',
-        title: t('Train'),
-        text: t(
-          'A week of sessions tailored to your goal, days and equipment. Every exercise in the app is a switch away, by area of the body or by name.',
-        ),
-      },
-      {
-        key: 'eat',
-        target: 'home.foods',
-        section: 'food',
-        title: t('Eat'),
-        text: t(
-          'Log what you eat and see which parts of your body each food helped, and why. Every nutrient and food is a switch away.',
-        ),
-      },
-      {
-        key: 'journal',
-        target: 'home.journal',
-        section: 'anatomy',
-        title: t('Journal'),
-        text: t('Every day you trained and ate, a month at a time: your workouts with their weights and progress, and your food, kept apart.'),
-      },
-      {
-        key: 'themes',
-        target: 'home.themes',
-        section: 'body',
-        title: t('Themes & badges'),
-        text: t(
-          'Watch a short video whenever you like to unlock color themes, Dark included, and to collect cards of facts and tips. One card is free every day.',
-        ),
-      },
-      {
-        key: 'tabs',
-        target: 'home.tabs',
-        title: t('The tabs'),
-        text: t('These tabs take you to each part of the app from anywhere, and Home brings you back here.'),
-      },
-    ],
-    { enabled: !creditsOpen },
-  );
   const { frame: scrollFrame, view: scrollView, scroll } = useTourScroll('home');
 
   const cards = collectionProgress(collection);
@@ -139,19 +76,24 @@ export default function Home() {
   const unlockedThemes = THEMES.filter((theme) => theme.palette && isThemeUnlocked(theme, support)).length;
   const allThemes = THEMES.filter((theme) => theme.palette).length;
 
-  const days = [...journal.values()];
-  const workouts = days.filter((d) => d.workout).length;
-  const daysLogged = days.filter((d) => d.workout || d.foods.length).length;
+  const workouts = logged.workouts;
+  const daysLogged = logged.days;
 
   // On a tablet the tabs' rail takes some of the width, down the side.
   const room = screen.width >= RAIL_FROM ? screen.width - RAIL_WIDTH : screen.width;
   const pageWidth = Math.min(room, MAX_WIDTH) - MARGIN * 2;
   const plateWidth = Math.floor((pageWidth - GAP) / 2);
   // The plates share the height left under the name: two rows, then the themes, a little lower.
+  // Words grow with the phone's text size, and the captions and the themes plate with them.
+  const textScale = Math.min(Math.max(screen.fontScale || 1, 1), PLATE_TEXT_SCALE);
+  const captionHeight = Math.ceil(CAPTION_HEIGHT * textScale);
   const gridHeight = (frameHeight || screen.height * 0.8) - (headHeight || 110) - 12 - 12 - GAP * 2;
-  const wideHeight = Math.round(Math.min(132, Math.max(100, gridHeight * 0.2)));
-  const rowHeight = (gridHeight - wideHeight - GAP * 2) / 2;
-  const figureHeight = Math.round(Math.min(300, plateWidth * 1.06, Math.max(84, rowHeight - CAPTION_HEIGHT - PLATE_CHROME)));
+  // The themes plate's words take 84 at the usual size, under its 4-high edge, with room round them.
+  const wideMin = Math.ceil(4 + 14 + 84 * textScale);
+  const wideHeight = Math.round(Math.max(wideMin, Math.min(132 * textScale, gridHeight * 0.2)));
+  const rowHeight = (gridHeight - wideHeight - 2 - GAP * 2) / 2;
+  const extra = shrink.frame === frameHeight ? shrink.by : 0;
+  const figureHeight = Math.round(Math.min(300, plateWidth * 1.06, Math.max(56, rowHeight - captionHeight - PLATE_CHROME - extra / 2)));
   const square = Math.min(plateWidth, figureHeight);
 
   const clocks = [usePlateClock(3, 0), usePlateClock(4, WAVE_MS), usePlateClock(8, WAVE_MS * 2), usePlateClock(5, WAVE_MS * 3), usePlateClock(THEME_FACES.length, WAVE_MS * 4)];
@@ -239,10 +181,64 @@ export default function Home() {
     },
   ];
 
+  // The first time: pick the language (the menu explains the names), then each plate with what
+  // it holds, said as the plates' key used to say it, and the tabs that lead to them from anywhere.
+  const plateStep = (chapter: ChapterProps, key: string): TourStep => ({
+    key,
+    target: chapter.target,
+    section: chapter.section,
+    title: chapter.title,
+    text: chapter.description,
+    art: <KeyFacts facts={chapter.facts} flag={chapter.flag} section={chapter.section} />,
+  });
+  const tour = useTour(
+    'home',
+    [
+      {
+        key: 'language',
+        target: 'home.language',
+        tap: true,
+        // Next keeps the language the app is in; picking another one is the tap.
+        optional: true,
+        done: languageOpen,
+        title: t('Choose your language'),
+        text: t('Tap here to pick the language of the app.'),
+      },
+      // The language menu says the rest itself. Picking a language draws the app again from here.
+      { key: 'language-menu', offstage: true, done: !languageOpen, title: '', text: '' },
+      plateStep(chapters[0], 'body'),
+      plateStep(chapters[1], 'train'),
+      plateStep(chapters[2], 'eat'),
+      plateStep(chapters[3], 'journal'),
+      plateStep(chapters[4], 'themes'),
+      {
+        key: 'tabs',
+        target: 'home.tabs',
+        title: t('The tabs'),
+        text: t('These tabs take you to each part of the app from anywhere, and Home brings you back here.'),
+      },
+    ],
+    { enabled: !creditsOpen },
+  );
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1 }}>
       <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }} onLayout={(event) => setFrameHeight(event.nativeEvent.layout.height)}>
-        <ScrollView ref={scrollView} {...scroll} contentContainerStyle={styles.content}>
+        <ScrollView
+          ref={scrollView}
+          {...scroll}
+          contentContainerStyle={styles.content}
+          onContentSizeChange={(_, contentHeight) => {
+            // Settles on the fit: shrinks by what spills over, and gives back what's spare, so a
+            // late or repeated measurement (coming back to the screen) never shrinks it further.
+            if (frameHeight <= 0) return;
+            const over = contentHeight - frameHeight;
+            setShrink((s) => {
+              const by = s.frame === frameHeight ? s.by : 0;
+              const next = Math.min(240, Math.max(0, by + over));
+              return Math.abs(next - by) < 1 ? s : { frame: frameHeight, by: next };
+            });
+          }}
+        >
           <View onLayout={(event) => setHeadHeight(event.nativeEvent.layout.height)}>
             <TopBar onLanguage={() => setLanguageOpen(true)} onAbout={() => setCreditsOpen(true)} />
             <View style={styles.masthead}>
@@ -259,7 +255,7 @@ export default function Home() {
             {[chapters.slice(0, 2), chapters.slice(2, 4)].map((row) => (
               <View key={row[0].numeral} style={styles.row}>
                 {row.map((chapter) => (
-                  <Plate key={chapter.numeral} {...chapter} figureHeight={figureHeight} />
+                  <Plate key={chapter.numeral} {...chapter} figureHeight={figureHeight} captionHeight={captionHeight} />
                 ))}
               </View>
             ))}
@@ -290,7 +286,19 @@ interface ChapterProps {
 }
 
 /** A part of the app as a plate: its figure in a hairline frame, edged in its colour, numbered and named beneath. */
-function Plate({ numeral, href, target, section, title, description, facts, flag, figure, figureHeight }: ChapterProps & { figureHeight: number }) {
+function Plate({
+  numeral,
+  href,
+  target,
+  section,
+  title,
+  description,
+  facts,
+  flag,
+  figure,
+  figureHeight,
+  captionHeight,
+}: ChapterProps & { figureHeight: number; captionHeight: number }) {
   const palette = usePalette();
   const ink = inkOf(palette, section);
   return (
@@ -309,17 +317,19 @@ function Plate({ numeral, href, target, section, title, description, facts, flag
           <View
             style={[
               styles.plateCaption,
-              { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card },
+              { height: captionHeight, borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card },
             ]}
           >
             <View style={styles.titleRow}>
-              <Text style={[styles.numeral, { color: palette.textMuted }]}>{numeral}</Text>
-              <Text style={[styles.plateTitle, { color: palette.text }]} numberOfLines={1}>
+              <Text style={[styles.numeral, { color: palette.textMuted }]} maxFontSizeMultiplier={PLATE_TEXT_SCALE}>
+                {numeral}
+              </Text>
+              <Text style={[styles.plateTitle, { color: palette.text }]} numberOfLines={1} maxFontSizeMultiplier={PLATE_TEXT_SCALE}>
                 {title}
               </Text>
             </View>
             {facts.map((fact) => (
-              <Text key={fact} style={[styles.fact, { color: ink }]} numberOfLines={1}>
+              <Text key={fact} style={[styles.fact, { color: ink }]} numberOfLines={1} maxFontSizeMultiplier={PLATE_TEXT_SCALE}>
                 {fact}
               </Text>
             ))}
@@ -357,10 +367,22 @@ function ThemesPlate({
   );
 }
 
-/** Marks something waiting inside a plate, in its top corner. */
-function Flag({ label, color, paper }: { label: string; color: string; paper: string }) {
+/** Under a plate's step in the tour: how much it holds, as the foot of its entry in the old key did. */
+function KeyFacts({ facts, flag, section }: { facts: [string, string]; flag?: string; section: Section }) {
+  const palette = usePalette();
+  const ink = inkOf(palette, section);
   return (
-    <View style={[styles.flag, { borderColor: color, backgroundColor: paper }]}>
+    <View style={[styles.keyFoot, { borderColor: palette.border }]}>
+      <Text style={[styles.keyFacts, { color: ink }]}>{facts.join(' · ')}</Text>
+      {flag && <Flag label={flag} color={ink} paper={palette.background} inline />}
+    </View>
+  );
+}
+
+/** Marks something waiting inside a plate, in its top corner. */
+function Flag({ label, color, paper, inline }: { label: string; color: string; paper: string; inline?: boolean }) {
+  return (
+    <View style={[inline ? styles.wideFlag : styles.flag, { borderColor: color, backgroundColor: paper }]}>
       <Ionicons name="gift-outline" size={13} color={color} />
       <Text style={[styles.flagLabel, { color }]}>{label}</Text>
     </View>
@@ -380,7 +402,6 @@ const styles = StyleSheet.create({
   edge: { height: 4 },
   figure: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   plateCaption: {
-    height: CAPTION_HEIGHT,
     gap: 1,
     paddingHorizontal: 12,
     paddingTop: 8,
@@ -417,6 +438,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   flagLabel: { fontSize: 11, lineHeight: 14, fontWeight: '700' },
+  keyFoot: { gap: 8, marginTop: 4, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  keyFacts: { fontSize: 13, lineHeight: 18, fontWeight: '600', letterSpacing: 0.2, fontVariant: ['tabular-nums'] },
   // The entries apart, each on its own colour.
   key: { gap: 14 },
   entry: { borderRadius: 10, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 16, gap: 12 },

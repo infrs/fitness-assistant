@@ -1,10 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { amountOf } from '../../data/foodBenefits';
 import { timeText } from '../../dates';
 import { DISPLAY } from '../../fonts';
 import { t } from '../../i18n';
-import { useJournal } from '../../journal';
+import { useJournalDay } from '../../journal';
 import { useProfile } from '../../profile';
 import { allowWaterReminders, REMINDERS_SUPPORTED } from '../../reminders';
 import { usePalette } from '../../theme';
@@ -31,13 +32,23 @@ export function WaterBar({ date, style }: { date: string; style?: StyleProp<View
   const palette = usePalette();
   const profile = useProfile();
   const us = usesFlOz(profile);
-  const water = useJournal().get(date)?.water ?? 0;
+  const day = useJournalDay(date);
+  const water = day?.water ?? 0;
+  // What the day's food held besides: not counted toward the goal, which is for drinks.
+  const fromFood = (day?.foods ?? []).reduce((sum, e) => sum + amountOf(e, 'water'), 0);
   const goal = useWaterGoal();
   const { reminders } = useWaterSettings();
   const [open, setOpen] = useState(false);
   const [last, setLast] = useState<number | null>(null);
   const ink = foodInk(palette);
   const share = Math.min(1, water / goal);
+  // The person's own amount, the same one the reminders' "Add" button counts; set under the cog.
+  const own = reminderAmount(reminders, goal);
+  const presets = quickAmounts(us);
+  const add = (ml: number) => {
+    addWater(date, ml);
+    setLast(ml);
+  };
 
   return (
     <View style={[styles.box, { borderColor: palette.border, backgroundColor: palette.card }, style]}>
@@ -49,30 +60,45 @@ export function WaterBar({ date, style }: { date: string; style?: StyleProp<View
           <Text style={[styles.of, { color: palette.textMuted }]}> / {waterText(goal, us)}</Text>
         </Text>
       </View>
+      {fromFood >= 50 && (
+        <Text style={[styles.fromFood, { color: palette.textMuted }]}>{t('Plus about {amount} in your food', { amount: waterText(Math.round(fromFood / 10) * 10, us) })}</Text>
+      )}
       <View style={[styles.track, { backgroundColor: palette.cardPressed }]}>
         <View style={[styles.fill, { backgroundColor: ink, width: `${share * 100}%` }]} />
       </View>
       <View style={styles.row}>
-        {quickAmounts(us).map((ml) => (
+        {presets.map((ml) => (
           <Pressable
             key={ml}
             accessibilityRole="button"
             accessibilityLabel={t('Add {amount} of water', { amount: waterText(ml, us) })}
-            onPress={() => {
-              addWater(date, ml);
-              setLast(ml);
-            }}
+            onPress={() => add(ml)}
             style={({ pressed }) => [styles.chip, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.background }]}
           >
-            <Text style={[styles.chipLabel, { color: ink }]}>+{waterText(ml, us)}</Text>
+            <Text style={[styles.chipLabel, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit>
+              +{chipText(ml, us)}
+            </Text>
           </Pressable>
         ))}
+        {/* Your own amount, filled in so it stands apart; a long press changes it. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('Add your amount, {amount} of water', { amount: waterText(own, us) })}
+          accessibilityHint={t('Long press to change it')}
+          onPress={() => add(own)}
+          onLongPress={() => setOpen(true)}
+          style={({ pressed }) => [styles.chip, { borderColor: ink, backgroundColor: pressed ? palette.cardPressed : palette.foodSoft }]}
+        >
+          <Text style={[styles.chipLabel, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit>
+            +{chipText(own, us)}
+          </Text>
+        </Pressable>
         {water > 0 && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t('Take off {amount}', { amount: waterText(last ?? quickAmounts(us)[1], us) })}
+            accessibilityLabel={t('Take off {amount}', { amount: waterText(last ?? presets[1], us) })}
             onPress={() => {
-              addWater(date, -(last ?? quickAmounts(us)[1]));
+              addWater(date, -(last ?? presets[1]));
               setLast(null);
             }}
             hitSlop={4}
@@ -89,13 +115,36 @@ export function WaterBar({ date, style }: { date: string; style?: StyleProp<View
           hitSlop={4}
           style={styles.icon}
         >
-          <Ionicons name={reminders.on ? 'notifications' : open ? 'settings' : 'settings-outline'} size={18} color={reminders.on ? ink : palette.textMuted} />
+          <Ionicons name={open ? 'settings' : 'settings-outline'} size={18} color={palette.textMuted} />
         </Pressable>
       </View>
+      {/* The reminders in a line of their own, so they're easy to find: when the next one is, or an offer of them. */}
+      {REMINDERS_SUPPORTED && !open && (
+        <Pressable accessibilityRole="button" onPress={() => setOpen(true)} hitSlop={4} style={({ pressed }) => [styles.remindLine, { opacity: pressed ? 0.6 : 1 }]}>
+          <Ionicons name={reminders.on ? 'notifications' : 'notifications-outline'} size={15} color={reminders.on ? ink : palette.textMuted} />
+          <Text style={[styles.remindText, { color: reminders.on ? palette.text : ink }]} numberOfLines={1}>
+            {reminders.on ? nextReminderText(reminders) : t('Remind me to drink through the day')}
+          </Text>
+        </Pressable>
+      )}
       {open && <WaterSettingsPanel us={us} goal={goal} />}
     </View>
   );
 }
+
+/** "Next reminder at 3:00 PM", or tomorrow's first once today's are over. */
+function nextReminderText(reminders: Parameters<typeof reminderTimes>[0]): string {
+  const now = new Date();
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const times = reminderTimes(reminders);
+  const next = times.find((at) => at.hour * 60 + at.minute > minutes);
+  return next
+    ? t('Next reminder at {time}', { time: timeText(next.hour, next.minute) })
+    : t('Next reminder tomorrow at {time}', { time: timeText(times[0].hour, times[0].minute) });
+}
+
+/** A button's amount without its unit, which the card shows by the total: "+250", "+8". */
+const chipText = (ml: number, us: boolean) => String(us ? Math.round(ml / ML_PER_FL_OZ) : Math.round(ml));
 
 function WaterSettingsPanel({ us, goal }: { us: boolean; goal: number }) {
   const palette = usePalette();
@@ -121,6 +170,13 @@ function WaterSettingsPanel({ us, goal }: { us: boolean; goal: number }) {
         onLess={() => updateWater(() => ({ goal: Math.max(step * 2, goal - step) }))}
         onMore={() => updateWater(() => ({ goal: Math.min(6000, goal + step) }))}
       />
+      {/* The filled button's amount, and what each reminder suggests and adds. */}
+      <Stepper
+        label={t('Your amount')}
+        value={waterText(amount, us)}
+        onLess={() => setReminders({ amount: Math.max(50, amount - (us ? 2 * ML_PER_FL_OZ : 50)) })}
+        onMore={() => setReminders({ amount: Math.min(1000, amount + (us ? 2 * ML_PER_FL_OZ : 50)) })}
+      />
       {REMINDERS_SUPPORTED && (
         <>
           <View style={styles.remindHead}>
@@ -145,12 +201,6 @@ function WaterSettingsPanel({ us, goal }: { us: boolean; goal: number }) {
           <Stepper label={t('First')} value={timeText(reminders.from, 0)} onLess={() => setReminders({ from: Math.max(5, reminders.from - 1) })} onMore={() => setReminders({ from: Math.min(reminders.to - 1, reminders.from + 1) })} />
           <Stepper label={t('Last')} value={timeText(reminders.to, 0)} onLess={() => setReminders({ to: Math.max(reminders.from + 1, reminders.to - 1) })} onMore={() => setReminders({ to: Math.min(23, reminders.to + 1) })} />
           <Stepper label={t('How many')} value={String(reminders.count)} onLess={() => setReminders({ count: Math.max(1, reminders.count - 1) })} onMore={() => setReminders({ count: Math.min(16, reminders.count + 1) })} />
-          <Stepper
-            label={t('Each time')}
-            value={waterText(amount, us)}
-            onLess={() => setReminders({ amount: Math.max(50, amount - (us ? 2 * ML_PER_FL_OZ : 50)) })}
-            onMore={() => setReminders({ amount: Math.min(1000, amount + (us ? 2 * ML_PER_FL_OZ : 50)) })}
-          />
           {denied && (
             <Pressable accessibilityRole="link" onPress={() => Linking.openSettings().catch(() => {})} style={styles.link}>
               <Text style={[styles.note, { color: palette.text }]}>{t('Notifications are off for Body Atlas. Turn them on in your phone’s settings.')}</Text>
@@ -191,12 +241,15 @@ const styles = StyleSheet.create({
   title: { flex: 1, fontFamily: DISPLAY, fontSize: 17, lineHeight: 22 },
   value: { fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] },
   of: { fontSize: 13, fontWeight: '500' },
+  fromFood: { fontSize: 12, lineHeight: 16, marginTop: -4 },
+  remindLine: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 24 },
+  remindText: { flexShrink: 1, fontSize: 13, fontWeight: '600' },
   track: { height: 6, borderRadius: 3, overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  chip: { flex: 1, minHeight: 36, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  chip: { flex: 1, minWidth: 0, minHeight: 36, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   chipLabel: { fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  icon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 30, height: 36, alignItems: 'center', justifyContent: 'center' },
   panel: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8, gap: 6 },
   remindHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
   remindTitle: { fontFamily: DISPLAY, fontSize: 16, lineHeight: 21 },

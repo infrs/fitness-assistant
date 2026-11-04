@@ -3,7 +3,7 @@
 // every change is written back shortly after. It can be saved to a file and read back on another
 // phone (exportJournal, importJournal).
 
-import { useMemo, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { getExercise } from './data/exercises';
 import type { AmountUnit, Meal } from './data/foodBenefits';
 import { getFood } from './data/foods';
@@ -44,8 +44,19 @@ let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
 const emit = () => {
+  if (emitTimer) clearTimeout(emitTimer);
+  emitTimer = null;
   version++;
   for (const listener of listeners) listener();
+};
+
+/** How long a change made while typing or ticking sets waits before the other screens hear of it. */
+const SOON_MS = 600;
+let emitTimer: ReturnType<typeof setTimeout> | null = null;
+/** Tells the screens a moment after the last of a run of changes, once rather than on each. */
+const emitSoon = () => {
+  if (emitTimer) clearTimeout(emitTimer);
+  emitTimer = setTimeout(emit, SOON_MS);
 };
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -93,15 +104,20 @@ function flush() {
 
 const isEmpty = (day: StoredDay) => !day.workout && !day.foods.length && day.bodyWeight === undefined && !day.water;
 
-/** Changes one day; an empty day is dropped. */
-export function updateDay(date: string, change: (day: StoredDay) => Partial<StoredDay>) {
+/**
+ * Changes one day; an empty day is dropped. `soon` is for a screen that already shows the change
+ * itself (a set ticked, a weight typed): the day is changed and saved straight away, but the other
+ * screens draw it a moment after the last change, so each tap or key doesn't draw them all again.
+ */
+export function updateDay(date: string, change: (day: StoredDay) => Partial<StoredDay>, { soon = false } = {}) {
   const current = days.get(date) ?? { date, foods: [], updated: 0 };
   const next = { ...current, ...change(current), date, updated: Date.now() };
   const copy = new Map(days);
   if (isEmpty(next)) copy.delete(date);
   else copy.set(date, next);
   days = copy;
-  emit();
+  if (soon) emitSoon();
+  else emit();
   scheduleWrite(date);
 }
 
@@ -109,18 +125,68 @@ export function getDay(date: string): StoredDay | undefined {
   return days.get(date);
 }
 
+// The journal ready to show is worked out once for each change, however many screens read it,
+// and a day that didn't change keeps the very same object, so what's drawn from it can skip it.
+let resolved: { version: number; map: Map<string, DayLog> } | null = null;
+let resolvedDays = new WeakMap<StoredDay, DayLog>();
+/** The person's own foods the days were looked up with: when they change, the days are looked up again. */
+let resolvedWith: CustomFood[] | null = null;
+
+function resolvedJournal(): Map<string, DayLog> {
+  const own = getCustomFoods();
+  if (own !== resolvedWith) {
+    resolvedWith = own;
+    resolvedDays = new WeakMap();
+    resolved = null;
+  }
+  if (resolved?.version !== version) resolved = { version, map: resolve(days) };
+  return resolved.map;
+}
+
 /** The journal ready to show: each day with its exercises and foods looked up. */
 export function useJournal(): Map<string, DayLog> {
-  const v = useSyncExternalStore(subscribe, () => version, () => version);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` changes whenever `days` does
-  return useMemo(() => resolve(days), [v]);
+  useSyncExternalStore(subscribe, () => version, () => version);
+  return resolvedJournal();
 }
 
 export const useJournalLoaded = () => useSyncExternalStore(subscribe, () => loaded, () => loaded);
 
+/**
+ * One day of the journal ready to show. A day keeps the very same object until it changes, so a
+ * screen that shows one day doesn't draw again when another day changes.
+ */
+export function useJournalDay(date: string): DayLog | undefined {
+  const get = () => resolvedJournal().get(date);
+  return useSyncExternalStore(subscribe, get, get);
+}
+
+/** How many days have a workout, and how many anything logged: draws again only when they change. */
+export function useJournalCounts(): { workouts: number; days: number; kept: number } {
+  const workouts = useSyncExternalStore(subscribe, countWorkouts, countWorkouts);
+  const days = useSyncExternalStore(subscribe, countLogged, countLogged);
+  const kept = useSyncExternalStore(subscribe, countKept, countKept);
+  return { workouts, days, kept };
+}
+const countWorkouts = () => {
+  let n = 0;
+  for (const day of resolvedJournal().values()) if (day.workout) n++;
+  return n;
+};
+const countLogged = () => {
+  let n = 0;
+  for (const day of resolvedJournal().values()) if (day.workout || day.foods.length) n++;
+  return n;
+};
+const countKept = () => days.size;
+
 function resolve(stored: Map<string, StoredDay>): Map<string, DayLog> {
   const out = new Map<string, DayLog>();
   for (const day of [...stored.values()].sort((a, b) => (a.date < b.date ? -1 : 1))) {
+    const cached = resolvedDays.get(day);
+    if (cached) {
+      out.set(day.date, cached);
+      continue;
+    }
     const exercises = (day.workout?.exercises ?? []).flatMap((e): LoggedExercise[] => {
       const exercise = getExercise(e.id);
       return exercise ? [{ exercise, sets: e.sets, seconds: e.seconds }] : [];
@@ -141,6 +207,7 @@ function resolve(stored: Map<string, StoredDay>): Map<string, DayLog> {
       bodyWeight: day.bodyWeight,
       water: day.water,
     });
+    resolvedDays.set(day, out.get(day.date)!);
   }
   return out;
 }

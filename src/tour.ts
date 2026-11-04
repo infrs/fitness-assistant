@@ -1,6 +1,7 @@
 // The tutorial: a few steps that point at a screen's controls and say what they do, shown the
 // first time each part of the app opens. Home starts with the language, then the parts of the
-// app; the body, exercises, foods and themes screens each have their own short tour.
+// app; the body, Train, Eat, Journal and themes screens each have their own short tour, and so do
+// the exercise and food libraries the first time their page is switched to.
 //
 // A screen describes its steps with useTour and marks what they point at with useTourTarget;
 // TourHost, over the whole app, dims the screen around the step's target and shows its card.
@@ -12,7 +13,20 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, u
 import { createStore } from './storage';
 import type { Section } from './theme';
 
-export type TourId = 'home' | 'body' | 'exercises' | 'exercise-results' | 'exercise' | 'foods' | 'nutrient' | 'themes';
+export type TourId =
+  | 'home'
+  | 'body'
+  | 'train'
+  | 'plan'
+  | 'plan-setup'
+  | 'exercises'
+  | 'exercise-results'
+  | 'exercise'
+  | 'eat'
+  | 'foods'
+  | 'nutrient'
+  | 'journal'
+  | 'themes';
 
 export interface TourStep {
   /** Tells the steps apart. */
@@ -46,7 +60,9 @@ export interface TourStep {
 
 // --- Which tours have been seen, kept on the phone ---------------------------------------
 
-const store = createStore<{ seen: TourId[] }>('tour-v1', { seen: [] });
+// Named for the build whose tours everyone should see again: v2 came with the Train, Eat and Journal
+// tabs, so a phone updating to it starts every tour afresh. Bump it again to do the same.
+const store = createStore<{ seen: TourId[] }>('tour-v2', { seen: [] });
 
 export const loadTour = store.load;
 

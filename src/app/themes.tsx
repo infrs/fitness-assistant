@@ -5,7 +5,7 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { chosenIcon, iconInUse, iconOf } from '../appIcons';
 import { CardModal } from '../components/cards/CardView';
-import { CollectionSummary, openCollection } from '../components/cards/CollectionSummary';
+import { CollectionStrip, CollectionSummary, openCollection } from '../components/cards/CollectionSummary';
 import { FreeCard } from '../components/cards/FreeCard';
 import { HowCardsWork } from '../components/cards/HowCardsWork';
 import { AppIconTile } from '../components/ui/AppIconTile';
@@ -145,6 +145,7 @@ export default function ThemesAndBadges() {
           title={t('Collection')}
           target="themes.collection"
           summary={t('{found} of {cards} found', { found: progress.found, cards: count(progress.total, 'card') })}
+          closed={<CollectionStrip />}
           before={
             <>
               {!next && videoCard}

@@ -1,6 +1,8 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, useWindowDimensions, View } from 'react-native';
+import { useIsFocused } from 'expo-router';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useWindowDimensions, View } from 'react-native';
+import { useBackStep } from '../../backSteps';
 import { Easing, interpolate, useAnimatedReaction, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fitPortrait, useCapturePlayer, useCaptureSettings, type CaptureStage } from '../../capture/useCapture';
@@ -321,16 +323,14 @@ export default function Body() {
         }
       : views;
 
-  // Android's back button brings the buttons back before it leaves the screen.
-  useEffect(() => {
-    if (!focus) return;
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      setFocus(false);
-      away.set(withTiming(0, SLIDE));
-      return true;
-    });
-    return () => subscription.remove();
-  }, [focus, away]);
+  // Android's back button brings the buttons back before it leaves the screen; with the panel up,
+  // it lowers the panel first, and the next one goes to the main menu (see backSteps.ts).
+  const tabFocused = useIsFocused();
+  useBackStep(focus && tabFocused, () => {
+    setFocus(false);
+    away.set(withTiming(0, SLIDE));
+  });
+  useBackStep(open && !focus && tabFocused, () => setSheet(false));
 
   return (
     // Clipped, so the lowered panel hanging off the bottom never makes the page scroll on the web.

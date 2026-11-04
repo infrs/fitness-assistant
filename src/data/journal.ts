@@ -169,13 +169,18 @@ export function progressOf(journal: Map<string, DayLog>, date: string, done: Log
   const earlier = [...journal.values()].filter((d) => d.date < date && d.workout).reverse();
   for (const day of earlier) {
     const last = day.workout!.exercises.find((e) => e.exercise.id === done.exercise.id);
-    if (!last) continue;
-    const top = (sets: LoggedSet[]) => Math.max(...sets.map((s) => s.kg ?? 0));
-    const reps = (sets: LoggedSet[]) => sets.reduce((n, s) => n + s.reps, 0);
-    const kg = top(done.sets) - top(last.sets);
-    return kg !== 0 ? { kg } : { reps: reps(done.sets) - reps(last.sets) };
+    if (last) return progressSince(last.sets, done.sets);
   }
   return { first: true };
+}
+
+/** How sets went against the ones done the time before (none: the first time). */
+export function progressSince(before: LoggedSet[] | undefined, sets: LoggedSet[]): Progress {
+  if (!before) return { first: true };
+  const top = (list: LoggedSet[]) => Math.max(...list.map((s) => s.kg ?? 0));
+  const reps = (list: LoggedSet[]) => list.reduce((n, s) => n + s.reps, 0);
+  const kg = top(sets) - top(before);
+  return kg !== 0 ? { kg } : { reps: reps(sets) - reps(before) };
 }
 
 /** Kilograms lifted in all on a day: weight times reps, over every set. */

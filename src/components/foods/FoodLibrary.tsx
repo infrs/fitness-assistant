@@ -9,12 +9,13 @@ import { searchFoods, searchHormonesEnzymes, searchNutrients } from '../../data/
 import { priceOf, PRICE_LABELS } from '../../data/foodTags';
 import { FOODS, servingText, type Food } from '../../data/foods';
 import { FOOD_GROUP_LABELS, formatAmount, formatNumber } from '../../data/format';
-import { HORMONE_ENZYME_SECTIONS, HORMONES_ENZYMES, type HormoneEnzyme } from '../../data/hormonesEnzymes';
+import type { HormoneEnzyme } from '../../data/hormonesEnzymes';
 import { isMacroKey } from '../../data/macros';
-import { NUTRIENT_SECTIONS, NUTRIENTS, type NutrientDef } from '../../data/nutrients';
+import { NUTRIENT_SECTIONS, sectionNutrients, type NutrientDef } from '../../data/nutrients';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { count, dirIcon, t } from '../../i18n';
-import { useMacroTargets } from '../../profile';
+import { dailyTargetOf, useMacroTargets, usePerson } from '../../profile';
+import { isPersonal } from '../../data/dailyTargets';
 import { usePalette } from '../../theme';
 import { useTour, useTourScroll, useTourTarget } from '../../tour';
 
@@ -22,8 +23,9 @@ import { useTour, useTourScroll, useTourTarget } from '../../tour';
  * Every nutrient the body needs each day, by section; picking one lists the foods richest in
  * it. The search at the top finds foods (and nutrients) by name.
  */
-export function FoodLibrary() {
+export function FoodLibrary({ active = true }: { active?: boolean }) {
   const palette = usePalette();
+  const person = usePerson();
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
   const sections = useTourTarget('foods.nutrients');
@@ -49,7 +51,7 @@ export function FoodLibrary() {
       title: t('Pick a nutrient'),
       text: t('Each nutrient shows what it does, how much you need a day, and the foods richest in it, ranked by a realistic serving.'),
     },
-  ]);
+  ], { enabled: active });
   const { frame: scrollFrame, view: scrollView, scroll } = useTourScroll('foods');
 
   return (
@@ -80,7 +82,8 @@ export function FoodLibrary() {
               <MacroCard />
               <View ref={sections} collapsable={false} style={styles.sections}>
                 {NUTRIENT_SECTIONS.map((section) => {
-                  const nutrients = NUTRIENTS.filter((n) => n.listed === section.id);
+                  // Each in every section it belongs to: sugars with the carbohydrates and with what to keep low.
+                  const nutrients = sectionNutrients(section.id);
                   return (
                     <Section
                       key={section.id}
@@ -96,16 +99,13 @@ export function FoodLibrary() {
                     </Section>
                   );
                 })}
-                {HORMONE_ENZYME_SECTIONS.map((section) => (
-                  <Section key={section.id} title={section.title} note={section.note}>
-                    {HORMONES_ENZYMES.filter((item) => item.kind === section.id).map((item) => (
-                      <HormoneEnzymeRow key={item.key} item={item} first={false} />
-                    ))}
-                  </Section>
-                ))}
               </View>
               <Text style={[styles.footer, { color: palette.textMuted }]}>
-                {t('Daily amounts are the FDA Daily Values for adults. General information, not medical advice.')}
+                {t(
+                  isPersonal(person)
+                    ? 'Daily amounts are what your age and sex need (the US Dietary Reference Intakes), and your own from the macro calculator. General information, not medical advice.'
+                    : 'Daily amounts are the FDA Daily Values for adults. General information, not medical advice.',
+                )}
               </Text>
             </>
           )}
@@ -311,17 +311,17 @@ function MacroCard() {
 function NutrientRow({ nutrient, first }: { nutrient: NutrientDef; first: boolean }) {
   const palette = usePalette();
   const targets = useMacroTargets();
-  const yours = targets && isMacroKey(nutrient.key) ? targets.grams[nutrient.key] : undefined;
-  const daily =
-    yours !== undefined
-      ? t('For you {amount}', { amount: formatAmount(yours, nutrient.unit) })
-      : nutrient.dv
-        ? t(nutrient.limit ? 'Limit {amount}' : 'Daily {amount}', { amount: formatAmount(nutrient.dv, nutrient.unit) })
-        : nutrient.dailyNote
-          ? t(nutrient.dailyNote)
-          : nutrient.limit
-            ? t('Keep low')
-            : null;
+  const person = usePerson();
+  // The same day's need the tracker uses: the macro calculator's, else for the person's age and
+  // sex, else the Daily Value. Short, at the end of the row; a long note goes under the name.
+  const target = dailyTargetOf(nutrient, targets, person);
+  const own = (targets && isMacroKey(nutrient.key)) || (isPersonal(person) && target !== null && !target.limit);
+  const daily = target
+    ? t(target.limit ? 'Limit {amount}' : own ? 'For you {amount}' : 'Daily {amount}', { amount: formatAmount(target.amount, nutrient.unit) })
+    : nutrient.limit
+      ? t('Keep low')
+      : null;
+  const note = !target && nutrient.dailyNote ? t(nutrient.dailyNote) : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -332,11 +332,16 @@ function NutrientRow({ nutrient, first }: { nutrient: NutrientDef; first: boolea
         pressed && { backgroundColor: palette.cardPressed },
       ]}
     >
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <Text style={[styles.name, { color: palette.text }]}>{t(nutrient.name)}</Text>
         {nutrient.subtitle && <Text style={[styles.subtitle, { color: palette.textMuted }]}>{t(nutrient.subtitle)}</Text>}
+        {note && <Text style={[styles.rowNote, { color: palette.textMuted }]}>{note}</Text>}
       </View>
-      {daily && <Text style={[styles.daily, { color: palette.textMuted }]}>{daily}</Text>}
+      {daily && (
+        <Text style={[styles.daily, styles.dailyEnd, { color: own ? palette.food : palette.textMuted }]} numberOfLines={2}>
+          {daily}
+        </Text>
+      )}
       <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.food} />
     </Pressable>
   );
@@ -358,6 +363,8 @@ const styles = StyleSheet.create({
   name: { fontFamily: DISPLAY, fontSize: 18, lineHeight: 23 },
   subtitle: { fontSize: 13 },
   daily: { fontSize: 13, fontWeight: '600' },
+  dailyEnd: { flexShrink: 1, maxWidth: '45%', textAlign: 'right' },
+  rowNote: { fontSize: 12, lineHeight: 17 },
   macroCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 10, borderWidth: 1 },
   macroIcon: {
     width: 40,

@@ -2474,4 +2474,163 @@ export const CONTENT: Record<string, string> = {
     'Frauen haben viel weniger Testosteron, bauen in denselben Programmen aber im Verhältnis zu ihrer Ausgangsgröße ähnlich schnell Muskeln auf wie Männer.',
   'Anabolic steroids push it far above normal. They can cause infertility, heart damage and mood swings, and can shut down your own production for months or for good.':
     'Anabolika treiben es weit über den Normalwert. Sie können Unfruchtbarkeit, Herzschäden und Stimmungsschwankungen verursachen und die eigene Produktion für Monate oder für immer abschalten.',
+  // --- Nutrients: water, starch, the two fibers, retinol, biotin, iodine, fluoride, chromium, lycopene, caffeine, oxalate, phytate
+  'More than half of your body. Food gives about a fifth of the water you need.':
+    'Mehr als die Hälfte deines Körpers. Das Essen liefert etwa ein Fünftel des Wassers, das du brauchst.',
+  'Water carries nutrients to your cells and waste away, cushions your joints, and keeps you cool through sweat. You lose some all day through breath, sweat and urine, so it has to be topped up. Fruit, vegetables, soups and dairy are mostly water and count toward it.':
+    'Wasser bringt Nährstoffe zu deinen Zellen und Abfall weg, polstert deine Gelenke und kühlt dich über den Schweiß. Du verlierst den ganzen Tag etwas über Atem, Schweiß und Urin, also muss es nachgefüllt werden. Obst, Gemüse, Suppen und Milchprodukte sind größtenteils Wasser und zählen mit.',
+  'Drink more on hot days and when you exercise: about 0.5 to 1 L for each hour of hard training.':
+    'Trink mehr an heißen Tagen und beim Sport: etwa 0,5 bis 1 L pro Stunde hartes Training.',
+  'Pale yellow urine is a simple sign you’re drinking enough.':
+    'Hellgelber Urin ist ein einfaches Zeichen, dass du genug trinkst.',
+  'Cucumber, lettuce, watermelon, tomatoes and oranges are over 90% water.':
+    'Gurke, Salat, Wassermelone, Tomaten und Orangen bestehen zu über 90 % aus Wasser.',
+  'Food gives about 20% of the water most people take in; drinks give the rest.':
+    'Das Essen liefert etwa 20 % des Wassers, das die meisten Menschen aufnehmen; Getränke den Rest.',
+  'Feeling thirsty, tired or having a headache can be early signs of too little water.':
+    'Durst, Müdigkeit oder Kopfschmerzen können frühe Zeichen für zu wenig Wasser sein.',
+  'Drinking very large amounts quickly can dilute the sodium in your blood, which is dangerous. It mostly happens in long endurance events.':
+    'Sehr große Mengen sehr schnell zu trinken, kann das Natrium im Blut verdünnen, und das ist gefährlich. Das passiert vor allem bei langen Ausdauerwettkämpfen.',
+  'The main carbohydrate in grains, potatoes, beans and bananas, and a steady source of energy.':
+    'Das wichtigste Kohlenhydrat in Getreide, Kartoffeln, Bohnen und Bananen, und eine gleichmäßige Energiequelle.',
+  'Starch is how plants store energy: long chains of glucose that your gut breaks back down into glucose. Whole grains, beans and potatoes with their skins bring it with fiber, so it’s absorbed more slowly than sugar. Some starch, called resistant starch, escapes digestion and feeds your gut bacteria like fiber does.':
+    'Stärke ist der Energiespeicher der Pflanzen: lange Glukoseketten, die dein Darm wieder in Glukose zerlegt. Vollkorn, Bohnen und Kartoffeln mit Schale bringen sie zusammen mit Ballaststoffen, deshalb wird sie langsamer aufgenommen als Zucker. Ein Teil, die resistente Stärke, entgeht der Verdauung und füttert deine Darmbakterien wie Ballaststoffe.',
+  'Cooked and cooled rice, potatoes and pasta have more resistant starch, which raises blood sugar less.':
+    'Gekochter und abgekühlter Reis, Kartoffeln und Nudeln haben mehr resistente Stärke, die den Blutzucker weniger hebt.',
+  'Before and after training, starchy foods refill the glycogen your muscles burn.':
+    'Vor und nach dem Training füllen stärkehaltige Lebensmittel das Glykogen auf, das deine Muskeln verbrennen.',
+  'USDA measures starch for only some foods; for the others the app works it out as the carbohydrates minus the sugars and fiber.':
+    'Das USDA misst Stärke nur bei manchen Lebensmitteln; bei den anderen rechnet die App sie als Kohlenhydrate minus Zucker und Ballaststoffe.',
+  'Fiber that dissolves into a gel, slowing digestion and lowering cholesterol.':
+    'Ballaststoffe, die sich zu einem Gel lösen, die Verdauung bremsen und das Cholesterin senken.',
+  'Soluble fiber soaks up water in your gut and turns into a gel. It slows how fast sugar reaches your blood, keeps you full longer, and carries cholesterol-rich bile out, which lowers LDL cholesterol. Your gut bacteria ferment it into compounds that feed the cells of your colon.':
+    'Lösliche Ballaststoffe saugen im Darm Wasser auf und werden zu einem Gel. Sie bremsen, wie schnell Zucker ins Blut kommt, halten dich länger satt und tragen cholesterinreiche Galle hinaus, was das LDL-Cholesterin senkt. Deine Darmbakterien vergären sie zu Stoffen, die die Zellen deines Dickdarms ernähren.',
+  'Oats, barley, beans, lentils, apples, citrus and flaxseed are rich in it.':
+    'Hafer, Gerste, Bohnen, Linsen, Äpfel, Zitrusfrüchte und Leinsamen sind reich daran.',
+  'The beta-glucan in oats and barley is the soluble fiber behind their heart-health claims: about 3 g a day lowers cholesterol.':
+    'Das Beta-Glucan in Hafer und Gerste ist der lösliche Ballaststoff hinter ihrem Nutzen fürs Herz: etwa 3 g am Tag senken das Cholesterin.',
+  'Fiber that doesn’t dissolve. It adds bulk and keeps things moving through your gut.':
+    'Ballaststoffe, die sich nicht lösen. Sie geben Volumen und halten die Verdauung in Gang.',
+  'Insoluble fiber passes through your gut mostly whole, holding water and adding bulk, so food moves along and you stay regular. It’s in wheat bran, whole grains, nuts, seeds and the skins of fruit and vegetables.':
+    'Unlösliche Ballaststoffe wandern größtenteils unverändert durch den Darm, halten Wasser und geben Volumen, damit das Essen weiterkommt und die Verdauung regelmäßig bleibt. Sie stecken in Weizenkleie, Vollkorn, Nüssen, Samen und der Schale von Obst und Gemüse.',
+  'Drink enough water as you eat more fiber, or it can make you constipated.':
+    'Trink genug Wasser, wenn du mehr Ballaststoffe isst, sonst können sie verstopfen.',
+  'Most foods have both kinds; about two thirds to three quarters of the fiber in a typical diet is insoluble.':
+    'Die meisten Lebensmittel haben beide Arten; etwa zwei Drittel bis drei Viertel der Ballaststoffe einer üblichen Ernährung sind unlöslich.',
+  'The form of vitamin A that can build up to harmful levels. Liver is by far the richest source.':
+    'Die Form von Vitamin A, die sich bis zu schädlichen Mengen anreichern kann. Leber ist mit Abstand die reichste Quelle.',
+  'Retinol is vitamin A as animal foods and supplements carry it, ready for your body to use. Unlike beta-carotene from plants, your body can’t slow down how much it takes in, so too much builds up in the liver. It counts toward your vitamin A, and it’s the part the upper limit is about.':
+    'Retinol ist Vitamin A, wie es tierische Lebensmittel und Ergänzungsmittel mitbringen, fertig für deinen Körper. Anders als beim Beta-Carotin aus Pflanzen kann dein Körper nicht bremsen, wie viel er aufnimmt, deshalb sammelt sich zu viel in der Leber. Es zählt zu deinem Vitamin A, und um diesen Teil geht es bei der Höchstmenge.',
+  'A single serving of beef or chicken liver can pass the daily upper limit. Once a week is plenty.':
+    'Eine einzige Portion Rinder- oder Hühnerleber kann die Tageshöchstmenge überschreiten. Einmal pro Woche ist reichlich.',
+  'If you take a multivitamin, check how much of its vitamin A is retinol (or retinyl) and how much is beta-carotene.':
+    'Wenn du ein Multivitamin nimmst, sieh nach, wie viel seines Vitamin A Retinol (oder Retinyl) ist und wie viel Beta-Carotin.',
+  'The adult upper limit is 3,000 µg a day. Too much over time can harm the liver and bones and cause headaches and blurred vision.':
+    'Die Höchstmenge für Erwachsene liegt bei 3.000 µg am Tag. Zu viel über längere Zeit kann Leber und Knochen schaden und Kopfschmerzen und verschwommenes Sehen verursachen.',
+  'During pregnancy, too much retinol can harm the baby, so liver and high-dose supplements are best avoided.':
+    'In der Schwangerschaft kann zu viel Retinol dem Baby schaden, deshalb meidest du Leber und hoch dosierte Ergänzungsmittel besser.',
+  'Beta-carotene from plants has no upper limit from food.':
+    'Beta-Carotin aus Pflanzen hat aus dem Essen keine Höchstmenge.',
+  'Helps turn fat, carbs and protein into energy, and supports hair, skin and nails.':
+    'Hilft, Fett, Kohlenhydrate und Eiweiß in Energie umzuwandeln, und unterstützt Haare, Haut und Nägel.',
+  'Biotin helps the enzymes that break down fat, carbohydrates and protein for energy, and the ones that build fatty acids. Your gut bacteria make some too, so a true shortage is rare.':
+    'Biotin hilft den Enzymen, die Fett, Kohlenhydrate und Eiweiß zur Energiegewinnung abbauen, und denen, die Fettsäuren aufbauen. Deine Darmbakterien bilden auch etwas, deshalb ist ein echter Mangel selten.',
+  'Eggs, liver, salmon, seeds and nuts are good sources.':
+    'Eier, Leber, Lachs, Samen und Nüsse sind gute Quellen.',
+  'Raw egg white holds a protein (avidin) that locks biotin away; cooking the egg breaks it down.':
+    'Rohes Eiweiß enthält ein Protein (Avidin), das Biotin bindet; Kochen des Eis zerstört es.',
+  'High-dose biotin supplements can throw off some blood tests, including thyroid and heart tests. Tell your doctor if you take them.':
+    'Hoch dosierte Biotin-Präparate können manche Bluttests verfälschen, auch Schilddrüsen- und Herztests. Sag deinem Arzt, wenn du sie nimmst.',
+  'There’s no upper limit: extra biotin leaves in urine.':
+    'Es gibt keine Höchstmenge: Überschüssiges Biotin geht mit dem Urin.',
+  'Needed to make thyroid hormones, which set how fast your body uses energy.':
+    'Nötig für die Schilddrüsenhormone, die bestimmen, wie schnell dein Körper Energie verbraucht.',
+  'Your thyroid gland uses iodine to make the hormones that control your metabolism, and that a baby’s brain and bones need to grow. How much a food has depends a lot on the soil, the sea and the animal feed it came from.':
+    'Deine Schilddrüse nutzt Jod für die Hormone, die deinen Stoffwechsel steuern und die Gehirn und Knochen eines Babys zum Wachsen brauchen. Wie viel ein Lebensmittel hat, hängt stark von Boden, Meer und Tierfutter ab, aus denen es stammt.',
+  'Fish, seaweed, dairy and eggs are the main sources, and iodized salt if you use it.':
+    'Fisch, Algen, Milchprodukte und Eier sind die Hauptquellen, und Jodsalz, wenn du es benutzt.',
+  'Sea salt, kosher salt and most salt in packaged food aren’t iodized.':
+    'Meersalz, koscheres Salz und das meiste Salz in Fertigprodukten sind nicht jodiert.',
+  'Seaweed, kelp especially, can have very large amounts: a little goes a long way.':
+    'Algen, vor allem Kelp, können sehr große Mengen haben: Ein wenig reicht weit.',
+  'The adult upper limit is 1,100 µg a day. Too much, like too little, can upset the thyroid.':
+    'Die Höchstmenge für Erwachsene liegt bei 1.100 µg am Tag. Zu viel kann, wie zu wenig, die Schilddrüse stören.',
+  'Pregnancy and breastfeeding raise the need to 220–290 µg a day.':
+    'Schwangerschaft und Stillzeit heben den Bedarf auf 220–290 µg am Tag.',
+  'Hardens tooth enamel and helps protect teeth from decay.':
+    'Härtet den Zahnschmelz und hilft, die Zähne vor Karies zu schützen.',
+  'Fluoride becomes part of your teeth and bones and makes tooth enamel harder for acids to wear away. Most comes from fluoridated tap water, tea and toothpaste rather than food.':
+    'Fluorid wird Teil deiner Zähne und Knochen und macht den Zahnschmelz widerstandsfähiger gegen Säuren. Das meiste kommt aus fluoridiertem Leitungswasser, Tee und Zahnpasta statt aus dem Essen.',
+  'Tea is one of the richest food sources.':
+    'Tee ist eine der reichsten Quellen im Essen.',
+  'Fluoride toothpaste works best spat out, not rinsed away, so some stays on your teeth.':
+    'Fluoridzahnpasta wirkt am besten ausgespuckt statt ausgespült, damit etwas auf den Zähnen bleibt.',
+  'The adult upper limit is 10 mg a day. In children, too much while teeth are forming can leave white marks on them.':
+    'Die Höchstmenge für Erwachsene liegt bei 10 mg am Tag. Bei Kindern kann zu viel, während sich die Zähne bilden, weiße Flecken darauf hinterlassen.',
+  'USDA has fluoride for only some foods, mostly drinks, so a day’s total here is a minimum.':
+    'Das USDA hat Fluorid nur für manche Lebensmittel, vor allem Getränke, deshalb ist die Tagessumme hier ein Mindestwert.',
+  'Helps insulin move sugar from your blood into your cells.':
+    'Hilft dem Insulin, Zucker aus dem Blut in deine Zellen zu bringen.',
+  'Chromium helps insulin do its work, moving sugar from your blood into your cells. It’s needed in tiny amounts, and how much a food has varies a lot with where it was grown and how it was made.':
+    'Chrom hilft dem Insulin bei seiner Arbeit, Zucker aus dem Blut in deine Zellen zu bringen. Es wird in winzigen Mengen gebraucht, und wie viel ein Lebensmittel hat, schwankt stark damit, wo es gewachsen ist und wie es hergestellt wurde.',
+  'Broccoli, whole grains, meat and grape juice are among the better sources.':
+    'Brokkoli, Vollkorn, Fleisch und Traubensaft gehören zu den besseren Quellen.',
+  'A shortage is very rare in people who eat a varied diet.':
+    'Ein Mangel ist bei abwechslungsreicher Ernährung sehr selten.',
+  'Few foods have been measured for chromium, so these amounts are rough estimates for the ones that have.':
+    'Für Chrom wurden nur wenige Lebensmittel gemessen, deshalb sind diese Mengen grobe Schätzungen für die gemessenen.',
+  'A red plant pigment and antioxidant, richest in cooked tomatoes.':
+    'Ein roter Pflanzenfarbstoff und Antioxidans, am reichsten in gekochten Tomaten.',
+  'Lycopene is the carotenoid that colours tomatoes, watermelon, pink grapefruit and guava red. It’s an antioxidant, and diets rich in it are linked with healthier hearts and a lower risk of some cancers. Unlike beta-carotene, your body doesn’t turn it into vitamin A.':
+    'Lycopin ist das Carotinoid, das Tomaten, Wassermelone, rosa Grapefruit und Guave rot färbt. Es ist ein Antioxidans, und eine Ernährung reich daran wird mit gesünderen Herzen und einem geringeren Risiko für manche Krebsarten verbunden. Anders als Beta-Carotin wandelt dein Körper es nicht in Vitamin A um.',
+  'Cooking tomatoes and eating them with a little oil makes far more of their lycopene available: tomato paste and sauce beat raw tomatoes.':
+    'Tomaten zu kochen und mit etwas Öl zu essen, macht viel mehr ihres Lycopins verfügbar: Tomatenmark und Soße schlagen rohe Tomaten.',
+  'Tomato paste has many times the lycopene of fresh tomatoes, gram for gram.':
+    'Tomatenmark hat Gramm für Gramm ein Vielfaches des Lycopins frischer Tomaten.',
+  'Lycopene dissolves in fat. A little olive oil with tomatoes helps you absorb much more of it.':
+    'Lycopin löst sich in Fett. Ein wenig Olivenöl zu Tomaten hilft dir, viel mehr davon aufzunehmen.',
+  'A stimulant in coffee, tea, cola and chocolate that wakes you up and can help training.':
+    'Ein Anregungsmittel in Kaffee, Tee, Cola und Schokolade, das wach macht und beim Training helfen kann.',
+  'Caffeine blocks the brain signal that builds tiredness through the day, so you feel more alert. Before exercise it can help you go a little harder and longer. Too much brings jitters, a racing heart, an upset stomach and poor sleep.':
+    'Koffein blockiert das Signal im Gehirn, das über den Tag Müdigkeit aufbaut, deshalb fühlst du dich wacher. Vor dem Sport kann es dir helfen, etwas härter und länger zu gehen. Zu viel bringt Zittern, Herzrasen, Magenbeschwerden und schlechten Schlaf.',
+  'Its effect lasts hours: stopping 8 hours before bed protects your sleep.':
+    'Seine Wirkung hält Stunden: 8 Stunden vor dem Schlafen aufzuhören, schützt deinen Schlaf.',
+  'About 3 mg per kg of body weight an hour before training is the amount studies use to improve performance.':
+    'Etwa 3 mg pro kg Körpergewicht eine Stunde vor dem Training ist die Menge, die Studien zur Leistungssteigerung nutzen.',
+  'A cup of brewed coffee has about 95 mg; black tea about 47 mg; a can of cola about 34 mg.':
+    'Eine Tasse Filterkaffee hat etwa 95 mg; schwarzer Tee etwa 47 mg; eine Dose Cola etwa 34 mg.',
+  'Over 400 mg a day raises the risk of side effects; very large doses (over 1,200 mg at once) can be dangerous.':
+    'Über 400 mg am Tag erhöht das Risiko für Nebenwirkungen; sehr große Dosen (über 1.200 mg auf einmal) können gefährlich sein.',
+  'A natural compound in some plants that blocks calcium and can form kidney stones.':
+    'Ein natürlicher Stoff in manchen Pflanzen, der Calcium bindet und Nierensteine bilden kann.',
+  'Oxalate binds calcium (and some iron and magnesium) in your gut, so less of them is absorbed. What gets into your blood leaves through the kidneys, where in some people it joins calcium to form the most common kind of kidney stone. Spinach, rhubarb, beet greens, almonds and cocoa are the biggest sources.':
+    'Oxalat bindet im Darm Calcium (und etwas Eisen und Magnesium), sodass weniger davon aufgenommen wird. Was ins Blut gelangt, verlässt den Körper über die Nieren, wo es sich bei manchen Menschen mit Calcium zur häufigsten Art von Nierenstein verbindet. Spinat, Rhabarber, Rübenblätter, Mandeln und Kakao sind die größten Quellen.',
+  'Boiling high-oxalate greens and throwing the water away removes a large part of it.':
+    'Oxalatreiches Blattgemüse zu kochen und das Wasser wegzuschütten, entfernt einen großen Teil davon.',
+  'Eating calcium-rich food in the same meal binds oxalate in the gut, so less reaches the kidneys.':
+    'Calciumreiches Essen in derselben Mahlzeit bindet Oxalat im Darm, sodass weniger zu den Nieren gelangt.',
+  'Drinking plenty of water dilutes it in your urine.':
+    'Viel Wasser zu trinken, verdünnt es im Urin.',
+  'Most people eat 100–250 mg a day without trouble. People who form kidney stones are often advised to stay under 100 mg, or even 50 mg.':
+    'Die meisten Menschen essen 100–250 mg am Tag ohne Probleme. Menschen, die Nierensteine bilden, wird oft geraten, unter 100 mg oder sogar 50 mg zu bleiben.',
+  'Very large amounts, such as big daily servings of spinach juice or rhubarb leaves, can harm the kidneys.':
+    'Sehr große Mengen, etwa große tägliche Portionen Spinatsaft oder Rhabarberblätter, können den Nieren schaden.',
+  'Amounts here are estimates: oxalate varies a lot with the plant’s variety and how it’s cooked.':
+    'Die Mengen hier sind Schätzungen: Oxalat schwankt stark mit der Pflanzensorte und der Zubereitung.',
+  'The phosphorus store of seeds, grains and beans. It holds on to iron, zinc and calcium.':
+    'Der Phosphorspeicher von Samen, Getreide und Bohnen. Es bindet Eisen, Zink und Calcium.',
+  'Phytate is how seeds, nuts, grains and beans store phosphorus. In your gut it binds iron, zinc and calcium so you absorb less of them from the same meal. It’s also an antioxidant, and foods rich in it are generally healthy, so it’s about balance rather than avoiding them.':
+    'Phytat ist die Form, in der Samen, Nüsse, Getreide und Bohnen Phosphor speichern. Im Darm bindet es Eisen, Zink und Calcium, sodass du aus derselben Mahlzeit weniger davon aufnimmst. Es ist auch ein Antioxidans, und Lebensmittel reich daran sind meist gesund, es geht also um Balance statt Vermeiden.',
+  'Soaking, sprouting, fermenting and sourdough baking break much of it down.':
+    'Einweichen, Keimen, Fermentieren und Backen mit Sauerteig bauen viel davon ab.',
+  'Vitamin C in the same meal (citrus, peppers, tomatoes) helps you absorb iron despite phytate.':
+    'Vitamin C in derselben Mahlzeit (Zitrusfrüchte, Paprika, Tomaten) hilft dir, trotz Phytat Eisen aufzunehmen.',
+  'Eat meat, fish or eggs with grains and beans if you can: they help iron and zinc get absorbed.':
+    'Iss, wenn du kannst, Fleisch, Fisch oder Eier zu Getreide und Bohnen: Sie helfen, Eisen und Zink aufzunehmen.',
+  'Western diets have about 250–800 mg a day; vegetarian and vegan diets often 1,000–2,000 mg.':
+    'Westliche Ernährung bringt etwa 250–800 mg am Tag; vegetarische und vegane oft 1.000–2.000 mg.',
+  'Large amounts every day, with little meat, can lead to low iron and zinc over time.':
+    'Große Mengen jeden Tag, mit wenig Fleisch, können mit der Zeit zu wenig Eisen und Zink führen.',
+  'Amounts here are estimates: phytate varies with the crop and drops a lot with soaking and cooking.':
+    'Die Mengen hier sind Schätzungen: Phytat schwankt mit der Ernte und sinkt stark durch Einweichen und Kochen.',
 };

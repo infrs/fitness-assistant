@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { NUTRIENTS, type NutrientDef } from '../src/data/nutrients.ts';
 import type { FoodRow, FoodsFile } from '../src/data/types.ts';
 import { CURATED_FOODS, DEFAULT_DIET, SERVING_TARGET_G, type CuratedFood } from './curated-foods.ts';
+import { estimateOf, solubleShareOf, type EstimatedKey } from './estimated-nutrients.ts';
 import { readCsv } from './lib/csv.ts';
 import { OUT_DIR, SR_LEGACY } from './lib/paths.ts';
 
@@ -234,6 +235,24 @@ function aminoEstimates(id: number, off: CuratedFood['aminoAcidsOff']): FoodRow[
   return Object.keys(estimates).length ? estimates : undefined;
 }
 
+const at = (key: string) => NUTRIENTS.findIndex((n) => n.key === key);
+const [CARBS, SUGARS, FIBER, STARCH, SOLUBLE, INSOLUBLE] = ['carbs', 'sugars', 'fiber', 'starch', 'solubleFiber', 'insolubleFiber'].map(at);
+
+/**
+ * What carbohydrates are made of, where USDA doesn't say: starch as the carbohydrates less the
+ * sugars and fiber (most of what's left is starch), and the fiber split into soluble and
+ * insoluble by the usual share for that kind of food.
+ */
+function fillCarbs(row: FoodRow, name: string, group: CuratedFood['group']) {
+  const carbs = row.v[CARBS];
+  const sugars = row.v[SUGARS];
+  const fiber = row.v[FIBER];
+  if (row.v[STARCH] === null && carbs !== null && fiber !== null && sugars !== null) row.v[STARCH] = round(Math.max(0, carbs - sugars - fiber));
+  const share = fiber === null ? null : fiber === 0 ? 0 : solubleShareOf(name, group);
+  row.v[SOLUBLE] = share === null || fiber === null ? null : round(fiber * share);
+  row.v[INSOLUBLE] = share === null || fiber === null ? null : round(fiber - fiber * share);
+}
+
 const foods: FoodRow[] = resolved.map(({ food, id }) => {
   const perFood = amounts.get(id);
   const kcal = perFood?.get(ENERGY_KCAL_ID);
@@ -244,8 +263,12 @@ const foods: FoodRow[] = resolved.map(({ food, id }) => {
     diet: food.diet ?? DEFAULT_DIET[food.group],
     serving: food.serving ?? pickServing(id, food.target ?? SERVING_TARGET_G[food.group]),
     kcal: kcal === undefined ? null : Math.round(kcal),
-    v: NUTRIENTS.map((def) => nutrientValue(perFood, def)),
+    // What USDA doesn't measure comes from the published tables in estimated-nutrients.ts.
+    v: NUTRIENTS.map((def) =>
+      def.estimated ? estimateOf(food.name, food.group, def.key as EstimatedKey) : nutrientValue(perFood, def),
+    ),
   };
+  fillCarbs(row, food.name, food.group);
   const estimates = aminoEstimates(id, food.aminoAcidsOff);
   if (estimates) row.aminoEstimates = estimates;
   return row;

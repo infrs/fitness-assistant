@@ -4,6 +4,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 
+/** How long a `soon` change waits before the screens hear of it. */
+const SOON_MS = 600;
+
 /** Read once at startup with `load`; every `update` is written back straight away. */
 export function createStore<T extends object>(key: string, defaults: T) {
   let state = defaults;
@@ -11,7 +14,10 @@ export function createStore<T extends object>(key: string, defaults: T) {
   let loading: Promise<void> | null = null;
   const listeners = new Set<() => void>();
 
+  let soonTimer: ReturnType<typeof setTimeout> | null = null;
   const emit = () => {
+    if (soonTimer) clearTimeout(soonTimer);
+    soonTimer = null;
     for (const listener of listeners) listener();
   };
   const subscribe = (listener: () => void) => {
@@ -38,9 +44,18 @@ export function createStore<T extends object>(key: string, defaults: T) {
       return loading;
     },
     get,
-    update(change: (current: T) => Partial<T>) {
+    /**
+     * `soon` is for a screen that shows the change itself (an answer tapped): it's kept and saved
+     * straight away, but the other screens draw it a moment after the last of a run of changes,
+     * rather than all of them on each tap.
+     */
+    update(change: (current: T) => Partial<T>, { soon = false } = {}) {
       state = { ...state, ...change(state) };
-      emit();
+      if (!soon) emit();
+      else {
+        if (soonTimer) clearTimeout(soonTimer);
+        soonTimer = setTimeout(emit, SOON_MS);
+      }
       AsyncStorage.setItem(key, JSON.stringify(state)).catch(() => {});
     },
     useValue: () => useSyncExternalStore(subscribe, get, get),

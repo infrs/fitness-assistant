@@ -17,6 +17,7 @@ import { usesFlOz, waterText } from '../../water';
 import { ExerciseThumb } from '../exercises/ExerciseThumb';
 import { PlateFrame } from '../ui/PlateFrame';
 import { inputFont, Text } from '../ui/Text';
+import { useTourTarget } from '../../tour';
 import { WorkoutEditor } from './WorkoutEditor';
 import { getDay, updateDay } from '../../journal';
 import { kgOf, shownWeight, unitLabel, useWeightUnit, weightText, type WeightUnit } from '../../weightUnits';
@@ -37,12 +38,15 @@ export function DayPage({
   journal,
   open: openProp,
   onToggle,
+  tour = false,
 }: {
   date: string;
   log: DayLog | undefined;
   journal: Map<string, DayLog>;
   open?: DayPart | null;
   onToggle?: (part: DayPart) => void;
+  /** Marks its weight, training and food for the journal's tour. */
+  tour?: boolean;
 }) {
   const palette = usePalette();
   const unit = useWeightUnit();
@@ -57,6 +61,9 @@ export function DayPage({
   const foods = log?.foods ?? NO_FOODS;
   const count = (n: number) => (n === 1 ? t('1 exercise') : t('{n} exercises', { n }));
   const us = usesFlOz(useProfile());
+  const weightTarget = useTourTarget(tour ? 'journal.weight' : undefined);
+  const trainingTarget = useTourTarget(tour ? 'journal.training' : undefined);
+  const foodTarget = useTourTarget(tour ? 'journal.food' : undefined);
 
   const trainingLine = workout
     ? `${t(workout.name)} · ${count(workout.exercises.length)}`
@@ -67,17 +74,31 @@ export function DayPage({
       : t('Rest day');
   const water = log?.water ? t('{amount} water', { amount: waterText(log.water, us) }) : null;
   const foodLine = foods.length
-    ? [t('{kcal} kcal', { kcal: formatNumber(Math.round(totalsOf(foods).kcal)) }), t('{g} g protein', { g: Math.round(totalsOf(foods).protein) }), water].filter(Boolean).join(' · ')
+    ? [
+        t('{kcal} kcal', {
+          kcal: formatNumber(Math.round(totalsOf(foods).kcal)),
+        }),
+        t('{g} g protein', { g: Math.round(totalsOf(foods).protein) }),
+        water,
+      ]
+        .filter(Boolean)
+        .join(' · ')
     : (water ?? t('Nothing logged this day.'));
 
   return (
     <View style={styles.page}>
       <View style={styles.head}>
         <Text style={[styles.date, { color: palette.text }]}>{dayTitle(dateOf(date))}</Text>
-        {past ? <WeightInput key={`${date}-${unit}`} date={date} kg={log?.bodyWeight} /> : null}
+        {past ? (
+          <View ref={weightTarget} collapsable={false}>
+            <WeightInput key={`${date}-${unit}`} date={date} kg={log?.bodyWeight} />
+          </View>
+        ) : null}
       </View>
       <PlateFrame section="exercise">
-        <PartHead title={t('Training')} line={trainingLine} color={trainInk(palette)} open={open === 'training'} onPress={() => toggle('training')} />
+        <View ref={trainingTarget} collapsable={false}>
+          <PartHead title={t('Training')} line={trainingLine} color={trainInk(palette)} open={open === 'training'} onPress={() => toggle('training')} />
+        </View>
         {/* Up to today the day's workout is logged right here; a day to come shows what's planned. */}
         {open === 'training' &&
           (past ? (
@@ -87,7 +108,9 @@ export function DayPage({
           ))}
       </PlateFrame>
       <PlateFrame section="food">
-        <PartHead title={t('Food')} line={foodLine} color={foodInk(palette)} open={open === 'food'} onPress={() => toggle('food')} />
+        <View ref={foodTarget} collapsable={false}>
+          <PartHead title={t('Food')} line={foodLine} color={foodInk(palette)} open={open === 'food'} onPress={() => toggle('food')} />
+        </View>
         {open === 'food' && <Food date={date} log={log} />}
       </PlateFrame>
     </View>
@@ -127,15 +150,26 @@ function WeightInput({ date, kg }: { date: string; kg: number | undefined }) {
       <TextInput
         value={text}
         onChangeText={(value) => {
-          const clean = value.replace(',', '.').replace(/[^\d.]/g, '').slice(0, 5);
+          const clean = value
+            .replace(',', '.')
+            .replace(/[^\d.]/g, '')
+            .slice(0, 5);
           setText(clean);
           const n = Number(clean);
-          updateDay(date, () => ({ bodyWeight: clean && n > 0 ? Math.round(kgOf(n, unit) * 100) / 100 : undefined }));
+          updateDay(
+            date,
+            () => ({
+              bodyWeight: clean && n > 0 ? Math.round(kgOf(n, unit) * 100) / 100 : undefined,
+            }),
+            { soon: true },
+          );
         }}
         keyboardType="decimal-pad"
         placeholder="–"
         placeholderTextColor={palette.textMuted}
-        accessibilityLabel={t('Body weight in {unit}', { unit: unitLabel(unit) })}
+        accessibilityLabel={t('Body weight in {unit}', {
+          unit: unitLabel(unit),
+        })}
         style={[styles.weightInput, { color: palette.text, fontFamily: inputFont('600') }]}
       />
       <Text style={[styles.weightLabel, { color: palette.textMuted }]}>{unitLabel(unit)}</Text>
@@ -157,13 +191,21 @@ function Training({ date, log, journal }: { date: string; log: DayLog | undefine
         {workout ? null : planned ? (
           <>
             <Text style={[styles.blockTitle, { color: palette.text }]}>{t(planned.name)}</Text>
-            <Text style={[styles.meta, { color: ink }]}>{t('Planned: {list}', { list: planned.exercises.map((e) => `${tn(e.exercise.name)} ${e.sets}×${e.reps}`).join(listSeparator()) })}</Text>
+            <Text style={[styles.meta, { color: ink }]}>
+              {t('Planned: {list}', {
+                list: planned.exercises.map((e) => `${tn(e.exercise.name)} ${e.sets}×${e.reps}`).join(listSeparator()),
+              })}
+            </Text>
           </>
         ) : (
           <Text style={[styles.quiet, { color: palette.textMuted }]}>{t('Rest day. Nothing planned.')}</Text>
         )}
       </View>
-      {workout?.exercises.filter((done) => done.sets.length).map((done) => <ExerciseLine key={done.exercise.id} date={date} done={done} journal={journal} />)}
+      {workout?.exercises
+        .filter((done) => done.sets.length)
+        .map((done) => (
+          <ExerciseLine key={done.exercise.id} date={date} done={done} journal={journal} />
+        ))}
     </>
   );
 }
@@ -189,13 +231,26 @@ function ExerciseLine({ date, done, journal }: { date: string; done: LoggedExerc
     : progress.kg !== undefined
       ? `${progress.kg > 0 ? '+' : ''}${weightText(progress.kg, unit)}`
       : progress.reps
-        ? t('{n} reps', { n: `${progress.reps > 0 ? '+' : ''}${progress.reps}` })
+        ? t('{n} reps', {
+            n: `${progress.reps > 0 ? '+' : ''}${progress.reps}`,
+          })
         : t('Same');
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: done.exercise.id } })}
-      style={({ pressed }) => [styles.line, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card }]}
+      onPress={() =>
+        router.push({
+          pathname: '/exercises/[id]',
+          params: { id: done.exercise.id },
+        })
+      }
+      style={({ pressed }) => [
+        styles.line,
+        {
+          borderColor: palette.border,
+          backgroundColor: pressed ? palette.cardPressed : palette.card,
+        },
+      ]}
     >
       <ExerciseThumb id={done.exercise.id} size={52} />
       <View style={{ flex: 1, gap: 3 }}>
@@ -260,7 +315,13 @@ function Food({ date, log }: { date: string; log: DayLog | undefined }) {
         <Pressable
           accessibilityRole="link"
           onPress={() => router.navigate({ pathname: '/eat', params: { date, show: 'fed' } })}
-          style={({ pressed }) => [styles.fedLink, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.foodSoft }]}
+          style={({ pressed }) => [
+            styles.fedLink,
+            {
+              borderColor: palette.border,
+              backgroundColor: pressed ? palette.cardPressed : palette.foodSoft,
+            },
+          ]}
         >
           <Text style={[styles.fedLine, { color: palette.text }]} numberOfLines={2}>
             <Text style={{ fontWeight: '600', color: ink }}>{t('What it fed')}: </Text>
@@ -291,44 +352,140 @@ function BlockAction({ icon, label, color, onPress }: { icon: 'add' | 'create-ou
   );
 }
 
-
 const styles = StyleSheet.create({
   page: { gap: 14 },
   water: { paddingHorizontal: 14, paddingBottom: 12 },
-  partHead: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
-  fedLink: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  partHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  fedLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
   fedLine: { flex: 1, fontSize: 14, lineHeight: 20 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 48, borderTopWidth: StyleSheet.hairlineWidth },
+  action: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    minHeight: 48,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
   actionLabel: { fontSize: 14, fontWeight: '600' },
   // The weight box keeps its place at the end, however long the day's name is: the name wraps instead.
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  date: { flex: 1, minWidth: 0, fontFamily: DISPLAY, fontSize: 26, lineHeight: 32 },
+  date: {
+    flex: 1,
+    minWidth: 0,
+    fontFamily: DISPLAY,
+    fontSize: 26,
+    lineHeight: 32,
+  },
   weight: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  weightBox: { flexShrink: 0, height: 40, borderWidth: 1, borderRadius: 8, paddingHorizontal: 10 },
-  weightInput: { width: 50, minWidth: 0, fontSize: 15, textAlign: 'center', outlineWidth: 0 },
-  weightLabel: { fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  blockHead: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 12, gap: 3 },
-  foodHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
-  kcalTotal: { fontSize: 18, lineHeight: 24, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  weightBox: {
+    flexShrink: 0,
+    height: 40,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+  },
+  weightInput: {
+    width: 50,
+    minWidth: 0,
+    fontSize: 15,
+    textAlign: 'center',
+    outlineWidth: 0,
+  },
+  weightLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
+  blockHead: {
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 12,
+    gap: 3,
+  },
+  foodHead: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  kcalTotal: {
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
   blockTitle: { fontFamily: DISPLAY_BOLD, fontSize: 22, lineHeight: 28 },
-  meta: { fontSize: 13, lineHeight: 18, fontWeight: '600', letterSpacing: 0.2, fontVariant: ['tabular-nums'] },
+  meta: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '600',
+    letterSpacing: 0.2,
+    fontVariant: ['tabular-nums'],
+  },
   quiet: { fontFamily: DISPLAY_ITALIC, fontSize: 16, lineHeight: 22 },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  line: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
   name: { fontFamily: DISPLAY, fontSize: 17, lineHeight: 22 },
   sets: { fontSize: 14, lineHeight: 19, fontVariant: ['tabular-nums'] },
   change: { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: 92 },
-  changeLabel: { fontSize: 13, lineHeight: 17, fontWeight: '600', textAlign: 'right', fontVariant: ['tabular-nums'] },
-  meal: { paddingHorizontal: 14, paddingVertical: 10, gap: 2, borderTopWidth: StyleSheet.hairlineWidth },
-  mealHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
+  changeLabel: {
+    fontSize: 13,
+    lineHeight: 17,
+    fontWeight: '600',
+    textAlign: 'right',
+    fontVariant: ['tabular-nums'],
+  },
+  meal: {
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 2,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  mealHead: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
   mealName: { fontFamily: DISPLAY, fontSize: 17, lineHeight: 22 },
   mealKcal: { fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
   mealFoods: { fontSize: 14, lineHeight: 20 },
-  fed: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 12, gap: 6, borderTopWidth: StyleSheet.hairlineWidth },
+  fed: {
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 12,
+    gap: 6,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
   fedCaption: { ...CAPTION, fontSize: 14, lineHeight: 19 },
   fedArea: { gap: 2 },
   fedRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 7, height: 7, borderRadius: 3.5 },
   fedAreaName: { fontFamily: DISPLAY, fontSize: 16, lineHeight: 21 },
-  fedNutrient: { fontSize: 13, lineHeight: 18, fontWeight: '600', paddingStart: 15 },
+  fedNutrient: {
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '600',
+    paddingStart: 15,
+  },
   fedFrom: { fontWeight: '400' },
 });

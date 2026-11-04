@@ -7,30 +7,33 @@ import { SaveButton } from '../../../components/SaveButton';
 import { HeaderActions, ShareButton } from '../../../components/ShareButton';
 import { PagePrompts } from '../../../components/PagePrompts';
 import { Chip } from '../../../components/ui/Chip';
+import { barReading, NutrientBar, ulAmountOf } from '../../../components/ui/NutrientBar';
 import { Text } from '../../../components/ui/Text';
 import { popularNutrientsOf, priceOf, PRICE_LABELS } from '../../../data/foodTags';
 import { getFood, servingText, type Food } from '../../../data/foods';
 import { DIET_LABELS, FOOD_GROUP_LABELS, formatAmount, formatNumber, formatPercent, splitName } from '../../../data/format';
-import { NUTRIENTS, NUTRIENTS_BY_KEY, type NutrientCategory, type NutrientDef, type NutrientKey } from '../../../data/nutrients';
+import { CARB_ORDER, NUTRIENTS, NUTRIENTS_BY_KEY, type NutrientCategory, type NutrientDef, type NutrientKey } from '../../../data/nutrients';
 import { proteinQuality } from '../../../data/proteinQuality';
 import { CAPTION, DISPLAY } from '../../../fonts';
 import { dirIcon, getLanguage, listSeparator, t } from '../../../i18n';
-import { isPersonal } from '../../../data/dailyTargets';
+import { isPersonal, type Target } from '../../../data/dailyTargets';
 import { dailyTargetOf, useFoodUnit, useMacroTargets, usePerson } from '../../../profile';
 import { toggleSavedFood, useSaved } from '../../../saved';
 import { APP_NAME, shareLines } from '../../../share';
-import { usePalette } from '../../../theme';
+import { dangerColor, usePalette } from '../../../theme';
 
 const SECTIONS: { category: NutrientCategory; title: string; byDailyValue?: boolean }[] = [
   { category: 'macro', title: 'Macronutrients' },
+  { category: 'carb', title: 'Types of carbohydrate' },
   { category: 'vitamin', title: 'Vitamins', byDailyValue: true },
   { category: 'mineral', title: 'Minerals', byDailyValue: true },
   { category: 'fat', title: 'Types of fat' },
   { category: 'aminoAcid', title: 'Protein quality & amino acids' },
+  { category: 'other', title: 'Water, caffeine & more' },
 ];
 
-/** Shown indented under carbohydrates, since they are part of it. */
-const PART_OF_CARBS = new Set<NutrientKey>(['fiber', 'sugars']);
+/** Shown indented under fiber in the carbohydrates, since they are part of it. */
+const PART_OF_FIBER = new Set<NutrientKey>(['solubleFiber', 'insolubleFiber']);
 
 interface Row {
   def: NutrientDef;
@@ -38,6 +41,10 @@ interface Row {
   dvFraction?: number;
   /** The share is of a limit to stay under. */
   limit: boolean;
+  /** The day's need or limit it's measured against. */
+  daily: Target | null;
+  /** The part of the amount its upper limit counts. */
+  ulAmount: number;
 }
 
 export default function FoodDetail() {
@@ -115,7 +122,7 @@ export default function FoodDetail() {
                 : '% = share of the Daily Value.',
           )}{' '}
           {t(
-            'Grey percentages are of a daily limit, for nutrients to keep low. Source: USDA FoodData Central (food #{id}).',
+            'Grey percentages are of a daily limit, for nutrients to keep low; a red mark is the most a day that’s safe, and the bar turns red at it. Source: USDA FoodData Central (food #{id}); amounts marked estimate are from published tables.',
             { id: food.id },
           )}
         </Text>
@@ -140,8 +147,11 @@ const NutrientTables = memo(function NutrientTables({ food, grams }: { food: Foo
       if (per100g === undefined) return [];
       const amount = per100g * scale;
       const daily = dailyTargetOf(def, targets, person);
-      return [{ def, amount, dvFraction: daily ? amount / daily.amount : undefined, limit: daily?.limit ?? !!def.limit }];
+      // Limits on supplements count a food of the person's own (a multivitamin), not USDA's foods.
+      const ulAmount = ulAmountOf(def, amount, (key) => (food.per100g[key] ?? 0) * scale, food.id < 0 ? amount : 0);
+      return [{ def, amount, dvFraction: daily ? amount / daily.amount : undefined, limit: daily?.limit ?? !!def.limit, daily, ulAmount }];
     });
+    if (category === 'carb') return rows.sort((a, b) => CARB_ORDER.indexOf(a.def.key) - CARB_ORDER.indexOf(b.def.key));
     return byDailyValue ? rows.sort((a, b) => (b.dvFraction ?? -1) - (a.dvFraction ?? -1)) : rows;
   };
 
@@ -169,15 +179,17 @@ const NutrientTables = memo(function NutrientTables({ food, grams }: { food: Foo
 
 function NutrientRow({ row, first }: { row: Row; first: boolean }) {
   const palette = usePalette();
-  const { def, amount, dvFraction, limit } = row;
-  const accent = limit ? palette.textMuted : palette.food;
+  const { def, amount, dvFraction, limit, daily, ulAmount } = row;
+  const bar = barReading(amount, daily, def.ul, ulAmount);
+  // Red once a limit, or the upper limit, is reached.
+  const accent = bar?.danger ? dangerColor(palette) : limit ? palette.textMuted : palette.food;
   const { name, alias } = splitName(t(def.name));
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/foods/nutrient/[key]', params: { key: def.key } })}
       style={({ pressed }) => [
         styles.row,
-        PART_OF_CARBS.has(def.key) && styles.indented,
+        PART_OF_FIBER.has(def.key) && styles.indented,
         !first && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border },
         pressed && { backgroundColor: palette.cardPressed },
       ]}
@@ -188,9 +200,9 @@ function NutrientRow({ row, first }: { row: Row; first: boolean }) {
           <Text style={[styles.nutrient, { color: palette.text }]} numberOfLines={1}>
             {name}
           </Text>
-          {alias && (
+          {(alias || def.estimated) && (
             <Text style={[styles.alias, { color: palette.textMuted }]} numberOfLines={1}>
-              {alias}
+              {[alias, def.estimated ? t('estimate') : null].filter(Boolean).join(' · ')}
             </Text>
           )}
         </View>
@@ -201,13 +213,7 @@ function NutrientRow({ row, first }: { row: Row; first: boolean }) {
           {dvFraction !== undefined ? formatPercent(dvFraction) : ''}
         </Text>
       </View>
-      {dvFraction !== undefined && (
-        <View style={[styles.barTrack, { backgroundColor: palette.cardPressed }]}>
-          <View
-            style={[styles.barFill, { width: `${Math.min(100, Math.max(1, dvFraction * 100))}%`, backgroundColor: accent }]}
-          />
-        </View>
-      )}
+      {bar && <NutrientBar reading={bar} color={accent} height={4} minFill={0.01} />}
     </Pressable>
   );
 }
@@ -354,8 +360,6 @@ const styles = StyleSheet.create({
   alias: { fontSize: 13 },
   amount: { fontSize: 14, fontWeight: '600', textAlign: 'right', fontVariant: ['tabular-nums'] },
   percent: { width: 56, textAlign: 'right', fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  barTrack: { height: 4, borderRadius: 2, overflow: 'hidden' },
-  barFill: { height: 4, borderRadius: 2 },
   quality: { flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 8, padding: 12 },
   qualityText: { flex: 1, fontSize: 14, lineHeight: 20 },
   footer: { fontSize: 12, lineHeight: 18 },

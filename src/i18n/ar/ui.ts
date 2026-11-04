@@ -149,8 +149,6 @@ export const UI: Record<string, string> = {
   '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.':
     'النسبة = الحصة من يوم كامل: من احتياجك الذي حسبته حاسبة المغذيات للبروتين والكربوهيدرات والدهون والألياف، ومن القيمة اليومية لبقية العناصر.',
   '% = share of the Daily Value.': 'النسبة = الحصة من القيمة اليومية.',
-  'Grey percentages are of a daily limit, for nutrients to keep low. Source: USDA FoodData Central (food #{id}).':
-    'النسب الرمادية هي من حد يومي، للعناصر التي يُفضّل التقليل منها. المصدر: USDA FoodData Central (الطعام رقم {id}).',
   'Complete protein.': 'بروتين كامل.',
   'Its protein has every essential amino acid in the amounts your body needs.':
     'يحتوي بروتينه على جميع الأحماض الأمينية الأساسية بالكميات التي يحتاجها جسمك.',
@@ -238,14 +236,7 @@ export const UI: Record<string, string> = {
   'Needed in small amounts. Your body can’t make most of them.': 'يحتاجها الجسم بكميات صغيرة، ولا يستطيع صنع معظمها.',
   'Build bones and blood, and keep nerves, muscles and fluids in balance.':
     'تبني العظام والدم، وتحافظ على توازن الأعصاب والعضلات والسوائل.',
-  'Essential fats': 'الدهون الأساسية',
-  'Your body can’t make ALA or linoleic acid, and makes only a little EPA and DHA, so these come from food.':
-    'لا يستطيع جسمك صنع حمض ALA أو حمض اللينوليك، ويصنع القليل فقط من EPA وDHA، لذا مصدرها الطعام.',
   'Essential amino acids': 'الأحماض الأمينية الأساسية',
-  'The 9 protein building blocks your body can’t make. Enough protein from varied foods covers them.':
-    'لبنات البروتين التسع التي لا يستطيع جسمك صنعها. يكفي تناول بروتين كافٍ من أطعمة متنوعة لتغطيتها.',
-  'Most people get more than enough of these. Use the lists to spot the biggest sources.':
-    'يحصل معظم الناس على أكثر من حاجتهم منها. استخدم القوائم لمعرفة أكبر مصادرها.',
   Protein: 'البروتين',
   Carbohydrates: 'الكربوهيدرات',
   Fiber: 'الألياف',
@@ -253,7 +244,7 @@ export const UI: Record<string, string> = {
   'Added: under 50 g': 'المضافة: أقل من 50 غ',
   Fat: 'الدهون',
   'Total fat': 'إجمالي الدهون',
-  'Vitamin A (Retinol)': 'فيتامين أ (الريتينول)',
+  'Vitamin A (All forms)': 'فيتامين أ (جميع الأشكال)',
   'Vitamin B1 (Thiamin)': 'فيتامين ب1 (الثيامين)',
   'Vitamin B2 (Riboflavin)': 'فيتامين ب2 (الريبوفلافين)',
   'Vitamin B3 (Niacin)': 'فيتامين ب3 (النياسين)',
@@ -796,10 +787,6 @@ export const UI: Record<string, string> = {
   Next: 'التالي',
   'Choose your language': 'اختر لغتك',
   'Tap here to pick the language of the app.': 'اضغط هنا لاختيار لغة التطبيق.',
-  'A 3D body to turn and zoom. Tap its muscles to get exercises, its organs to see the nutrients they need, and its bones to learn their names and the aches around them.':
-    'جسم ثلاثي الأبعاد تديره وتكبّره. اضغط على عضلاته لتحصل على تمارين، وعلى أعضائه لترى العناصر الغذائية التي تحتاجها، وعلى عظامه لتتعلم أسماءها والآلام من حولها.',
-  'Watch a short video whenever you like to unlock color themes, Dark included, and to collect cards of facts and tips. One card is free every day.':
-    'شاهد مقطعًا قصيرًا متى شئت لتفتح سمات الألوان، ومنها الداكنة، ولتجمع بطاقات من المعلومات والنصائح. وبطاقة واحدة مجانية كل يوم.',
   'Pick the language for the whole app. You can change it here any time.':
     'اختر لغة التطبيق كله. يمكنك تغييرها من هنا في أي وقت.',
   'Pick any other language and you can also choose whether the names of muscles, bones and exercises follow it or stay in English.':
@@ -907,11 +894,8 @@ export const UI: Record<string, string> = {
   'Today': 'اليوم',
   'Nutrients & foods': 'العناصر الغذائية والأطعمة',
   'Train': 'التمرين',
-  'A week of sessions tailored to your goal, days and equipment. Every exercise in the app is a switch away, by area of the body or by name.': 'أسبوع من الحصص مصمم لهدفك وأيامك ومعداتك. وكل تمارين التطبيق على بعد لمسة، حسب منطقة الجسم أو بالاسم.',
   'Eat': 'الأكل',
-  'Log what you eat and see which parts of your body each food helped, and why. Every nutrient and food is a switch away.': 'سجّل ما تأكله وشاهد أي أجزاء جسمك ساعدها كل طعام، ولماذا. وكل العناصر الغذائية والأطعمة على بعد لمسة.',
   'Journal': 'السجل',
-  'Every day you trained and ate, a month at a time: your workouts with their weights and progress, and your food, kept apart.': 'كل يوم تمرنت فيه وأكلت، شهرًا بشهر: تمارينك بأوزانها وتقدمك، وطعامك، كلٌّ على حدة.',
   'Your week of sessions, tailored to you, and the best exercises for any muscle.': 'أسبوعك من الحصص، مصمم لك، وأفضل التمارين لكل عضلة.',
   'Log your meals and see what each food did for your body, nutrient by nutrient.': 'سجّل وجباتك وشاهد ما فعله كل طعام لجسمك، عنصرًا بعنصر.',
   'Each day’s workout, weights and progress, and its food, in a calendar.': 'تمرين كل يوم وأوزانه وتقدمه، وطعامه، في تقويم.',
@@ -1054,7 +1038,6 @@ export const UI: Record<string, string> = {
   'Your goal and experience': 'هدفك وخبرتك',
   'Build muscle, get stronger, lose fat or stay fit.': 'بناء العضلات، أو زيادة القوة، أو خسارة الدهون، أو الحفاظ على اللياقة.',
   'How many days a week you can train, and for how long.': 'كم يومًا في الأسبوع تستطيع التمرن، ولكم من الوقت.',
-  'A full gym, dumbbells, bands, or nothing at all.': 'صالة كاملة، أو دمبلز، أو أحزمة مطاطية، أو لا شيء أبدًا.',
   'The ones you want to grow first.': 'العضلات التي تريد تنميتها أولًا.',
   'Sore knees, a stiff lower back… their heaviest exercises are left out.': 'ركبتان تؤلمانك، أو أسفل ظهر متيبّس… تُستبعد أثقل تمارينها.',
   'A plan made for you': 'خطة مصممة لك',
@@ -1228,6 +1211,350 @@ export const UI: Record<string, string> = {
   'Turn off': 'أوقف',
   'Time to train: {session}': 'حان وقت التمرين: {session}',
   '{n} exercises today. Your sets are ready in your Journal.': '{n} تمارين اليوم. مجموعاتك جاهزة في سجلك.',
+  // The day measured on a nutrient's page, and sharing a part of the body.
+  'Eaten today': 'ما أكلته اليوم',
+  'Keep under, a day': 'لا تتجاوزه يوميًا',
+  'The most to have, a day': 'الحد الأقصى يوميًا',
+  'Enough for you, a day': 'ما يكفيك يوميًا',
+  'enough': 'يكفي',
+  'keep under': 'لا تتجاوز',
+  'the most': 'الأقصى',
+  'Health guidelines advise staying under this each day. Past it, the bar turns red.': 'تنصح الإرشادات الصحية بالبقاء دون هذا كل يوم. وبعده يصبح الشريط أحمر.',
+  'This is the most that’s safe a day from supplements and fortified foods. Ordinary food is safe, so only your own foods, like a multivitamin, count toward it.': 'هذا أقصى ما هو آمن يوميًا من المكملات والأطعمة المدعّمة. الطعام العادي آمن، لذا لا تُحتسب إلا أطعمتك الخاصة، مثل الفيتامينات المتعددة.',
+  'Only retinol counts toward the most a day: the ready-made vitamin A in animal foods and supplements. Beta-carotene from plants doesn’t.': 'لا يُحتسب في الحد الأقصى اليومي إلا الريتينول: فيتامين أ الجاهز في الأطعمة الحيوانية والمكملات. ولا يُحتسب البيتا كاروتين من النباتات.',
+  'This is the most a day that’s safe for nearly everyone, from food and supplements together. Anywhere from enough up to it is fine.': 'هذا أقصى ما هو آمن يوميًا لمعظم الناس، من الطعام والمكملات معًا. أي كمية من الكافي حتى هذا الحد لا بأس بها.',
+  'No safe maximum a day has been set for it.': 'لم يُحدَّد له حد أقصى آمن يوميًا.',
+  'See it on a 3D body, and the exercises that work it best, in {name}. It’s free on Google Play:': 'شاهده على جسم ثلاثي الأبعاد، مع أفضل التمارين له، في {name}. مجاني على Google Play:',
+  'See it on a 3D body, and the nutrients it relies on, in {name}. It’s free on Google Play:': 'شاهده على جسم ثلاثي الأبعاد، مع العناصر الغذائية التي يعتمد عليها، في {name}. مجاني على Google Play:',
+  'See it on a 3D body, with every bone and joint named, in {name}. It’s free on Google Play:': 'شاهده على جسم ثلاثي الأبعاد، مع اسم كل عظمة ومفصل، في {name}. مجاني على Google Play:',
+  'Pick an organ or an area to share it': 'اختر عضوًا أو منطقة لمشاركته',
+  'Pick a bone or joint to share it': 'اختر عظمة أو مفصلًا لمشاركته',
+  'Tips and facts': 'نصائح وحقائق',
+  // --- Tours of Train, Eat and Journal; water, supplements, estimates and the plan’s splits
+  'Tracker, or every food':
+    'المتتبّع، أو كل الأطعمة',
+  'Month, or list':
+    'الشهر، أو القائمة',
+  'Your plan, or every exercise':
+    'خطتك، أو كل التمارين',
+  'Your week':
+    'أسبوعك',
+  'Nothing in {meal} yet.':
+    'لا شيء في {meal} بعد.',
+  'Already in {meal}:':
+    'موجود في {meal}:',
+  'Take {food} off {meal}':
+    'أزل {food} من {meal}',
+  'Take a multivitamin? Add it here once, with the amounts on its label, and log it each day so its vitamins and minerals count.':
+    'تتناول فيتامينات متعددة؟ أضفها هنا مرة واحدة، بالكميات المكتوبة على ملصقها، وسجّلها كل يوم لتُحسب فيتاميناتها ومعادنها.',
+  'Multivitamin':
+    'فيتامينات متعددة',
+  '1 tablet':
+    'قرص واحد',
+  'Set up a multivitamin':
+    'أضف الفيتامينات المتعددة',
+  'See what it needs and the foods richest in it in {name}. It’s free on Google Play:':
+    'اعرف ما يحتاجه والأطعمة الأغنى به في {name}. مجاني على Google Play:',
+  'Grey percentages are of a daily limit, for nutrients to keep low; a red mark is the most a day that’s safe, and the bar turns red at it. Source: USDA FoodData Central (food #{id}); amounts marked estimate are from published tables.':
+    'النسب الرمادية من حدّ يومي، للعناصر التي يُفضّل الإقلال منها؛ والعلامة الحمراء هي أقصى ما هو آمن في اليوم، ويحمرّ الشريط عندها. المصدر: USDA FoodData Central (الطعام رقم {id})؛ والكميات المعلّمة بتقدير مأخوذة من جداول منشورة.',
+  'estimate':
+    'تقدير',
+  'USDA doesn’t measure it, so amounts are estimates from {source}, for the foods they cover.':
+    'لا تقيسه وزارة الزراعة الأمريكية، فالكميات تقديرات من {source}، للأطعمة التي يشملها.',
+  'Secs':
+    'ث',
+  'Body':
+    'الجسم',
+  'How to split the week':
+    'كيف تقسّم الأسبوع',
+  'Pick everything you have. Exercises you can’t do are swapped for ones that train the same muscles.':
+    'اختر كل ما لديك. التمارين التي لا تستطيع أداءها تُستبدل بأخرى تمرّن العضلات نفسها.',
+  'What your organs make to run the body, and the nutrients each one needs.':
+    'ما تصنعه أعضاؤك ليعمل الجسم، والعناصر الغذائية التي يحتاجها كل منها.',
+  '{n} past the upper limit':
+    '{n} فوق الحدّ الأعلى',
+  'est.':
+    'تقدير',
+  'supplement limit {amount}':
+    'حدّ المكمّلات {amount}',
+  'limit {amount}':
+    'الحدّ {amount}',
+  'A red mark on a bar is the most a day that’s safe; the bar turns red when you reach it.':
+    'العلامة الحمراء على الشريط هي أقصى ما هو آمن في اليوم؛ ويحمرّ الشريط حين تصل إليها.',
+  'Amounts marked est. are estimates from published tables, for the foods they cover.':
+    'الكميات المعلّمة بتقدير هي تقديرات من جداول منشورة، للأطعمة التي تشملها.',
+  'Water':
+    'الماء',
+  'Plus about {amount} in your food':
+    'وحوالي {amount} في طعامك',
+  'Add {amount} of water':
+    'أضف {amount} من الماء',
+  'Add your amount, {amount} of water':
+    'أضف كميتك، {amount} من الماء',
+  'Long press to change it':
+    'اضغط مطولًا لتغييرها',
+  'Take off {amount}':
+    'أزل {amount}',
+  'Water goal and reminders':
+    'هدف الماء والتذكيرات',
+  'Remind me to drink through the day':
+    'ذكّرني بالشرب خلال اليوم',
+  'Next reminder at {time}':
+    'التذكير التالي الساعة {time}',
+  'Next reminder tomorrow at {time}':
+    'التذكير التالي غدًا الساعة {time}',
+  'Daily goal':
+    'الهدف اليومي',
+  'Your amount':
+    'كميتك',
+  'Reminders':
+    'التذكيرات',
+  'On':
+    'مفعّلة',
+  'Turn on':
+    'فعّل',
+  '{n} a day, {from} to {to}, about {amount} each. Tap “Add” on one to count it.':
+    '{n} في اليوم، من {from} إلى {to}، حوالي {amount} في كل مرة. اضغط «أضف» على أحدها لتحسبه.',
+  'First':
+    'الأول',
+  'Last':
+    'الأخير',
+  'How many':
+    'كم مرة',
+  'Daily amounts are what your age and sex need (the US Dietary Reference Intakes), and your own from the macro calculator. General information, not medical advice.':
+    'الكميات اليومية هي ما يحتاجه عمرك وجنسك (المدخول الغذائي المرجعي الأمريكي)، وكمياتك أنت من حاسبة المغذيات الكبرى. معلومات عامة، وليست نصيحة طبية.',
+  '{amount} water':
+    '{amount} ماء',
+  'Everything you have, from a full gym to nothing at all, and how to split the week.':
+    'كل ما لديك، من صالة رياضية كاملة إلى لا شيء على الإطلاق، وكيف تقسّم الأسبوع.',
+  'Water reminders':
+    'تذكيرات الماء',
+  'Time for some water':
+    'حان وقت شرب الماء',
+  'About {amount} now keeps you on track for {goal} today.':
+    'حوالي {amount} الآن يبقيك على الطريق نحو {goal} اليوم.',
+  'What carbohydrates are made of: starch and sugars for energy, and fiber, which your gut feeds on.':
+    'ممّ تتكوّن الكربوهيدرات: النشا والسكريات للطاقة، والألياف التي تتغذّى عليها أمعاؤك.',
+  'Fats':
+    'الدهون',
+  'The kinds of fat in food. Your body can’t make ALA or linoleic acid, and makes only a little EPA and DHA, so those come from food; saturated and trans fats are best kept low.':
+    'أنواع الدهون في الطعام. لا يستطيع جسمك صنع حمض ALA ولا حمض اللينوليك، ويصنع القليل فقط من EPA وDHA، لذا تأتي من الطعام؛ والأفضل الإقلال من الدهون المشبعة والمتحوّلة.',
+  'The 9 protein building blocks your body can’t make, and the 2 it makes from them. Enough protein from varied foods covers them.':
+    'لبنات البروتين التسع التي لا يستطيع جسمك صنعها، والاثنتان اللتان يصنعهما منها. يكفيها بروتين كافٍ من أطعمة متنوعة.',
+  'Water, caffeine & more':
+    'الماء والكافيين وغيرها',
+  'Water, and what drinks and plants bring besides nutrients: caffeine, and oxalate and phytate, which hold on to minerals.':
+    'الماء، وما تجلبه المشروبات والنباتات غير العناصر الغذائية: الكافيين، والأوكسالات والفيتات اللتان تمسكان بالمعادن.',
+  'Most people get more than enough of these, and some block other nutrients or harm in large amounts. Use the lists to spot the biggest sources.':
+    'معظم الناس يحصلون على أكثر من كفايتهم منها، وبعضها يعيق عناصر أخرى أو يضرّ بكميات كبيرة. استخدم القوائم لتعرف أكبر المصادر.',
+  'About 2.7 L a day for women and 3.7 L for men, from drinks and food together':
+    'حوالي 2.7 لتر يوميًا للنساء و3.7 لتر للرجال، من المشروبات والطعام معًا',
+  'Starch':
+    'النشا',
+  'Long chains of glucose':
+    'سلاسل طويلة من الجلوكوز',
+  'No set amount: it’s most of the carbohydrate in grains, potatoes and beans':
+    'لا كمية محددة: هو معظم الكربوهيدرات في الحبوب والبطاطس والبقوليات',
+  'Soluble fiber':
+    'الألياف القابلة للذوبان',
+  'The kind that forms a gel':
+    'النوع الذي يكوّن هلامًا',
+  'No set amount. About 5–10 g a day helps lower LDL cholesterol':
+    'لا كمية محددة. حوالي 5–10 غ يوميًا تساعد على خفض الكوليسترول الضار LDL',
+  'Insoluble fiber':
+    'الألياف غير القابلة للذوبان',
+  'The kind that adds bulk':
+    'النوع الذي يزيد الحجم',
+  'No set amount: most fiber is this kind':
+    'لا كمية محددة: معظم الألياف من هذا النوع',
+  'Retinol (Preformed vitamin A)':
+    'الريتينول (فيتامين A الجاهز)',
+  'The ready-made vitamin A in animal foods':
+    'فيتامين A الجاهز في الأطعمة الحيوانية',
+  'Stay under 3,000 µg a day (the adult upper limit)':
+    'ابقَ تحت 3,000 مكغ يوميًا (الحدّ الأعلى للبالغين)',
+  'Vitamin B7 (Biotin)':
+    'فيتامين B7 (البيوتين)',
+  'Iodine':
+    'اليود',
+  'Fluoride':
+    'الفلورايد',
+  'About 3 mg a day for women and 4 mg for men':
+    'حوالي 3 ملغ يوميًا للنساء و4 ملغ للرجال',
+  'Chromium':
+    'الكروم',
+  'Lycopene':
+    'الليكوبين',
+  'The red in tomatoes':
+    'الأحمر في الطماطم',
+  'No set amount. Studies link around 10 mg a day or more with health benefits':
+    'لا كمية محددة. تربط الدراسات حوالي 10 ملغ يوميًا أو أكثر بفوائد صحية',
+  'Caffeine':
+    'الكافيين',
+  'Up to 400 mg a day is safe for most healthy adults (FDA); 200 mg in pregnancy':
+    'حتى 400 ملغ يوميًا آمن لمعظم البالغين الأصحاء (FDA)؛ و200 ملغ أثناء الحمل',
+  'Oxalate':
+    'الأوكسالات',
+  'Oxalic acid':
+    'حمض الأكساليك',
+  'Keep under about 200 mg a day, and 100 mg if you’ve had kidney stones (a guide, not an official limit)':
+    'ابقَ تحت حوالي 200 ملغ يوميًا، و100 ملغ إن أُصبت بحصى الكلى من قبل (إرشاد، وليس حدًّا رسميًا)',
+  'Phytate':
+    'الفيتات',
+  'Phytic acid':
+    'حمض الفيتيك',
+  'Keep under about 1,500 mg a day if you rely on plants for iron and zinc (a guide, not an official limit)':
+    'ابقَ تحت حوالي 1,500 ملغ يوميًا إن كنت تعتمد على النباتات للحديد والزنك (إرشاد، وليس حدًّا رسميًا)',
+  'Made from methionine':
+    'يُصنع من الميثيونين',
+  'Made from phenylalanine':
+    'يُصنع من الفينيل ألانين',
+  'Types of carbohydrate':
+    'أنواع الكربوهيدرات',
+  'Barbell & plates':
+    'بار وأقراص',
+  'Weight machines':
+    'أجهزة الأوزان',
+  'Pull-up bar & bench':
+    'بار عقلة ومقعد',
+  'Best for my days':
+    'الأفضل لأيامي',
+  'Full body on 2 days, push/pull/legs on 3, upper/lower on 4…':
+    'الجسم كله في يومين، دفع/سحب/أرجل في 3، علوي/سفلي في 4…',
+  'Full body':
+    'الجسم كله',
+  'Every muscle each session':
+    'كل العضلات في كل حصة',
+  'Upper / lower':
+    'علوي / سفلي',
+  'Upper body one day, legs the next':
+    'الجزء العلوي يومًا، والأرجل في اليوم التالي',
+  'Push / pull / legs':
+    'دفع / سحب / أرجل',
+  'Pushing muscles, pulling muscles, then legs':
+    'عضلات الدفع، ثم عضلات السحب، ثم الأرجل',
+  'Arnold split':
+    'تقسيم أرنولد',
+  'Chest & back, shoulders & arms, legs':
+    'الصدر والظهر، الأكتاف والذراعان، الأرجل',
+  'Body-part split':
+    'تقسيم حسب العضلة',
+  'Chest, back, shoulders, arms and legs, a day each':
+    'الصدر والظهر والأكتاف والذراعان والأرجل، يوم لكلٍّ منها',
+  'Chest, front shoulders, triceps':
+    'الصدر، مقدمة الكتفين، العضلة ثلاثية الرؤوس',
+  'Lats, middle back, rear shoulders':
+    'العضلة الظهرية العريضة، منتصف الظهر، خلف الكتفين',
+  'Front, side and rear shoulders, traps':
+    'مقدمة الكتفين وجانبهما وخلفهما، العضلة شبه المنحرفة',
+  'Biceps, triceps, forearms':
+    'العضلة ثنائية الرؤوس، ثلاثية الرؤوس، الساعدان',
+  'Chest & back':
+    'الصدر والظهر',
+  'Chest, back':
+    'الصدر، الظهر',
+  'Shoulders & arms':
+    'الأكتاف والذراعان',
+  'Shoulders, biceps, triceps':
+    'الأكتاف، ثنائية الرؤوس، ثلاثية الرؤوس',
+  // --- The detailed tours of Train, Eat and Journal
+  'Vitamins, minerals and more':
+    'الفيتامينات والمعادن وغيرها',
+  'Every nutrient the day’s food gave, against what you need, in tabs: carbs, vitamins, minerals, fats, amino acids, water and things to keep low. A red mark is the most a day that’s safe. Tap a nutrient to see the foods richest in it.':
+    'كل عنصر غذائي منحك إياه طعام اليوم، مقارنةً بما تحتاجه، في تبويبات: الكربوهيدرات والفيتامينات والمعادن والدهون والأحماض الأمينية والماء وما يُفضّل الإقلال منه. العلامة الحمراء هي أقصى ما هو آمن في اليوم. اضغط على عنصر لترى الأطعمة الأغنى به.',
+  'The parts of your body the day’s food helped most, and the nutrients that did it.':
+    'أجزاء جسمك التي ساعدها طعام اليوم أكثر، والعناصر الغذائية التي فعلت ذلك.',
+  'Then, what it did for you':
+    'ثم، ما فعله لك',
+  'Once you log some food, two panels appear under the meals: every vitamin and mineral it gave against what you need, and the parts of your body it fed.':
+    'حين تسجّل بعض الطعام، تظهر لوحتان تحت الوجبات: كل فيتامين ومعدن منحك إياه مقارنةً بما تحتاجه، وأجزاء جسمك التي غذّاها.',
+  'Switch here, or swipe sideways, between what you ate and every nutrient and food in the app, ranked by how much they give.':
+    'بدّل من هنا، أو اسحب جانبًا، بين ما أكلته وكل العناصر الغذائية والأطعمة في التطبيق، مرتّبةً بحسب ما تمنحه.',
+  'Today, or a day before':
+    'اليوم، أو يوم سابق',
+  'Step back with the arrows to log a day you missed; everything below follows the day shown.':
+    'ارجع بالأسهم لتسجّل يومًا فاتك؛ وكل ما في الأسفل يتبع اليوم المعروض.',
+  'The day’s tally':
+    'حصيلة اليوم',
+  'Calories, protein, carbs, fiber and fat eaten so far, each against what you need for your goal.':
+    'السعرات والبروتين والكربوهيدرات والألياف والدهون التي أكلتها حتى الآن، كلٌّ مقارنةً بما تحتاجه لهدفك.',
+  'Calories, protein, carbs, fiber and fat eaten so far. Set your daily needs and each one gets a bar showing how far along you are.':
+    'السعرات والبروتين والكربوهيدرات والألياف والدهون التي أكلتها حتى الآن. حدّد احتياجاتك اليومية فيحصل كلٌّ منها على شريط يُظهر كم قطعت.',
+  'Fill in your sex, age, height, weight, how active you are and your goal, then tap Done. It works out your calories, protein, carbs and fat.':
+    'أدخل جنسك وعمرك وطولك ووزنك ومدى نشاطك وهدفك، ثم اضغط تم. فيحسب سعراتك وبروتينك وكربوهيدراتك ودهونك.',
+  'Tap a glass size to count what you drink. Long press your own amount to change it, and tap the gear for a daily goal and reminders to drink.':
+    'اضغط على حجم كوب لتحسب ما تشربه. اضغط مطولًا على كميتك الخاصة لتغييرها، واضغط على الترس لهدف يومي وتذكيرات بالشرب.',
+  'Tap Add food under a meal, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.':
+    'اضغط أضف طعامًا تحت وجبة، ثم ابحث عن أي طعام أو طعام صنعته بنفسك، واختر الكمية بالحصص أو الغرامات أو الأونصات. اضغط على طعام مسجّل لترى ما منحك؛ ومع طعامين أو أكثر، تسجّلها احفظ كوجبة من جديد بضغطة واحدة.',
+  'See your days as a calendar, a month at a time, or as a list of the days you logged. Tap here or swipe sideways.':
+    'شاهد أيامك كتقويم، شهرًا بعد شهر، أو كقائمة بالأيام التي سجّلتها. اضغط هنا أو اسحب جانبًا.',
+  'Your month':
+    'شهرك',
+  'A day you trained is shaded red and shows its first exercise; a green line under a day means food was logged; today is ringed. Tap a day to open its page below. The arrows go to other months.':
+    'اليوم الذي تمرّنت فيه مظلّل بالأحمر ويعرض أول تمرين فيه؛ والخط الأخضر تحت اليوم يعني أن طعامًا سُجّل؛ واليوم الحالي محاط بدائرة. اضغط على يوم لتفتح صفحته في الأسفل. والأسهم تنقلك إلى أشهر أخرى.',
+  'Your body weight':
+    'وزنك',
+  'Type the day’s body weight here, in kg or lb as set in the app. Leave it empty on days you don’t weigh yourself.':
+    'اكتب وزنك لليوم هنا، بالكيلوغرام أو الرطل بحسب إعداد التطبيق. اتركه فارغًا في الأيام التي لا تزن فيها نفسك.',
+  'The day’s training':
+    'تمرين اليوم',
+  'Tap Training to open the day’s workout. The session your plan has for that day is filled in: change any weight or reps, then tick each set as you do it, or tap All sets done. Last time’s numbers show with each exercise, so you can beat them.':
+    'اضغط التمرين لتفتح تمرين اليوم. الحصة التي في خطتك لذلك اليوم معبّأة مسبقًا: غيّر أي وزن أو تكرارات، ثم علّم كل مجموعة حين تؤديها، أو اضغط كل المجموعات تمّت. وتظهر أرقام المرة السابقة مع كل تمرين، لتتفوّق عليها.',
+  'The day’s food':
+    'طعام اليوم',
+  'Its line shows the day’s calories, protein and water. Open it to see what you ate and what it fed, or to add food to that day.':
+    'يُظهر سطره سعرات اليوم وبروتينه وماءه. افتحه لترى ما أكلته وما غذّاه، أو لتضيف طعامًا إلى ذلك اليوم.',
+  'Keep a copy':
+    'احتفظ بنسخة',
+  'Your days stay on this phone, with no account. Save them to a file to keep a copy or to move to a new phone, then tap Read a file there to bring them back.':
+    'تبقى أيامك على هذا الهاتف، بلا حساب. احفظها في ملف لتحتفظ بنسخة أو لتنقلها إلى هاتف جديد، ثم اضغط افتح ملفًا هناك لتستعيدها.',
+  'Switch here, or swipe sideways, between your week of sessions and every exercise in the app, by area of the body or by name.':
+    'بدّل من هنا، أو اسحب جانبًا، بين أسبوع حصصك وكل التمارين في التطبيق، بحسب منطقة الجسم أو بالاسم.',
+  'Five questions':
+    'خمسة أسئلة',
+  'Your goal and experience, the days and time you have, your equipment, the muscles to focus on and any areas to go easy on. From them the app picks the split, the exercises, the sets and the reps.':
+    'هدفك وخبرتك، والأيام والوقت المتاحان لك، ومعدّاتك، والعضلات التي تريد التركيز عليها، والمناطق التي تريد التخفيف عنها. ومنها يختار التطبيق التقسيم والتمارين والمجموعات والتكرارات.',
+  'Tap here to answer them. A week of sessions is ready straight away, and every part of it can be changed later.':
+    'اضغط هنا لتجيب عنها. يصبح أسبوع من الحصص جاهزًا فورًا، ويمكن تغيير كل جزء منه لاحقًا.',
+  'Or build your own':
+    'أو ابنِ خطتك بنفسك',
+  'Rather pick every exercise yourself? Start with an empty session and add exercises from the library, with your own sets, reps and weights.':
+    'تفضّل اختيار كل تمرين بنفسك؟ ابدأ بحصة فارغة وأضف تمارين من المكتبة، بمجموعاتك وتكراراتك وأوزانك.',
+  'Each training day shows its session’s numeral, and today is ringed. Tap any day to see its session below, or a rest day to add one.':
+    'كل يوم تمرين يُظهر رقم حصته، واليوم الحالي محاط بدائرة. اضغط على أي يوم لترى حصته في الأسفل، أو على يوم راحة لتضيف حصة.',
+  'The day’s session':
+    'حصة اليوم',
+  'Its exercises in order, each with its sets, reps and starting weight. Tap an exercise to see how to do it, with pictures; tap Edit to change, add, remove or reorder exercises.':
+    'تمارينها بالترتيب، لكلٍّ منها مجموعاته وتكراراته ووزن البداية. اضغط على تمرين لترى طريقة أدائه بالصور؛ واضغط تعديل لتغيّر التمارين أو تضيفها أو تزيلها أو تعيد ترتيبها.',
+  'Log it':
+    'سجّلها',
+  'When you train, tap here. The session opens in your Journal with its weights filled in: tick each set as you do it.':
+    'حين تتمرّن، اضغط هنا. تُفتح الحصة في سجلك وأوزانها معبّأة: علّم كل مجموعة حين تؤديها.',
+  'Every session in the plan, on a day or not. Open one to rename it, move it to another day or change its exercises; New session adds another.':
+    'كل حصة في الخطة، على يوم أو بلا يوم. افتح واحدة لتغيّر اسمها أو تنقلها إلى يوم آخر أو تغيّر تمارينها؛ وتضيف حصة جديدة حصةً أخرى.',
+  'Turn these on for a notification on your training days, at the time you pick.':
+    'فعّلها لتصلك إشعارات في أيام تمرينك، في الوقت الذي تختاره.',
+  'It counts your sets a week for every muscle and checks each one is trained twice, rested 48 hours, and balanced, pushing against pulling. It lists anything worth changing.':
+    'يحسب مجموعاتك الأسبوعية لكل عضلة ويتحقّق من أن كلًّا منها تُمرَّن مرتين، وتنال 48 ساعة من الراحة، وأن الدفع والسحب متوازنان. ويعرض كل ما يستحق التغيير.',
+  'Start again':
+    'ابدأ من جديد',
+  'Your goal or equipment changed? Answer the questions again for a new plan.':
+    'تغيّر هدفك أو معدّاتك؟ أجب عن الأسئلة من جديد لخطة جديدة.',
+  // --- The tour of the plan questions
+  'How you train':
+    'كيف تتمرّن',
+  'Weights, calisthenics, powerlifting, conditioning or mobility: the plan’s exercises and reps follow the kind of training you pick.':
+    'الأوزان أو تمارين وزن الجسم أو رفع القوة أو اللياقة أو المرونة: تتبع تمارين الخطة وتكراراتها نوع التمرين الذي تختاره.',
+  'Goal and experience':
+    'الهدف والخبرة',
+  'The two answers the plan can’t do without. Everything else is filled in for you and can be changed.':
+    'الإجابتان اللتان لا تستغني عنهما الخطة. وكل ما عداهما معبّأ لك ويمكن تغييره.',
+  'How many days a week you can train, and for how long. The number of sessions and their exercises fit what you pick.':
+    'كم يومًا في الأسبوع تستطيع التمرّن، ولكم من الوقت. يتناسب عدد الحصص وتمارينها مع ما تختاره.',
+  'Tap Full gym or No equipment for a quick start, or pick each thing you have.':
+    'اضغط صالة كاملة أو بدون معدات لبداية سريعة، أو اختر كل ما لديك واحدًا واحدًا.',
+  'Your answers are kept as you go. Once you’ve picked a goal and your experience, tap here and your week is ready.':
+    'تُحفظ إجاباتك أولًا بأول. بمجرد أن تختار هدفًا وخبرتك، اضغط هنا ويصبح أسبوعك جاهزًا.',
 };
 
 /**

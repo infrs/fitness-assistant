@@ -103,5 +103,6 @@ export function totalsOf(entries: LoggedFood[]) {
     protein: entries.reduce((sum, e) => sum + amountOf(e, 'protein'), 0),
     carbs: entries.reduce((sum, e) => sum + amountOf(e, 'carbs'), 0),
     fat: entries.reduce((sum, e) => sum + amountOf(e, 'fat'), 0),
+    fiber: entries.reduce((sum, e) => sum + amountOf(e, 'fiber'), 0),
   };
 }

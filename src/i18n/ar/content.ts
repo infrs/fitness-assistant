@@ -2456,4 +2456,163 @@ export const CONTENT: Record<string, string> = {
     'لدى النساء تستوستيرون أقل بكثير، لكنهن في البرامج نفسها يكسبن العضلات بمعدل قريب من الرجال، نسبةً إلى حجمهن في البداية.',
   'Anabolic steroids push it far above normal. They can cause infertility, heart damage and mood swings, and can shut down your own production for months or for good.':
     'الستيرويدات البنائية ترفعه إلى ما فوق الطبيعي بكثير. وقد تسبب العقم وضرر القلب وتقلبات المزاج، وقد توقف إنتاج جسمك له لأشهر أو إلى الأبد.',
+  // --- Nutrients: water, starch, the two fibers, retinol, biotin, iodine, fluoride, chromium, lycopene, caffeine, oxalate, phytate
+  'More than half of your body. Food gives about a fifth of the water you need.':
+    'أكثر من نصف جسمك. يمنحك الطعام حوالي خُمس الماء الذي تحتاجه.',
+  'Water carries nutrients to your cells and waste away, cushions your joints, and keeps you cool through sweat. You lose some all day through breath, sweat and urine, so it has to be topped up. Fruit, vegetables, soups and dairy are mostly water and count toward it.':
+    'ينقل الماء العناصر الغذائية إلى خلاياك ويحمل الفضلات بعيدًا، ويحمي مفاصلك، ويبرّدك بالعرق. تفقد بعضه طوال اليوم بالتنفّس والعرق والبول، لذا يجب تعويضه. الفواكه والخضروات والحساء ومنتجات الألبان معظمها ماء وتُحسب أيضًا.',
+  'Drink more on hot days and when you exercise: about 0.5 to 1 L for each hour of hard training.':
+    'اشرب أكثر في الأيام الحارة وعند التمرين: حوالي 0.5 إلى 1 لتر لكل ساعة من التمرين الشاق.',
+  'Pale yellow urine is a simple sign you’re drinking enough.':
+    'البول الأصفر الفاتح علامة بسيطة على أنك تشرب ما يكفي.',
+  'Cucumber, lettuce, watermelon, tomatoes and oranges are over 90% water.':
+    'الخيار والخس والبطيخ والطماطم والبرتقال فيها أكثر من 90% ماء.',
+  'Food gives about 20% of the water most people take in; drinks give the rest.':
+    'يمنح الطعام حوالي 20% من الماء الذي يتناوله معظم الناس؛ والمشروبات تمنح الباقي.',
+  'Feeling thirsty, tired or having a headache can be early signs of too little water.':
+    'العطش أو التعب أو الصداع قد تكون علامات مبكرة على قلة الماء.',
+  'Drinking very large amounts quickly can dilute the sodium in your blood, which is dangerous. It mostly happens in long endurance events.':
+    'شرب كميات كبيرة جدًا بسرعة قد يخفّف الصوديوم في الدم، وهذا خطير. يحدث غالبًا في سباقات التحمّل الطويلة.',
+  'The main carbohydrate in grains, potatoes, beans and bananas, and a steady source of energy.':
+    'الكربوهيدرات الأساسية في الحبوب والبطاطس والبقوليات والموز، ومصدر طاقة ثابت.',
+  'Starch is how plants store energy: long chains of glucose that your gut breaks back down into glucose. Whole grains, beans and potatoes with their skins bring it with fiber, so it’s absorbed more slowly than sugar. Some starch, called resistant starch, escapes digestion and feeds your gut bacteria like fiber does.':
+    'النشا هو طريقة النباتات في تخزين الطاقة: سلاسل طويلة من الجلوكوز تفكّكها أمعاؤك إلى جلوكوز من جديد. الحبوب الكاملة والبقوليات والبطاطس بقشرها تأتي به مع الألياف، فيُمتص أبطأ من السكر. وبعضه، ويُسمّى النشا المقاوم، يفلت من الهضم ويغذّي بكتيريا أمعائك كما تفعل الألياف.',
+  'Cooked and cooled rice, potatoes and pasta have more resistant starch, which raises blood sugar less.':
+    'الأرز والبطاطس والمعكرونة المطبوخة ثم المبرّدة فيها نشا مقاوم أكثر، يرفع سكر الدم أقل.',
+  'Before and after training, starchy foods refill the glycogen your muscles burn.':
+    'قبل التمرين وبعده، تعيد الأطعمة النشوية ملء الجليكوجين الذي تحرقه عضلاتك.',
+  'USDA measures starch for only some foods; for the others the app works it out as the carbohydrates minus the sugars and fiber.':
+    'تقيس وزارة الزراعة الأمريكية النشا لبعض الأطعمة فقط؛ وللباقي يحسبه التطبيق على أنه الكربوهيدرات ناقص السكريات والألياف.',
+  'Fiber that dissolves into a gel, slowing digestion and lowering cholesterol.':
+    'ألياف تذوب فتصير هلامًا، تُبطئ الهضم وتخفض الكوليسترول.',
+  'Soluble fiber soaks up water in your gut and turns into a gel. It slows how fast sugar reaches your blood, keeps you full longer, and carries cholesterol-rich bile out, which lowers LDL cholesterol. Your gut bacteria ferment it into compounds that feed the cells of your colon.':
+    'تمتص الألياف القابلة للذوبان الماء في أمعائك وتتحوّل إلى هلام. تُبطئ وصول السكر إلى دمك، وتُبقيك شبعان أطول، وتحمل معها العصارة الصفراوية الغنية بالكوليسترول، فتخفض الكوليسترول الضار LDL. وتخمّرها بكتيريا أمعائك إلى مركّبات تغذّي خلايا القولون.',
+  'Oats, barley, beans, lentils, apples, citrus and flaxseed are rich in it.':
+    'الشوفان والشعير والفاصوليا والعدس والتفاح والحمضيات وبذور الكتان غنية بها.',
+  'The beta-glucan in oats and barley is the soluble fiber behind their heart-health claims: about 3 g a day lowers cholesterol.':
+    'البيتا جلوكان في الشوفان والشعير هو الألياف القابلة للذوبان وراء فوائدهما للقلب: حوالي 3 غ يوميًا تخفض الكوليسترول.',
+  'Fiber that doesn’t dissolve. It adds bulk and keeps things moving through your gut.':
+    'ألياف لا تذوب. تزيد الحجم وتُبقي الأمور تتحرّك في أمعائك.',
+  'Insoluble fiber passes through your gut mostly whole, holding water and adding bulk, so food moves along and you stay regular. It’s in wheat bran, whole grains, nuts, seeds and the skins of fruit and vegetables.':
+    'تمرّ الألياف غير القابلة للذوبان عبر أمعائك شبه كاملة، تمسك الماء وتزيد الحجم، فيتقدّم الطعام وتبقى منتظمًا. تجدها في نخالة القمح والحبوب الكاملة والمكسرات والبذور وقشور الفواكه والخضروات.',
+  'Drink enough water as you eat more fiber, or it can make you constipated.':
+    'اشرب ما يكفي من الماء حين تأكل أليافًا أكثر، وإلا قد تسبّب لك الإمساك.',
+  'Most foods have both kinds; about two thirds to three quarters of the fiber in a typical diet is insoluble.':
+    'معظم الأطعمة فيها النوعان؛ وحوالي ثلثي إلى ثلاثة أرباع الألياف في النظام الغذائي المعتاد غير قابلة للذوبان.',
+  'The form of vitamin A that can build up to harmful levels. Liver is by far the richest source.':
+    'شكل فيتامين A الذي قد يتراكم إلى مستويات ضارة. الكبد أغنى مصادره بفارق كبير.',
+  'Retinol is vitamin A as animal foods and supplements carry it, ready for your body to use. Unlike beta-carotene from plants, your body can’t slow down how much it takes in, so too much builds up in the liver. It counts toward your vitamin A, and it’s the part the upper limit is about.':
+    'الريتينول هو فيتامين A كما تحمله الأطعمة الحيوانية والمكمّلات، جاهزًا ليستخدمه جسمك. وبخلاف البيتا كاروتين من النباتات، لا يستطيع جسمك إبطاء ما يمتصه منه، فيتراكم الزائد في الكبد. يُحسب ضمن فيتامين A لديك، وهو الجزء الذي يخصّه الحدّ الأعلى.',
+  'A single serving of beef or chicken liver can pass the daily upper limit. Once a week is plenty.':
+    'حصة واحدة من كبد البقر أو الدجاج قد تتجاوز الحدّ الأعلى لليوم. مرة في الأسبوع تكفي وتزيد.',
+  'If you take a multivitamin, check how much of its vitamin A is retinol (or retinyl) and how much is beta-carotene.':
+    'إن كنت تتناول فيتامينات متعددة، فانظر كم من فيتامين A فيها ريتينول (أو ريتينيل) وكم منه بيتا كاروتين.',
+  'The adult upper limit is 3,000 µg a day. Too much over time can harm the liver and bones and cause headaches and blurred vision.':
+    'الحدّ الأعلى للبالغين 3,000 مكغ يوميًا. الإفراط مع الوقت قد يضرّ الكبد والعظام ويسبّب الصداع وتشوّش الرؤية.',
+  'During pregnancy, too much retinol can harm the baby, so liver and high-dose supplements are best avoided.':
+    'أثناء الحمل، قد يضرّ الإفراط في الريتينول بالجنين، لذا يُفضّل تجنّب الكبد والمكمّلات عالية الجرعة.',
+  'Beta-carotene from plants has no upper limit from food.':
+    'البيتا كاروتين من النباتات ليس له حدّ أعلى من الطعام.',
+  'Helps turn fat, carbs and protein into energy, and supports hair, skin and nails.':
+    'يساعد على تحويل الدهون والكربوهيدرات والبروتين إلى طاقة، ويدعم الشعر والجلد والأظافر.',
+  'Biotin helps the enzymes that break down fat, carbohydrates and protein for energy, and the ones that build fatty acids. Your gut bacteria make some too, so a true shortage is rare.':
+    'يساعد البيوتين الإنزيمات التي تفكّك الدهون والكربوهيدرات والبروتين للطاقة، والتي تبني الأحماض الدهنية. وتصنع بكتيريا أمعائك بعضه أيضًا، لذا النقص الحقيقي نادر.',
+  'Eggs, liver, salmon, seeds and nuts are good sources.':
+    'البيض والكبد والسلمون والبذور والمكسرات مصادر جيدة.',
+  'Raw egg white holds a protein (avidin) that locks biotin away; cooking the egg breaks it down.':
+    'بياض البيض النيء فيه بروتين (الأفيدين) يحبس البيوتين؛ وطهي البيض يفكّكه.',
+  'High-dose biotin supplements can throw off some blood tests, including thyroid and heart tests. Tell your doctor if you take them.':
+    'مكمّلات البيوتين عالية الجرعة قد تُربك بعض تحاليل الدم، ومنها تحاليل الغدة الدرقية والقلب. أخبر طبيبك إن كنت تتناولها.',
+  'There’s no upper limit: extra biotin leaves in urine.':
+    'لا يوجد حدّ أعلى: البيوتين الزائد يخرج مع البول.',
+  'Needed to make thyroid hormones, which set how fast your body uses energy.':
+    'ضروري لصنع هرمونات الغدة الدرقية، التي تحدّد سرعة استخدام جسمك للطاقة.',
+  'Your thyroid gland uses iodine to make the hormones that control your metabolism, and that a baby’s brain and bones need to grow. How much a food has depends a lot on the soil, the sea and the animal feed it came from.':
+    'تستخدم غدتك الدرقية اليود لصنع الهرمونات التي تتحكّم في أيضك، والتي يحتاجها دماغ الرضيع وعظامه لينمو. وكميته في الطعام تعتمد كثيرًا على التربة والبحر وعلف الحيوانات التي جاء منها.',
+  'Fish, seaweed, dairy and eggs are the main sources, and iodized salt if you use it.':
+    'السمك والأعشاب البحرية ومنتجات الألبان والبيض هي المصادر الرئيسية، والملح المعالج باليود إن كنت تستخدمه.',
+  'Sea salt, kosher salt and most salt in packaged food aren’t iodized.':
+    'ملح البحر وملح الكوشر ومعظم الملح في الأطعمة المعلّبة غير معالج باليود.',
+  'Seaweed, kelp especially, can have very large amounts: a little goes a long way.':
+    'الأعشاب البحرية، وخاصة الكلب، قد تحتوي على كميات كبيرة جدًا: القليل منها يكفي.',
+  'The adult upper limit is 1,100 µg a day. Too much, like too little, can upset the thyroid.':
+    'الحدّ الأعلى للبالغين 1,100 مكغ يوميًا. الإفراط، كالنقص، قد يُخلّ بالغدة الدرقية.',
+  'Pregnancy and breastfeeding raise the need to 220–290 µg a day.':
+    'الحمل والرضاعة يرفعان الحاجة إلى 220–290 مكغ يوميًا.',
+  'Hardens tooth enamel and helps protect teeth from decay.':
+    'يقوّي مينا الأسنان ويساعد على حمايتها من التسوّس.',
+  'Fluoride becomes part of your teeth and bones and makes tooth enamel harder for acids to wear away. Most comes from fluoridated tap water, tea and toothpaste rather than food.':
+    'يصبح الفلورايد جزءًا من أسنانك وعظامك ويجعل المينا أصلب أمام الأحماض. ومعظمه يأتي من ماء الصنبور المفلور والشاي ومعجون الأسنان أكثر من الطعام.',
+  'Tea is one of the richest food sources.':
+    'الشاي من أغنى مصادره في الطعام.',
+  'Fluoride toothpaste works best spat out, not rinsed away, so some stays on your teeth.':
+    'معجون الأسنان بالفلورايد يعمل أفضل حين تبصقه دون مضمضة، ليبقى بعضه على أسنانك.',
+  'The adult upper limit is 10 mg a day. In children, too much while teeth are forming can leave white marks on them.':
+    'الحدّ الأعلى للبالغين 10 ملغ يوميًا. وعند الأطفال، قد يترك الإفراط أثناء تكوّن الأسنان بقعًا بيضاء عليها.',
+  'USDA has fluoride for only some foods, mostly drinks, so a day’s total here is a minimum.':
+    'لدى وزارة الزراعة الأمريكية الفلورايد لبعض الأطعمة فقط، ومعظمها مشروبات، لذا مجموع اليوم هنا هو حدّ أدنى.',
+  'Helps insulin move sugar from your blood into your cells.':
+    'يساعد الإنسولين على نقل السكر من دمك إلى خلاياك.',
+  'Chromium helps insulin do its work, moving sugar from your blood into your cells. It’s needed in tiny amounts, and how much a food has varies a lot with where it was grown and how it was made.':
+    'يساعد الكروم الإنسولين في عمله: نقل السكر من دمك إلى خلاياك. يُحتاج إليه بكميات ضئيلة، وكميته في الطعام تختلف كثيرًا بحسب مكان زراعته وطريقة صنعه.',
+  'Broccoli, whole grains, meat and grape juice are among the better sources.':
+    'البروكلي والحبوب الكاملة واللحوم وعصير العنب من أفضل مصادره.',
+  'A shortage is very rare in people who eat a varied diet.':
+    'النقص نادر جدًا عند من يأكل طعامًا متنوعًا.',
+  'Few foods have been measured for chromium, so these amounts are rough estimates for the ones that have.':
+    'قليل من الأطعمة قيس فيها الكروم، لذا هذه الكميات تقديرات تقريبية لما قيس منها.',
+  'A red plant pigment and antioxidant, richest in cooked tomatoes.':
+    'صبغة نباتية حمراء ومضاد للأكسدة، أغنى ما تكون في الطماطم المطبوخة.',
+  'Lycopene is the carotenoid that colours tomatoes, watermelon, pink grapefruit and guava red. It’s an antioxidant, and diets rich in it are linked with healthier hearts and a lower risk of some cancers. Unlike beta-carotene, your body doesn’t turn it into vitamin A.':
+    'الليكوبين هو الكاروتينويد الذي يلوّن الطماطم والبطيخ والجريب فروت الوردي والجوافة بالأحمر. وهو مضاد للأكسدة، وترتبط الأنظمة الغنية به بقلوب أصحّ وخطر أقل لبعض السرطانات. وبخلاف البيتا كاروتين، لا يحوّله جسمك إلى فيتامين A.',
+  'Cooking tomatoes and eating them with a little oil makes far more of their lycopene available: tomato paste and sauce beat raw tomatoes.':
+    'طهي الطماطم وأكلها مع قليل من الزيت يجعل الكثير من الليكوبين متاحًا: معجون الطماطم وصلصتها يتفوّقان على الطماطم النيئة.',
+  'Tomato paste has many times the lycopene of fresh tomatoes, gram for gram.':
+    'معجون الطماطم فيه أضعاف ليكوبين الطماطم الطازجة، غرامًا بغرام.',
+  'Lycopene dissolves in fat. A little olive oil with tomatoes helps you absorb much more of it.':
+    'يذوب الليكوبين في الدهون. قليل من زيت الزيتون مع الطماطم يساعدك على امتصاص الكثير منه.',
+  'A stimulant in coffee, tea, cola and chocolate that wakes you up and can help training.':
+    'منبّه في القهوة والشاي والكولا والشوكولاتة يوقظك وقد يساعد في التمرين.',
+  'Caffeine blocks the brain signal that builds tiredness through the day, so you feel more alert. Before exercise it can help you go a little harder and longer. Too much brings jitters, a racing heart, an upset stomach and poor sleep.':
+    'يحجب الكافيين إشارة الدماغ التي تراكم التعب خلال اليوم، فتشعر بيقظة أكبر. وقبل التمرين قد يساعدك على بذل جهد أكبر قليلًا ولمدة أطول. والإفراط يجلب الارتعاش وتسارع القلب واضطراب المعدة وسوء النوم.',
+  'Its effect lasts hours: stopping 8 hours before bed protects your sleep.':
+    'يدوم أثره ساعات: التوقّف قبل النوم بـ8 ساعات يحمي نومك.',
+  'About 3 mg per kg of body weight an hour before training is the amount studies use to improve performance.':
+    'حوالي 3 ملغ لكل كغ من وزن الجسم قبل التمرين بساعة هي الكمية التي تستخدمها الدراسات لتحسين الأداء.',
+  'A cup of brewed coffee has about 95 mg; black tea about 47 mg; a can of cola about 34 mg.':
+    'كوب القهوة المقطّرة فيه حوالي 95 ملغ؛ والشاي الأسود حوالي 47 ملغ؛ وعلبة الكولا حوالي 34 ملغ.',
+  'Over 400 mg a day raises the risk of side effects; very large doses (over 1,200 mg at once) can be dangerous.':
+    'أكثر من 400 ملغ يوميًا يرفع خطر الآثار الجانبية؛ والجرعات الكبيرة جدًا (أكثر من 1,200 ملغ دفعة واحدة) قد تكون خطيرة.',
+  'A natural compound in some plants that blocks calcium and can form kidney stones.':
+    'مركّب طبيعي في بعض النباتات يحجب الكالسيوم وقد يكوّن حصى الكلى.',
+  'Oxalate binds calcium (and some iron and magnesium) in your gut, so less of them is absorbed. What gets into your blood leaves through the kidneys, where in some people it joins calcium to form the most common kind of kidney stone. Spinach, rhubarb, beet greens, almonds and cocoa are the biggest sources.':
+    'ترتبط الأوكسالات بالكالسيوم (وبعض الحديد والمغنيسيوم) في أمعائك، فيُمتص منها أقل. وما يصل إلى دمك يخرج عبر الكليتين، حيث يتّحد عند بعض الناس مع الكالسيوم ليكوّن أشيع أنواع حصى الكلى. السبانخ والراوند وأوراق الشمندر واللوز والكاكاو أكبر مصادرها.',
+  'Boiling high-oxalate greens and throwing the water away removes a large part of it.':
+    'سلق الخضار الورقية الغنية بالأوكسالات والتخلّص من الماء يزيل جزءًا كبيرًا منها.',
+  'Eating calcium-rich food in the same meal binds oxalate in the gut, so less reaches the kidneys.':
+    'تناول طعام غني بالكالسيوم في الوجبة نفسها يربط الأوكسالات في الأمعاء، فيصل أقل إلى الكليتين.',
+  'Drinking plenty of water dilutes it in your urine.':
+    'شرب الكثير من الماء يخفّفها في البول.',
+  'Most people eat 100–250 mg a day without trouble. People who form kidney stones are often advised to stay under 100 mg, or even 50 mg.':
+    'معظم الناس يأكلون 100–250 ملغ يوميًا دون مشكلة. ومن تتكوّن لديهم حصى الكلى يُنصحون غالبًا بالبقاء تحت 100 ملغ، أو حتى 50 ملغ.',
+  'Very large amounts, such as big daily servings of spinach juice or rhubarb leaves, can harm the kidneys.':
+    'الكميات الكبيرة جدًا، مثل حصص يومية كبيرة من عصير السبانخ أو أوراق الراوند، قد تضرّ الكليتين.',
+  'Amounts here are estimates: oxalate varies a lot with the plant’s variety and how it’s cooked.':
+    'الكميات هنا تقديرات: تختلف الأوكسالات كثيرًا بحسب صنف النبات وطريقة طهيه.',
+  'The phosphorus store of seeds, grains and beans. It holds on to iron, zinc and calcium.':
+    'مخزن الفوسفور في البذور والحبوب والبقوليات. يمسك بالحديد والزنك والكالسيوم.',
+  'Phytate is how seeds, nuts, grains and beans store phosphorus. In your gut it binds iron, zinc and calcium so you absorb less of them from the same meal. It’s also an antioxidant, and foods rich in it are generally healthy, so it’s about balance rather than avoiding them.':
+    'الفيتات هي طريقة البذور والمكسرات والحبوب والبقوليات في تخزين الفوسفور. وفي أمعائك ترتبط بالحديد والزنك والكالسيوم فتمتص منها أقل من الوجبة نفسها. وهي أيضًا مضاد للأكسدة، والأطعمة الغنية بها صحية عمومًا، فالأمر توازن لا تجنّب.',
+  'Soaking, sprouting, fermenting and sourdough baking break much of it down.':
+    'النقع والإنبات والتخمير والخبز بالعجين المخمّر تفكّك الكثير منها.',
+  'Vitamin C in the same meal (citrus, peppers, tomatoes) helps you absorb iron despite phytate.':
+    'فيتامين C في الوجبة نفسها (الحمضيات والفلفل والطماطم) يساعدك على امتصاص الحديد رغم الفيتات.',
+  'Eat meat, fish or eggs with grains and beans if you can: they help iron and zinc get absorbed.':
+    'كُل اللحم أو السمك أو البيض مع الحبوب والبقوليات إن استطعت: فهي تساعد على امتصاص الحديد والزنك.',
+  'Western diets have about 250–800 mg a day; vegetarian and vegan diets often 1,000–2,000 mg.':
+    'الأنظمة الغذائية الغربية فيها حوالي 250–800 ملغ يوميًا؛ والنباتية والنباتية الصرفة غالبًا 1,000–2,000 ملغ.',
+  'Large amounts every day, with little meat, can lead to low iron and zinc over time.':
+    'الكميات الكبيرة كل يوم، مع قلة اللحم، قد تؤدي مع الوقت إلى نقص الحديد والزنك.',
+  'Amounts here are estimates: phytate varies with the crop and drops a lot with soaking and cooking.':
+    'الكميات هنا تقديرات: تختلف الفيتات بحسب المحصول وتنخفض كثيرًا بالنقع والطهي.',
 };

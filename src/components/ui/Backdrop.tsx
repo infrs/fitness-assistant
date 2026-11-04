@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { backdropSvg, type Backdrop as BackdropLook } from '../../backdrops';
@@ -9,9 +9,18 @@ import { usePalette } from '../../theme';
  * its texture at `scale` for a miniature of a screen.
  */
 export function Backdrop({ backdrop, scale = 1 }: { backdrop: BackdropLook; scale?: number }) {
+  // Sized from its own layout: on Android an SVG sized "100%" keeps the size it first had, so a
+  // backdrop whose box then grew (the home's themes plate, as its words came in) stopped short.
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   return (
-    <View style={styles.fill}>
-      <SvgXml xml={backdropSvg(backdrop, scale)} width="100%" height="100%" />
+    <View
+      style={styles.fill}
+      onLayout={(event) => {
+        const { width, height } = event.nativeEvent.layout;
+        setSize((s) => (s && s.width === width && s.height === height ? s : { width, height }));
+      }}
+    >
+      <SvgXml key={size ? `${size.width}x${size.height}` : 'fill'} xml={backdropSvg(backdrop, scale)} width={size?.width ?? '100%'} height={size?.height ?? '100%'} />
     </View>
   );
 }

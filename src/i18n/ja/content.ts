@@ -2439,4 +2439,163 @@ export const CONTENT: Record<string, string> = {
     '女性のテストステロンはずっと少ないですが、同じプログラムなら、もとの体の大きさに対して男性と同じくらいの速さで筋肉がつきます。',
   'Anabolic steroids push it far above normal. They can cause infertility, heart damage and mood swings, and can shut down your own production for months or for good.':
     'アナボリックステロイドは値を正常よりはるかに高くします。不妊、心臓の障害、気分の乱れを起こすことがあり、自分でつくる力が何か月も、あるいは永久に止まることがあります。',
+  // --- Nutrients: water, starch, the two fibers, retinol, biotin, iodine, fluoride, chromium, lycopene, caffeine, oxalate, phytate
+  'More than half of your body. Food gives about a fifth of the water you need.':
+    '体の半分以上を占めます。必要な水分の約5分の1は食事からとれます。',
+  'Water carries nutrients to your cells and waste away, cushions your joints, and keeps you cool through sweat. You lose some all day through breath, sweat and urine, so it has to be topped up. Fruit, vegetables, soups and dairy are mostly water and count toward it.':
+    '水は栄養を細胞に運び、老廃物を運び出し、関節のクッションになり、汗で体を冷やします。呼吸、汗、尿で1日中失われるので、補い続ける必要があります。果物、野菜、スープ、乳製品はほとんどが水分で、これも数に入ります。',
+  'Drink more on hot days and when you exercise: about 0.5 to 1 L for each hour of hard training.':
+    '暑い日や運動するときは多めに飲みましょう。激しいトレーニング1時間ごとに約0.5〜1 Lが目安です。',
+  'Pale yellow urine is a simple sign you’re drinking enough.':
+    '薄い黄色の尿は、十分に飲めているかんたんなサインです。',
+  'Cucumber, lettuce, watermelon, tomatoes and oranges are over 90% water.':
+    'きゅうり、レタス、すいか、トマト、オレンジは90%以上が水分です。',
+  'Food gives about 20% of the water most people take in; drinks give the rest.':
+    '多くの人がとる水分の約20%は食事から、残りは飲み物からです。',
+  'Feeling thirsty, tired or having a headache can be early signs of too little water.':
+    'のどの渇き、疲れ、頭痛は水分不足の初期サインのことがあります。',
+  'Drinking very large amounts quickly can dilute the sodium in your blood, which is dangerous. It mostly happens in long endurance events.':
+    '非常に多くの水を短時間で飲むと血液中のナトリウムが薄まり、危険です。おもに長時間の持久系競技で起こります。',
+  'The main carbohydrate in grains, potatoes, beans and bananas, and a steady source of energy.':
+    '穀物、いも、豆、バナナのおもな炭水化物で、安定したエネルギー源です。',
+  'Starch is how plants store energy: long chains of glucose that your gut breaks back down into glucose. Whole grains, beans and potatoes with their skins bring it with fiber, so it’s absorbed more slowly than sugar. Some starch, called resistant starch, escapes digestion and feeds your gut bacteria like fiber does.':
+    'でんぷんは植物がエネルギーを蓄える形で、ブドウ糖の長い鎖です。腸がそれをブドウ糖に分解します。全粒穀物、豆、皮つきのいもは食物繊維と一緒にとれるので、糖よりゆっくり吸収されます。一部は消化されない「レジスタントスターチ」として、食物繊維のように腸内細菌の栄養になります。',
+  'Cooked and cooled rice, potatoes and pasta have more resistant starch, which raises blood sugar less.':
+    '炊いて冷ましたご飯、いも、パスタはレジスタントスターチが多く、血糖値が上がりにくくなります。',
+  'Before and after training, starchy foods refill the glycogen your muscles burn.':
+    'トレーニングの前後に、でんぷんの多い食品が筋肉の使うグリコーゲンを補充します。',
+  'USDA measures starch for only some foods; for the others the app works it out as the carbohydrates minus the sugars and fiber.':
+    'USDAはでんぷんを一部の食品でしか測っていません。ほかの食品では、炭水化物から糖と食物繊維を引いて計算しています。',
+  'Fiber that dissolves into a gel, slowing digestion and lowering cholesterol.':
+    '溶けてゲル状になり、消化をゆるやかにし、コレステロールを下げる食物繊維。',
+  'Soluble fiber soaks up water in your gut and turns into a gel. It slows how fast sugar reaches your blood, keeps you full longer, and carries cholesterol-rich bile out, which lowers LDL cholesterol. Your gut bacteria ferment it into compounds that feed the cells of your colon.':
+    '水溶性食物繊維は腸で水を吸ってゲル状になります。糖が血液に届くのをゆるやかにし、満腹感を長持ちさせ、コレステロールの多い胆汁を運び出してLDLコレステロールを下げます。腸内細菌がこれを発酵させ、大腸の細胞の栄養になる物質をつくります。',
+  'Oats, barley, beans, lentils, apples, citrus and flaxseed are rich in it.':
+    'オーツ麦、大麦、豆、レンズ豆、りんご、柑橘類、亜麻仁に豊富です。',
+  'The beta-glucan in oats and barley is the soluble fiber behind their heart-health claims: about 3 g a day lowers cholesterol.':
+    'オーツ麦と大麦のβグルカンは、心臓への良い効果を支える水溶性食物繊維で、1日約3gでコレステロールが下がります。',
+  'Fiber that doesn’t dissolve. It adds bulk and keeps things moving through your gut.':
+    '溶けない食物繊維。かさを増やし、腸の中の流れを良くします。',
+  'Insoluble fiber passes through your gut mostly whole, holding water and adding bulk, so food moves along and you stay regular. It’s in wheat bran, whole grains, nuts, seeds and the skins of fruit and vegetables.':
+    '不溶性食物繊維はほぼそのまま腸を通り、水を抱えてかさを増やすので、食べ物が進み、お通じが整います。小麦ふすま、全粒穀物、ナッツ、種、果物や野菜の皮に含まれます。',
+  'Drink enough water as you eat more fiber, or it can make you constipated.':
+    '食物繊維を増やすときは水も十分に。そうしないと便秘になることがあります。',
+  'Most foods have both kinds; about two thirds to three quarters of the fiber in a typical diet is insoluble.':
+    'ほとんどの食品には両方が含まれます。ふつうの食事の食物繊維の約3分の2〜4分の3は不溶性です。',
+  'The form of vitamin A that can build up to harmful levels. Liver is by far the richest source.':
+    '有害なレベルまでたまることがあるビタミンAの形。レバーが群を抜いて豊富です。',
+  'Retinol is vitamin A as animal foods and supplements carry it, ready for your body to use. Unlike beta-carotene from plants, your body can’t slow down how much it takes in, so too much builds up in the liver. It counts toward your vitamin A, and it’s the part the upper limit is about.':
+    'レチノールは、動物性食品やサプリに含まれる、体がすぐ使える形のビタミンAです。植物のβカロテンと違い、体は吸収量を抑えられないため、とりすぎると肝臓にたまります。ビタミンAとして数えられ、上限はこの部分についてのものです。',
+  'A single serving of beef or chicken liver can pass the daily upper limit. Once a week is plenty.':
+    '牛や鶏のレバー1食分で1日の上限を超えることがあります。週1回で十分です。',
+  'If you take a multivitamin, check how much of its vitamin A is retinol (or retinyl) and how much is beta-carotene.':
+    'マルチビタミンを飲んでいるなら、ビタミンAのうちどれだけがレチノール（レチニル）で、どれだけがβカロテンかを確かめましょう。',
+  'The adult upper limit is 3,000 µg a day. Too much over time can harm the liver and bones and cause headaches and blurred vision.':
+    '成人の上限は1日3,000µgです。長くとりすぎると肝臓や骨を傷め、頭痛やかすみ目を起こすことがあります。',
+  'During pregnancy, too much retinol can harm the baby, so liver and high-dose supplements are best avoided.':
+    '妊娠中はレチノールのとりすぎが赤ちゃんに害になることがあるので、レバーや高用量のサプリは避けましょう。',
+  'Beta-carotene from plants has no upper limit from food.':
+    '植物のβカロテンには、食事からの上限はありません。',
+  'Helps turn fat, carbs and protein into energy, and supports hair, skin and nails.':
+    '脂質、炭水化物、タンパク質をエネルギーに変えるのを助け、髪、肌、爪を支えます。',
+  'Biotin helps the enzymes that break down fat, carbohydrates and protein for energy, and the ones that build fatty acids. Your gut bacteria make some too, so a true shortage is rare.':
+    'ビオチンは、脂質、炭水化物、タンパク質を分解してエネルギーにする酵素や、脂肪酸をつくる酵素を助けます。腸内細菌もつくるので、本当の不足はまれです。',
+  'Eggs, liver, salmon, seeds and nuts are good sources.':
+    '卵、レバー、鮭、種、ナッツが良い供給源です。',
+  'Raw egg white holds a protein (avidin) that locks biotin away; cooking the egg breaks it down.':
+    '生の卵白にはビオチンを閉じ込めるタンパク質（アビジン）がありますが、加熱すると壊れます。',
+  'High-dose biotin supplements can throw off some blood tests, including thyroid and heart tests. Tell your doctor if you take them.':
+    '高用量のビオチンサプリは、甲状腺や心臓の検査など一部の血液検査の結果を狂わせることがあります。飲んでいるなら医師に伝えましょう。',
+  'There’s no upper limit: extra biotin leaves in urine.':
+    '上限はありません。余ったビオチンは尿で出ていきます。',
+  'Needed to make thyroid hormones, which set how fast your body uses energy.':
+    '体がエネルギーを使う速さを決める甲状腺ホルモンをつくるのに必要です。',
+  'Your thyroid gland uses iodine to make the hormones that control your metabolism, and that a baby’s brain and bones need to grow. How much a food has depends a lot on the soil, the sea and the animal feed it came from.':
+    '甲状腺はヨウ素を使って、代謝をコントロールし、赤ちゃんの脳と骨の成長に必要なホルモンをつくります。食品の含有量は、その土壌、海、動物の飼料によって大きく変わります。',
+  'Fish, seaweed, dairy and eggs are the main sources, and iodized salt if you use it.':
+    '魚、海藻、乳製品、卵がおもな供給源で、使っていればヨウ素添加塩もです。',
+  'Sea salt, kosher salt and most salt in packaged food aren’t iodized.':
+    '海塩、コーシャーソルト、加工食品のほとんどの塩にはヨウ素が添加されていません。',
+  'Seaweed, kelp especially, can have very large amounts: a little goes a long way.':
+    '海藻、特に昆布は非常に多く含むことがあります。少量で十分です。',
+  'The adult upper limit is 1,100 µg a day. Too much, like too little, can upset the thyroid.':
+    '成人の上限は1日1,100µgです。少なすぎても多すぎても甲状腺の調子をくずすことがあります。',
+  'Pregnancy and breastfeeding raise the need to 220–290 µg a day.':
+    '妊娠・授乳中は必要量が1日220〜290µgに増えます。',
+  'Hardens tooth enamel and helps protect teeth from decay.':
+    '歯のエナメル質を硬くし、虫歯から歯を守るのを助けます。',
+  'Fluoride becomes part of your teeth and bones and makes tooth enamel harder for acids to wear away. Most comes from fluoridated tap water, tea and toothpaste rather than food.':
+    'フッ素は歯や骨の一部になり、エナメル質を酸で溶けにくくします。食事よりも、フッ素入りの水道水、お茶、歯みがき粉からとることがほとんどです。',
+  'Tea is one of the richest food sources.':
+    'お茶は食品の中で特に豊富な供給源のひとつです。',
+  'Fluoride toothpaste works best spat out, not rinsed away, so some stays on your teeth.':
+    'フッ素入り歯みがき粉は、すすがずに吐き出すだけにすると、歯に少し残ってよく効きます。',
+  'The adult upper limit is 10 mg a day. In children, too much while teeth are forming can leave white marks on them.':
+    '成人の上限は1日10mgです。子どもは歯ができる時期にとりすぎると、歯に白い斑点が残ることがあります。',
+  'USDA has fluoride for only some foods, mostly drinks, so a day’s total here is a minimum.':
+    'USDAのフッ素データは一部の食品（おもに飲み物）にしかないので、ここでの1日の合計は最低値です。',
+  'Helps insulin move sugar from your blood into your cells.':
+    'インスリンが血液中の糖を細胞に運ぶのを助けます。',
+  'Chromium helps insulin do its work, moving sugar from your blood into your cells. It’s needed in tiny amounts, and how much a food has varies a lot with where it was grown and how it was made.':
+    'クロムは、血液中の糖を細胞に運ぶというインスリンの働きを助けます。必要なのはごく少量で、食品の含有量は育った場所やつくり方で大きく変わります。',
+  'Broccoli, whole grains, meat and grape juice are among the better sources.':
+    'ブロッコリー、全粒穀物、肉、ぶどうジュースが比較的良い供給源です。',
+  'A shortage is very rare in people who eat a varied diet.':
+    'いろいろな食品を食べている人では、不足はとてもまれです。',
+  'Few foods have been measured for chromium, so these amounts are rough estimates for the ones that have.':
+    'クロムを測った食品は少ないので、これらの量は測られた食品についてのおおまかな推定値です。',
+  'A red plant pigment and antioxidant, richest in cooked tomatoes.':
+    '赤い植物色素で抗酸化物質。加熱したトマトに特に豊富です。',
+  'Lycopene is the carotenoid that colours tomatoes, watermelon, pink grapefruit and guava red. It’s an antioxidant, and diets rich in it are linked with healthier hearts and a lower risk of some cancers. Unlike beta-carotene, your body doesn’t turn it into vitamin A.':
+    'リコピンは、トマト、すいか、ピンクグレープフルーツ、グアバを赤くするカロテノイドです。抗酸化物質で、リコピンの多い食事は心臓の健康や一部のがんのリスク低下と関連しています。βカロテンと違い、体はビタミンAに変えません。',
+  'Cooking tomatoes and eating them with a little oil makes far more of their lycopene available: tomato paste and sauce beat raw tomatoes.':
+    'トマトを加熱し、少量の油と一緒に食べると、リコピンがずっと多く利用できます。トマトペーストやソースは生のトマトにまさります。',
+  'Tomato paste has many times the lycopene of fresh tomatoes, gram for gram.':
+    'トマトペーストは、グラムあたりで生のトマトの何倍ものリコピンを含みます。',
+  'Lycopene dissolves in fat. A little olive oil with tomatoes helps you absorb much more of it.':
+    'リコピンは脂に溶けます。トマトに少しオリーブオイルを合わせると、ずっと多く吸収できます。',
+  'A stimulant in coffee, tea, cola and chocolate that wakes you up and can help training.':
+    'コーヒー、お茶、コーラ、チョコレートに含まれる、目を覚まさせ、トレーニングを助けることもある刺激物。',
+  'Caffeine blocks the brain signal that builds tiredness through the day, so you feel more alert. Before exercise it can help you go a little harder and longer. Too much brings jitters, a racing heart, an upset stomach and poor sleep.':
+    'カフェインは、1日を通して疲れをためていく脳の信号をブロックするので、頭がさえます。運動前にとると、少しだけ強く長く動けることがあります。とりすぎると、そわそわ、動悸、胃の不調、睡眠不足を招きます。',
+  'Its effect lasts hours: stopping 8 hours before bed protects your sleep.':
+    '効果は何時間も続きます。寝る8時間前にやめると睡眠を守れます。',
+  'About 3 mg per kg of body weight an hour before training is the amount studies use to improve performance.':
+    'トレーニングの1時間前に体重1kgあたり約3mgが、研究でパフォーマンス向上に使われる量です。',
+  'A cup of brewed coffee has about 95 mg; black tea about 47 mg; a can of cola about 34 mg.':
+    'ドリップコーヒー1杯に約95mg、紅茶に約47mg、コーラ1缶に約34mgです。',
+  'Over 400 mg a day raises the risk of side effects; very large doses (over 1,200 mg at once) can be dangerous.':
+    '1日400mgを超えると副作用のリスクが上がり、一度に1,200mgを超えるような大量摂取は危険なことがあります。',
+  'A natural compound in some plants that blocks calcium and can form kidney stones.':
+    '一部の植物に含まれる天然の化合物で、カルシウムと結びつき、腎臓結石をつくることがあります。',
+  'Oxalate binds calcium (and some iron and magnesium) in your gut, so less of them is absorbed. What gets into your blood leaves through the kidneys, where in some people it joins calcium to form the most common kind of kidney stone. Spinach, rhubarb, beet greens, almonds and cocoa are the biggest sources.':
+    'シュウ酸は腸でカルシウム（と少しの鉄やマグネシウム）と結びつくので、それらの吸収が減ります。血液に入った分は腎臓から出ていき、一部の人ではそこでカルシウムと結びついて、最も多いタイプの腎臓結石になります。ほうれん草、ルバーブ、ビーツの葉、アーモンド、ココアが主な供給源です。',
+  'Boiling high-oxalate greens and throwing the water away removes a large part of it.':
+    'シュウ酸の多い葉物をゆでて、ゆで汁を捨てると、かなりの量が除けます。',
+  'Eating calcium-rich food in the same meal binds oxalate in the gut, so less reaches the kidneys.':
+    '同じ食事でカルシウムの多い食品をとると、腸でシュウ酸と結びつき、腎臓に届く量が減ります。',
+  'Drinking plenty of water dilutes it in your urine.':
+    '水をたくさん飲むと、尿の中で薄まります。',
+  'Most people eat 100–250 mg a day without trouble. People who form kidney stones are often advised to stay under 100 mg, or even 50 mg.':
+    'ほとんどの人は1日100〜250mgを問題なくとっています。腎臓結石ができやすい人は、100mg、あるいは50mg未満に抑えるようよく勧められます。',
+  'Very large amounts, such as big daily servings of spinach juice or rhubarb leaves, can harm the kidneys.':
+    'ほうれん草ジュースを毎日たくさん飲む、ルバーブの葉を食べるなど、非常に多い量は腎臓を傷めることがあります。',
+  'Amounts here are estimates: oxalate varies a lot with the plant’s variety and how it’s cooked.':
+    'ここでの量は推定値です。シュウ酸は植物の品種や調理法で大きく変わります。',
+  'The phosphorus store of seeds, grains and beans. It holds on to iron, zinc and calcium.':
+    '種、穀物、豆のリンの貯蔵形。鉄、亜鉛、カルシウムと結びつきます。',
+  'Phytate is how seeds, nuts, grains and beans store phosphorus. In your gut it binds iron, zinc and calcium so you absorb less of them from the same meal. It’s also an antioxidant, and foods rich in it are generally healthy, so it’s about balance rather than avoiding them.':
+    'フィチン酸は、種、ナッツ、穀物、豆がリンを蓄える形です。腸で鉄、亜鉛、カルシウムと結びつくので、同じ食事からの吸収が減ります。抗酸化物質でもあり、これを多く含む食品はふつう健康的なので、避けるよりバランスが大切です。',
+  'Soaking, sprouting, fermenting and sourdough baking break much of it down.':
+    '浸水、発芽、発酵、サワードウでのパンづくりで、その多くが分解されます。',
+  'Vitamin C in the same meal (citrus, peppers, tomatoes) helps you absorb iron despite phytate.':
+    '同じ食事でビタミンC（柑橘類、パプリカ、トマト）をとると、フィチン酸があっても鉄を吸収しやすくなります。',
+  'Eat meat, fish or eggs with grains and beans if you can: they help iron and zinc get absorbed.':
+    'できれば穀物や豆と一緒に肉、魚、卵を。鉄と亜鉛の吸収を助けます。',
+  'Western diets have about 250–800 mg a day; vegetarian and vegan diets often 1,000–2,000 mg.':
+    '欧米の食事では1日約250〜800mg、ベジタリアンやヴィーガンの食事ではよく1,000〜2,000mgになります。',
+  'Large amounts every day, with little meat, can lead to low iron and zinc over time.':
+    '肉が少なく、毎日大量にとると、やがて鉄と亜鉛が不足することがあります。',
+  'Amounts here are estimates: phytate varies with the crop and drops a lot with soaking and cooking.':
+    'ここでの量は推定値です。フィチン酸は作物によって変わり、浸水や加熱で大きく減ります。',
 };

@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { memo, useCallback, useDeferredValue, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { FlatList, Pressable, StyleSheet, View, type ListRenderItemInfo } from 'react-native';
+import { IntakeScale } from '../../../components/foods/IntakeScale';
 import { PagePrompts } from '../../../components/PagePrompts';
 import { ShareButton } from '../../../components/ShareButton';
 import { Chip } from '../../../components/ui/Chip';
@@ -19,7 +20,7 @@ import { isOrganPartId, ORGAN_PART_BY_ID } from '../../../data/organs';
 import type { Diet } from '../../../data/types';
 import { CAPTION, DISPLAY, DISPLAY_ITALIC } from '../../../fonts';
 import { count, t, tn } from '../../../i18n';
-import { dailyAmountOf, useMacroTargets, usePerson } from '../../../profile';
+import { dailyAmountOf, dailyTargetOf, useMacroTargets, usePerson } from '../../../profile';
 import { APP_NAME, shareLines } from '../../../share';
 import { usePalette } from '../../../theme';
 import { useTour, useTourScroll, useTourTarget } from '../../../tour';
@@ -223,7 +224,16 @@ export default function NutrientFoods() {
               ? t('Daily Value: {amount}. Percentages below are of this amount.', {
                   amount: formatAmount(nutrient.dv, nutrient.unit),
                 })
-              : t('There is no official Daily Value for this nutrient.')}
+              : nutrient.dailyNote
+                ? `${t(nutrient.dailyNote)}.`
+                : t('There is no official Daily Value for this nutrient.')}
+        </Text>
+      )}
+      {/* The day on a scale: the need, the upper limit in red, and what was had today. */}
+      <IntakeScale nutrient={nutrient} need={dailyTargetOf(nutrient, targets, person)} />
+      {nutrient.estimated && (
+        <Text style={[styles.dv, { color: palette.textMuted }]}>
+          {t('USDA doesn’t measure it, so amounts are estimates from {source}, for the foods they cover.', { source: t(nutrient.estimated) })}
         </Text>
       )}
 

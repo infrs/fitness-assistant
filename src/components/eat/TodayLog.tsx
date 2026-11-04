@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useTour, useTourScroll, useTourTarget, type TourStep } from '../../tour';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
@@ -6,20 +7,21 @@ import { amountOf, dayReport, helpsOf, kcalOf, MEALS, totalsOf, type AreaReport,
 import { servingText } from '../../data/foods';
 import { formatAmount, formatNumber, formatPercent, splitName } from '../../data/format';
 import { dayKey } from '../../data/journal';
-import { NUTRIENTS, NUTRIENTS_BY_KEY, type NutrientKey } from '../../data/nutrients';
+import { NUTRIENTS_BY_KEY, sectionNutrients, type NutrientKey } from '../../data/nutrients';
 import { dateOf, dayMonth, dayTitle, weekdayTitle } from '../../dates';
 import { CAPTION, DISPLAY, DISPLAY_BOLD } from '../../fonts';
 import { dirIcon, listSeparator, t, tn } from '../../i18n';
-import { updateDay, useJournal } from '../../journal';
+import { updateDay, useJournalDay } from '../../journal';
 import { saveMeal } from '../../meals';
 import { useFoodUnit, useMacroTargets, usePerson } from '../../profile';
 import { isPersonal, targetOf } from '../../data/dailyTargets';
-import { onShell, readableOnWhite, shellColor, usePalette, type Palette } from '../../theme';
+import { dangerColor, onShell, readableOnWhite, shellColor, usePalette, type Palette } from '../../theme';
 import { useTabScreenBottomInset } from '../ui/TabBar';
 import { inputFont, Text } from '../ui/Text';
 import { AmountPicker, amountText } from './Amount';
 import { MacroCalculator } from '../foods/MacroCalculator';
 import { PlateFrame } from '../ui/PlateFrame';
+import { barReading, NutrientBar, ulAmountOf } from '../ui/NutrientBar';
 import { WaterBar } from './WaterBar';
 
 /** The same empty list every time, so what's worked out from it isn't worked out again. */
@@ -41,10 +43,10 @@ export const shortName = (key: NutrientKey) => {
  * each food with its macros and the parts of the body it served; then every vitamin and mineral
  * against a day's needs, and what the whole day fed.
  */
-export function TodayLog({ date: startDate, showFed = false }: { date?: string; showFed?: boolean }) {
+export function TodayLog({ date: startDate, showFed = false, active = true }: { date?: string; showFed?: boolean; active?: boolean }) {
   const palette = usePalette();
   const bottom = useTabScreenBottomInset();
-  const journal = useJournal();
+
   const person = usePerson();
   const now = new Date();
   // How many days back from today; a day sent from the journal starts there.
@@ -55,7 +57,8 @@ export function TodayLog({ date: startDate, showFed = false }: { date?: string; 
   const scrolled = useRef(false);
   const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back);
   const key = dayKey(date);
-  const entries = journal.get(key)?.foods ?? NO_FOODS;
+  const day = useJournalDay(key);
+  const entries = day?.foods ?? NO_FOODS;
   const report = dayReport(entries);
   // The day's name on top and its date under it, so the numbers never get cut off on a narrow phone.
   const headline = back === 0 ? t('Today') : back === 1 ? t('Yesterday') : weekdayTitle(date);
@@ -63,58 +66,194 @@ export function TodayLog({ date: startDate, showFed = false }: { date?: string; 
   // The calculator shows here until the day's needs are worked out, then goes (it stays on the food pages).
   const [calculating, setCalculating] = useState(() => !targets);
 
+  // The first time: the switch, the day, the tally and water, a meal and how food is added, then
+  // what the day's food gave, or where that shows once there's some. Each step is on today.
+  const toToday = () => setBack(0);
+  const fed: TourStep[] =
+    entries.length > 0
+      ? [
+          {
+            key: 'nutrients',
+            target: 'eat.nutrients',
+            section: 'food',
+            title: t('Vitamins, minerals and more'),
+            text: t(
+              'Every nutrient the day’s food gave, against what you need, in tabs: carbs, vitamins, minerals, fats, amino acids, water and things to keep low. A red mark is the most a day that’s safe. Tap a nutrient to see the foods richest in it.',
+            ),
+          },
+          ...(report.length > 0
+            ? [
+                {
+                  key: 'fed',
+                  target: 'eat.fed',
+                  section: 'food' as const,
+                  title: t('What it fed'),
+                  text: t('The parts of your body the day’s food helped most, and the nutrients that did it.'),
+                },
+              ]
+            : []),
+        ]
+      : [
+          {
+            key: 'later',
+            section: 'food',
+            title: t('Then, what it did for you'),
+            text: t(
+              'Once you log some food, two panels appear under the meals: every vitamin and mineral it gave against what you need, and the parts of your body it fed.',
+            ),
+          },
+        ];
+  useTour(
+    'eat',
+    [
+      {
+        key: 'switch',
+        target: 'eat.switch',
+        section: 'food',
+        enter: toToday,
+        title: t('Tracker, or every food'),
+        text: t('Switch here, or swipe sideways, between what you ate and every nutrient and food in the app, ranked by how much they give.'),
+      },
+      {
+        key: 'day',
+        target: 'eat.day',
+        section: 'food',
+        enter: toToday,
+        title: t('Today, or a day before'),
+        text: t('Step back with the arrows to log a day you missed; everything below follows the day shown.'),
+      },
+      {
+        key: 'totals',
+        target: 'eat.totals',
+        section: 'food',
+        title: t('The day’s tally'),
+        text: targets
+          ? t('Calories, protein, carbs, fiber and fat eaten so far, each against what you need for your goal.')
+          : t('Calories, protein, carbs, fiber and fat eaten so far. Set your daily needs and each one gets a bar showing how far along you are.'),
+      },
+      ...(calculating
+        ? [
+            {
+              key: 'calculator',
+              target: 'eat.calculator',
+              section: 'food' as const,
+              title: t('Your daily needs'),
+              text: t('Fill in your sex, age, height, weight, how active you are and your goal, then tap Done. It works out your calories, protein, carbs and fat.'),
+            },
+          ]
+        : []),
+      {
+        key: 'water',
+        target: 'eat.water',
+        section: 'food',
+        title: t('Water'),
+        text: t('Tap a glass size to count what you drink. Long press your own amount to change it, and tap the gear for a daily goal and reminders to drink.'),
+      },
+      {
+        key: 'meal',
+        target: 'eat.meal',
+        section: 'food',
+        title: t('Add food'),
+        text: t(
+          'Tap Add food under a meal, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.',
+        ),
+      },
+      ...fed,
+    ],
+    { enabled: active },
+  );
+  const { frame: scrollFrame, view: tourView, scroll: tourScroll } = useTourScroll('eat');
+  const dayTarget = useTourTarget('eat.day');
+  const totalsTarget = useTourTarget('eat.totals');
+  const calculatorTarget = useTourTarget('eat.calculator');
+  const waterTarget = useTourTarget('eat.water');
+  const mealTarget = useTourTarget('eat.meal');
+  const nutrientsTarget = useTourTarget('eat.nutrients');
+  const fedTarget = useTourTarget('eat.fed');
+
   return (
-    <ScrollView ref={scroll} contentContainerStyle={[styles.content, { paddingBottom: 32 + bottom }]} keyboardShouldPersistTaps="handled">
-      <View style={styles.dayBar}>
-        <DayButton icon={dirIcon('chevron-back')} label={t('Day before')} onPress={() => setBack((b) => b + 1)} />
-        <View style={{ flex: 1, alignItems: 'center', gap: 2 }}>
-          <Text style={[styles.headline, { color: palette.text }]} numberOfLines={1}>
-            {headline}
-          </Text>
-          <Text style={[styles.caption, styles.dayDate, { color: palette.textMuted }]}>{back < 2 ? dayTitle(date) : dayMonth(date)}</Text>
-        </View>
-        <DayButton icon={dirIcon('chevron-forward')} label={t('Day after')} disabled={back === 0} onPress={() => setBack((b) => Math.max(0, b - 1))} />
-      </View>
-
-      <Totals entries={entries} calculating={calculating} onCalculate={() => setCalculating(true)} />
-      {/* Close under the macros, as part of the same tally. */}
-      <WaterBar date={key} style={{ marginTop: -14 }} />
-
-      {calculating && (
-        <PlateFrame section="food">
-          <View style={styles.calculator}>
-            <Text style={[styles.mealTitle, { color: palette.text }]}>{t('Macro calculator')}</Text>
-            <MacroCalculator compact onDone={() => setCalculating(false)} />
+    <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
+      <ScrollView
+        ref={(node) => {
+          scroll.current = node;
+          const done = tourView(node);
+          return () => {
+            scroll.current = null;
+            done?.();
+          };
+        }}
+        {...tourScroll}
+        contentContainerStyle={[styles.content, { paddingBottom: 32 + bottom }]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View ref={dayTarget} collapsable={false} style={styles.dayBar}>
+          <DayButton icon={dirIcon('chevron-back')} label={t('Day before')} onPress={() => setBack((b) => b + 1)} />
+          <View style={{ flex: 1, alignItems: 'center', gap: 2 }}>
+            <Text style={[styles.headline, { color: palette.text }]} numberOfLines={1}>
+              {headline}
+            </Text>
+            <Text style={[styles.caption, styles.dayDate, { color: palette.textMuted }]}>{back < 2 ? dayTitle(date) : dayMonth(date)}</Text>
           </View>
-        </PlateFrame>
-      )}
-
-      {MEALS.map((meal) => (
-        <MealSection key={meal.value} date={key} meal={meal.value} label={t(meal.label)} foods={entries.filter((e) => e.meal === meal.value)} />
-      ))}
-
-      {entries.length > 0 && <Micronutrients entries={entries} />}
-      {report.length > 0 && (
-        <View
-          onLayout={(event) => {
-            // Sent to see what the day fed: scroll there once it's laid out.
-            if (!showFed || scrolled.current) return;
-            scrolled.current = true;
-            scroll.current?.scrollTo({ y: Math.max(0, event.nativeEvent.layout.y - 12), animated: true });
-          }}
-        >
-          <WhatItFed report={report} />
+          <DayButton icon={dirIcon('chevron-forward')} label={t('Day after')} disabled={back === 0} onPress={() => setBack((b) => Math.max(0, b - 1))} />
         </View>
-      )}
 
-      <Text style={[styles.footer, { color: palette.textMuted }]}>
-        {t(
-          isPersonal(person)
-            ? 'Shares are of what your age and sex need each day (the US Dietary Reference Intakes). General information, not medical advice.'
-            : 'Shares are of the FDA Daily Values for adults. General information, not medical advice.',
+        <View ref={totalsTarget} collapsable={false}>
+          <Totals entries={entries} calculating={calculating} onCalculate={() => setCalculating(true)} />
+        </View>
+        {/* Close under the macros, as part of the same tally. */}
+        <View ref={waterTarget} collapsable={false} style={{ marginTop: -14 }}>
+          <WaterBar date={key} />
+        </View>
+
+        {calculating && (
+          <View ref={calculatorTarget} collapsable={false}>
+            <PlateFrame section="food">
+              <View style={styles.calculator}>
+                <Text style={[styles.mealTitle, { color: palette.text }]}>{t('Macro calculator')}</Text>
+                <MacroCalculator compact onDone={() => setCalculating(false)} />
+              </View>
+            </PlateFrame>
+          </View>
         )}
-      </Text>
-    </ScrollView>
+
+        {MEALS.map((meal, i) => (
+          <View key={meal.value} ref={i === 0 ? mealTarget : undefined} collapsable={false}>
+            <MealSection date={key} meal={meal.value} label={t(meal.label)} foods={entries.filter((e) => e.meal === meal.value)} />
+          </View>
+        ))}
+
+        {entries.length > 0 && (
+          <View ref={nutrientsTarget} collapsable={false}>
+            <Micronutrients entries={entries} drunk={day?.water ?? 0} />
+          </View>
+        )}
+        {report.length > 0 && (
+          <View
+            ref={fedTarget}
+            collapsable={false}
+            onLayout={(event) => {
+              // Sent to see what the day fed: scroll there once it's laid out.
+              if (!showFed || scrolled.current) return;
+              scrolled.current = true;
+              scroll.current?.scrollTo({
+                y: Math.max(0, event.nativeEvent.layout.y - 12),
+                animated: true,
+              });
+            }}
+          >
+            <WhatItFed report={report} />
+          </View>
+        )}
+
+        <Text style={[styles.footer, { color: palette.textMuted }]}>
+          {t(
+            isPersonal(person)
+              ? 'Shares are of what your age and sex need each day (the US Dietary Reference Intakes). General information, not medical advice.'
+              : 'Shares are of the FDA Daily Values for adults. General information, not medical advice.',
+          )}
+        </Text>
+      </ScrollView>
+    </View>
   );
 }
 
@@ -127,7 +266,14 @@ function DayButton({ icon, label, disabled = false, onPress }: { icon: 'chevron-
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.dayButton, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card, opacity: disabled ? 0.35 : 1 }]}
+      style={({ pressed }) => [
+        styles.dayButton,
+        {
+          borderColor: palette.border,
+          backgroundColor: pressed ? palette.cardPressed : palette.card,
+          opacity: disabled ? 0.35 : 1,
+        },
+      ]}
     >
       <Ionicons name={icon} size={20} color={palette.text} />
     </Pressable>
@@ -151,25 +297,46 @@ function MealSection({ date, meal, label, foods }: { date: string; meal: Meal; l
         {foods.map((entry, i) => (
           <FoodRow key={`${entry.food.id}-${entry.position}`} entry={entry} date={date} first={i === 0} />
         ))}
-        <View style={[styles.mealActions, foods.length > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border }]}>
+        <View
+          style={[
+            styles.mealActions,
+            foods.length > 0 && {
+              borderTopWidth: StyleSheet.hairlineWidth,
+              borderColor: palette.border,
+            },
+          ]}
+        >
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${t('Add food')}: ${label}`}
             onPress={() => router.push({ pathname: '/eat/add', params: { date, meal } })}
-            style={({ pressed }) => [styles.add, pressed && { backgroundColor: palette.cardPressed }]}
+            // The whole width of the row, not just the words.
+            style={({ pressed }) => [styles.add, styles.addWide, pressed && { backgroundColor: palette.cardPressed }]}
           >
             <Ionicons name="add" size={18} color={ink} />
             <Text style={[styles.addLabel, { color: ink }]}>{t('Add food')}</Text>
           </Pressable>
           {foods.length > 1 && naming === null && (
-            <Pressable accessibilityRole="button" onPress={() => setNaming(label)} style={({ pressed }) => [styles.add, pressed && { backgroundColor: palette.cardPressed }]}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setNaming(label)}
+              style={({ pressed }) => [styles.add, pressed && { backgroundColor: palette.cardPressed }]}
+            >
               <Ionicons name={saved ? 'checkmark' : 'bookmark-outline'} size={16} color={palette.textMuted} />
               <Text style={[styles.addLabel, { color: palette.textMuted }]}>{saved ? t('Saved as a meal') : t('Save as a meal')}</Text>
             </Pressable>
           )}
         </View>
         {naming !== null && (
-          <View style={[styles.naming, { borderColor: palette.border, backgroundColor: palette.foodSoft }]}>
+          <View
+            style={[
+              styles.naming,
+              {
+                borderColor: palette.border,
+                backgroundColor: palette.foodSoft,
+              },
+            ]}
+          >
             <TextInput
               value={naming}
               onChangeText={setNaming}
@@ -178,17 +345,38 @@ function MealSection({ date, meal, label, foods }: { date: string; meal: Meal; l
               placeholder={t('Name this meal')}
               placeholderTextColor={palette.textMuted}
               accessibilityLabel={t('Name this meal')}
-              style={[styles.nameInput, { color: palette.text, borderColor: palette.border, backgroundColor: palette.card, fontFamily: inputFont('500') }]}
+              style={[
+                styles.nameInput,
+                {
+                  color: palette.text,
+                  borderColor: palette.border,
+                  backgroundColor: palette.card,
+                  fontFamily: inputFont('500'),
+                },
+              ]}
             />
             <Pressable
               accessibilityRole="button"
               disabled={!naming.trim()}
               onPress={() => {
-                saveMeal(naming.trim(), foods.map((f) => ({ id: f.food.id, servings: f.servings, unit: f.unit })));
+                saveMeal(
+                  naming.trim(),
+                  foods.map((f) => ({
+                    id: f.food.id,
+                    servings: f.servings,
+                    unit: f.unit,
+                  })),
+                );
                 setNaming(null);
                 setSaved(true);
               }}
-              style={({ pressed }) => [styles.save, { backgroundColor: shellColor(palette, 'food'), opacity: !naming.trim() ? 0.4 : pressed ? 0.88 : 1 }]}
+              style={({ pressed }) => [
+                styles.save,
+                {
+                  backgroundColor: shellColor(palette, 'food'),
+                  opacity: !naming.trim() ? 0.4 : pressed ? 0.88 : 1,
+                },
+              ]}
             >
               <Text style={[styles.saveLabel, { color: onShell(palette) }]}>{t('Save')}</Text>
             </Pressable>
@@ -208,10 +396,37 @@ function Totals({ entries, calculating, onCalculate }: { entries: LoggedFood[]; 
   const targets = useMacroTargets();
   const totals = totalsOf(entries);
   const rows = [
-    { label: t('Calories'), value: totals.kcal, target: targets?.kcal, unit: t('kcal') },
-    { label: t('Protein'), value: totals.protein, target: targets?.grams.protein, unit: t('g') },
-    { label: t('Carbs'), value: totals.carbs, target: targets?.grams.carbs, unit: t('g') },
-    { label: t('Fat'), value: totals.fat, target: targets?.grams.fat, unit: t('g') },
+    {
+      label: t('Calories'),
+      value: totals.kcal,
+      target: targets?.kcal,
+      unit: t('kcal'),
+    },
+    {
+      label: t('Protein'),
+      value: totals.protein,
+      target: targets?.grams.protein,
+      unit: t('g'),
+    },
+    {
+      label: t('Carbs'),
+      value: totals.carbs,
+      target: targets?.grams.carbs,
+      unit: t('g'),
+    },
+    // Fiber's need follows the calories (14 g a 1,000 kcal); until they're set, the Daily Value's 28 g.
+    {
+      label: t('Fiber'),
+      value: totals.fiber,
+      target: targets?.grams.fiber ?? 28,
+      unit: t('g'),
+    },
+    {
+      label: t('Fat'),
+      value: totals.fat,
+      target: targets?.grams.fat,
+      unit: t('g'),
+    },
   ];
   return (
     <View style={styles.group}>
@@ -229,7 +444,15 @@ function Totals({ entries, calculating, onCalculate }: { entries: LoggedFood[]; 
             </View>
             {row.target !== undefined && (
               <View style={[styles.track, { backgroundColor: palette.cardPressed }]}>
-                <View style={[styles.fill, { backgroundColor: foodInk(palette), width: `${Math.min(100, (row.value / row.target) * 100)}%` }]} />
+                <View
+                  style={[
+                    styles.fill,
+                    {
+                      backgroundColor: foodInk(palette),
+                      width: `${Math.min(100, (row.value / row.target) * 100)}%`,
+                    },
+                  ]}
+                />
               </View>
             )}
           </View>
@@ -246,10 +469,12 @@ function Totals({ entries, calculating, onCalculate }: { entries: LoggedFood[]; 
 }
 
 const PANELS = [
+  { id: 'carbs', label: 'Carbs' },
   { id: 'vitamin', label: 'Vitamins' },
   { id: 'mineral', label: 'Minerals' },
   { id: 'essentialFat', label: 'Fats' },
   { id: 'essentialAmino', label: 'Amino acids' },
+  { id: 'general', label: 'Water & more' },
   { id: 'keepLow', label: 'Keep low' },
 ] as const;
 
@@ -260,31 +485,56 @@ type Panel = (typeof PANELS)[number]['id'];
  * ones to keep low against their limit, a section at a time. Names are given in full, like
  * "Vitamin B9 (Folate)".
  */
-function Micronutrients({ entries }: { entries: LoggedFood[] }) {
+function Micronutrients({ entries, drunk }: { entries: LoggedFood[]; drunk: number }) {
   const palette = usePalette();
   const person = usePerson();
   const [panel, setPanel] = useState<Panel>('vitamin');
   const ink = foodInk(palette);
-  // Sodium is a mineral to keep low: it shows with the minerals and the limits both.
-  const list = NUTRIENTS.filter((n) => n.listed === panel || (panel === 'keepLow' && n.limit && n.listed === 'mineral'));
-  const rows = list.map((n) => ({ def: n, amount: entries.reduce((s, e) => s + amountOf(e, n.key), 0), target: targetOf(n, person) }));
+  // Sodium and retinol are a mineral and a vitamin to keep under a limit: they show there and with the limits both.
+  // A nutrient shows in each section it belongs to: trans fat with the fats and with what to keep low.
+  const list = sectionNutrients(panel);
+  // Water counts what was drunk (the water card's) as well as what was in the food, a gram a millilitre.
+  const sum = (key: NutrientKey, of = entries) => of.reduce((s, e) => s + amountOf(e, key), 0) + (key === 'water' && of === entries ? drunk : 0);
+  // The person's own foods (a multivitamin, say), which limits on supplements count.
+  const own = entries.filter((e) => e.food.id < 0);
+  const rows = list.map((n) => {
+    const amount = sum(n.key);
+    return {
+      def: n,
+      amount,
+      target: targetOf(n, person),
+      ulAmount: ulAmountOf(n, amount, (key) => sum(key), sum(n.key, own)),
+    };
+  });
   // Each name on a line of its own and the longer one in brackets on the next, the same height in
   // every cell of a panel that has any, so the bars line up across the two columns.
   const aliased = rows.some(({ def }) => splitName(t(def.name)).alias);
   const goals = rows.filter((r) => r.target && !r.target.limit);
   const met = goals.filter((r) => r.amount >= r.target!.amount).length;
   const over = rows.filter((r) => r.target?.limit && r.amount > r.target.amount).length;
+  // Past an upper limit, on any panel: said in red in the head.
+  const tooMuch = rows.filter((r) => r.def.ul !== undefined && !r.def.limit && r.ulAmount >= r.def.ul).length;
+  const anyEstimated = rows.some((r) => r.def.estimated);
 
   return (
     <View style={styles.group}>
       <View style={styles.mealHead}>
         <Text style={[styles.mealTitle, { color: palette.text }]}>{t('Nutrients')}</Text>
-        <Text style={[styles.mealKcal, { color: palette.textMuted }]}>
-          {panel === 'keepLow'
-            ? over
-              ? t('{n} over the limit', { n: over })
-              : t('All under the limit')
-            : t('{n} of {total} met', { n: met, total: goals.length })}
+        <Text
+          style={[
+            styles.mealKcal,
+            {
+              color: over || tooMuch ? dangerColor(palette) : palette.textMuted,
+            },
+          ]}
+        >
+          {tooMuch
+            ? t('{n} past the upper limit', { n: tooMuch })
+            : panel === 'keepLow'
+              ? over
+                ? t('{n} over the limit', { n: over })
+                : t('All under the limit')
+              : t('{n} of {total} met', { n: met, total: goals.length })}
         </Text>
       </View>
       <View style={styles.switchRow}>
@@ -294,24 +544,36 @@ function Micronutrients({ entries }: { entries: LoggedFood[] }) {
             accessibilityRole="tab"
             accessibilityState={{ selected: panel === p.id }}
             onPress={() => setPanel(p.id)}
-            style={[styles.tab, { borderColor: panel === p.id ? ink : palette.border, backgroundColor: panel === p.id ? palette.foodSoft : palette.card }]}
+            style={[
+              styles.tab,
+              {
+                borderColor: panel === p.id ? ink : palette.border,
+                backgroundColor: panel === p.id ? palette.foodSoft : palette.card,
+              },
+            ]}
           >
             <Text style={[styles.tabLabel, { color: panel === p.id ? ink : palette.text }]}>{t(p.label)}</Text>
           </Pressable>
         ))}
       </View>
       <View style={[styles.list, styles.micros, { borderColor: palette.border, backgroundColor: palette.card }]}>
-        {rows.map(({ def: n, amount, target }) => {
+        {rows.map(({ def: n, amount, target, ulAmount }) => {
           const share = target ? amount / target.amount : 0;
-          // A limit passed reads in ink; a need met, in the food green.
-          const strong = target ? (target.limit ? share > 1 : share >= 1) : false;
-          const color = strong ? (target!.limit ? palette.text : ink) : palette.textMuted;
+          const bar = barReading(amount, target, n.ul, ulAmount);
+          // A need met reads in the food green; a limit reached, in red.
+          const strong = target ? !target.limit && share >= 1 : false;
+          const color = bar?.danger ? dangerColor(palette) : strong ? ink : palette.textMuted;
           return (
             <Pressable
               key={n.key}
               accessibilityRole="link"
               accessibilityLabel={`${t(n.name)}: ${target ? formatPercent(share) : formatAmount(amount, n.unit)}`}
-              onPress={() => router.push({ pathname: '/foods/nutrient/[key]', params: { key: n.key } })}
+              onPress={() =>
+                router.push({
+                  pathname: '/foods/nutrient/[key]',
+                  params: { key: n.key },
+                })
+              }
               style={({ pressed }) => [styles.micro, pressed && { backgroundColor: palette.cardPressed }]}
             >
               <View style={styles.microHead}>
@@ -325,13 +587,21 @@ function Micronutrients({ entries }: { entries: LoggedFood[] }) {
                   {splitName(t(n.name)).alias ?? ' '}
                 </Text>
               )}
-              <View style={[styles.microTrack, { backgroundColor: palette.cardPressed }]}>
-                {target && <View style={[styles.microFill, { width: `${Math.min(100, share * 100)}%`, backgroundColor: color }]} />}
-              </View>
+              {bar ? (
+                <NutrientBar reading={bar} color={strong ? ink : palette.textMuted} />
+              ) : (
+                <View style={[styles.microTrack, { backgroundColor: palette.cardPressed }]} />
+              )}
               <Text style={[styles.microAmount, { color: palette.textMuted }]} numberOfLines={1}>
                 {target
                   ? `${formatAmount(amount, n.unit)} ${target.limit ? t('of at most') : '/'} ${formatAmount(target.amount, n.unit)}`
-                  : `${formatAmount(amount, n.unit)} · ${t('as little as you can')}`}
+                  : panel === 'keepLow'
+                    ? `${formatAmount(amount, n.unit)} · ${t('as little as you can')}`
+                    : formatAmount(amount, n.unit)}
+                {n.estimated ? ` · ${t('est.')}` : ''}
+                {n.ul !== undefined && !n.limit && ulAmount > 0 && target && amount > target.amount
+                  ? ` · ${t(n.ulCounts === 'supplements' ? 'supplement limit {amount}' : 'limit {amount}', { amount: formatAmount(n.ul, n.unit) })}`
+                  : ''}
               </Text>
             </Pressable>
           );
@@ -343,8 +613,15 @@ function Micronutrients({ entries }: { entries: LoggedFood[] }) {
         </Text>
       )}
       {panel === 'keepLow' && (
-        <Text style={[styles.panelNote, { color: palette.textMuted }]}>{t('Sugars are all sugars in the food; the 50 g limit is for added sugar, so it’s a guide only.')}</Text>
+        <Text style={[styles.panelNote, { color: palette.textMuted }]}>
+          {t('Sugars are all sugars in the food; the 50 g limit is for added sugar, so it’s a guide only.')}
+        </Text>
       )}
+      {/* The marks: past the need a bar measures up to the upper limit, the red mark, and turns red there. */}
+      <Text style={[styles.panelNote, { color: palette.textMuted }]}>
+        {t('A red mark on a bar is the most a day that’s safe; the bar turns red when you reach it.')}
+        {anyEstimated ? ` ${t('Amounts marked est. are estimates from published tables, for the foods they cover.')}` : ''}
+      </Text>
     </View>
   );
 }
@@ -355,13 +632,26 @@ function FoodRow({ entry, date, first }: { entry: LoggedFood; date: string; firs
   const [open, setOpen] = useState(false);
   const helps = helpsOf(entry);
   const ink = foodInk(palette);
-  const amount = { servings: entry.servings, unit: entry.unit ?? 'serving' } as const;
+  const amount = {
+    servings: entry.servings,
+    unit: entry.unit ?? 'serving',
+  } as const;
   const foodUnit = useFoodUnit();
   const macro = (key: NutrientKey) => `${formatNumber(Math.round(amountOf(entry, key) * 10) / 10)} ${t('g')}`;
   const [removing, setRemoving] = useState(false);
-  const remove = () => updateDay(date, (day) => ({ foods: day.foods.filter((_, i) => i !== entry.position) }));
+  const remove = () =>
+    updateDay(date, (day) => ({
+      foods: day.foods.filter((_, i) => i !== entry.position),
+    }));
   return (
-    <View style={!first && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border }}>
+    <View
+      style={
+        !first && {
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderColor: palette.border,
+        }
+      }
+    >
       <View style={styles.foodRow}>
         <Pressable
           accessibilityRole="button"
@@ -416,7 +706,16 @@ function FoodRow({ entry, date, first }: { entry: LoggedFood; date: string; firs
                 ['fiber', t('Fiber')],
               ] as const
             ).map(([key, label]) => (
-              <View key={key} style={[styles.macro, { borderColor: palette.border, backgroundColor: palette.card }]}>
+              <View
+                key={key}
+                style={[
+                  styles.macro,
+                  {
+                    borderColor: palette.border,
+                    backgroundColor: palette.card,
+                  },
+                ]}
+              >
                 <Text style={[styles.macroValue, { color: palette.text }]}>{macro(key)}</Text>
                 <Text style={[styles.macroLabel, { color: palette.textMuted }]}>{label}</Text>
               </View>
@@ -434,13 +733,20 @@ function FoodRow({ entry, date, first }: { entry: LoggedFood; date: string; firs
             value={amount}
             color={palette.food}
             onChange={(a) =>
-              updateDay(date, (day) => ({ foods: day.foods.map((f, i) => (i === entry.position ? { ...f, servings: a.servings, unit: a.unit } : f)) }))
+              updateDay(date, (day) => ({
+                foods: day.foods.map((f, i) => (i === entry.position ? { ...f, servings: a.servings, unit: a.unit } : f)),
+              }))
             }
           />
           <View style={styles.editRow}>
             <Pressable
               accessibilityRole="link"
-              onPress={() => router.push({ pathname: '/foods/item/[id]', params: { id: String(entry.food.id) } })}
+              onPress={() =>
+                router.push({
+                  pathname: '/foods/item/[id]',
+                  params: { id: String(entry.food.id) },
+                })
+              }
               style={styles.textAction}
             >
               <Text style={[styles.textActionLabel, { color: ink }]}>{t('Everything in it')}</Text>
@@ -449,7 +755,12 @@ function FoodRow({ entry, date, first }: { entry: LoggedFood; date: string; firs
             {entry.food.id < 0 && (
               <Pressable
                 accessibilityRole="link"
-                onPress={() => router.push({ pathname: '/eat/custom', params: { id: String(entry.food.id) } })}
+                onPress={() =>
+                  router.push({
+                    pathname: '/eat/custom',
+                    params: { id: String(entry.food.id) },
+                  })
+                }
                 style={styles.textAction}
               >
                 <Ionicons name="create-outline" size={16} color={ink} />
@@ -489,7 +800,14 @@ export function WhatItFed({ report, limit = 8 }: { report: AreaReport[]; limit?:
               accessibilityRole="button"
               accessibilityState={{ expanded: isOpen }}
               onPress={() => setOpen(isOpen ? null : area.area.id)}
-              style={({ pressed }) => [styles.area, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border }, pressed && { backgroundColor: palette.cardPressed }]}
+              style={({ pressed }) => [
+                styles.area,
+                i > 0 && {
+                  borderTopWidth: StyleSheet.hairlineWidth,
+                  borderColor: palette.border,
+                },
+                pressed && { backgroundColor: palette.cardPressed },
+              ]}
             >
               <View style={styles.areaHead}>
                 <View style={[styles.areaDot, { backgroundColor: ink }]} />
@@ -505,7 +823,13 @@ export function WhatItFed({ report, limit = 8 }: { report: AreaReport[]; limit?:
                 area.nutrients.slice(0, 3).map((n) => (
                   <Text key={n.key} style={[styles.areaWhy, { color: palette.textMuted }]}>
                     <Text style={{ color: palette.text, fontWeight: '600' }}>{shortName(n.key)}: </Text>
-                    {t(n.why)} {t('From {foods}.', { foods: n.foods.slice(0, 3).map((f) => tn(f.name)).join(listSeparator()) })}
+                    {t(n.why)}{' '}
+                    {t('From {foods}.', {
+                      foods: n.foods
+                        .slice(0, 3)
+                        .map((f) => tn(f.name))
+                        .join(listSeparator()),
+                    })}
                   </Text>
                 ))}
             </Pressable>
@@ -515,7 +839,14 @@ export function WhatItFed({ report, limit = 8 }: { report: AreaReport[]; limit?:
           <Pressable
             accessibilityRole="button"
             onPress={() => setAll((a) => !a)}
-            style={({ pressed }) => [styles.add, { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border }, pressed && { backgroundColor: palette.cardPressed }]}
+            style={({ pressed }) => [
+              styles.add,
+              {
+                borderTopWidth: StyleSheet.hairlineWidth,
+                borderColor: palette.border,
+              },
+              pressed && { backgroundColor: palette.cardPressed },
+            ]}
           >
             <Text style={[styles.addLabel, { color: ink }]}>{all ? t('Show fewer') : t('Show all {n}', { n: report.length })}</Text>
           </Pressable>
@@ -526,64 +857,207 @@ export function WhatItFed({ report, limit = 8 }: { report: AreaReport[]; limit?:
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, paddingTop: 16, gap: 24, width: '100%', maxWidth: 680, alignSelf: 'center' },
+  content: {
+    padding: 16,
+    paddingTop: 16,
+    gap: 24,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
+  },
   headline: { fontFamily: DISPLAY, fontSize: 32, lineHeight: 38 },
   caption: CAPTION,
   dayBar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  dayButton: { width: 44, height: 44, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  dayButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   group: { gap: 8 },
   list: { borderWidth: 1, borderRadius: 10, overflow: 'hidden' },
   totals: { paddingVertical: 6 },
   total: { paddingHorizontal: 14, paddingVertical: 8, gap: 6 },
   totalFirst: { paddingTop: 10, paddingBottom: 12 },
-  totalHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
+  totalHead: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
   totalNameLarge: { fontFamily: DISPLAY_BOLD, fontSize: 20, lineHeight: 26 },
   totalName: { fontFamily: DISPLAY, fontSize: 17, lineHeight: 22 },
-  totalValueLarge: { fontSize: 22, lineHeight: 28, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  totalValue: { fontSize: 16, lineHeight: 22, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  totalValueLarge: {
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
+  totalValue: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
   totalOf: { fontSize: 13, fontWeight: '500' },
   track: { height: 6, borderRadius: 3, overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3 },
-  mealHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
+  mealHead: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
   mealTitle: { fontFamily: DISPLAY, fontSize: 24, lineHeight: 30 },
-  mealKcal: { fontSize: 13, fontWeight: '600', letterSpacing: 0.2, fontVariant: ['tabular-nums'] },
-  mealActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  naming: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, borderTopWidth: StyleSheet.hairlineWidth },
-  nameInput: { flex: 1, flexBasis: 0, minWidth: 0, height: 44, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, fontSize: 15 },
-  save: { height: 44, paddingHorizontal: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  mealKcal: {
+    fontSize: 13,
+    fontWeight: '600',
+    letterSpacing: 0.2,
+    fontVariant: ['tabular-nums'],
+  },
+  mealActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'stretch',
+  },
+  addWide: { flexGrow: 1, flexBasis: 160 },
+  naming: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    padding: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  nameInput: {
+    flex: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    height: 44,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    fontSize: 15,
+  },
+  save: {
+    height: 44,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   saveLabel: { fontSize: 14, fontWeight: '600' },
-  cancel: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
-  food: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
+  cancel: {
+    width: 40,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  food: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
   foodName: { fontFamily: DISPLAY, fontSize: 18, lineHeight: 23 },
   serving: { fontSize: 13, lineHeight: 18 },
-  helps: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 2, marginTop: 3 },
+  helps: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: 10,
+    rowGap: 2,
+    marginTop: 3,
+  },
   help: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   helpLabel: { fontSize: 13, lineHeight: 18, fontWeight: '600' },
   foodEnd: { alignItems: 'flex-end', minWidth: 44 },
-  kcal: { fontSize: 16, lineHeight: 20, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  kcal: {
+    fontSize: 16,
+    lineHeight: 20,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
   kcalUnit: { fontSize: 12, lineHeight: 15 },
   why: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 6, gap: 8 },
   macros: { flexDirection: 'row', gap: 6, marginBottom: 2 },
-  macro: { flex: 1, borderWidth: 1, borderRadius: 8, paddingVertical: 6, alignItems: 'center' },
-  macroValue: { fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
+  macro: {
+    flex: 1,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingVertical: 6,
+    alignItems: 'center',
+  },
+  macroValue: {
+    fontSize: 14,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
   macroLabel: { fontSize: 11, lineHeight: 14 },
   whyLine: { fontSize: 13, lineHeight: 18 },
   whyArea: { fontFamily: DISPLAY_BOLD, fontSize: 14 },
-  editRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' },
-  add: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, minHeight: 48 },
+  editRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    flexWrap: 'wrap',
+  },
+  add: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    minHeight: 48,
+  },
   addLabel: { fontSize: 14, fontWeight: '600' },
-  textAction: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
+  textAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 44,
+  },
   textActionLabel: { flexShrink: 1, fontSize: 14, fontWeight: '600' },
   switchRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   panelNote: { fontSize: 12, lineHeight: 17 },
-  tab: { flexGrow: 1, paddingHorizontal: 12, minHeight: 40, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  tab: {
+    flexGrow: 1,
+    paddingHorizontal: 12,
+    minHeight: 40,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   tabLabel: { fontSize: 14, fontWeight: '600' },
   micros: { flexDirection: 'row', flexWrap: 'wrap', padding: 6 },
-  micro: { width: '50%', paddingHorizontal: 8, paddingVertical: 9, gap: 5, borderRadius: 6 },
-  microHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 6 },
-  microName: { flex: 1, fontFamily: DISPLAY_BOLD, fontSize: 16, lineHeight: 21 },
-  microValue: { fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  micro: {
+    width: '50%',
+    paddingHorizontal: 8,
+    paddingVertical: 9,
+    gap: 5,
+    borderRadius: 6,
+  },
+  microHead: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
+  microName: {
+    flex: 1,
+    fontFamily: DISPLAY_BOLD,
+    fontSize: 16,
+    lineHeight: 21,
+  },
+  microValue: {
+    fontSize: 14,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
   microTrack: { height: 8, borderRadius: 4, overflow: 'hidden' },
   microFill: { height: 8, borderRadius: 4 },
   microAmount: { fontSize: 12, lineHeight: 16, fontVariant: ['tabular-nums'] },
@@ -591,10 +1065,24 @@ const styles = StyleSheet.create({
   areaHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   areaDot: { width: 7, height: 7, borderRadius: 3.5 },
   areaName: { fontFamily: DISPLAY, fontSize: 16, lineHeight: 21 },
-  areaShares: { flex: 1, fontSize: 12, lineHeight: 17, fontWeight: '600', textAlign: 'right' },
+  areaShares: {
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 17,
+    fontWeight: '600',
+    textAlign: 'right',
+  },
   areaWhy: { fontSize: 13, lineHeight: 18, paddingStart: 15 },
   foodRow: { flexDirection: 'row', alignItems: 'center', paddingEnd: 10 },
-  removeFood: { minWidth: 40, height: 40, paddingHorizontal: 6, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  removeFood: {
+    minWidth: 40,
+    height: 40,
+    paddingHorizontal: 6,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   removeSure: { fontSize: 13, fontWeight: '700' },
   calculator: { padding: 14, gap: 12 },
   dayDate: { textAlign: 'center' },
