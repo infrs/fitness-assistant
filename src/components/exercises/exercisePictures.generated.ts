@@ -2127,4 +2127,999 @@ export const EXERCISE_PICTURES: Record<string, ExercisePictures> = {
     end: require('../../../assets/exercise-pictures/Reverse_Plate_Curls-end.webp'),
     aspect: 0.851,
   },
+  'wger-1652': {
+    start: require('../../../assets/exercise-pictures/wger-1652-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1652-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1088': {
+    start: require('../../../assets/exercise-pictures/wger-1088-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1088-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1612': {
+    start: require('../../../assets/exercise-pictures/wger-1612-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1612-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-386': {
+    start: require('../../../assets/exercise-pictures/wger-386-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-386-end.webp'),
+    aspect: 1.802,
+  },
+  'wger-1468': {
+    start: require('../../../assets/exercise-pictures/wger-1468-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1468-end.webp'),
+    aspect: 1.638,
+  },
+  'wger-1498': {
+    start: require('../../../assets/exercise-pictures/wger-1498-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1498-end.webp'),
+    aspect: 1.105,
+  },
+  'wger-1893': {
+    start: require('../../../assets/exercise-pictures/wger-1893-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1893-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-445': {
+    start: require('../../../assets/exercise-pictures/wger-445-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-445-end.webp'),
+    aspect: 1.041,
+  },
+  'wger-1208': {
+    start: require('../../../assets/exercise-pictures/wger-1208-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1208-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-1684': {
+    start: require('../../../assets/exercise-pictures/wger-1684-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1684-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1825': {
+    start: require('../../../assets/exercise-pictures/wger-1825-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1825-end.webp'),
+    aspect: 0.893,
+  },
+  'wger-1109': {
+    start: require('../../../assets/exercise-pictures/wger-1109-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1109-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1303': {
+    start: require('../../../assets/exercise-pictures/wger-1303-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1303-end.webp'),
+    aspect: 0.941,
+  },
+  'wger-1270': {
+    start: require('../../../assets/exercise-pictures/wger-1270-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1270-end.webp'),
+    aspect: 0.978,
+  },
+  'wger-1745': {
+    start: require('../../../assets/exercise-pictures/wger-1745-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1745-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1000': {
+    start: require('../../../assets/exercise-pictures/wger-1000-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1000-end.webp'),
+    aspect: 1.377,
+  },
+  'wger-1830': {
+    start: require('../../../assets/exercise-pictures/wger-1830-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1830-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-397': {
+    start: require('../../../assets/exercise-pictures/wger-397-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-397-end.webp'),
+    aspect: 0.892,
+  },
+  'Weighted_Sissy_Squat': {
+    start: require('../../../assets/exercise-pictures/Weighted_Sissy_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Weighted_Sissy_Squat-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1906': {
+    start: require('../../../assets/exercise-pictures/wger-1906-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1906-end.webp'),
+    aspect: 1.607,
+  },
+  'T-Bar_Row_with_Handle': {
+    start: require('../../../assets/exercise-pictures/T-Bar_Row_with_Handle-start.webp'),
+    end: require('../../../assets/exercise-pictures/T-Bar_Row_with_Handle-end.webp'),
+    aspect: 1.226,
+  },
+  'Meadows_Row': {
+    start: require('../../../assets/exercise-pictures/Meadows_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Meadows_Row-end.webp'),
+    aspect: 1.314,
+  },
+  'Butterfly': {
+    start: require('../../../assets/exercise-pictures/Butterfly-start.webp'),
+    end: require('../../../assets/exercise-pictures/Butterfly-end.webp'),
+    aspect: 0.849,
+  },
+  'Pike_Push-Up': {
+    start: require('../../../assets/exercise-pictures/Pike_Push-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Pike_Push-Up-end.webp'),
+    aspect: 1.118,
+  },
+  'Elevated_Pike_Push-Up': {
+    start: require('../../../assets/exercise-pictures/Elevated_Pike_Push-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Elevated_Pike_Push-Up-end.webp'),
+    aspect: 1.083,
+  },
+  'Calf_Press': {
+    start: require('../../../assets/exercise-pictures/Calf_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Calf_Press-end.webp'),
+    aspect: 1.020,
+  },
+  'Ab_Crunch_Machine': {
+    start: require('../../../assets/exercise-pictures/Ab_Crunch_Machine-start.webp'),
+    end: require('../../../assets/exercise-pictures/Ab_Crunch_Machine-end.webp'),
+    aspect: 0.850,
+  },
+  'Cable_Seated_Crunch': {
+    start: require('../../../assets/exercise-pictures/Cable_Seated_Crunch-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Seated_Crunch-end.webp'),
+    aspect: 0.849,
+  },
+  'Machine_Bench_Press': {
+    start: require('../../../assets/exercise-pictures/Machine_Bench_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Machine_Bench_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Leverage_Shoulder_Press': {
+    start: require('../../../assets/exercise-pictures/Leverage_Shoulder_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Leverage_Shoulder_Press-end.webp'),
+    aspect: 0.849,
+  },
+  'Machine_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Machine_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Machine_Triceps_Extension-end.webp'),
+    aspect: 0.851,
+  },
+  'Dumbbell_Tricep_Extension_-Pronated_Grip': {
+    start: require('../../../assets/exercise-pictures/Dumbbell_Tricep_Extension_-Pronated_Grip-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dumbbell_Tricep_Extension_-Pronated_Grip-end.webp'),
+    aspect: 1.114,
+  },
+  'Cable_Incline_Pushdown': {
+    start: require('../../../assets/exercise-pictures/Cable_Incline_Pushdown-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Incline_Pushdown-end.webp'),
+    aspect: 0.850,
+  },
+  'Board_Press': {
+    start: require('../../../assets/exercise-pictures/Board_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Board_Press-end.webp'),
+    aspect: 1.030,
+  },
+  'Pin_Presses': {
+    start: require('../../../assets/exercise-pictures/Pin_Presses-start.webp'),
+    end: require('../../../assets/exercise-pictures/Pin_Presses-end.webp'),
+    aspect: 0.850,
+  },
+  'Clean_from_Blocks': {
+    start: require('../../../assets/exercise-pictures/Clean_from_Blocks-start.webp'),
+    end: require('../../../assets/exercise-pictures/Clean_from_Blocks-end.webp'),
+    aspect: 0.880,
+  },
+  'Power_Clean_from_Blocks': {
+    start: require('../../../assets/exercise-pictures/Power_Clean_from_Blocks-start.webp'),
+    end: require('../../../assets/exercise-pictures/Power_Clean_from_Blocks-end.webp'),
+    aspect: 0.850,
+  },
+  'Kettlebell_Seated_Press': {
+    start: require('../../../assets/exercise-pictures/Kettlebell_Seated_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Kettlebell_Seated_Press-end.webp'),
+    aspect: 0.849,
+  },
+  'Pistol_Squat': {
+    start: require('../../../assets/exercise-pictures/Pistol_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Pistol_Squat-end.webp'),
+    aspect: 0.849,
+  },
+  'Knee_Side_Plank': {
+    start: require('../../../assets/exercise-pictures/Knee_Side_Plank-start.webp'),
+    end: require('../../../assets/exercise-pictures/Knee_Side_Plank-end.webp'),
+    aspect: 1.476,
+  },
+  'Leverage_Chest_Press': {
+    start: require('../../../assets/exercise-pictures/Leverage_Chest_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Leverage_Chest_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Leverage_Incline_Chest_Press': {
+    start: require('../../../assets/exercise-pictures/Leverage_Incline_Chest_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Leverage_Incline_Chest_Press-end.webp'),
+    aspect: 0.849,
+  },
+  'Leverage_Decline_Chest_Press': {
+    start: require('../../../assets/exercise-pictures/Leverage_Decline_Chest_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Leverage_Decline_Chest_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Leverage_High_Row': {
+    start: require('../../../assets/exercise-pictures/Leverage_High_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Leverage_High_Row-end.webp'),
+    aspect: 0.851,
+  },
+  'Leverage_Iso_Row': {
+    start: require('../../../assets/exercise-pictures/Leverage_Iso_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Leverage_Iso_Row-end.webp'),
+    aspect: 0.851,
+  },
+  'Machine_Shoulder_Military_Press': {
+    start: require('../../../assets/exercise-pictures/Machine_Shoulder_Military_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Machine_Shoulder_Military_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Dip_Machine': {
+    start: require('../../../assets/exercise-pictures/Dip_Machine-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dip_Machine-end.webp'),
+    aspect: 0.947,
+  },
+  'Reverse_Machine_Flyes': {
+    start: require('../../../assets/exercise-pictures/Reverse_Machine_Flyes-start.webp'),
+    end: require('../../../assets/exercise-pictures/Reverse_Machine_Flyes-end.webp'),
+    aspect: 0.852,
+  },
+  'wger-1654': {
+    start: require('../../../assets/exercise-pictures/wger-1654-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1654-end.webp'),
+    aspect: 0.849,
+  },
+  'Kneeling_Squat': {
+    start: require('../../../assets/exercise-pictures/Kneeling_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Kneeling_Squat-end.webp'),
+    aspect: 0.936,
+  },
+  'Assisted_Pistol_Squat': {
+    start: require('../../../assets/exercise-pictures/Assisted_Pistol_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Assisted_Pistol_Squat-end.webp'),
+    aspect: 0.851,
+  },
+  'Kettlebell_Pistol_Squat': {
+    start: require('../../../assets/exercise-pictures/Kettlebell_Pistol_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Kettlebell_Pistol_Squat-end.webp'),
+    aspect: 0.850,
+  },
+  'Power_Snatch_from_Blocks': {
+    start: require('../../../assets/exercise-pictures/Power_Snatch_from_Blocks-start.webp'),
+    end: require('../../../assets/exercise-pictures/Power_Snatch_from_Blocks-end.webp'),
+    aspect: 0.850,
+  },
+  'Neck_Press': {
+    start: require('../../../assets/exercise-pictures/Neck_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Neck_Press-end.webp'),
+    aspect: 1.070,
+  },
+  'Finger_Curls': {
+    start: require('../../../assets/exercise-pictures/Finger_Curls-start.webp'),
+    end: require('../../../assets/exercise-pictures/Finger_Curls-end.webp'),
+    aspect: 1.123,
+  },
+  'Lying_Close-Grip_Bar_Curl_On_High_Pulley': {
+    start: require('../../../assets/exercise-pictures/Lying_Close-Grip_Bar_Curl_On_High_Pulley-start.webp'),
+    end: require('../../../assets/exercise-pictures/Lying_Close-Grip_Bar_Curl_On_High_Pulley-end.webp'),
+    aspect: 0.849,
+  },
+  'Cuban_Press': {
+    start: require('../../../assets/exercise-pictures/Cuban_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cuban_Press-end.webp'),
+    aspect: 0.851,
+  },
+  'Reverse_Flyes_With_External_Rotation': {
+    start: require('../../../assets/exercise-pictures/Reverse_Flyes_With_External_Rotation-start.webp'),
+    end: require('../../../assets/exercise-pictures/Reverse_Flyes_With_External_Rotation-end.webp'),
+    aspect: 0.850,
+  },
+  'Clean_and_Jerk': {
+    start: require('../../../assets/exercise-pictures/Clean_and_Jerk-start.webp'),
+    end: require('../../../assets/exercise-pictures/Clean_and_Jerk-end.webp'),
+    aspect: 0.849,
+  },
+  'Leverage_Deadlift': {
+    start: require('../../../assets/exercise-pictures/Leverage_Deadlift-start.webp'),
+    end: require('../../../assets/exercise-pictures/Leverage_Deadlift-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1102': {
+    start: require('../../../assets/exercise-pictures/wger-1102-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1102-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-82': {
+    start: require('../../../assets/exercise-pictures/wger-82-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-82-end.webp'),
+    aspect: 1.031,
+  },
+  'wger-1690': {
+    start: require('../../../assets/exercise-pictures/wger-1690-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1690-end.webp'),
+    aspect: 0.962,
+  },
+  'wger-1689': {
+    start: require('../../../assets/exercise-pictures/wger-1689-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1689-end.webp'),
+    aspect: 0.964,
+  },
+  'wger-1691': {
+    start: require('../../../assets/exercise-pictures/wger-1691-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1691-end.webp'),
+    aspect: 0.966,
+  },
+  'wger-1127': {
+    start: require('../../../assets/exercise-pictures/wger-1127-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1127-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1361': {
+    start: require('../../../assets/exercise-pictures/wger-1361-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1361-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1463': {
+    start: require('../../../assets/exercise-pictures/wger-1463-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1463-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1227': {
+    start: require('../../../assets/exercise-pictures/wger-1227-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1227-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1882': {
+    start: require('../../../assets/exercise-pictures/wger-1882-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1882-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-2624': {
+    start: require('../../../assets/exercise-pictures/wger-2624-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-2624-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-979': {
+    start: require('../../../assets/exercise-pictures/wger-979-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-979-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1658': {
+    start: require('../../../assets/exercise-pictures/wger-1658-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1658-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1657': {
+    start: require('../../../assets/exercise-pictures/wger-1657-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1657-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1709': {
+    start: require('../../../assets/exercise-pictures/wger-1709-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1709-end.webp'),
+    aspect: 0.918,
+  },
+  'wger-1774': {
+    start: require('../../../assets/exercise-pictures/wger-1774-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1774-end.webp'),
+    aspect: 1.038,
+  },
+  'wger-990': {
+    start: require('../../../assets/exercise-pictures/wger-990-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-990-end.webp'),
+    aspect: 1.802,
+  },
+  'wger-1748': {
+    start: require('../../../assets/exercise-pictures/wger-1748-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1748-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-1353': {
+    start: require('../../../assets/exercise-pictures/wger-1353-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1353-end.webp'),
+    aspect: 1.094,
+  },
+  'wger-1461': {
+    start: require('../../../assets/exercise-pictures/wger-1461-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1461-end.webp'),
+    aspect: 1.119,
+  },
+  'wger-1087': {
+    start: require('../../../assets/exercise-pictures/wger-1087-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1087-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-1440': {
+    start: require('../../../assets/exercise-pictures/wger-1440-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1440-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1439': {
+    start: require('../../../assets/exercise-pictures/wger-1439-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1439-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1441': {
+    start: require('../../../assets/exercise-pictures/wger-1441-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1441-end.webp'),
+    aspect: 0.959,
+  },
+  'wger-292': {
+    start: require('../../../assets/exercise-pictures/wger-292-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-292-end.webp'),
+    aspect: 1.799,
+  },
+  'wger-1137': {
+    start: require('../../../assets/exercise-pictures/wger-1137-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1137-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-974': {
+    start: require('../../../assets/exercise-pictures/wger-974-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-974-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-975': {
+    start: require('../../../assets/exercise-pictures/wger-975-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-975-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1415': {
+    start: require('../../../assets/exercise-pictures/wger-1415-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1415-end.webp'),
+    aspect: 1.552,
+  },
+  'wger-1889': {
+    start: require('../../../assets/exercise-pictures/wger-1889-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1889-end.webp'),
+    aspect: 1.226,
+  },
+  'wger-1485': {
+    start: require('../../../assets/exercise-pictures/wger-1485-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1485-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1481': {
+    start: require('../../../assets/exercise-pictures/wger-1481-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1481-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-161': {
+    start: require('../../../assets/exercise-pictures/wger-161-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-161-end.webp'),
+    aspect: 1.288,
+  },
+  'wger-1616': {
+    start: require('../../../assets/exercise-pictures/wger-1616-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1616-end.webp'),
+    aspect: 1.309,
+  },
+  'wger-958': {
+    start: require('../../../assets/exercise-pictures/wger-958-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-958-end.webp'),
+    aspect: 0.926,
+  },
+  'wger-1136': {
+    start: require('../../../assets/exercise-pictures/wger-1136-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1136-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1470': {
+    start: require('../../../assets/exercise-pictures/wger-1470-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1470-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1639': {
+    start: require('../../../assets/exercise-pictures/wger-1639-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1639-end.webp'),
+    aspect: 0.848,
+  },
+  'wger-406': {
+    start: require('../../../assets/exercise-pictures/wger-406-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-406-end.webp'),
+    aspect: 1.677,
+  },
+  'wger-1608': {
+    start: require('../../../assets/exercise-pictures/wger-1608-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1608-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-245': {
+    start: require('../../../assets/exercise-pictures/wger-245-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-245-end.webp'),
+    aspect: 1.103,
+  },
+  'wger-1725': {
+    start: require('../../../assets/exercise-pictures/wger-1725-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1725-end.webp'),
+    aspect: 0.851,
+  },
+  'Snatch_from_Blocks': {
+    start: require('../../../assets/exercise-pictures/Snatch_from_Blocks-start.webp'),
+    end: require('../../../assets/exercise-pictures/Snatch_from_Blocks-end.webp'),
+    aspect: 0.851,
+  },
+  'Split_Jerk': {
+    start: require('../../../assets/exercise-pictures/Split_Jerk-start.webp'),
+    end: require('../../../assets/exercise-pictures/Split_Jerk-end.webp'),
+    aspect: 0.849,
+  },
+  'Split_Clean': {
+    start: require('../../../assets/exercise-pictures/Split_Clean-start.webp'),
+    end: require('../../../assets/exercise-pictures/Split_Clean-end.webp'),
+    aspect: 0.849,
+  },
+  'Split_Snatch': {
+    start: require('../../../assets/exercise-pictures/Split_Snatch-start.webp'),
+    end: require('../../../assets/exercise-pictures/Split_Snatch-end.webp'),
+    aspect: 0.849,
+  },
+  'Snatch_Balance': {
+    start: require('../../../assets/exercise-pictures/Snatch_Balance-start.webp'),
+    end: require('../../../assets/exercise-pictures/Snatch_Balance-end.webp'),
+    aspect: 0.849,
+  },
+  'Heaving_Snatch_Balance': {
+    start: require('../../../assets/exercise-pictures/Heaving_Snatch_Balance-start.webp'),
+    end: require('../../../assets/exercise-pictures/Heaving_Snatch_Balance-end.webp'),
+    aspect: 0.851,
+  },
+  'Jerk_Balance': {
+    start: require('../../../assets/exercise-pictures/Jerk_Balance-start.webp'),
+    end: require('../../../assets/exercise-pictures/Jerk_Balance-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-1736': {
+    start: require('../../../assets/exercise-pictures/wger-1736-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1736-end.webp'),
+    aspect: 0.997,
+  },
+  'Standing_Leg_Curl': {
+    start: require('../../../assets/exercise-pictures/Standing_Leg_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Leg_Curl-end.webp'),
+    aspect: 0.849,
+  },
+  'Single-Leg_Leg_Extension': {
+    start: require('../../../assets/exercise-pictures/Single-Leg_Leg_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Single-Leg_Leg_Extension-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1443': {
+    start: require('../../../assets/exercise-pictures/wger-1443-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1443-end.webp'),
+    aspect: 0.851,
+  },
+  'See-Saw_Press_Alternating_Side_Press': {
+    start: require('../../../assets/exercise-pictures/See-Saw_Press_Alternating_Side_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/See-Saw_Press_Alternating_Side_Press-end.webp'),
+    aspect: 0.849,
+  },
+  'Pushups_Close_and_Wide_Hand_Positions': {
+    start: require('../../../assets/exercise-pictures/Pushups_Close_and_Wide_Hand_Positions-start.webp'),
+    end: require('../../../assets/exercise-pictures/Pushups_Close_and_Wide_Hand_Positions-end.webp'),
+    aspect: 1.802,
+  },
+  'Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl': {
+    start: require('../../../assets/exercise-pictures/Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl-end.webp'),
+    aspect: 1.135,
+  },
+  'wger-578': {
+    start: require('../../../assets/exercise-pictures/wger-578-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-578-end.webp'),
+    aspect: 1.677,
+  },
+  'wger-174': {
+    start: require('../../../assets/exercise-pictures/wger-174-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-174-end.webp'),
+    aspect: 0.902,
+  },
+  'wger-1578': {
+    start: require('../../../assets/exercise-pictures/wger-1578-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1578-end.webp'),
+    aspect: 0.852,
+  },
+  'wger-1963': {
+    start: require('../../../assets/exercise-pictures/wger-1963-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1963-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1775': {
+    start: require('../../../assets/exercise-pictures/wger-1775-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1775-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1694': {
+    start: require('../../../assets/exercise-pictures/wger-1694-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1694-end.webp'),
+    aspect: 0.852,
+  },
+  'wger-1831': {
+    start: require('../../../assets/exercise-pictures/wger-1831-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1831-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-2623': {
+    start: require('../../../assets/exercise-pictures/wger-2623-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-2623-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-395': {
+    start: require('../../../assets/exercise-pictures/wger-395-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-395-end.webp'),
+    aspect: 1.044,
+  },
+  'wger-512': {
+    start: require('../../../assets/exercise-pictures/wger-512-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-512-end.webp'),
+    aspect: 1.043,
+  },
+  'wger-1971': {
+    start: require('../../../assets/exercise-pictures/wger-1971-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1971-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-828': {
+    start: require('../../../assets/exercise-pictures/wger-828-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-828-end.webp'),
+    aspect: 0.861,
+  },
+  'wger-1922': {
+    start: require('../../../assets/exercise-pictures/wger-1922-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1922-end.webp'),
+    aspect: 0.922,
+  },
+  'Ring_Dips': {
+    start: require('../../../assets/exercise-pictures/Ring_Dips-start.webp'),
+    end: require('../../../assets/exercise-pictures/Ring_Dips-end.webp'),
+    aspect: 0.849,
+  },
+  'Muscle_Up': {
+    start: require('../../../assets/exercise-pictures/Muscle_Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Muscle_Up-end.webp'),
+    aspect: 0.850,
+  },
+  'Negative_Muscle-Up': {
+    start: require('../../../assets/exercise-pictures/Negative_Muscle-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Negative_Muscle-Up-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1808': {
+    start: require('../../../assets/exercise-pictures/wger-1808-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1808-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-616': {
+    start: require('../../../assets/exercise-pictures/wger-616-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-616-end.webp'),
+    aspect: 1.358,
+  },
+  'Standing_Bradford_Press': {
+    start: require('../../../assets/exercise-pictures/Standing_Bradford_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Standing_Bradford_Press-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1504': {
+    start: require('../../../assets/exercise-pictures/wger-1504-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1504-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-1575': {
+    start: require('../../../assets/exercise-pictures/wger-1575-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1575-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-12': {
+    start: require('../../../assets/exercise-pictures/wger-12-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-12-end.webp'),
+    aspect: 0.848,
+  },
+  'wger-1734': {
+    start: require('../../../assets/exercise-pictures/wger-1734-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1734-end.webp'),
+    aspect: 0.851,
+  },
+  'Shrimp_Squat': {
+    start: require('../../../assets/exercise-pictures/Shrimp_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Shrimp_Squat-end.webp'),
+    aspect: 0.922,
+  },
+  'Double_Kettlebell_Jerk': {
+    start: require('../../../assets/exercise-pictures/Double_Kettlebell_Jerk-start.webp'),
+    end: require('../../../assets/exercise-pictures/Double_Kettlebell_Jerk-end.webp'),
+    aspect: 0.850,
+  },
+  'Double_Kettlebell_Snatch': {
+    start: require('../../../assets/exercise-pictures/Double_Kettlebell_Snatch-start.webp'),
+    end: require('../../../assets/exercise-pictures/Double_Kettlebell_Snatch-end.webp'),
+    aspect: 0.849,
+  },
+  'Double_Kettlebell_Alternating_Hang_Clean': {
+    start: require('../../../assets/exercise-pictures/Double_Kettlebell_Alternating_Hang_Clean-start.webp'),
+    end: require('../../../assets/exercise-pictures/Double_Kettlebell_Alternating_Hang_Clean-end.webp'),
+    aspect: 0.851,
+  },
+  'Alternating_Hang_Clean': {
+    start: require('../../../assets/exercise-pictures/Alternating_Hang_Clean-start.webp'),
+    end: require('../../../assets/exercise-pictures/Alternating_Hang_Clean-end.webp'),
+    aspect: 0.851,
+  },
+  'Kettlebell_Hang_Clean': {
+    start: require('../../../assets/exercise-pictures/Kettlebell_Hang_Clean-start.webp'),
+    end: require('../../../assets/exercise-pictures/Kettlebell_Hang_Clean-end.webp'),
+    aspect: 0.849,
+  },
+  'Kettlebell_Dead_Clean': {
+    start: require('../../../assets/exercise-pictures/Kettlebell_Dead_Clean-start.webp'),
+    end: require('../../../assets/exercise-pictures/Kettlebell_Dead_Clean-end.webp'),
+    aspect: 0.849,
+  },
+  'One-Arm_Kettlebell_Clean': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Clean-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Clean-end.webp'),
+    aspect: 0.849,
+  },
+  'Open_Palm_Kettlebell_Clean': {
+    start: require('../../../assets/exercise-pictures/Open_Palm_Kettlebell_Clean-start.webp'),
+    end: require('../../../assets/exercise-pictures/Open_Palm_Kettlebell_Clean-end.webp'),
+    aspect: 0.849,
+  },
+  'One-Arm_Open_Palm_Kettlebell_Clean': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Open_Palm_Kettlebell_Clean-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Open_Palm_Kettlebell_Clean-end.webp'),
+    aspect: 0.849,
+  },
+  'One-Arm_Kettlebell_Jerk': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Jerk-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Jerk-end.webp'),
+    aspect: 0.851,
+  },
+  'One-Arm_Kettlebell_Snatch': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Snatch-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Snatch-end.webp'),
+    aspect: 0.850,
+  },
+  'One-Arm_Kettlebell_Split_Jerk': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Split_Jerk-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Split_Jerk-end.webp'),
+    aspect: 0.849,
+  },
+  'One-Arm_Kettlebell_Split_Snatch': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Split_Snatch-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Split_Snatch-end.webp'),
+    aspect: 0.850,
+  },
+  'One-Arm_Kettlebell_Clean_and_Jerk': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Clean_and_Jerk-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Clean_and_Jerk-end.webp'),
+    aspect: 0.849,
+  },
+  'One-Arm_Kettlebell_Military_Press_To_The_Side': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Military_Press_To_The_Side-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Military_Press_To_The_Side-end.webp'),
+    aspect: 0.849,
+  },
+  'One-Arm_Kettlebell_Para_Press': {
+    start: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Para_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/One-Arm_Kettlebell_Para_Press-end.webp'),
+    aspect: 0.850,
+  },
+  'Bottoms-Up_Clean_From_The_Hang_Position': {
+    start: require('../../../assets/exercise-pictures/Bottoms-Up_Clean_From_The_Hang_Position-start.webp'),
+    end: require('../../../assets/exercise-pictures/Bottoms-Up_Clean_From_The_Hang_Position-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-1360': {
+    start: require('../../../assets/exercise-pictures/wger-1360-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1360-end.webp'),
+    aspect: 0.849,
+  },
+  'Dumbbell_Clean': {
+    start: require('../../../assets/exercise-pictures/Dumbbell_Clean-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dumbbell_Clean-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-1947': {
+    start: require('../../../assets/exercise-pictures/wger-1947-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1947-end.webp'),
+    aspect: 0.849,
+  },
+  'Cable_Incline_Triceps_Extension': {
+    start: require('../../../assets/exercise-pictures/Cable_Incline_Triceps_Extension-start.webp'),
+    end: require('../../../assets/exercise-pictures/Cable_Incline_Triceps_Extension-end.webp'),
+    aspect: 0.849,
+  },
+  'Incline_Dumbbell_Flyes_-_With_A_Twist': {
+    start: require('../../../assets/exercise-pictures/Incline_Dumbbell_Flyes_-_With_A_Twist-start.webp'),
+    end: require('../../../assets/exercise-pictures/Incline_Dumbbell_Flyes_-_With_A_Twist-end.webp'),
+    aspect: 0.852,
+  },
+  'Front_Raise_And_Pullover': {
+    start: require('../../../assets/exercise-pictures/Front_Raise_And_Pullover-start.webp'),
+    end: require('../../../assets/exercise-pictures/Front_Raise_And_Pullover-end.webp'),
+    aspect: 1.740,
+  },
+  'Barbell_Guillotine_Bench_Press': {
+    start: require('../../../assets/exercise-pictures/Barbell_Guillotine_Bench_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Barbell_Guillotine_Bench_Press-end.webp'),
+    aspect: 1.087,
+  },
+  'Anti-Gravity_Press': {
+    start: require('../../../assets/exercise-pictures/Anti-Gravity_Press-start.webp'),
+    end: require('../../../assets/exercise-pictures/Anti-Gravity_Press-end.webp'),
+    aspect: 0.953,
+  },
+  'Bent_Over_Low-Pulley_Side_Lateral': {
+    start: require('../../../assets/exercise-pictures/Bent_Over_Low-Pulley_Side_Lateral-start.webp'),
+    end: require('../../../assets/exercise-pictures/Bent_Over_Low-Pulley_Side_Lateral-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-79': {
+    start: require('../../../assets/exercise-pictures/wger-79-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-79-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-1807': {
+    start: require('../../../assets/exercise-pictures/wger-1807-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1807-end.webp'),
+    aspect: 0.862,
+  },
+  'Bodyweight_Mid_Row': {
+    start: require('../../../assets/exercise-pictures/Bodyweight_Mid_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Bodyweight_Mid_Row-end.webp'),
+    aspect: 1.017,
+  },
+  'Inverted_Row_with_Straps': {
+    start: require('../../../assets/exercise-pictures/Inverted_Row_with_Straps-start.webp'),
+    end: require('../../../assets/exercise-pictures/Inverted_Row_with_Straps-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1738': {
+    start: require('../../../assets/exercise-pictures/wger-1738-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1738-end.webp'),
+    aspect: 0.849,
+  },
+  'Rocky_Pull-Ups_Pulldowns': {
+    start: require('../../../assets/exercise-pictures/Rocky_Pull-Ups_Pulldowns-start.webp'),
+    end: require('../../../assets/exercise-pictures/Rocky_Pull-Ups_Pulldowns-end.webp'),
+    aspect: 0.850,
+  },
+  'Side_To_Side_Chins': {
+    start: require('../../../assets/exercise-pictures/Side_To_Side_Chins-start.webp'),
+    end: require('../../../assets/exercise-pictures/Side_To_Side_Chins-end.webp'),
+    aspect: 0.851,
+  },
+  'Archer_Pull-Up': {
+    start: require('../../../assets/exercise-pictures/Archer_Pull-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Archer_Pull-Up-end.webp'),
+    aspect: 0.851,
+  },
+  'Handstand_Push-Ups': {
+    start: require('../../../assets/exercise-pictures/Handstand_Push-Ups-start.webp'),
+    end: require('../../../assets/exercise-pictures/Handstand_Push-Ups-end.webp'),
+    aspect: 0.850,
+  },
+  'Freestanding_Handstand': {
+    start: require('../../../assets/exercise-pictures/Freestanding_Handstand-start.webp'),
+    end: require('../../../assets/exercise-pictures/Freestanding_Handstand-end.webp'),
+    aspect: 0.850,
+  },
+  'Pike_Compression_Lift': {
+    start: require('../../../assets/exercise-pictures/Pike_Compression_Lift-start.webp'),
+    end: require('../../../assets/exercise-pictures/Pike_Compression_Lift-end.webp'),
+    aspect: 1.037,
+  },
+  'wger-1659': {
+    start: require('../../../assets/exercise-pictures/wger-1659-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1659-end.webp'),
+    aspect: 0.851,
+  },
+  'Single-Leg_High_Box_Squat': {
+    start: require('../../../assets/exercise-pictures/Single-Leg_High_Box_Squat-start.webp'),
+    end: require('../../../assets/exercise-pictures/Single-Leg_High_Box_Squat-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-1948': {
+    start: require('../../../assets/exercise-pictures/wger-1948-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1948-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-378': {
+    start: require('../../../assets/exercise-pictures/wger-378-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-378-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-291': {
+    start: require('../../../assets/exercise-pictures/wger-291-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-291-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1733': {
+    start: require('../../../assets/exercise-pictures/wger-1733-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1733-end.webp'),
+    aspect: 0.850,
+  },
+  'wger-1514': {
+    start: require('../../../assets/exercise-pictures/wger-1514-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1514-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1910': {
+    start: require('../../../assets/exercise-pictures/wger-1910-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1910-end.webp'),
+    aspect: 1.802,
+  },
+  'wger-957': {
+    start: require('../../../assets/exercise-pictures/wger-957-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-957-end.webp'),
+    aspect: 1.798,
+  },
+  'wger-1287': {
+    start: require('../../../assets/exercise-pictures/wger-1287-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1287-end.webp'),
+    aspect: 1.464,
+  },
+  'wger-1105': {
+    start: require('../../../assets/exercise-pictures/wger-1105-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1105-end.webp'),
+    aspect: 1.404,
+  },
+  'wger-171': {
+    start: require('../../../assets/exercise-pictures/wger-171-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-171-end.webp'),
+    aspect: 1.294,
+  },
+  'wger-1141': {
+    start: require('../../../assets/exercise-pictures/wger-1141-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1141-end.webp'),
+    aspect: 1.149,
+  },
+  'wger-1243': {
+    start: require('../../../assets/exercise-pictures/wger-1243-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1243-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-1804': {
+    start: require('../../../assets/exercise-pictures/wger-1804-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1804-end.webp'),
+    aspect: 0.874,
+  },
+  'wger-124': {
+    start: require('../../../assets/exercise-pictures/wger-124-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-124-end.webp'),
+    aspect: 0.851,
+  },
+  'wger-1528': {
+    start: require('../../../assets/exercise-pictures/wger-1528-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1528-end.webp'),
+    aspect: 1.638,
+  },
+  'wger-2538': {
+    start: require('../../../assets/exercise-pictures/wger-2538-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-2538-end.webp'),
+    aspect: 0.950,
+  },
+  'wger-1429': {
+    start: require('../../../assets/exercise-pictures/wger-1429-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1429-end.webp'),
+    aspect: 0.849,
+  },
+  'wger-1686': {
+    start: require('../../../assets/exercise-pictures/wger-1686-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1686-end.webp'),
+    aspect: 1.306,
+  },
+  'wger-1195': {
+    start: require('../../../assets/exercise-pictures/wger-1195-start.webp'),
+    end: require('../../../assets/exercise-pictures/wger-1195-end.webp'),
+    aspect: 0.851,
+  },
+  'Bear_Crawl': {
+    start: require('../../../assets/exercise-pictures/Bear_Crawl-start.webp'),
+    end: require('../../../assets/exercise-pictures/Bear_Crawl-end.webp'),
+    aspect: 1.260,
+  },
 };

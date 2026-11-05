@@ -144,11 +144,102 @@ export const HELPER_MUSCLES: Record<string, Muscle[]> = {
   'Janda_Sit-Up': ['hamstrings', 'glutes'],
   Plank: ['shoulders', 'glutes', 'quadriceps'],
   'Butt-Ups': ['shoulders'],
+
+  // Batch 27 (wger exercises by number; the name is in the comment).
+  'wger-1652': ['lower back', 'forearms'], // Dumbbell Romanian deadlift: the back holds flat, the grip holds the weights.
+  'wger-1612': ['adductors', 'lower back'], // Kettlebell sumo deadlift: a wide stance brings in the inner thighs.
+  'wger-1468': TRICEPS_DOWN, // Floor skull crusher
+  'wger-1893': ['triceps', 'traps'], // Overhead barbell press: the triceps lock the elbows out, the traps turn the shoulder blades up.
+  'wger-1109': CURL, // Cable concentration curl
+  'wger-1745': FRONT_RAISE, // Cable front raise with a short bar
+  'wger-1830': ['glutes', 'hamstrings'], // Barbell step-back lunge
+  'wger-397': ['hamstrings', 'adductors', 'lower back'], // Low box squat, wide stance
+  'wger-1906': ['hamstrings'], // Hip bridge: the hamstrings help hold the hips up.
+
+  // Batch 28.
+  Butterfly: ['shoulders'], // The front of the shoulder brings the arms together.
+  Machine_Triceps_Extension: TRICEPS_DOWN,
+  'Dumbbell_Tricep_Extension_-Pronated_Grip': TRICEPS_DOWN,
+  Cable_Incline_Pushdown: ['triceps', 'shoulders'], // As the straight-arm pulldown.
+
+  // Batch 29.
+  Reverse_Machine_Flyes: REAR_RAISE,
+  'wger-1654': SIDE_RAISE, // Machine lateral raise
+  'Lying_Close-Grip_Bar_Curl_On_High_Pulley': CURL,
+  Reverse_Flyes_With_External_Rotation: REAR_RAISE,
+
+  // Batch 30.
+  'wger-1102': ['hamstrings', 'adductors'], // Alternate back lunges
+  'wger-82': REAR_RAISE, // Bent-over lateral raises
+  'wger-1690': FLY, // Cable fly, upper chest
+  'wger-1689': FLY, // Cable fly, middle chest
+  'wger-1691': FLY, // Cable fly, lower chest
+  'wger-1127': ['biceps', 'middle back'], // Close-grip supinated lat pulldown
+  'wger-1227': ['middle back', 'forearms'], // Dumbbell rear delt row
+  'wger-1658': CURL, // Preacher curl, externally rotated
+  'wger-1657': CURL, // Preacher curl, internally rotated
+  'wger-1709': ['middle back'], // Reverse fly standing (cable)
+  'wger-1748': ['abductors'], // Machine hip abduction: the outer hip muscles push the knees apart with the glutes.
+
+  // Batch 31.
+  'wger-1439': ['traps'], // Pin overhead press
+  'wger-1137': ['triceps', 'shoulders'], // High-pulley pullover
+  'wger-974': CURL, // Two-handed kettlebell curl
+  'wger-975': CURL, // One-handed kettlebell curl
+  'wger-1889': LEGS_UP, // Decline bench leg raise
+  'wger-1485': TRICEPS_DOWN, // Rocking triceps pushdown
+  'wger-1481': TRICEPS_DOWN, // Drag pushdown
+  'wger-161': ['triceps', 'shoulders'], // Cross-bench dumbbell pullover
+  'wger-1616': ['lower back'], // Dumbbell donkey kick: the low back holds the hips level.
+  'wger-958': CURL, // TRX biceps curl
+  'wger-1470': ['biceps', 'middle back'], // One-arm half-kneeling lat pulldown
+  'wger-1136': ['middle back', 'forearms'], // Neutral-grip chest pulldown
+  'wger-406': REAR_RAISE, // Lying rotator cuff exercise
+  'wger-1608': CURL, // Bodyweight biceps curl
+
+  // Batch 32.
+  'wger-245': TRICEPS_DOWN, // Dumbbell skullcrusher
+  'wger-1736': ['lower back', 'forearms'], // Single-leg deadlift with dumbbells
+  Standing_Leg_Curl: ['calves'],
+  'wger-1443': ['traps', 'chest'], // Shoulder raise side and front
+  'wger-578': REAR_RAISE, // Side-lying external rotation
+  'wger-174': LEGS_UP, // Crunches with the legs up
+
+  // Batch 33.
+  'wger-1775': REAR_RAISE, // Pec deck rear delt fly
+  'wger-1694': ['shoulders', 'triceps'], // Flat machine press
+  'wger-512': ['biceps', 'middle back'], // Seated row, narrow grip
+  'wger-828': ['middle back'], // Incline bench reverse fly
+  'wger-1922': FLY, // Seated cable chest fly
+  'wger-1504': ['triceps', 'traps'], // Dumbbell Bradford press
+  'wger-1575': ['triceps', 'traps'], // Standing dowel shoulder press
+  'wger-12': ['adductors'], // Seated hip adduction: the inner thighs squeeze the knees together.
+  'wger-1734': ['hamstrings', 'adductors'], // Single-leg lunge with a kettlebell
+  'wger-616': ['chest', 'shoulders', 'triceps'], // Squat thrust: the arms hold the plank.
+
+  // Batch 34.
+  'One-Arm_Kettlebell_Clean_and_Jerk': ['triceps', 'glutes', 'hamstrings'],
+  'wger-1947': ['shoulders', 'traps', 'lower back'], // Dumbbell snatch
+
+  // Batch 35.
+  Cable_Incline_Triceps_Extension: TRICEPS_OVERHEAD,
+  'wger-79': ['shoulders', 'biceps'], // Bent high pulls
+  'wger-1659': ['biceps', 'middle back'], // Cross-body single-arm lat pulldown
+  'wger-1948': ['glutes'], // One-leg box squat
+
+  // Batch 36.
+  'wger-1733': ['hamstrings', 'lower back'], // Isometric squat to failure
+  'wger-1514': ['abductors', 'quadriceps'], // Lateral walk
+  'wger-1105': LEGS_UP, // Seated knee tuck
+  'wger-1141': ['lower back'], // Arabesque
+  'wger-2538': SIDE_RAISE, // Lateral raise isometric
+  'wger-1429': REAR_RAISE, // Dumbbell shoulder rotations
 };
 
 /** Pictured exercises that work only their own muscle group. */
 export const ISOLATION = new Set([
   'Leg_Extensions',
+  'Single-Leg_Leg_Extension',
   // Calves & shins: the calf raises and the tibialis raise.
   'Bodyweight_Calf_Raise',
   'Single-Leg_Calf_Raise',
@@ -163,6 +254,9 @@ export const ISOLATION = new Set([
   'Calf_Press_On_The_Leg_Press_Machine',
   'Calf_Raise_On_A_Dumbbell',
   'Dumbbell_Seated_One-Leg_Calf_Raise',
+  'Calf_Press',
+  'wger-1243', // Double leg calf raise
+  'wger-1804', // Ankle dorsiflexion rocks
   // Forearms: wrist curls.
   'Palms-Up_Barbell_Wrist_Curl_Over_A_Bench',
   'Palms-Down_Wrist_Curl_Over_A_Bench',
@@ -176,6 +270,8 @@ export const ISOLATION = new Set([
   'Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl',
   'Cable_Wrist_Curl',
   'Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl',
+  'Finger_Curls',
+  'Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl',
   // Neck: bending the head forward is the neck's own front muscles.
   'Lying_Face_Up_Plate_Neck_Resistance',
   // Abs: crunches curl the spine with the abs and obliques alone.
@@ -187,6 +283,11 @@ export const ISOLATION = new Set([
   'Tuck_Crunch',
   'Reverse_Crunch',
   'Decline_Reverse_Crunch',
+  'Ab_Crunch_Machine',
+  'wger-1415', // Dumbbell crunches
+  'wger-1287', // Reach ups
+  'wger-171', // Incline crunches
+  'Cable_Seated_Crunch',
   // A frog sit-up only curls the shoulders up, with the legs out of the way.
   'Frog_Sit-Ups',
   'Bent-Knee_Hip_Raise',
