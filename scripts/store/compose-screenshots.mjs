@@ -7,12 +7,12 @@
 // Writes assets/store/screenshots/<language>/0N-<name>.png, 1080x1920.
 
 import { Buffer } from 'node:buffer';
-import { mkdirSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch, sleep } from './cdp.mjs';
 import { COPY, LANGUAGE_NAMES } from './copy.mjs';
-import { C, FONT_FACES, ROMAN, ROOT, fileUrl as url, stacks } from './fonts.mjs';
+import { C, FONT_FACES, ROOT, fileUrl as url, stacks } from './fonts.mjs';
 
 const SCREENS = join(ROOT, 'assets', 'store', 'screens');
 const OUT = join(ROOT, 'assets', 'store', 'screenshots');
@@ -55,9 +55,9 @@ function chips(words, color, filled) {
   return `<div class="chips">${words.map((w) => `<span style="${filled ? `background:#fff;color:${color}` : `border-color:${color};color:${color}`}">${w}</span>`).join('')}</div>`;
 }
 
-/** The eight pictures: each returns its HTML body. */
+/** The eight pictures, in order: each returns its HTML body. */
 const SLIDES = [
-  // I. The body, labelled like an atlas plate.
+  // The body, labelled like an atlas plate.
   {
     name: 'body',
     color: C.crimson,
@@ -74,7 +74,7 @@ const SLIDES = [
       const [qx, qy] = at(0.574, 0.5625);
       const [tx2, ty2] = at(0.589, 0.729);
       return `
-        <div class="head">${plate(1, C.crimson)}<h1 data-max="2">${t.slides[0].h}</h1><p>${t.slides[0].s}</p><div class="free">${chips(t.free, C.crimson, false)}</div></div>
+        <div class="head"><h1 data-max="2">${t.slides[0].h}</h1><p>${t.slides[0].s}</p><div class="free">${chips(t.free, C.crimson, false)}</div></div>
         <div class="cut" style="left:${left}px;top:${top}px;width:${600 * s}px;height:${1560 * s}px">
           <img src="${url(join(SCREENS, lang, 'body.png'))}" style="left:${-240 * s}px;top:${-140 * s}px;width:${1080 * s}px"></div>
         ${label('Deltoideus', { y: dy - 40, px: dx, py: dy, side: 'left' })}
@@ -85,77 +85,76 @@ const SLIDES = [
         ${label('Quadriceps', { y: qy + 20, px: qx, py: qy, side: 'right' })}`;
     },
   },
-  // II. A muscle picked, and its exercises.
+  // A muscle picked, and its exercises.
   {
     name: 'exercises',
     color: C.crimson,
     render: (lang, t) => `
-      <div class="head">${plate(2, C.crimson)}<h1>${t.slides[1].h}</h1><p>${t.slides[1].s}</p></div>
+      <div class="head"><h1>${t.slides[1].h}</h1><p>${t.slides[1].s}</p></div>
       ${phone(lang, 'chest', { w: 560, x: 50, y: 640, rot: -6, z: 1 })}
       ${phone(lang, 'exercises', { w: 560, x: 470, y: 780, rot: 5, z: 2 })}`,
   },
-  // III. One exercise, its pictures enlarged.
-  {
-    name: 'exercise',
-    color: C.crimson,
-    render: (lang, t) => `
-      <div class="head">${plate(3, C.crimson)}<h1>${t.slides[2].h}</h1><p>${t.slides[2].s}</p></div>
-      ${phone(lang, 'exercise', { w: 640, x: 340, y: 650, rot: 3, z: 1 })}
-      ${zoom(lang, 'exercise', [40, 430, 1000, 520], { x: 40, y: 1120, w: 700, rot: -3, border: C.crimson })}`,
-  },
-  // IV. Inside the body: the heart, on a dark plate.
+  // Inside the body: the heart, on a dark plate.
   {
     name: 'organs',
     color: '#e05a6a',
     dark: true,
     render: (lang, t) => `
       <div class="bleed"><img src="${url(join(SCREENS, lang, 'heart.png'))}"></div>
-      <div class="head">${plate(4, '#f2a3ad')}<h1>${t.slides[3].h}</h1><p>${t.slides[3].s}</p></div>
+      <div class="head"><h1>${t.slides[3].h}</h1><p>${t.slides[3].s}</p></div>
       ${phone(lang, 'heart', { w: 600, x: 240, y: 760, rot: 0, z: 2, shadow: 2 })}`,
   },
-  // V. A nutrient's richest foods.
+  // A nutrient's richest foods.
   {
     name: 'nutrients',
     color: C.green,
     render: (lang, t) => `
-      <div class="head">${plate(5, C.green)}<h1>${t.slides[4].h}</h1><p>${t.slides[4].s}</p></div>
+      <div class="head"><h1>${t.slides[4].h}</h1><p>${t.slides[4].s}</p></div>
       ${phone(lang, 'nutrient', { w: 540, x: 40, y: 700, rot: -5, z: 1 })}
       ${phone(lang, 'foods', { w: 560, x: 480, y: 800, rot: 4, z: 2 })}`,
   },
-  // VI. The plan.
+  // The plan.
   {
     name: 'plan',
     color: C.crimson,
     render: (lang, t) => `
-      <div class="head">${plate(6, C.crimson)}<h1>${t.slides[5].h}</h1><p>${t.slides[5].s}</p></div>
+      <div class="head"><h1>${t.slides[5].h}</h1><p>${t.slides[5].s}</p></div>
       ${phone(lang, 'train', { w: 640, x: 220, y: 700, rot: -3, z: 1 })}
       ${zoom(lang, 'train', [20, 440, 1040, 220], { x: 70, y: 1100, w: 940, rot: 2, border: C.crimson })}`,
   },
-  // VII. Food and the journal.
+  // Food and the journal.
   {
     name: 'tracking',
     color: C.green,
     render: (lang, t) => `
-      <div class="head">${plate(7, C.green)}<h1>${t.slides[6].h}</h1><p>${t.slides[6].s}</p></div>
+      <div class="head"><h1>${t.slides[6].h}</h1><p>${t.slides[6].s}</p></div>
       ${phone(lang, 'eat', { w: 560, x: 40, y: 760, rot: -5, z: 2 })}
       ${phone(lang, 'journal', { w: 560, x: 480, y: 660, rot: 5, z: 1 })}`,
   },
-  // VIII. Free, offline, no account, seven languages: on crimson.
+  // The themes: the home in five of them, fanned out like cards, the middle one on top.
+  {
+    name: 'themes',
+    color: C.crimson,
+    render: (lang, t) => `
+      <div class="head"><h1>${t.video.themes.h}</h1><p>${t.video.themes.s}</p></div>
+      ${phone(lang, 'theme-sunset', { w: 460, x: -10, y: 750, rot: -12, z: 1 })}
+      ${phone(lang, 'theme-aurora', { w: 460, x: 630, y: 750, rot: 12, z: 1 })}
+      ${phone(lang, 'theme-ocean', { w: 460, x: 130, y: 670, rot: -6, z: 2 })}
+      ${phone(lang, 'theme-sakura', { w: 460, x: 490, y: 670, rot: 6, z: 2 })}
+      ${phone(lang, 'theme-neon', { w: 460, x: 310, y: 620, rot: 0, z: 3, shadow: 2 })}`,
+  },
+  // Free, offline, no account, seven languages: on crimson.
   {
     name: 'free',
     color: '#ffffff',
     crimson: true,
     render: (lang, t) => `
-      <div class="head">${plate(8, '#f3c9cf')}<h1>${t.slides[7].h}</h1><p>${t.slides[7].s}</p></div>
+      <div class="head"><h1>${t.slides[7].h}</h1><p>${t.slides[7].s}</p></div>
       <div class="langs">${LANGUAGE_NAMES.map((n) => `<span>${n}</span>`).join('')}</div>
       ${phone(lang, 'home', { w: 540, x: 50, y: 860, rot: -6, z: 2, shadow: 2 })}
       ${phone(lang, 'collection', { w: 540, x: 490, y: 800, rot: 6, z: 1, shadow: 2 })}`,
   },
 ];
-
-function plate(n, color) {
-  return `<div class="plate" style="color:${color}"><span class="rule"></span>Tab. ${ROMAN[n - 1]}<span class="rule"></span></div>`;
-}
 
 function page(lang, slide) {
   const t = COPY[lang];
@@ -174,8 +173,6 @@ body::before{content:'';position:absolute;inset:0;pointer-events:none;
   background:${slide.dark || slide.crimson ? 'repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px)' : 'repeating-linear-gradient(135deg,rgba(107,78,31,.05) 0 2px,transparent 2px 14px),radial-gradient(120% 70% at 50% 0%,#fffdf8 0%,rgba(255,253,248,0) 70%)'}}
 body::after{content:'';position:absolute;inset:26px;border:2px solid ${slide.dark || slide.crimson ? 'rgba(255,255,255,.35)' : 'rgba(26,26,24,.55)'};outline:1px solid ${slide.dark || slide.crimson ? 'rgba(255,255,255,.2)' : 'rgba(26,26,24,.3)'};outline-offset:8px;pointer-events:none;z-index:50}
 .head{position:absolute;left:84px;right:84px;top:118px;text-align:center;z-index:20}
-.plate{font:italic 400 34px 'Source Serif',serif;letter-spacing:2px;display:flex;align-items:center;justify-content:center;gap:22px;margin-bottom:26px;direction:ltr}
-.plate .rule{display:block;width:90px;height:2px;background:currentColor;opacity:.7}
 h1{font-family:${head};font-weight:700;font-size:${ja ? 76 : rtl ? 84 : 88}px;line-height:${rtl ? 1.35 : 1.08};letter-spacing:${ja ? '1px' : '-0.5px'};color:${fg};text-wrap:balance;word-break:${ja ? 'auto-phrase' : 'normal'}}
 p{margin-top:26px;font-family:${body};font-size:${ja ? 36 : 40}px;line-height:1.38;color:${sub};text-wrap:balance;word-break:${ja ? 'auto-phrase' : 'normal'}}
 .phone{position:absolute;border-radius:62px;padding:16px;background:linear-gradient(145deg,#2c2b2a,#0d0d0d);
@@ -221,6 +218,7 @@ await send('Emulation.setDeviceMetricsOverride', { width: 1080, height: 1920, de
 try {
   for (const lang of languages) {
     const dir = join(OUT, lang);
+    if (!only) rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
     for (const [i, slide] of SLIDES.entries()) {
       if (only && !only.includes(i + 1)) continue;

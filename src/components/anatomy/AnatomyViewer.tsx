@@ -291,8 +291,38 @@ const INSET_DURATION = 280;
  * How much of what's left of a turn or pan the camera catches up in a 60th of a second. Higher
  * follows the finger more directly and glides less after letting go.
  */
-const DAMPING = 0.25;
+const DAMPING = 0.35;
 const FRAME_MS = 1000 / 60;
+
+/**
+ * While the body is being turned, zoomed or moved, frames that come further apart than this
+ * (the middle of them, in milliseconds) mean the phone can't keep up: once it comes to rest, the
+ * body is drawn more simply. See "Keeping up" in createScene.
+ */
+const SLOW_FRAME_MS = 22;
+/** The fewest frames of a move worth judging it by. */
+const MIN_JUDGED_FRAMES = 20;
+/** Where the most fibre layers this device keeps up with while the body moves is kept. */
+const DETAIL_CAP_KEY = 'anatomy-fibre-cap';
+/** How long after the last touch the body waits before indexing a part for taps (see indexNext). */
+const INDEX_AFTER_TOUCH_MS = 1500;
+
+function readStored(key: string): number | null {
+  try {
+    const value = Number(localStorage.getItem(key));
+    return localStorage.getItem(key) !== null && Number.isFinite(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function store(key: string, value: number) {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {
+    // Not kept: worked out again next time.
+  }
+}
 
 /**
  * How long a frame of the body filling the screen close up may take, in milliseconds, before the
@@ -340,9 +370,9 @@ function createScene(
   onSettled: (pose: CameraPose, byUser: boolean) => void,
 ): SceneApi {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  // Always at full sharpness, moving or not. What keeps it smooth on slower devices is drawing
-  // less (closed parts drawn on their outside only, in applyLook, and chooseFibreDetail), never
-  // fewer pixels.
+  // Always at full sharpness, moving or not: fewer pixels looks blurry (tried, and taken out).
+  // What keeps it smooth on slower devices is drawing less: closed parts on their outside only
+  // (applyLook), and fewer layers of fibres (chooseFibreDetail, and keepUp while it's used).
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -458,12 +488,44 @@ function createScene(
 
   /** Fingers on the canvas. */
   let activePointers = 0;
+  /** When a finger last touched or left the canvas, or the wheel turned. */
+  let lastTouch = 0;
   /** The camera has moved, or been sent somewhere, since it last came to rest. */
   let settling = false;
   /** The user turned, zoomed or panned since the camera last came to rest. */
   let byUser = false;
   /** Frames in a row that nothing has moved the camera. */
   let stillFrames = 0;
+
+  // --- Keeping up --------------------------------------------------------------------
+  // The check as the body loads (chooseFibreDetail) can't tell everything about a phone: it
+  // times a still close-up while the canvas is hidden, and when the view isn't laid out yet it
+  // can't time anything. So the frames are also timed while you actually move the body, and if
+  // they fall behind, the muscles are drawn with fewer layers of fibres once the body comes to
+  // rest (never mid-move, where the switch would show), never with fewer pixels. Kept for next time.
+  /** Time between frames drawn one after another while the body moved, in milliseconds. */
+  const motionGaps: number[] = [];
+  /** The last frame drew the body. */
+  let drewLast = false;
+  /** Fibre layers the muscles are drawn with now; set by chooseFibreDetail. */
+  let fibreDetail: FibreDetail = 3;
+  const applyFibreDetail = (detail: FibreDetail) => {
+    fibreDetail = detail;
+    for (const mesh of meshes.values()) setFibreDetail(mesh.material as THREE.Material, detail);
+  };
+  /** Once the body has come to rest after a move: draws it more simply if the move couldn't keep up. */
+  const keepUp = () => {
+    const gaps = motionGaps.splice(0);    if (gaps.length < MIN_JUDGED_FRAMES) return;
+    const middle = gaps.sort((a, b) => a - b)[gaps.length >> 1];
+    if (middle <= SLOW_FRAME_MS) return;
+    if (fibreDetail === 0) return;
+    // Far behind (under 25 frames a second): two layers at once.
+    const detail = Math.max(0, fibreDetail - (middle > 40 ? 2 : 1)) as FibreDetail;
+    applyFibreDetail(detail);
+    store(DETAIL_KEY, detail);
+    store(DETAIL_CAP_KEY, detail);
+    wake();
+  };
 
   /** Tells the app where the camera came to rest, rounded so the message stays small. */
   const reportPose = () => {
@@ -478,8 +540,15 @@ function createScene(
     if (container.clientWidth !== sizedWidth || container.clientHeight !== sizedHeight) resize();
     // Damped by the time that has passed rather than by the frame, so the camera feels the same
     // however fast the frames come.
-    const elapsed = lastTick ? Math.min(100, now - lastTick) : FRAME_MS;
+    const gap = lastTick ? now - lastTick : 0;
+    const elapsed = lastTick ? Math.min(100, gap) : FRAME_MS;
     lastTick = now;
+    // How far apart the frames come while the body moves (after a frame drawn, so a pause in the
+    // frames doesn't count).
+    if (gap && drewLast && (flight || activePointers > 0 || settling)) {
+      motionGaps.push(gap);
+      if (motionGaps.length > 240) motionGaps.shift();
+    }
     controls.dampingFactor = 1 - (1 - DAMPING) ** (elapsed / FRAME_MS);
     if (insetSlide) {
       const t = Math.min(1, (now - insetSlide.start) / INSET_DURATION);
@@ -513,7 +582,9 @@ function createScene(
       controls.enableDamping = true;
       settling = false;
       reportPose();
+      keepUp();
     }
+    drewLast = dirty;
     if (dirty) {
       renderer.render(scene, camera);
       dirty = false;
@@ -538,6 +609,7 @@ function createScene(
     () => {
       flight = null;
       byUser = true;
+      lastTouch = performance.now();
       wake();
     },
     { passive: true },
@@ -980,6 +1052,7 @@ function createScene(
 
   canvas.addEventListener('pointerdown', (e) => {
     activePointers++;
+    lastTouch = performance.now();
     down =
       activePointers === 1 ? { x: e.clientX, y: e.clientY, time: performance.now(), id: e.pointerId, anchored: false } : null;
     flight = null;
@@ -995,6 +1068,7 @@ function createScene(
   });
   const release = (e: PointerEvent) => {
     activePointers = Math.max(0, activePointers - 1);
+    lastTouch = performance.now();
     // A finger held still lets the frames stop; lifting it must still report where the camera rests.
     settling = true;
     wake();
@@ -1104,8 +1178,16 @@ function createScene(
   };
   const indexNext = () => {
     indexTimer = null;
-    // Never while frames are being drawn, or a finger is down, so it doesn't hold up a frame.
-    if (frame || activePointers > 0 || document.visibilityState !== 'visible') return indexSoon(150);
+    // Never while frames are being drawn, or a finger is down, so it doesn't hold up a frame; nor
+    // just after a touch, as a big part takes a good while to index on a phone, and the next touch,
+    // often coming right after, would wait for it and the body jump when it moves at last.
+    if (
+      frame ||
+      activePointers > 0 ||
+      performance.now() - lastTouch < INDEX_AFTER_TOUCH_MS ||
+      document.visibilityState !== 'visible'
+    )
+      return indexSoon(150);
     const shown = unindexed.findIndex(drawn);
     const [mesh] = unindexed.splice(Math.max(0, shown), 1);
     mesh.geometry.boundsTree = new MeshBVH(mesh.geometry);
@@ -1121,15 +1203,10 @@ function createScene(
    * while it's used. The result is kept for next time, so the check is usually just one step.
    */
   const chooseFibreDetail = () => {
-    const tissue = [...meshes.values()].map((mesh) => mesh.material as THREE.Material);
-    const apply = (detail: FibreDetail) => tissue.forEach((material) => setFibreDetail(material, detail));
-    let start: FibreDetail = 3;
-    try {
-      const saved = localStorage.getItem(DETAIL_KEY);
-      if (saved === '0' || saved === '1' || saved === '2' || saved === '3') start = Number(saved) as FibreDetail;
-    } catch {
-      // No storage: start from full detail.
-    }
+    const apply = applyFibreDetail;
+    // Never more than moving the body has shown this phone keeps up with (see keepUp).
+    const cap = THREE.MathUtils.clamp(readStored(DETAIL_CAP_KEY) ?? 3, 0, 3);
+    const start = Math.min(cap, THREE.MathUtils.clamp(readStored(DETAIL_KEY) ?? 3, 0, 3)) as FibreDetail;
     // Hidden (no frames to time) or not laid out yet: use what worked last time.
     if (document.visibilityState !== 'visible' || !container.clientWidth || !container.clientHeight) return apply(start);
 
@@ -1176,12 +1253,8 @@ function createScene(
         ms = time(detail);
       }
     }
-    try {
-      // With plenty to spare, try one more layer next time.
-      localStorage.setItem(DETAIL_KEY, String(ms < FRAME_BUDGET_MS / 2 && detail < 3 ? detail + 1 : detail));
-    } catch {
-      // Not kept: checked from full detail next time.
-    }
+    // With plenty to spare, try one more layer next time.
+    store(DETAIL_KEY, ms < FRAME_BUDGET_MS / 2 && detail < cap ? detail + 1 : detail);
     controls.target.copy(target);
     camera.position.copy(position);
     controls.update();

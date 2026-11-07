@@ -1,12 +1,14 @@
-// Makes the Google Play promo video in every language: 1920x1080, 30 fps, about 43 seconds, H.264
-// MP4 with no sound. The 3D body's flight from the chest down to the heart (record-clip.mjs), then
+// Makes the Google Play promo video in every language: 1920x1080, 30 fps, about 45 seconds, H.264
+// MP4 with no sound. The 3D body, from the chest to the heart (crop-recordings.mjs, or record-clip.mjs), then
 // the app's screens (capture-screens.mjs) with the store words (copy.mjs), on the atlas paper.
 //
-//   node scripts/store/record-clip.mjs        (once; needs the dev server)
-//   node scripts/store/build-video.mjs [--lang en,ar]
+//   node scripts/store/crop-recordings.mjs <recordings…>   (once; see that script)
+//   node scripts/store/build-video.mjs [--lang en,ar] [--clip phone]
 //
 // Each language's layers are drawn as transparent pictures by Edge from HTML (the app's fonts, right
-// to left for Arabic), then a page animates them on a canvas and records it with MediaRecorder.
+// to left for Arabic), then a page draws the video frame by frame on a canvas and encodes each frame
+// with WebCodecs (into an MP4 by mp4-muxer): every frame exact, however slow the drawing (this
+// computer draws on the processor, too slow to record the animation live without dropping frames).
 // Writes assets/store/video/body-atlas-<language>.mp4. Upload each to YouTube (public or unlisted,
 // ads off) and paste its link into that language's store listing.
 
@@ -34,7 +36,42 @@ const H = 1080;
 const FPS = 30;
 const SCREENS = join(ROOT, 'assets', 'store', 'screens');
 const FONTS = join(ROOT, 'node_modules', '@expo-google-fonts');
-const CLIP = join(ROOT, 'assets', 'store', 'video', 'clips', 'chest-to-heart');
+const MUXER = join(ROOT, 'node_modules', 'mp4-muxer', 'build');
+/**
+ * The 3D clip: `phone` (cut-panel.mjs, a recording of the app in a phone-shaped window), `desktop`
+ * (crop-recordings.mjs, from screen recordings on a computer with a graphics
+ * card: smooth) or `chest-to-heart` (record-clip.mjs, from a headless browser: choppier).
+ */
+const CLIP_NAME = arg('clip') ?? 'phone';
+const CLIP = join(ROOT, 'assets', 'store', 'video', 'clips', CLIP_NAME);
+/** Seconds into the clip it starts showing: the headless recording opens on a still body. */
+const CLIP_OFFSET = CLIP_NAME === 'chest-to-heart' ? 1.8 : 0;
+
+/**
+ * Scenes: [start, end] in seconds; each fades in at its start and out at its end. The clip's part
+ * takes as long as the clip, its words change where its second recording starts (parts.json), and
+ * the screens follow it.
+ */
+function timeline() {
+  const frames = JSON.parse(readFileSync(join(CLIP, 'frames.json'), 'utf8'));
+  const length = frames.at(-1).t / 1000 + 1 / FPS - CLIP_OFFSET;
+  const partsFile = join(CLIP, 'parts.json');
+  const second = existsSync(partsFile) ? JSON.parse(readFileSync(partsFile, 'utf8'))[1] : undefined;
+  const start = 3.0;
+  const end = start + length + 0.3; // the last frame held a moment
+  const switchAt = start + (second !== undefined ? second - CLIP_OFFSET : length * 0.6);
+  const s = (a, b) => [a + end, b + end];
+  const S = {
+    intro: [0, 3.3],
+    clip: [start, end],
+    c1: [start, switchAt + 0.2],
+    c4: [switchAt, end],
+    // As they were after a 16.4-second clip part.
+    s2: s(-0.3, 3.6), s3: s(3.3, 7.2), s5: s(6.9, 10.8), s6: s(10.5, 14.4), s7: s(14.1, 18.2), s8: s(17.8, 22.2), end: s(21.8, 26.8),
+  };
+  return { S, duration: S.end[1] };
+}
+const { S: SCENES, duration: DURATION } = timeline();
 const OUT = join(ROOT, 'assets', 'store', 'video');
 const ICON = join(ROOT, 'assets', 'store', 'play-icon-512.png');
 const work = mkdtempSync(join(tmpdir(), 'body-atlas-video-'));
@@ -63,7 +100,7 @@ const server = createServer((req, res) => {
     return;
   }
   // The fonts too: a page served over http may not load them from file:// paths.
-  const roots = { '/work/': work, '/screens/': SCREENS, '/icon/': dirname2(ICON), '/fonts/': FONTS };
+  const roots = { '/work/': work, '/screens/': SCREENS, '/icon/': dirname2(ICON), '/fonts/': FONTS, '/lib/': MUXER };
   const root = Object.keys(roots).find((r) => path.startsWith(r));
   const file = root && normalize(join(roots[root], path.slice(root.length)));
   if (!file || !file.startsWith(roots[root]) || !existsSync(file)) {
@@ -71,7 +108,7 @@ const server = createServer((req, res) => {
     res.end();
     return;
   }
-  const types = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.ttf': 'font/ttf' };
+  const types = { '.js': 'text/javascript', '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.ttf': 'font/ttf' };
   res.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream');
   createReadStream(file).pipe(res);
 });
@@ -93,7 +130,8 @@ async function prepareClip() {
   let n = 0;
   for (let t = 0; t <= end; t += 1000 / FPS) {
     // The last frame at or before t (the screencast only sends a frame when something changed).
-    let i = frames.findIndex((f) => f.t > t) - 1;
+    // (Times are whole milliseconds, so allow half of one: 67 ms is the frame at 66.67 ms.)
+    let i = frames.findIndex((f) => f.t > t + 0.5) - 1;
     if (i < 0) i = frames.length - 1;
     await sharp(join(CLIP, frames[i].name)).resize(w * 2, h * 2).jpeg({ quality: 88 }).toFile(join(dir, `${String(n++).padStart(5, '0')}.jpg`));
   }
@@ -221,6 +259,7 @@ function playerPage(lang, frameCount) {
   const dir = rtl ? -1 : 1;
   return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
 <canvas id="c" width="${W}" height="${H}"></canvas>
+<script src="/lib/mp4-muxer.js"></script>
 <script>
 const W = ${W}, H = ${H}, FPS = ${FPS}, DIR = ${dir};
 const SCR = ${JSON.stringify(scr)};
@@ -231,22 +270,21 @@ const load = (src) => new Promise((ok, fail) => { const im = new Image(); im.onl
 const ease = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
 const fade = (t, a, b, d = 0.45) => Math.min(ease((t - a) / d), ease((b - t) / d));
 
-// Scenes: [start, end] in seconds; each fades in at its start and out at its end.
-const S = { intro: [0, 3.3], clip: [3.0, 16.4], c1: [3.0, 11.3], c4: [11.1, 16.4],
-  s2: [16.1, 20.0], s3: [19.7, 23.6], s5: [23.3, 27.2], s6: [26.9, 30.8], s7: [30.5, 34.6], s8: [34.2, 38.6], end: [38.2, 43.2] };
-const DURATION = 43.2;
+// Scenes: [start, end] in seconds (see timeline()).
+const S = ${JSON.stringify(SCENES)};
+const DURATION = ${DURATION};
+const CLIP_OFFSET = ${CLIP_OFFSET};
 
+// The clip's frames, loaded a little ahead and let go behind; each one waited for, never skipped.
 const clipCache = new Map();
 function clipFrame(i) {
   i = Math.max(0, Math.min(FRAMES - 1, i));
-  for (let k = i; k < Math.min(FRAMES, i + 24); k++) {
-    if (!clipCache.has(k)) clipCache.set(k, fetch('/work/clip/' + String(k).padStart(5, '0') + '.jpg').then((r) => r.blob()).then(createImageBitmap).then((b) => (clipCache.set(k, b), b)));
+  for (let k = i; k < Math.min(FRAMES, i + 12); k++) {
+    if (!clipCache.has(k)) clipCache.set(k, fetch('/work/clip/' + String(k).padStart(5, '0') + '.jpg').then((r) => r.blob()).then(createImageBitmap));
   }
-  for (const k of clipCache.keys()) if (k < i - 2) { const b = clipCache.get(k); if (b && b.close) b.close(); clipCache.delete(k); }
-  const f = clipCache.get(i);
-  return f instanceof ImageBitmap ? f : null;
+  for (const [k, p] of clipCache) if (k < i - 1) { p.then((b) => b.close()); clipCache.delete(k); }
+  return clipCache.get(i);
 }
-let lastClip = null;
 
 function layer(ctx, name, alpha, dx = 0, dy = 0, scale = 1) {
   if (alpha <= 0) return;
@@ -258,7 +296,7 @@ function layer(ctx, name, alpha, dx = 0, dy = 0, scale = 1) {
   ctx.restore();
 }
 
-function draw(ctx, t) {
+function draw(ctx, t, f) {
   ctx.globalAlpha = 1;
   ctx.drawImage(L.bg, 0, 0);
   // Intro: the name, growing slightly.
@@ -266,8 +304,6 @@ function draw(ctx, t) {
   // The 3D flight in its phone, with two lines of text in turn.
   const ca = fade(t, ...S.clip);
   if (ca > 0) {
-    const f = clipFrame(Math.round((t - S.clip[0] + 1.8) * FPS)) || lastClip;
-    if (f) lastClip = f;
     const rise = (1 - ease((t - S.clip[0]) / 0.7)) * 60;
     ctx.save();
     ctx.globalAlpha = ca;
@@ -302,31 +338,34 @@ function draw(ctx, t) {
   console.log('start');
   for (const n of names) L[n] = await load('/work/${lang}-' + n + '.png');
   console.log('layers');
-  for (let i = 0; i < 24; i++) clipFrame(i);
-  await Promise.all([...clipCache.values()]);
-  console.log('clip ready');
   const canvas = document.getElementById('c');
-  const ctx = canvas.getContext('2d');
-  draw(ctx, 0);
-  const stream = canvas.captureStream(FPS);
-  const rec = new MediaRecorder(stream, { mimeType: 'video/mp4;codecs=avc1.640028', videoBitsPerSecond: ${BITRATE} });
-  const chunks = [];
-  rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-  const done = new Promise((ok) => (rec.onstop = ok));
-  console.log('recording');
-  rec.start(1000);
-  const t0 = performance.now();
-  await new Promise((finish) => {
-    const tick = () => {
-      const t = (performance.now() - t0) / 1000;
-      draw(ctx, Math.min(t, DURATION));
-      if (t >= DURATION + 0.2) finish(); else setTimeout(tick, 1000 / 60);
-    };
-    tick();
+  const ctx = canvas.getContext('2d', { willReadFrequently: false });
+  const muxer = new Mp4Muxer.Muxer({
+    target: new Mp4Muxer.ArrayBufferTarget(),
+    video: { codec: 'avc', width: W, height: H, frameRate: FPS },
+    fastStart: 'in-memory',
   });
-  rec.stop();
-  await done;
-  await fetch('/${lang}', { method: 'POST', body: new Blob(chunks, { type: 'video/mp4' }) });
+  let failed = null;
+  const encoder = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: (e) => (failed = e) });
+  encoder.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: ${BITRATE}, framerate: FPS, avc: { format: 'avc' } });
+  const total = Math.ceil(DURATION * FPS);
+  console.log('encoding ' + total + ' frames');
+  for (let n = 0; n < total; n++) {
+    if (failed) throw failed;
+    const t = n / FPS;
+    // The clip's own frame for this moment, waited for.
+    const clip = fade(t, ...S.clip) > 0 ? await clipFrame(Math.round((t - S.clip[0] + CLIP_OFFSET) * FPS)) : null;
+    draw(ctx, t, clip);
+    const frame = new VideoFrame(canvas, { timestamp: Math.round((n * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
+    encoder.encode(frame, { keyFrame: n % (FPS * 2) === 0 });
+    frame.close();
+    while (encoder.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 5));
+    if (n % 150 === 0) console.log('frame ' + n + ' / ' + total);
+  }
+  await encoder.flush();
+  if (failed) throw failed;
+  muxer.finalize();
+  await fetch('/${lang}', { method: 'POST', body: new Blob([muxer.target.buffer], { type: 'video/mp4' }) });
   document.title = 'done';
 })().catch((e) => { document.title = 'error: ' + e; });
 </script></body></html>`;
@@ -369,12 +408,12 @@ try {
       writeFileSync(join(work, `${lang}-${name}.png`), png);
     }
     await send('Emulation.setDefaultBackgroundColorOverride', {});
-    // Animation, recorded in real time.
-    console.log(`${lang}: recording…`);
+    // The animation, drawn and encoded frame by frame.
+    console.log(`${lang}: encoding…`);
     writeFileSync(join(work, `${lang}-player.html`), playerPage(lang, frameCount));
     const saved = new Promise((resolve) => (received = resolve));
     await goto(`${BASE}/work/${lang}-player.html`);
-    const ok = await waitFor(`document.title === 'done' || document.title.startsWith('error')`, 120000);
+    const ok = await waitFor(`document.title === 'done' || document.title.startsWith('error')`, 1200000);
     const title = await evaluate('document.title');
     if (!ok || title !== 'done') throw new Error(`${lang}: ${title || 'timed out'}`);
     console.log(`${lang}: ${await saved}`);
