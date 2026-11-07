@@ -23,6 +23,8 @@ export interface Person {
   sex: Sex | null;
   age: number | null;
   weightKg: number | null;
+  /** The person's own daily needs, set by hand, which replace the worked-out ones. */
+  custom?: Partial<Record<NutrientKey, number>>;
 }
 
 /** The age groups of the reference intakes, by their youngest age. */
@@ -52,6 +54,8 @@ const NEEDS: Partial<Record<NutrientKey, ByAge>> = {
   magnesium: [[240, 240], [410, 360], [400, 310], [420, 320], [420, 320], [420, 320]],
   potassium: [[2500, 2300], [3000, 2300], [3400, 2600], [3400, 2600], [3400, 2600], [3400, 2600]],
   sodium: same(1800, 2300, 2300, 2300, 2300, 2300),
+  // The 2005 Adequate Intake, set to match sodium's of the time, as nearly all chloride comes with it.
+  chloride: same(2300, 2300, 2300, 2300, 2000, 1800),
   iron: [[8, 8], [11, 15], [8, 18], [8, 18], [8, 8], [8, 8]],
   zinc: [[8, 8], [11, 9], [11, 8], [11, 8], [11, 8], [11, 8]],
   copper: same(0.7, 0.89, 0.9, 0.9, 0.9, 0.9),
@@ -104,7 +108,16 @@ function needOf(key: NutrientKey, person: Person): number | undefined {
   return key === 'sodium' ? Math.min(male, female) : Math.max(male, female);
 }
 
+/** The person's need of a nutrient: their own where they've set one, otherwise the worked-out one. */
 export function targetOf(def: NutrientDef, person: Person): Target | null {
+  const base = standardTargetOf(def, person);
+  const own = person.custom?.[def.key];
+  if (own !== undefined && own > 0) return { amount: own, limit: base?.limit ?? !!def.limit };
+  return base;
+}
+
+/** The need for this person's age, sex and weight, leaving out anything they've set by hand. */
+export function standardTargetOf(def: NutrientDef, person: Person): Target | null {
   const need = needOf(def.key, person);
   switch (def.key) {
     case 'omega3Ala':

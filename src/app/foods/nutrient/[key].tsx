@@ -12,15 +12,15 @@ import { Text } from '../../../components/ui/Text';
 import { BODY_AREA_BY_ID, type BodyAreaId } from '../../../data/bodyMap';
 import { hasPopular, isPopularFor, priceOf, PRICE_LABELS } from '../../../data/foodTags';
 import { HORMONE_ENZYME_BY_KEY, type HormoneEnzymeKey } from '../../../data/hormonesEnzymes';
-import { rankFoods, servingText, type RankBasis, type RankedFood } from '../../../data/foods';
-import { formatAmount, formatNumber, formatPercent } from '../../../data/format';
+import { rankFoods, servingText, weightText, type RankBasis, type RankedFood } from '../../../data/foods';
+import { formatAmount, formatPercent } from '../../../data/format';
 import { NUTRIENTS_BY_KEY, type NutrientDef, type NutrientKey } from '../../../data/nutrients';
 import { needsOf } from '../../../data/organInfo';
 import { isOrganPartId, ORGAN_PART_BY_ID } from '../../../data/organs';
 import type { Diet } from '../../../data/types';
 import { CAPTION, DISPLAY, DISPLAY_ITALIC } from '../../../fonts';
 import { count, t, tn } from '../../../i18n';
-import { dailyAmountOf, dailyTargetOf, useMacroTargets, usePerson } from '../../../profile';
+import { dailyAmountOf, dailyTargetOf, useFoodUnit, useMacroTargets, usePerson } from '../../../profile';
 import { APP_NAME, shareLines } from '../../../share';
 import { usePalette } from '../../../theme';
 import { useTour, useTourScroll, useTourTarget } from '../../../tour';
@@ -44,6 +44,7 @@ const RowGap = () => <View style={styles.gap} />;
 
 export default function NutrientFoods() {
   const palette = usePalette();
+  const foodUnit = useFoodUnit();
   const params = useLocalSearchParams<{ key: string; area?: string; part?: string; hormoneEnzyme?: string }>();
   const nutrient: NutrientDef | undefined = NUTRIENTS_BY_KEY[params.key as NutrientKey];
   const area = params.area ? BODY_AREA_BY_ID[params.area as BodyAreaId] : undefined;
@@ -236,6 +237,7 @@ export default function NutrientFoods() {
           {t('USDA doesn’t measure it, so amounts are estimates from {source}, for the foods they cover.', { source: t(nutrient.estimated) })}
         </Text>
       )}
+      {nutrient.derived && <Text style={[styles.dv, { color: palette.textMuted }]}>{t(nutrient.derived)}</Text>}
 
       <View style={styles.controls}>
         <View ref={dietTarget} collapsable={false}>
@@ -248,7 +250,7 @@ export default function NutrientFoods() {
         </View>
         <View ref={basisTarget} collapsable={false}>
           <Segmented
-            options={BASIS_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
+            options={BASIS_OPTIONS.map((option) => ({ ...option, label: t(option.value === '100g' && foodUnit === 'oz' ? 'Per 3.5 oz' : option.label) }))}
             value={basis}
             color={palette.food}
             onChange={setBasis}
@@ -461,6 +463,7 @@ const FoodRow = memo(
     personal: boolean;
   }) {
     const palette = usePalette();
+    const foodUnit = useFoodUnit();
     const { food, amount, dvFraction } = item;
     const fill = Math.min(1, dvFraction ?? amount / top);
     const accent = nutrient.limit ? palette.textMuted : palette.food;
@@ -472,7 +475,7 @@ const FoodRow = memo(
           { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
         ]}
       >
-        <Text style={[styles.rank, { color: palette.textMuted }]}>{rank}</Text>
+        <Text style={[styles.rank, { color: palette.textMuted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.3}>{rank}</Text>
         <View style={{ flex: 1, gap: 6 }}>
           <View style={styles.rowTop}>
             <View style={{ flex: 1 }}>
@@ -487,10 +490,12 @@ const FoodRow = memo(
               </Text>
               <Text style={[styles.serving, { color: palette.textMuted }]}>
                 {basis === 'serving'
-                  ? servingText(food)
+                  ? servingText(food, foodUnit)
                   : basis === '100g'
-                    ? t('per 100 g')
-                    : `${t('per 100 kcal')} (${formatNumber((100 / (food.kcal ?? 100)) * 100)} ${t('g')})`}{' '}
+                    ? foodUnit === 'oz'
+                      ? t('per 3.5 oz')
+                      : t('per 100 g')
+                    : `${t('per 100 kcal')} (${weightText((100 / (food.kcal ?? 100)) * 100, foodUnit)})`}{' '}
                 · {t(PRICE_LABELS[priceOf(food)])}
               </Text>
             </View>
@@ -552,7 +557,7 @@ const styles = StyleSheet.create({
   filterRow: { flexDirection: 'row', alignItems: 'stretch', gap: 6 },
   count: { fontSize: 13, fontWeight: '600', marginTop: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 10, borderWidth: 1 },
-  rank: { width: 24, textAlign: 'center', fontSize: 14, fontWeight: '700' },
+  rank: { width: 34, textAlign: 'center', fontSize: 14, fontWeight: '700' },
   rowTop: { flexDirection: 'row', gap: 10 },
   foodName: { fontFamily: DISPLAY, fontSize: 17, lineHeight: 22 },
   serving: { fontSize: 12, marginTop: 2 },

@@ -14,6 +14,9 @@ interface CollapsibleProps {
   summary?: string;
   /** Shown under the title while it's closed, like a glimpse of what's inside; tapping it opens it. */
   closed?: ReactNode;
+  /** Opened or closed from outside, like a button elsewhere that opens it; left to itself otherwise. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   children: ReactNode;
 }
 
@@ -21,9 +24,14 @@ interface CollapsibleProps {
  * A section that folds away under its title, closed to start with: the title, a line saying
  * what's inside, and a chevron stay; tapping them opens or closes the rest.
  */
-export function Collapsible({ title, titleStyle, summary, closed, children }: CollapsibleProps) {
+export function Collapsible({ title, titleStyle, summary, closed, open: openProp, onOpenChange, children }: CollapsibleProps) {
   const palette = usePalette();
-  const [open, setOpen] = useState(false);
+  const [openOwn, setOpenOwn] = useState(false);
+  const open = openProp ?? openOwn;
+  const setOpen = (next: boolean) => {
+    setOpenOwn(next);
+    onOpenChange?.(next);
+  };
   return (
     <View style={styles.section}>
       <Pressable

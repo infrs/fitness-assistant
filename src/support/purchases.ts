@@ -5,6 +5,7 @@ import { isRunningInExpoGo } from 'expo';
 import type * as ExpoIap from 'expo-iap';
 import { useEffect, useState } from 'react';
 import { DIAMOND_BADGE, GOLD_BADGE, TIPS } from './config';
+import { celebrate } from './celebration';
 import { getSupport, loadSupport, updateSupport } from './store';
 
 /** The billing SDK, or null in Expo Go, which doesn't include its native code. */
@@ -22,6 +23,9 @@ function iapSdk(): typeof ExpoIap | null {
 const SKUS = [GOLD_BADGE.id, DIAMOND_BADGE.id, ...TIPS.map((t) => t.id)];
 const TIP_USD = new Map(TIPS.map((t) => [t.id, t.usd]));
 
+/** Badges asked for in this session: only those are celebrated when they come through, not ones restored. */
+const requested = new Set<string>();
+
 /** Gives the purchase's reward once, then tells Google Play it's done. */
 async function credit(iap: typeof ExpoIap, purchase: ExpoIap.Purchase) {
   // A pending payment (e.g. cash at a shop) is credited when Google Play reports it paid.
@@ -29,12 +33,17 @@ async function credit(iap: typeof ExpoIap, purchase: ExpoIap.Purchase) {
   const tip = TIP_USD.get(purchase.productId);
   const isNew = !getSupport().orders.includes(purchase.id);
   if (purchase.productId === GOLD_BADGE.id || purchase.productId === DIAMOND_BADGE.id || (tip !== undefined && isNew)) {
+    const before = getSupport();
+    const newBadge =
+      purchase.productId === DIAMOND_BADGE.id && !before.diamond ? 'diamond' : purchase.productId === GOLD_BADGE.id && !before.gold && !before.diamond ? 'gold' : null;
     updateSupport((s) => ({
       gold: s.gold || purchase.productId === GOLD_BADGE.id,
       diamond: s.diamond || purchase.productId === DIAMOND_BADGE.id,
       tipsUsd: s.tipsUsd + (tip !== undefined && isNew ? tip : 0),
       orders: isNew ? [...s.orders, purchase.id] : s.orders,
     }));
+    // A badge just bought gets its celebration; one restored after a reinstall doesn't.
+    if (newBadge && requested.delete(purchase.productId)) celebrate(newBadge);
   }
   // Badges are acknowledged (Google refunds a purchase left unacknowledged for 3 days);
   // tips are consumed, so the same amount can be given again.
@@ -106,6 +115,7 @@ export function usePurchases() {
       const iap = iapSdk();
       if (!iap || status !== 'ready') return;
       setError(null);
+      requested.add(id);
       // The result arrives through purchaseUpdatedListener in startPurchases.
       iap.requestPurchase({ request: { google: { skus: [id] }, apple: { sku: id } }, type: 'in-app' }).catch((e) => {
         if (!iap.isUserCancelledError(e)) setError(e instanceof Error ? e.message : 'The purchase did not go through.');

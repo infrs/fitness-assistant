@@ -3,7 +3,7 @@ import type { Ref } from 'react';
 import { Pressable, StyleSheet, TextInput, View, type ViewInstance } from 'react-native';
 import { t } from '../../i18n';
 import { usePalette } from '../../theme';
-import { inputFont } from './Text';
+import { inputFont, MAX_TEXT_SCALE } from './Text';
 
 /** A search field for the top of a screen, with a button to clear it. */
 export function SearchBar({
@@ -25,7 +25,7 @@ export function SearchBar({
     <View style={styles.bar}>
       <View ref={fieldRef} style={[styles.search, { backgroundColor: palette.card, borderColor: palette.border }]}>
         <Ionicons name="search" size={18} color={palette.textMuted} />
-        <TextInput
+        <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
           value={value}
           onChangeText={onChange}
           placeholder={placeholder}

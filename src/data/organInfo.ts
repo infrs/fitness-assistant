@@ -71,6 +71,11 @@ const LYMPH_NODE: Need[] = [
   { key: 'protein', why: 'Antibodies and immune cells are built from protein.' },
 ];
 
+const MALE_REPRODUCTION: Need[] = [
+  { key: 'zinc', why: 'Supports normal fertility, and helps keep testosterone at normal levels.' },
+  { key: 'selenium', why: 'Needed to make healthy sperm.' },
+];
+
 /** The general description at the top of the Bones layer. */
 export const SKELETON_ABOUT =
   'The adult skeleton has 206 bones. Besides holding you up and protecting your organs, bones store almost all of your body’s calcium and make blood cells in their marrow. They’re living tissue, constantly rebuilt: about a tenth of the adult skeleton is replaced every year.';
@@ -279,14 +284,60 @@ export const ORGAN_INFO: Record<OrganPartId, OrganInfo> = {
   },
 
   // ---------------------------------------------------------------------------
-  // Thyroid
+  // Hormone glands
 
+  hypothalamus: {
+    about:
+      'An almond-sized region at the base of the brain that links your nerves to your hormones. It senses your temperature, hunger, thirst and the hormones in your blood, tells the pituitary gland below it what to release, and keeps your body clock.',
+    needs: [
+      { key: 'omega3', why: 'DHA is a building block of brain cell membranes.' },
+      { key: 'vitaminB6', why: 'Helps make messengers such as serotonin and dopamine.' },
+      { key: 'water', why: 'The hypothalamus senses when you’re short of water and makes you thirsty.' },
+    ],
+  },
+  pituitary_gland: {
+    about:
+      'A pea-sized gland hanging below the brain, in a pocket of bone behind the nose. Its front lobe makes growth hormone and the hormones that tell the thyroid, adrenal glands, ovaries and testes what to do; its back lobe releases hormones that save water and start labor and breastfeeding. Most growth hormone is released in deep sleep.',
+    needs: [
+      { key: 'protein', why: 'Growth hormone and the pituitary’s other messengers are proteins, built from the amino acids in your food.' },
+    ],
+  },
+  pineal_gland: {
+    about:
+      'A tiny pine-cone-shaped gland deep in the middle of the brain. When it gets dark, it turns serotonin into melatonin, which tells your body it’s night and helps you fall asleep. Bright screens late in the evening can hold it back.',
+    needs: [
+      { key: 'tryptophan', why: 'Melatonin is made from this amino acid, by way of serotonin. Enough protein covers it.' },
+      { key: 'vitaminB6', why: 'Needed to turn tryptophan into serotonin, which becomes melatonin.' },
+      { key: 'caffeine', why: 'Caffeine late in the day can delay sleep, even when you don’t feel it.' },
+    ],
+  },
   thyroid_gland: {
     about:
       'A butterfly-shaped gland at the front of the neck, below the Adam’s apple. Its hormones, T4 and T3, set how fast your cells use energy, affecting heart rate, body temperature, weight and mood. It needs iodine to make them, which comes mainly from iodized salt, dairy and seafood.',
     needs: [
       { key: 'selenium', why: 'Needed by the enzymes that switch T4 into its active form, T3.' },
       { key: 'iron', why: 'The enzyme that makes thyroid hormone needs iron to work.' },
+    ],
+  },
+  parathyroid_glands: {
+    about:
+      'Four glands the size of a grain of rice on the back of the thyroid. When the calcium in your blood drops, they release parathyroid hormone, which draws calcium from bone, has the kidneys keep more of it, and has them activate vitamin D so you absorb more from food.',
+    needs: [
+      { key: 'calcium', why: 'Getting enough from food means the glands don’t have to draw calcium out of your bones.' },
+      { key: 'vitaminD', why: 'Works with parathyroid hormone to keep your blood calcium steady.' },
+      { key: 'magnesium', why: 'Needed to release parathyroid hormone, and for it to work.' },
+    ],
+  },
+  adrenal_glands: {
+    about:
+      'Two small glands, one on top of each kidney. Their outer layer makes cortisol, which keeps your blood sugar up and helps you handle stress, and aldosterone, which balances salt and water. Their core makes adrenaline, the fast fight-or-flight hormone.',
+    needs: [
+      {
+        key: 'vitaminC',
+        why: 'The adrenal glands hold more vitamin C than almost any other part of the body, and use it to make noradrenaline, which becomes adrenaline.',
+      },
+      { key: 'tyrosine', why: 'Adrenaline is made from this amino acid. Enough protein covers it.' },
+      { key: 'pantothenicAcid', why: 'Needed to make cortisol and the body’s other steroid hormones.' },
     ],
   },
 
@@ -452,8 +503,26 @@ export const ORGAN_INFO: Record<OrganPartId, OrganInfo> = {
   },
 
   // ---------------------------------------------------------------------------
-  // Stomach and gut. The colon uses the area's list (fiber).
+  // Mouth, stomach and gut. The colon uses the area's list (fiber).
 
+  tongue: {
+    about:
+      'A bundle of muscles covered in thousands of taste buds that sense sweet, salty, sour, bitter and umami. It moves food around as you chew, shapes it into a ball to swallow, and shapes the sounds of speech.',
+    needs: [
+      { key: 'zinc', why: 'Low levels can dull your sense of taste.' },
+      { key: 'riboflavin', why: 'Running low can make the tongue sore and swollen.' },
+      { key: 'vitaminB12', why: 'Running low can make the tongue red, smooth and sore.' },
+      { key: 'iron', why: 'Low iron can make the tongue pale, smooth and sore.' },
+    ],
+  },
+  salivary_glands: {
+    about:
+      'Three pairs of glands, in front of the ears, under the jaw and under the tongue, make half a liter to a liter and a half of saliva a day. It moistens food so you can swallow, starts digesting starch with the enzyme amylase, and washes acid off your teeth.',
+    needs: [
+      { key: 'water', why: 'Saliva is almost all water; when you’re short of it, your mouth goes dry.' },
+      { key: 'sugars', why: 'Sugar feeds the mouth bacteria that make acid, which saliva then has to wash away.' },
+    ],
+  },
   esophagus: {
     about:
       'A muscular tube about 25 cm long. Waves of muscle push food down to the stomach, so you could even swallow upside down. A ring of muscle at the bottom keeps acid out; when it leaks, you feel heartburn.',
@@ -516,6 +585,97 @@ export const ORGAN_INFO: Record<OrganPartId, OrganInfo> = {
       { key: 'fiber', why: 'Slows how fast sugar reaches the blood, so the pancreas has less to answer with insulin.' },
       { key: 'zinc', why: 'Insulin is stored in the pancreas bound to zinc.' },
       { key: 'sugars', why: 'Large amounts of added sugar cause big blood-sugar swings the pancreas has to manage.' },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------
+  // Kidneys and bladder. The kidneys use the area's list (water, oxalate, sodium, ...).
+
+  kidneys: {
+    about:
+      'Two fist-sized, bean-shaped organs against your back, under the lowest ribs. About a million tiny filters in each clean your blood and balance its water, salt and acidity. The kidneys also make the active form of vitamin D, and a hormone that tells your bone marrow to make red blood cells.',
+  },
+  ureters: {
+    about:
+      'Two thin muscular tubes, 25 to 30 cm long, that squeeze urine down from the kidneys to the bladder in small waves. A kidney stone stuck in one causes the sharp, coming-and-going pain of renal colic.',
+    needs: [
+      { key: 'water', why: 'Keeps urine flowing and dilute, so small crystals wash through instead of growing into stones.' },
+      {
+        key: 'oxalate',
+        why: 'Most kidney stones are calcium oxalate. If you’ve had them, go easy on high-oxalate foods like spinach, rhubarb and nuts.',
+      },
+    ],
+  },
+  urinary_bladder: {
+    about:
+      'A stretchy muscular bag low in the pelvis that usually holds up to 400 to 600 ml of urine. Nerves in its wall tell you when it’s filling, and it squeezes to empty through the urethra.',
+    needs: [
+      { key: 'water', why: 'Drinking enough flushes the bladder often, which may help prevent infections.' },
+      { key: 'caffeine', why: 'Can irritate the bladder and make you need to go more often.' },
+    ],
+  },
+
+  // ---------------------------------------------------------------------------
+  // Reproductive organs
+
+  testes: {
+    about:
+      'Two oval glands in the scrotum, kept a few degrees cooler than the body, as sperm need. Coiled tubes inside make millions of sperm a day, which mature in the epididymis on the back of each testis, and the cells between the tubes make testosterone.',
+    needs: MALE_REPRODUCTION,
+  },
+  vas_deferens: {
+    about:
+      'A muscular tube, 30 to 45 cm long, that carries sperm from each testis up through the groin, over the bladder and down to the prostate. Its strong squeezes push the sperm along; a vasectomy cuts it.',
+    needs: MALE_REPRODUCTION,
+  },
+  seminal_vesicles: {
+    about:
+      'Two coiled glands behind the bladder that make most of the fluid in semen. It’s rich in fructose, the sugar that fuels the sperm as they swim.',
+    needs: MALE_REPRODUCTION,
+  },
+  prostate: {
+    about:
+      'A walnut-sized gland just under the bladder, wrapped around the urethra. It adds a thin fluid to semen that helps sperm move. It often grows after 50, which can squeeze the urethra and make it harder to pee.',
+    needs: [
+      { key: 'zinc', why: 'The prostate holds more zinc than almost any other tissue, and puts it into semen.' },
+      { key: 'selenium', why: 'Needed to make healthy sperm.' },
+    ],
+  },
+  ovaries: {
+    about:
+      'Two almond-sized glands on either side of the uterus. A girl is born with all her eggs, and from puberty usually one ripens and is released each month. The ovaries make estrogen and progesterone, which run the menstrual cycle and help keep bones strong until menopause, when they slow down.',
+    needs: [
+      { key: 'zinc', why: 'Supports normal fertility and reproduction.' },
+      { key: 'iron', why: 'Replaces the iron lost in monthly periods.' },
+      { key: 'folate', why: 'Getting enough before and early in pregnancy helps the baby’s spine and brain form normally.' },
+      {
+        key: 'calcium',
+        why: 'Estrogen helps keep calcium in your bones. When periods stop, from menopause or from eating too little, bones lose it faster.',
+      },
+    ],
+  },
+  fallopian_tubes: {
+    about:
+      'Two thin tubes, about 10 cm long, from the top of the uterus out to the ovaries. Their fringed ends sweep up each egg as it’s released; it’s usually fertilized inside the tube, then tiny hairs carry it to the uterus.',
+    needs: [
+      { key: 'zinc', why: 'Supports normal fertility and reproduction.' },
+      { key: 'folate', why: 'Getting enough before and early in pregnancy helps the baby’s spine and brain form normally.' },
+    ],
+  },
+  uterus: {
+    about:
+      'A hollow, pear-sized muscle in the pelvis. Each month its lining thickens to receive a fertilized egg and, if none arrives, is shed as a period. In pregnancy it stretches to hold a full-term baby, and its strong muscle pushes the baby out. Its narrow lower end is the cervix.',
+    needs: [
+      { key: 'iron', why: 'Replaces the iron lost in monthly periods; heavy periods are a common cause of low iron.' },
+      { key: 'folate', why: 'Getting enough before and early in pregnancy helps the baby’s spine and brain form normally.' },
+    ],
+  },
+  vagina: {
+    about:
+      'A muscular canal about 8 cm long, from the cervix at the bottom of the uterus to the outside of the body, lying between the bladder and the rectum. Its walls stretch greatly in childbirth, and helpful bacteria in it keep it slightly acidic, which keeps harmful germs out.',
+    needs: [
+      { key: 'vitaminA', why: 'Helps keep the body’s moist linings, this one included, healthy.' },
+      { key: 'riboflavin', why: 'Also helps keep the body’s linings healthy.' },
     ],
   },
 

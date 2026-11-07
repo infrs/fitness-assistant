@@ -149,7 +149,7 @@ export function FoodFigure({ wash, ink, tile, onTile, clock, size }: FoodFigureP
   );
   const unit = size / 100;
   return (
-    <Floating clock={clock} steps={drawings.length} size={size}>
+    <Floating size={size}>
       <View style={{ width: size, height: size }}>
         <EngravedFigure drawings={drawings} clock={clock} size={size} />
         {PAIRS.map((pair, i) => (

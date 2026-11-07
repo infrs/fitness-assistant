@@ -5,6 +5,30 @@
 // Imported by scripts/check-translations.ts too, so this file must not import anything.
 
 export const UI: Record<string, string> = {
+  '{drunk} from drinks · {food} from food':
+    '{drunk} de bebidas · {food} da comida',
+  'Set from the macro calculator: all the water you need a day, from drinks and food together. Change it here to set your own.':
+    'Definido pela calculadora de macros: toda a água de que você precisa por dia, de bebidas e comida juntas. Altere aqui para definir sua própria meta.',
+  'See what’s in {food}':
+    'Ver o que tem em {food}',
+  'See its vitamins, minerals and more':
+    'Ver suas vitaminas, minerais e mais',
+  'Pull-up bar, bench & other':
+    'Barra de barra fixa, banco e outros',
+  'Chloride':
+    'Cloreto',
+  'Bicarbonate':
+    'Bicarbonato',
+  'The base your body makes from food':
+    'A base que seu corpo tira da comida',
+  'No set amount: your kidneys and lungs keep it in balance':
+    'Sem quantidade fixa: seus rins e pulmões mantêm o equilíbrio',
+  'Full body on 2 days; on more, push, pull and legs, with one leg day a week':
+    'Corpo inteiro em 2 dias; com mais, empurrar, puxar e pernas, com um só dia de pernas por semana',
+  'USDA doesn’t measure it, so each food’s amount is worked out from its sodium: nearly all the chloride in food comes with sodium, as salt. Foods with chloride of their own, such as tomatoes, celery and olives, may have a little more.':
+    'O USDA não mede, então a quantidade de cada alimento é calculada a partir do sódio: quase todo o cloreto da comida vem com o sódio, como sal. Alimentos com cloreto próprio, como tomate, aipo e azeitonas, podem ter um pouco mais.',
+  'Food holds almost no bicarbonate as such, so each food’s amount is the bicarbonate your body makes from it, worked out from its protein, phosphorus, potassium, magnesium and calcium (the PRAL method of Remer and Manz, 1995). Foods that leave acid instead show none.':
+    'A comida quase não tem bicarbonato em si, então a quantidade de cada alimento é o bicarbonato que seu corpo produz a partir dele, calculado pela proteína, fósforo, potássio, magnésio e cálcio (o método PRAL de Remer e Manz, 1995). Alimentos que deixam ácido no lugar não mostram nenhum.',
   // --- Home -------------------------------------------------------------------------
   'Saved, {n} items': 'Salvos, {n} itens',
   'About and credits': 'Sobre e créditos',
@@ -89,10 +113,7 @@ export const UI: Record<string, string> = {
   // Exercise options.
   'No equipment': 'Sem equipamento',
   Dumbbells: 'Halteres',
-  Barbell: 'Barra',
-  'Gym machines': 'Máquinas',
   Kettlebells: 'Kettlebells',
-  Bands: 'Elásticos',
   Other: 'Outros',
   Strength: 'Força',
   Stretching: 'Alongamento',
@@ -100,11 +121,9 @@ export const UI: Record<string, string> = {
   Calisthenics: 'Calistenia',
   Flexibility: 'Flexibilidade',
   'Cable machine': 'Polia',
-  Machine: 'Máquina',
   'Resistance bands': 'Elásticos',
   'Medicine ball': 'Medicine ball',
   'Foam roller': 'Rolo de liberação',
-  'Other equipment': 'Outros equipamentos',
   Powerlifting: 'Powerlifting',
   'Olympic lifting': 'Levantamento olímpico',
   Beginner: 'Iniciante',
@@ -223,8 +242,6 @@ export const UI: Record<string, string> = {
   'Pair it with foods rich in {amino}.': 'Combine com alimentos ricos em {amino}.',
   'Per serving': 'Por porção',
   'Per 100 g': 'Por 100 g',
-  'Types of fat': 'Tipos de gordura',
-  'Protein quality & amino acids': 'Qualidade da proteína e aminoácidos',
 
   // Food groups and diets.
   Vegetables: 'Verduras e legumes',
@@ -271,7 +288,7 @@ export const UI: Record<string, string> = {
   'Vitamin D hormone': 'Hormônio da vitamina D',
   'Calcitriol, made by the skin, liver and kidneys': 'Calcitriol, produzido pela pele, pelo fígado e pelos rins',
   'Estrogen and progesterone': 'Estrogênio e progesterona',
-  'Made by the ovaries': 'Produzidos pelos ovários',
+  'Made by the ovaries, and a little by the testes': 'Produzidos pelos ovários, e um pouco pelos testículos',
   Testosterone: 'Testosterona',
   'Made by the testes, and a little by the ovaries': 'Produzida pelos testículos, e um pouco pelos ovários',
   'Digestive enzymes': 'Enzimas digestivas',
@@ -344,9 +361,6 @@ export const UI: Record<string, string> = {
   '% = share of a day: of what your age and sex need, and of the Daily Value for protein, carbs, fat and fiber.': '% = parte de um dia: do que a sua idade e sexo precisam, e do Valor Diário para proteínas, carboidratos, gorduras e fibras.',
   'Vitamins and minerals: the US Dietary Reference Intakes for your age and sex (the RDA, or the Adequate Intake where there is none). Essential amino acids: the WHO’s needs per kg of body weight.': 'Vitaminas e minerais: as Ingestões Dietéticas de Referência dos EUA para a sua idade e sexo (a RDA, ou a Ingestão Adequada onde não há). Aminoácidos essenciais: as necessidades da OMS por kg de peso corporal.',
   'ft · in': 'ft · in',
-  'Sex and units': 'Sexo e unidades',
-  'Set your sex: the calorie formula and the vitamins and minerals you need depend on it.': 'Indique o seu sexo: a fórmula de calorias e as vitaminas e minerais de que precisa dependem disso.',
-  'Vitamins and minerals': 'Vitaminas e minerais',
   'What you need each day for your age and sex. The food tracker and the food pages measure against these.': 'O que você precisa a cada dia para a sua idade e sexo. O registro de refeições e as páginas dos alimentos medem com base nisso.',
   'Fill in your sex and age to see what you need each day. Until then, these are the standard Daily Values.': 'Indique o seu sexo e idade para ver o que precisa a cada dia. Até lá, estes são os Valores Diários padrão.',
   'Fill in your age to see exactly what you need each day. Until then, these are for an adult of 31 to 50.': 'Indique a sua idade para ver exatamente o que precisa a cada dia. Até lá, estes são para um adulto de 31 a 50 anos.',
@@ -369,7 +383,6 @@ export const UI: Record<string, string> = {
   '1 day logged': '1 dia registrado',
   '{n} days logged': '{n} dias registrados',
   'Body weight': 'Peso corporal',
-  'Your daily needs of calories, vitamins and minerals depend on it, and on your age in the calculator.': 'As suas necessidades diárias de calorias, vitaminas e minerais dependem disso, e da sua idade na calculadora.',
   Female: 'Feminino',
   Male: 'Masculino',
   'Mostly sitting': 'Sedentário',
@@ -626,11 +639,13 @@ export const UI: Record<string, string> = {
   'Bones & teeth': 'Ossos e dentes',
   'Brain & nerves': 'Cérebro e nervos',
   Eyes: 'Olhos',
-  Thyroid: 'Tireoide',
   'Heart & blood vessels': 'Coração e vasos sanguíneos',
   Lungs: 'Pulmões',
   Liver: 'Fígado',
   'Stomach & gut': 'Estômago e intestino',
+  'Hormone glands': 'Glândulas hormonais',
+  'Kidneys & bladder': 'Rins e bexiga',
+  'Reproductive organs': 'Órgãos reprodutores',
   'Immune system': 'Sistema imunológico',
   Skin: 'Pele',
   Blood: 'Sangue',
@@ -964,7 +979,7 @@ export const UI: Record<string, string> = {
   'Days a week': 'Dias por semana',
   'Minutes a session': 'Minutos por sessão',
   'Muscles to focus on': 'Músculos em foco',
-  'Optional. Their exercises come first in each session.': 'Opcional. Os exercícios deles vêm primeiro em cada sessão.',
+  'Optional. They get more of the week’s sets, on two days a week at least, and their exercises come first.': 'Opcional. Recebem mais séries na semana, pelo menos dois dias por semana, e os exercícios deles vêm primeiro.',
   'Areas to go easy on': 'Áreas para poupar',
   'Optional. Exercises that load them most are left out. If something hurts, see a doctor or physiotherapist first.': 'Opcional. Os exercícios que mais as sobrecarregam ficam de fora. Se algo dói, procure um médico ou fisioterapeuta antes.',
   'Update my plan': 'Atualizar meu plano',
@@ -1037,6 +1052,7 @@ export const UI: Record<string, string> = {
   'Food': 'Comida',
   '{g} g carbs': '{g} g de carboidratos',
   '{g} g fat': '{g} g de gordura',
+  'Nothing logged': 'Nada registrado',
   'Nothing logged this day.': 'Nada registrado neste dia.',
   'Previous month': 'Mês anterior',
   'Next month': 'Próximo mês',
@@ -1102,6 +1118,9 @@ export const UI: Record<string, string> = {
   'Stay fit': 'Manter a forma',
   'A bit of everything, 10 reps': 'Um pouco de tudo, 10 repetições',
   'Full gym': 'Academia completa',
+  'Pull-up bar': 'Barra fixa',
+  'Dip bars': 'Barras paralelas',
+  'Gymnastic rings': 'Argolas de ginástica',
   'Core': 'Core',
   'Glutes': 'Glúteos',
   'Elbows': 'Cotovelos',
@@ -1143,10 +1162,8 @@ export const UI: Record<string, string> = {
   'Full flow': 'Fluxo completo',
   'Every joint, gently': 'Todas as articulações, com calma',
   'Upper body B': 'Membros superiores B',
-  'Lower body B': 'Membros inferiores B',
   'Push B': 'Empurrar B',
   'Pull B': 'Puxar B',
-  'Legs B': 'Pernas B',
   'Traps': 'Trapézio',
   'Biceps': 'Bíceps',
   'Triceps': 'Tríceps',
@@ -1208,8 +1225,43 @@ export const UI: Record<string, string> = {
   'Save changes': 'Salvar alterações',
   'Save this food': 'Salvar este alimento',
   'Your own food': 'Seu próprio alimento',
-  'Only the permission you choose': 'Só a permissão que você escolher',
-  'The app never asks for your camera, location, contacts or files. It asks to send notifications only if you turn on workout reminders, and then sends nothing but those.': 'O app nunca pede sua câmera, localização, contatos ou arquivos. Ele só pede para enviar notificações se você ativar os lembretes de treino, e aí envia só esses.',
+  'No pop-ups, no nagging': 'Sem pop-ups, sem insistência',
+  'No surprise notifications, no unwanted permissions, no annoying pop-ups. The app never asks for your camera, location, contacts or files. Reminders are there if you want them: it asks to send notifications only when you turn one on, and then sends nothing but the reminders you set.': 'Sem notificações surpresa, sem permissões indesejadas, sem pop-ups irritantes. O app nunca pede sua câmera, localização, contatos ou arquivos. Os lembretes estão lá se você quiser: ele só pede para enviar notificações quando você ativa um, e aí envia só os lembretes que você definiu.',
+  'Missing something? Tell us': 'Sentiu falta de algo? Conte pra gente',
+  'A food or exercise you’d like to see, or an idea to make the app better. We read every message.': 'Um alimento ou exercício que você gostaria de ver, ou uma ideia para deixar o app melhor. Lemos todas as mensagens.',
+  'Switch here for the hormones and enzymes your organs make. Pick one, like insulin, and the body points at the organ that makes it, with the nutrients it needs.': 'Mude aqui para os hormônios e enzimas que seus órgãos produzem. Escolha um, como a insulina, e o corpo aponta o órgão que o produz, com os nutrientes de que ele precisa.',
+  'Pick one to see where on the body it’s made, what it does, and the nutrients it needs. You can also tap an organ, like the pancreas or the thyroid.': 'Escolha um para ver onde ele é produzido no corpo, o que faz e os nutrientes de que precisa. Você também pode tocar num órgão, como o pâncreas ou a tireoide.',
+  'Pick a hormone or enzyme to share it': 'Escolha um hormônio ou enzima para compartilhar',
+  'Lit up on the body: {parts}': 'Destacado no corpo: {parts}',
+  'Lit up on the body: the skin': 'Destacado no corpo: a pele',
+  'Made in every cell, so there’s no one place on the body to point at.': 'É produzido em todas as células, então não há um só lugar do corpo para apontar.',
+  'The glands that make it aren’t part of this 3D body.': 'As glândulas que o produzem não fazem parte deste corpo 3D.',
+  'about {kcal} kcal burned': 'cerca de {kcal} kcal queimadas',
+  'Supporter': 'Apoiador',
+  'Diamond': 'Diamante',
+  'Gold': 'Ouro',
+  'You’re a Diamond supporter!': 'Você é apoiador Diamante!',
+  'Thank you for keeping Body Atlas free. Every theme is yours, and your name goes in the credits.': 'Obrigado por manter o Body Atlas grátis. Todos os temas são seus, e seu nome vai para os créditos.',
+  'You’re a Gold supporter!': 'Você é apoiador Ouro!',
+  'Thank you for keeping Body Atlas free. Every theme is yours.': 'Obrigado por manter o Body Atlas grátis. Todos os temas são seus.',
+  'Men': 'Para homens',
+  'No data': 'Sem dados',
+  'Other amino acids': 'Outros aminoácidos',
+  'Per 3.5 oz': 'Por 3,5 oz',
+  'per 3.5 oz': 'por 3,5 oz',
+  'Who’s the plan for?': 'Para quem é o plano?',
+  'A women’s plan puts more of the week into the glutes, hips and legs, with a little less rest between sets, and still trains the back, shoulders and arms.': 'Um plano para mulheres dedica mais da semana aos glúteos, quadris e pernas, com um pouco menos de descanso entre as séries, e continua treinando costas, ombros e braços.',
+  'Women': 'Para mulheres',
+  'Glutes & hamstrings': 'Glúteos e posteriores',
+  'Glutes & hamstrings B': 'Glúteos e posteriores B',
+  'Glutes, hamstrings, hips': 'Glúteos, posteriores, quadris',
+  'Legs & glutes': 'Pernas e glúteos',
+  'Legs & glutes B': 'Pernas e glúteos B',
+  'Back, shoulders, arms, chest': 'Costas, ombros, braços, peito',
+  'Glutes, legs, back, shoulders': 'Glúteos, pernas, costas, ombros',
+  'Glutes, legs, chest, back': 'Glúteos, pernas, peito, costas',
+  'Pick where it hurts to share it': 'Escolha onde dói para compartilhar',
+  'See where it hurts on a 3D body, what each sore spot usually means, and when to see a doctor, in {name}. It’s free on Google Play:': 'Veja onde dói num corpo 3D, o que cada ponto dolorido costuma significar e quando procurar um médico, no {name}. É grátis no Google Play:',
   '{n} over the limit': '{n} acima do limite',
   'All under the limit': 'Tudo abaixo do limite',
   'of at most': 'de no máximo',
@@ -1310,8 +1362,6 @@ export const UI: Record<string, string> = {
     'As quantidades marcadas como est. são estimativas de tabelas publicadas, para os alimentos que abrangem.',
   'Water':
     'Água',
-  'Plus about {amount} in your food':
-    'Mais cerca de {amount} na sua comida',
   'Add {amount} of water':
     'Adicionar {amount} de água',
   'Add your amount, {amount} of water':
@@ -1434,18 +1484,12 @@ export const UI: Record<string, string> = {
     'Feita a partir da metionina',
   'Made from phenylalanine':
     'Feita a partir da fenilalanina',
-  'Types of carbohydrate':
-    'Tipos de carboidrato',
   'Barbell & plates':
     'Barra e anilhas',
   'Weight machines':
     'Máquinas de musculação',
-  'Pull-up bar & bench':
-    'Barra fixa e banco',
   'Best for my days':
     'O melhor para meus dias',
-  'Full body on 2 days, push/pull/legs on 3, upper/lower on 4…':
-    'Corpo inteiro em 2 dias, empurrar/puxar/pernas em 3, superior/inferior em 4…',
   'Full body':
     'Corpo inteiro',
   'Every muscle each session':
@@ -1580,6 +1624,113 @@ export const UI: Record<string, string> = {
     'Toque em Academia completa ou Sem equipamento para começar rápido, ou escolha cada coisa que você tem.',
   'Your answers are kept as you go. Once you’ve picked a goal and your experience, tap here and your week is ready.':
     'Suas respostas ficam salvas enquanto você responde. Assim que escolher um objetivo e sua experiência, toque aqui e sua semana fica pronta.',
+  // --- Your own calories, split and needs -------------------------------------------
+  'Set your own':
+    'Definir os seus',
+  'Change the calories, or how they split between protein, carbs and fat. Leave a box empty to use the calculator’s.':
+    'Mude as calorias ou como elas se dividem entre proteínas, carboidratos e gorduras. Deixe um campo vazio para usar o valor da calculadora.',
+  'Between {min} and {max} kcal.':
+    'Entre {min} e {max} kcal.',
+  'Share of your calories':
+    'Parte das suas calorias',
+  'These add up to {total}%. Make them add up to 100% to use them.':
+    'Somam {total}%. Faça somarem 100% para usá-los.',
+  'These add up to 100%.':
+    'Somam 100%.',
+  'Use the calculator’s numbers':
+    'Usar os números da calculadora',
+  'Type your own amount for any nutrient. The food tracker and the food pages measure against it. Leave a box empty to use the need worked out for you.':
+    'Digite sua própria quantidade para qualquer nutriente. O registro de refeições e as páginas de alimentos medem com ela. Deixe um campo vazio para usar a necessidade calculada para você.',
+  'Use the worked-out needs for all':
+    'Usar as necessidades calculadas em todos',
+  'Your own':
+    'Seu valor',
+  'At most {amount}':
+    'No máximo {amount}',
+  'Or set your own calories below.':
+    'Ou defina suas próprias calorias abaixo.',
+  'Your own calories. The calculator worked out {kcal}.':
+    'Suas próprias calorias. A calculadora chegou a {kcal}.',
+  'Your own calories.':
+    'Suas próprias calorias.',
+  "1 day trained": "1 dia de treino",
+  "1 set by you": "1 definida por você",
+  "About {kcal} kcal burned": "Cerca de {kcal} kcal queimadas",
+  "Add cardio": "Adicionar cardio",
+  "Add": "Adicionar",
+  "Basketball": "Basquete",
+  "Between {min} and {max} minutes.": "Entre {min} e {max} minutos.",
+  "Boxing": "Boxe",
+  "Calories burned": "Calorias queimadas",
+  "Calories eaten": "Calorias ingeridas",
+  "Change or remove it": "Altere ou remova",
+  "Charts": "Gráficos",
+  "Circuit or HIIT": "Circuito ou HIIT",
+  "Cycling": "Ciclismo",
+  "Dance workout": "Dança fitness",
+  "Days logged": "Dias registrados",
+  "Days trained": "Dias treinados",
+  "Easy": "Leve",
+  "Elliptical": "Elíptico",
+  "Everything you’ve told the app, in one place. It stays on this phone, with no account.": "Tudo o que você contou ao app, em um só lugar. Fica neste celular, sem conta.",
+  "Exercise bike": "Bicicleta ergométrica",
+  "Fill in your details above": "Preencha seus dados acima",
+  "Football (soccer)": "Futebol",
+  "Goal": "Objetivo",
+  "Hard": "Intenso",
+  "Hiking": "Trilha",
+  "How hard": "Intensidade",
+  "How long": "Duração",
+  "Jump rope": "Pular corda",
+  "Last weighed": "Última pesagem",
+  "Minutes": "Minutos",
+  "Next week": "Próxima semana",
+  "No food logged in this time.": "Nenhuma comida registrada neste período.",
+  "No training logged in this time.": "Nenhum treino registrado neste período.",
+  "No weight logged in this time.": "Nenhum peso registrado neste período.",
+  "Not made yet": "Ainda não feito",
+  "Not yet": "Ainda não",
+  "Off": "Desligados",
+  "Previous week": "Semana anterior",
+  "Rowing machine": "Remo ergométrico",
+  "Running": "Corrida",
+  "Same as average": "Igual à média",
+  "Saved meals": "Refeições salvas",
+  "Ski machine": "Simulador de esqui",
+  "Stair climber": "Escada ergométrica",
+  "Swimming": "Natação",
+  "Tap a day to see its numbers.": "Toque em um dia para ver os números.",
+  "Tennis": "Tênis",
+  "This week: {n} of {goal} active minutes": "Esta semana: {n} de {goal} minutos ativos",
+  "Training days": "Dias de treino",
+  "Training style": "Tipo de treino",
+  "Use the calculator’s goal, {amount}": "Usar a meta da calculadora, {amount}",
+  "Very hard": "Muito intenso",
+  "Walking": "Caminhada",
+  "Week of {date}": "Semana de {date}",
+  "Week": "Semana",
+  "What did you do?": "O que você fez?",
+  "Worked out for you": "Calculados para você",
+  "Your journal": "Seu diário",
+  "Your own foods": "Seus alimentos",
+  "Your profile": "Seu perfil",
+  "above": "acima da",
+  "avg {amount}": "média {amount}",
+  "below": "abaixo da",
+  "min": "min",
+  "target {kcal}": "meta {kcal}",
+  "{change} since {date}": "{change} desde {date}",
+  "{from}–{to} skips a minute": "{from}–{to} saltos por minuto",
+  "{h} h {m} min": "{h} h {m} min",
+  "{h} h": "{h} h",
+  "{kcal} burned": "{kcal} queimadas",
+  "{kcal} eaten": "{kcal} ingeridas",
+  "{n} a day, {from} to {to}": "{n} por dia, das {from} às {to}",
+  "{n} a week": "{n} por semana",
+  "{n} days trained": "{n} dias de treino",
+  "{n} min": "{n} min",
+  "{n} set by you": "{n} definidas por você",
+  "{percent}% {direction} average": "{percent}% {direction} média",
 };
 
 /** Counted nouns, as in "12 exercises": the form for each plural category, with {n} for the number. */

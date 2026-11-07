@@ -4,7 +4,7 @@ import { memo, useCallback, useDeferredValue, useMemo, useState, type ReactNode 
 import { FlatList, Pressable, ScrollView, StyleSheet, View, type ListRenderItemInfo } from 'react-native';
 import {
   EQUIPMENT_FILTERS,
-  EQUIPMENT_NAMES,
+  equipmentLabel,
   findExercises,
   LEVEL_LABELS,
   TYPE_FILTERS,
@@ -20,9 +20,11 @@ import { count, dirIcon, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
 import { useTour, useTourScroll, useTourTarget } from '../../tour';
 import { Chip } from '../ui/Chip';
+import { ExerciseThumb } from './ExerciseThumb';
 import { Text } from '../ui/Text';
 
 const LEVELS = Object.keys(LEVEL_LABELS) as Level[];
+const ALL_EQUIPMENT = EQUIPMENT_FILTERS.map((f) => f.value);
 
 function toggled<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
@@ -117,10 +119,19 @@ export function ExerciseResults({ muscles, header }: { muscles: SubMuscleId[]; h
     <View style={styles.filters}>
       {header}
       <FilterRow label={t('Equipment')} target="results.equipment">
+        {/* As in the planner: a whole gym at once, then each kind of equipment. */}
+        <Chip
+          label={t('Full gym')}
+          icon={'business-outline' as never}
+          color={palette.exercise}
+          selected={equipment.length === ALL_EQUIPMENT.length}
+          onPress={() => setEquipment((e) => (e.length === ALL_EQUIPMENT.length ? [] : [...ALL_EQUIPMENT]))}
+        />
         {EQUIPMENT_FILTERS.map((f) => (
           <Chip
             key={f.value}
             label={t(f.label)}
+            icon={f.icon as never}
             color={palette.exercise}
             selected={equipment.includes(f.value)}
             toggles
@@ -244,7 +255,10 @@ function FilterRow({ label, target, children }: { label: string; target?: string
   );
 }
 
-/** An exercise to open. Redraws only when what it shows changes: each search makes new match objects. */
+/**
+ * An exercise to open, with its start picture (the 3D body posed) beside its name, as in the
+ * plan and the journal. Redraws only when what it shows changes: each search makes new match objects.
+ */
 export const ExerciseRow = memo(
   function ExerciseRow({ match }: { match: ExerciseMatch }) {
     const palette = usePalette();
@@ -258,10 +272,11 @@ export const ExerciseRow = memo(
           { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
         ]}
       >
+        <ExerciseThumb id={exercise.id} size={68} />
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={[styles.name, { color: palette.text }]}>{tn(exercise.name)}</Text>
           <Text style={[styles.meta, { color: palette.textMuted }]}>
-            {t(EQUIPMENT_NAMES[exercise.equipment])} · {t(LEVEL_LABELS[exercise.level])} · {t(TYPE_NAMES[exercise.category])}
+            {t(equipmentLabel(exercise))} · {t(LEVEL_LABELS[exercise.level])} · {t(TYPE_NAMES[exercise.category])}
           </Text>
           <View style={styles.tags}>
             {topPick && (

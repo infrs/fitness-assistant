@@ -1,8 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { useIsFocused } from 'expo-router';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
-import { useBackStep } from '../../backSteps';
+import { useFocusedBackStep } from '../../backSteps';
 import { Easing, interpolate, useAnimatedReaction, useDerivedValue, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fitPortrait, useCapturePlayer, useCaptureSettings, type CaptureStage } from '../../capture/useCapture';
@@ -246,10 +245,27 @@ export default function Body() {
         target: 'body.organ-chips',
         within: 'body.panel',
         section: 'food',
-        enter: () => show('organs', true),
+        enter: () => {
+          show('organs', true);
+          layers.organs.switchView('areas');
+        },
         title: t('Organs and their nutrients'),
         text: t(
           'Tap an organ, or pick an area of the body here, to see what it does and the nutrients it relies on. Each nutrient leads to the foods richest in it.',
+        ),
+      },
+      {
+        key: 'hormones',
+        target: 'body.views',
+        section: 'food',
+        // The panel down, so the buttons riding above it stay clear of the switch on a short screen.
+        enter: () => {
+          show('organs', false);
+          layers.organs.switchView('hormones');
+        },
+        title: t('Hormones & enzymes'),
+        text: t(
+          'Switch here for the hormones and enzymes your organs make. Pick one, like insulin, and the body points at the organ that makes it, with the nutrients it needs.',
         ),
       },
       {
@@ -285,6 +301,7 @@ export default function Body() {
       onEnd: () => {
         reset();
         layers.bones.switchView('names');
+        layers.organs.switchView('areas');
         setMode('muscles');
         setSheet(false);
         history.clear();
@@ -309,28 +326,25 @@ export default function Body() {
   };
   useCapturePlayer(capture, ready, stage);
   const showSheet = !capture || capture.sheet;
-  // Switching to Aches & pains slides the panel up with its areas, so the change can't be missed.
+  // Switching to Aches & pains, or Hormones & enzymes, slides the panel up with its list, so the
+  // change can't be missed.
   const viewer = layers[mode].viewer;
   const views = 'views' in viewer ? viewer.views : undefined;
-  const boneViews =
-    views && mode === 'bones'
-      ? {
-          ...views,
-          onChange: (next: string) => {
-            views.onChange(next);
-            if (next === 'aches' && next !== views.value && !tour.running) setSheet(true);
-          },
-        }
-      : views;
+  const layerViews = views && {
+    ...views,
+    onChange: (next: string) => {
+      views.onChange(next);
+      if ((next === 'aches' || next === 'hormones') && next !== views.value && !tour.running) setSheet(true);
+    },
+  };
 
   // Android's back button brings the buttons back before it leaves the screen; with the panel up,
   // it lowers the panel first, and the next one goes to the main menu (see backSteps.ts).
-  const tabFocused = useIsFocused();
-  useBackStep(focus && tabFocused, () => {
+  useFocusedBackStep(focus, () => {
     setFocus(false);
     away.set(withTiming(0, SLIDE));
   });
-  useBackStep(open && !focus && tabFocused, () => setSheet(false));
+  useFocusedBackStep(open && !focus, () => setSheet(false));
 
   return (
     // Clipped, so the lowered panel hanging off the bottom never makes the page scroll on the web.
@@ -357,7 +371,7 @@ export default function Body() {
         {...layers[mode].viewer}
         // With only the body showing, it just turns and zooms: taps don't pick anything. Nor during the tutorial.
         onSelect={focus || capture || tour.running ? ignoreTap : layers[mode].viewer.onSelect}
-        views={boneViews}
+        views={layerViews}
         mode={mode}
         onModeChange={switchLayer}
         camera={camera}

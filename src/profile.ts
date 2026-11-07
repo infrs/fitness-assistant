@@ -2,20 +2,23 @@
 // and sex picked in the settings menu next to the language, and the macro calculator's details.
 
 import { useMemo } from 'react';
+import type { BurnPerson } from './data/burn';
 import { targetOf, type Person, type Target } from './data/dailyTargets';
 import {
   BODY_LIMITS,
   CM_PER_INCH,
   isMacroKey,
+  KCAL_PER_GRAM,
   KG_PER_POUND,
   macroTargets,
   type Activity,
   type Body,
   type Goal,
+  type MacroKey,
   type MacroTargets,
   type Sex,
 } from './data/macros';
-import type { NutrientDef } from './data/nutrients';
+import type { NutrientDef, NutrientKey } from './data/nutrients';
 import { createStore } from './storage';
 
 /** Body weight (and the weights in the journal) in kilograms ('metric') or pounds ('us'). */
@@ -39,7 +42,23 @@ export interface ProfileState {
   weight: string;
   activity: Activity | null;
   goal: Goal;
+  /** The user's own calories a day, as typed; empty follows the calculator. */
+  customKcal?: string;
+  /** The user's own split of the calories in percent, as typed; unset follows the calculator. */
+  customSplit?: MacroSplitText | null;
+  /** The user's own daily needs by nutrient, as typed in each one's unit; a missing one follows the calculator. */
+  customNeeds?: Partial<Record<NutrientKey, string>>;
 }
+
+export type SplitKey = Exclude<MacroKey, 'fiber'>;
+export type MacroSplitText = Record<SplitKey, string>;
+export const SPLIT_KEYS: readonly SplitKey[] = ['protein', 'carbs', 'fat'];
+
+/** What can be typed as your own calories a day. */
+export const KCAL_LIMITS = { min: 800, max: 8000 } as const;
+
+/** The split until the calculator has worked one out: in the middle of the healthy ranges. */
+const DEFAULT_SPLIT: Record<SplitKey, number> = { protein: 20, carbs: 50, fat: 30 };
 
 const store = createStore<ProfileState>('profile-v1', {
   units: 'metric',
@@ -58,6 +77,14 @@ export const updateProfile = store.update;
 
 export function useProfile(): ProfileState {
   return store.useValue();
+}
+
+/**
+ * The sex the 3D body is shown as: the one picked in the settings, else male, as the model's body
+ * is. A woman's body has the female organs and genitals in place of the male ones.
+ */
+export function useBodySex(): Sex {
+  return store.useValue().sex ?? 'male';
 }
 
 export function useProfileLoaded(): boolean {
@@ -92,6 +119,16 @@ export function ageOf(profile: ProfileState): number {
   return parse(profile.age);
 }
 
+/** What calories burned are worked out from (see data/burn.ts). */
+export function burnPersonOf(profile: ProfileState): BurnPerson {
+  return { kg: weightKgOf(profile), sex: profile.sex, age: ageOf(profile), heightCm: heightCmOf(profile) };
+}
+
+export function useBurnPerson(): BurnPerson {
+  const profile = useProfile();
+  return useMemo(() => burnPersonOf(profile), [profile]);
+}
+
 /** Whether a value is in the calculator's range; NaN (nothing typed yet) counts as fine. */
 export function inRange(value: number, limits: { min: number; max: number }): boolean {
   return Number.isNaN(value) || (value >= limits.min && value <= limits.max);
@@ -110,16 +147,98 @@ export function bodyOf(profile: ProfileState): Body | null {
   return { sex: profile.sex, age, heightCm, weightKg, activity: profile.activity, goal: profile.goal };
 }
 
-/** The user's daily targets, or null until the calculator is filled in. */
-export function useMacroTargets(): MacroTargets | null {
-  const profile = useProfile();
-  return useMemo(() => {
-    const body = bodyOf(profile);
-    return body ? macroTargets(body) : null;
-  }, [profile]);
+/** The daily targets, with what the user set by hand in place of the calculator's. */
+export interface DailyTargets extends MacroTargets {
+  /** The calculator's own targets, or null until it's filled in. */
+  calculated: MacroTargets | null;
+  ownKcal: boolean;
+  ownSplit: boolean;
+  /** Percent of the calories from each, adding up to 100. */
+  split: Record<SplitKey, number>;
 }
 
-/** What the daily needs of vitamins, minerals and the rest depend on, as far as it's known. */
+/** The user's own calories, or null while there are none or they're out of range. */
+export function ownKcalOf(profile: ProfileState): number | null {
+  const kcal = parse(profile.customKcal ?? '');
+  return Number.isNaN(kcal) || !inRange(kcal, KCAL_LIMITS) ? null : kcal;
+}
+
+/** The total of a typed split, NaN while a part is left empty. */
+export function splitTotalOf(split: MacroSplitText): number {
+  return SPLIT_KEYS.reduce((sum, key) => sum + parse(split[key]), 0);
+}
+
+/** The user's own split, or null while there's none or it doesn't add up to 100%. */
+export function ownSplitOf(profile: ProfileState): Record<SplitKey, number> | null {
+  const split = profile.customSplit;
+  if (!split || Math.abs(splitTotalOf(split) - 100) > 0.01) return null;
+  return { protein: parse(split.protein), carbs: parse(split.carbs), fat: parse(split.fat) };
+}
+
+/** The user's own needs that are set to a number above nothing. */
+export function ownNeedsOf(profile: ProfileState): Partial<Record<NutrientKey, number>> {
+  const needs: Partial<Record<NutrientKey, number>> = {};
+  for (const [key, text] of Object.entries(profile.customNeeds ?? {})) {
+    const amount = parse(text ?? '');
+    if (amount > 0) needs[key as NutrientKey] = amount;
+  }
+  return needs;
+}
+
+/** Each part's share of the calories in the calculator's targets, in percent. */
+export function splitOf(targets: MacroTargets): Record<SplitKey, number> {
+  const kcal = (key: SplitKey) => targets.grams[key] * KCAL_PER_GRAM[key];
+  const total = kcal('protein') + kcal('carbs') + kcal('fat');
+  return { protein: (kcal('protein') / total) * 100, carbs: (kcal('carbs') / total) * 100, fat: (kcal('fat') / total) * 100 };
+}
+
+/**
+ * The calories and macros a day: the calculator's, with the user's own calories, split and fiber
+ * in their place where set. Null while there's neither the calculator nor calories of their own.
+ */
+export function dailyTargetsOf(profile: ProfileState): DailyTargets | null {
+  const body = bodyOf(profile);
+  const calculated = body ? macroTargets(body) : null;
+  const ownKcal = ownKcalOf(profile);
+  const ownSplit = ownSplitOf(profile);
+  const ownFiber = ownNeedsOf(profile).fiber;
+  const kcal = ownKcal ?? calculated?.kcal;
+  if (kcal === undefined) return null;
+
+  const split = ownSplit ?? (calculated ? splitOf(calculated) : DEFAULT_SPLIT);
+  const grams =
+    calculated && ownKcal === null && !ownSplit
+      ? { ...calculated.grams }
+      : {
+          protein: Math.round((kcal * split.protein) / 100 / KCAL_PER_GRAM.protein),
+          carbs: Math.round((kcal * split.carbs) / 100 / KCAL_PER_GRAM.carbs),
+          fat: Math.round((kcal * split.fat) / 100 / KCAL_PER_GRAM.fat),
+          // 14 g per 1,000 kcal, as the calculator works it out.
+          fiber: Math.round((kcal / 1000) * 14),
+        };
+  if (ownFiber) grams.fiber = Math.round(ownFiber * 10) / 10;
+  const weightKg = personOf(profile).weightKg;
+
+  return {
+    calculated,
+    ownKcal: ownKcal !== null,
+    ownSplit: ownSplit !== null,
+    split,
+    kcal: Math.round(kcal),
+    maintenance: calculated?.maintenance ?? Math.round(kcal),
+    grams,
+    proteinPerKg: weightKg ? Math.round((grams.protein / weightKg) * 10) / 10 : NaN,
+    bmi: calculated?.bmi ?? NaN,
+  };
+}
+
+/** The user's daily targets, or null until the calculator is filled in or their own calories are set. */
+export function useMacroTargets(): DailyTargets | null {
+  const profile = useProfile();
+  return useMemo(() => dailyTargetsOf(profile), [profile]);
+}
+
+/** What the daily needs of vitamins, minerals and the rest depend on, as far as it's known, and the user's own. */
 export function personOf(profile: ProfileState): Person {
   const age = ageOf(profile);
   const weightKg = weightKgOf(profile);
@@ -127,6 +246,7 @@ export function personOf(profile: ProfileState): Person {
     sex: profile.sex,
     age: inRange(age, BODY_LIMITS.age) && !Number.isNaN(age) ? age : null,
     weightKg: inRange(weightKg, BODY_LIMITS.weightKg) && !Number.isNaN(weightKg) ? weightKg : null,
+    custom: ownNeedsOf(profile),
   };
 }
 
@@ -183,6 +303,16 @@ export function setHeightUnit(heightUnit: HeightUnit) {
 
 export function setFoodUnit(foodUnit: FoodUnit) {
   updateProfile(() => ({ foodUnit }));
+}
+
+/** Sets the user's own need of a nutrient, as typed; empty goes back to the worked-out one. */
+export function setOwnNeed(key: NutrientKey, text: string) {
+  updateProfile((current) => {
+    const needs = { ...current.customNeeds };
+    if (text) needs[key] = text;
+    else delete needs[key];
+    return { customNeeds: needs };
+  });
 }
 
 export function setSex(sex: Sex) {

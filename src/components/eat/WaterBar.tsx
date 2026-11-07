@@ -11,6 +11,7 @@ import { allowWaterReminders, REMINDERS_SUPPORTED } from '../../reminders';
 import { usePalette } from '../../theme';
 import {
   addWater,
+  calculatorGoalOf,
   ML_PER_FL_OZ,
   quickAmounts,
   reminderAmount,
@@ -34,14 +35,15 @@ export function WaterBar({ date, style }: { date: string; style?: StyleProp<View
   const us = usesFlOz(profile);
   const day = useJournalDay(date);
   const water = day?.water ?? 0;
-  // What the day's food held besides: not counted toward the goal, which is for drinks.
-  const fromFood = (day?.foods ?? []).reduce((sum, e) => sum + amountOf(e, 'water'), 0);
+  // The water in the day's food counts too: the goal is the whole day's need, from drinks and food.
+  const fromFood = Math.round((day?.foods ?? []).reduce((sum, e) => sum + amountOf(e, 'water'), 0) / 10) * 10;
+  const total = water + fromFood;
   const goal = useWaterGoal();
   const { reminders } = useWaterSettings();
   const [open, setOpen] = useState(false);
   const [last, setLast] = useState<number | null>(null);
   const ink = foodInk(palette);
-  const share = Math.min(1, water / goal);
+  const share = Math.min(1, total / goal);
   // The person's own amount, the same one the reminders' "Add" button counts; set under the cog.
   const own = reminderAmount(reminders, goal);
   const presets = quickAmounts(us);
@@ -56,12 +58,14 @@ export function WaterBar({ date, style }: { date: string; style?: StyleProp<View
         <Ionicons name="water" size={16} color={ink} />
         <Text style={[styles.title, { color: palette.text }]}>{t('Water')}</Text>
         <Text style={[styles.value, { color: palette.text }]}>
-          {waterText(water, us)}
+          {waterText(total, us)}
           <Text style={[styles.of, { color: palette.textMuted }]}> / {waterText(goal, us)}</Text>
         </Text>
       </View>
-      {fromFood >= 50 && (
-        <Text style={[styles.fromFood, { color: palette.textMuted }]}>{t('Plus about {amount} in your food', { amount: waterText(Math.round(fromFood / 10) * 10, us) })}</Text>
+      {fromFood > 0 && (
+        <Text style={[styles.fromFood, { color: palette.textMuted }]}>
+          {t('{drunk} from drinks · {food} from food', { drunk: waterText(water, us), food: waterText(fromFood, us) })}
+        </Text>
       )}
       <View style={[styles.track, { backgroundColor: palette.cardPressed }]}>
         <View style={[styles.fill, { backgroundColor: ink, width: `${share * 100}%` }]} />
@@ -148,7 +152,8 @@ const chipText = (ml: number, us: boolean) => String(us ? Math.round(ml / ML_PER
 
 function WaterSettingsPanel({ us, goal }: { us: boolean; goal: number }) {
   const palette = usePalette();
-  const { reminders } = useWaterSettings();
+  const { reminders, goal: ownGoal } = useWaterSettings();
+  const calculated = calculatorGoalOf(useProfile());
   const [denied, setDenied] = useState(false);
   const ink = foodInk(palette);
   const step = us ? 8 * ML_PER_FL_OZ : 250;
@@ -170,6 +175,23 @@ function WaterSettingsPanel({ us, goal }: { us: boolean; goal: number }) {
         onLess={() => updateWater(() => ({ goal: Math.max(step * 2, goal - step) }))}
         onMore={() => updateWater(() => ({ goal: Math.min(6000, goal + step) }))}
       />
+      {/* The goal follows the calculator's results until it's changed here. */}
+      {ownGoal === null ? (
+        <Text style={[styles.note, { color: palette.textMuted }]}>
+          {t('Set from the macro calculator: all the water you need a day, from drinks and food together. Change it here to set your own.')}
+        </Text>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => updateWater(() => ({ goal: null }))}
+          style={({ pressed }) => [styles.link, { opacity: pressed ? 0.6 : 1 }]}
+        >
+          <Ionicons name="refresh" size={15} color={ink} />
+          <Text style={[styles.note, { color: ink, fontWeight: '600' }]}>
+            {t('Use the calculator’s goal, {amount}', { amount: waterText(calculated, us) })}
+          </Text>
+        </Pressable>
+      )}
       {/* The filled button's amount, and what each reminder suggests and adds. */}
       <Stepper
         label={t('Your amount')}

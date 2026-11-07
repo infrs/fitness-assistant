@@ -19,14 +19,12 @@ import {
   heightUnitOf,
   setFoodUnit,
   setHeightUnit,
-  setSex,
   setUnits,
   useProfile,
   type FoodUnit,
   type HeightUnit,
   type Units,
 } from '../profile';
-import type { Sex } from '../data/macros';
 import { usePalette } from '../theme';
 import { Segmented } from './ui/Segmented';
 import { Text } from './ui/Text';
@@ -36,9 +34,9 @@ const EXAMPLE_NAMES = ['Barbell Curl', 'Biceps', 'Tennis elbow'];
 
 /**
  * The app's settings: its language and, for any but English, whether the names of exercises,
- * muscles, bones, organs and aches follow it or stay in English; then the units and the sex the
- * whole app uses. The language applies on "Done", since it redraws the whole app; the units and
- * sex straight away. Mount it only while open, so it starts from the current settings each time.
+ * muscles, bones, organs and aches follow it or stay in English; then the units the whole app
+ * uses. The language applies on "Done", since it redraws the whole app; the units straight away.
+ * Mount it only while open, so it starts from the current settings each time.
  * During the tutorial (`guide`) it says what each choice does.
  */
 export function LanguageMenu({ open, guide = false, onClose }: { open: boolean; guide?: boolean; onClose: () => void }) {
@@ -144,7 +142,7 @@ export function LanguageMenu({ open, guide = false, onClose }: { open: boolean; 
               </>
             )}
 
-            <UnitsAndSex guide={guide} />
+            <UnitsPicker guide={guide} />
           </ScrollView>
 
           <Pressable
@@ -175,13 +173,8 @@ const FOOD_OPTIONS = [
   { value: 'oz', label: 'oz' },
 ] as const satisfies readonly { value: FoodUnit; label: string }[];
 
-const SEX_OPTIONS = [
-  { value: 'female', label: 'Female' },
-  { value: 'male', label: 'Male' },
-] as const satisfies readonly { value: Sex; label: string }[];
-
-/** The units and the sex, used by the calculator, the tracker, the food pages and the journal. */
-function UnitsAndSex({ guide }: { guide: boolean }) {
+/** The units, used by the calculator, the tracker, the food pages and the journal. */
+function UnitsPicker({ guide }: { guide: boolean }) {
   const palette = usePalette();
   const profile = useProfile();
   const translated = <T extends string>(options: readonly { value: T; label: string }[]) =>
@@ -202,11 +195,6 @@ function UnitsAndSex({ guide }: { guide: boolean }) {
         </UnitRow>
       </View>
 
-      <Text style={[styles.label, { color: palette.textMuted }]}>{t('Sex')}</Text>
-      <Segmented options={translated(SEX_OPTIONS)} value={profile.sex} color={palette.exercise} onChange={setSex} />
-      <Text style={[styles.note, { color: palette.textMuted }]}>
-        {t('Your daily needs of calories, vitamins and minerals depend on it, and on your age in the calculator.')}
-      </Text>
     </>
   );
 }

@@ -85,7 +85,7 @@ interface EquipmentFigureProps {
 export function EquipmentFigure({ fill, ink, clock, size }: EquipmentFigureProps) {
   const kit = useMemo(() => drawings(fill, ink), [fill, ink]);
   return (
-    <Floating clock={clock} steps={kit.length} size={size}>
+    <Floating size={size}>
       <EngravedFigure drawings={kit} clock={clock} size={size} />
     </Floating>
   );

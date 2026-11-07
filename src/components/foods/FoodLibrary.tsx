@@ -14,7 +14,7 @@ import { isMacroKey } from '../../data/macros';
 import { NUTRIENT_SECTIONS, sectionNutrients, type NutrientDef } from '../../data/nutrients';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { count, dirIcon, t } from '../../i18n';
-import { dailyTargetOf, useMacroTargets, usePerson } from '../../profile';
+import { dailyTargetOf, useFoodUnit, useMacroTargets, usePerson } from '../../profile';
 import { isPersonal } from '../../data/dailyTargets';
 import { usePalette } from '../../theme';
 import { useTour, useTourScroll, useTourTarget } from '../../tour';
@@ -231,6 +231,7 @@ function SearchResults({ query }: { query: string }) {
 
 function FoodRow({ food, first }: { food: Food; first: boolean }) {
   const palette = usePalette();
+  const foodUnit = useFoodUnit();
   return (
     <Pressable
       accessibilityRole="button"
@@ -244,7 +245,7 @@ function FoodRow({ food, first }: { food: Food; first: boolean }) {
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={[styles.name, { color: palette.text }]}>{t(food.name)}</Text>
         <Text style={[styles.subtitle, { color: palette.textMuted }]}>
-          {t(FOOD_GROUP_LABELS[food.group])} · {servingText(food)} · {t(PRICE_LABELS[priceOf(food)])}
+          {t(FOOD_GROUP_LABELS[food.group])} · {servingText(food, foodUnit)} · {t(PRICE_LABELS[priceOf(food)])}
         </Text>
       </View>
       <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.food} />

@@ -17,7 +17,7 @@ import { useFoodUnit, useMacroTargets, usePerson } from '../../profile';
 import { isPersonal, targetOf } from '../../data/dailyTargets';
 import { dangerColor, onShell, readableOnWhite, shellColor, usePalette, type Palette } from '../../theme';
 import { useTabScreenBottomInset } from '../ui/TabBar';
-import { inputFont, Text } from '../ui/Text';
+import { inputFont, Text, MAX_TEXT_SCALE } from '../ui/Text';
 import { AmountPicker, amountText } from './Amount';
 import { MacroCalculator } from '../foods/MacroCalculator';
 import { PlateFrame } from '../ui/PlateFrame';
@@ -337,7 +337,7 @@ function MealSection({ date, meal, label, foods }: { date: string; meal: Meal; l
               },
             ]}
           >
-            <TextInput
+            <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
               value={naming}
               onChangeText={setNaming}
               autoFocus
@@ -394,6 +394,7 @@ function MealSection({ date, meal, label, foods }: { date: string; meal: Meal; l
 function Totals({ entries, calculating, onCalculate }: { entries: LoggedFood[]; calculating: boolean; onCalculate: () => void }) {
   const palette = usePalette();
   const targets = useMacroTargets();
+  const person = usePerson();
   const totals = totalsOf(entries);
   const rows = [
     {
@@ -414,11 +415,11 @@ function Totals({ entries, calculating, onCalculate }: { entries: LoggedFood[]; 
       target: targets?.grams.carbs,
       unit: t('g'),
     },
-    // Fiber's need follows the calories (14 g a 1,000 kcal); until they're set, the Daily Value's 28 g.
+    // Fiber's need follows the calories (14 g a 1,000 kcal); until they're set, your own or the Daily Value's 28 g.
     {
       label: t('Fiber'),
       value: totals.fiber,
-      target: targets?.grams.fiber ?? 28,
+      target: targets?.grams.fiber ?? targetOf(NUTRIENTS_BY_KEY.fiber, person)?.amount ?? 28,
       unit: t('g'),
     },
     {
@@ -514,7 +515,7 @@ function Micronutrients({ entries, drunk }: { entries: LoggedFood[]; drunk: numb
   const over = rows.filter((r) => r.target?.limit && r.amount > r.target.amount).length;
   // Past an upper limit, on any panel: said in red in the head.
   const tooMuch = rows.filter((r) => r.def.ul !== undefined && !r.def.limit && r.ulAmount >= r.def.ul).length;
-  const anyEstimated = rows.some((r) => r.def.estimated);
+  const anyEstimated = rows.some((r) => r.def.estimated || r.def.derived);
 
   return (
     <View style={styles.group}>
@@ -598,7 +599,7 @@ function Micronutrients({ entries, drunk }: { entries: LoggedFood[]; drunk: numb
                   : panel === 'keepLow'
                     ? `${formatAmount(amount, n.unit)} · ${t('as little as you can')}`
                     : formatAmount(amount, n.unit)}
-                {n.estimated ? ` · ${t('est.')}` : ''}
+                {n.estimated || n.derived ? ` · ${t('est.')}` : ''}
                 {n.ul !== undefined && !n.limit && ulAmount > 0 && target && amount > target.amount
                   ? ` · ${t(n.ulCounts === 'supplements' ? 'supplement limit {amount}' : 'limit {amount}', { amount: formatAmount(n.ul, n.unit) })}`
                   : ''}
@@ -661,7 +662,7 @@ function FoodRow({ entry, date, first }: { entry: LoggedFood; date: string; firs
         >
           <View style={{ flex: 1, gap: 3 }}>
             <Text style={[styles.foodName, { color: palette.text }]}>{tn(entry.food.name)}</Text>
-            <Text style={[styles.serving, { color: palette.textMuted }]}>{amountText(amount, entry.food, servingText(entry.food), foodUnit)}</Text>
+            <Text style={[styles.serving, { color: palette.textMuted }]}>{amountText(amount, entry.food, servingText(entry.food, foodUnit), foodUnit)}</Text>
             {helps.length > 0 && (
               <View style={styles.helps}>
                 {helps.slice(0, 3).map((help) => (

@@ -258,7 +258,7 @@ async function sheets(list: string[], aspects: Record<string, number>) {
     for (const [r, row] of rows.entries()) {
       for (const [k, id] of row.entries()) {
         const x = GAP + k * 2 * (CELL + GAP);
-        svg += `<text x="${x}" y="${y + 20}" font-family="Georgia" font-size="16" fill="#1a1a18">${byId.get(id)?.name ?? id}</text>`;
+        svg += `<text x="${x}" y="${y + 20}" font-family="Georgia" font-size="16" fill="#1a1a18">${(byId.get(id)?.name ?? id).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`;
         for (const [i, which] of ['start', 'end'].entries()) {
           const cx = x + i * (CELL + GAP);
           const h = rowHeight(id);

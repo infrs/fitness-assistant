@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { Segmented } from '../components/ui/Segmented';
 import { Text } from '../components/ui/Text';
-import { EQUIPMENT_NAMES, getExercise, LEVEL_LABELS } from '../data/exercises';
+import { equipmentLabel, getExercise, LEVEL_LABELS } from '../data/exercises';
 import { getFood, servingText } from '../data/foods';
+import { useFoodUnit } from '../profile';
 import { FOOD_GROUP_LABELS } from '../data/format';
 import { DISPLAY } from '../fonts';
 import { t, tn } from '../i18n';
@@ -25,6 +26,7 @@ interface Row {
 /** The exercises and foods you bookmarked, as two separate lists. Saved on this phone. */
 export default function Saved() {
   const palette = usePalette();
+  const foodUnit = useFoodUnit();
   const saved = useSaved();
   const [tab, setTab] = useState<Tab>('exercises');
 
@@ -36,7 +38,7 @@ export default function Saved() {
       {
         key: id,
         title: tn(exercise.name),
-        meta: `${t(EQUIPMENT_NAMES[exercise.equipment])} · ${t(LEVEL_LABELS[exercise.level])}`,
+        meta: `${t(equipmentLabel(exercise))} · ${t(LEVEL_LABELS[exercise.level])}`,
         open: () => router.push({ pathname: '/exercises/[id]', params: { id } }),
         remove: () => toggleSavedExercise(id),
       },
@@ -49,7 +51,7 @@ export default function Saved() {
       {
         key: String(id),
         title: t(food.name),
-        meta: `${t(FOOD_GROUP_LABELS[food.group])} · ${servingText(food)}`,
+        meta: `${t(FOOD_GROUP_LABELS[food.group])} · ${servingText(food, foodUnit)}`,
         open: () => router.push({ pathname: '/foods/item/[id]', params: { id: String(id) } }),
         remove: () => toggleSavedFood(id),
       },

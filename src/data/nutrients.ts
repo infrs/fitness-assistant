@@ -30,6 +30,8 @@ export type NutrientKey =
   | 'magnesium'
   | 'potassium'
   | 'sodium'
+  | 'chloride'
+  | 'bicarbonate'
   | 'iron'
   | 'zinc'
   | 'copper'
@@ -147,6 +149,11 @@ export interface NutrientDef {
    * scripts/estimated-nutrients.ts), for the foods those tables cover. Says where they come from.
    */
   estimated?: string;
+  /**
+   * USDA's data doesn't have it, so every food's amount is worked out from what it does have (see
+   * derivedNutrients.ts). Says how, for the nutrient's page.
+   */
+  derived?: string;
   /** Shown in the menu instead of a Daily Value when there is none, e.g. a recommended intake. */
   dailyNote?: string;
   /** FoodData Central nutrient ids; values are summed when there is more than one. */
@@ -597,7 +604,6 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     listed: 'vitamin',
     unit: 'mg',
     dv: 90,
-    ul: 2000,
     fdcIds: [1162],
     summary: 'Needed for collagen, wound healing and immunity, and boosts iron absorption.',
     about:
@@ -846,6 +852,52 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     facts: [
       'More than 70% of the sodium Americans eat comes from packaged and restaurant food, not the salt shaker: bread, cured meats, cheese, soups, sauces and snacks.',
       'Sea salt and kosher salt have about the same sodium as table salt, gram for gram.',
+    ],
+  },
+  {
+    key: 'chloride',
+    name: 'Chloride',
+    category: 'mineral',
+    listed: 'mineral',
+    unit: 'mg',
+    dv: 2300,
+    fdcIds: [],
+    derived:
+      'USDA doesn’t measure it, so each food’s amount is worked out from its sodium: nearly all the chloride in food comes with sodium, as salt. Foods with chloride of their own, such as tomatoes, celery and olives, may have a little more.',
+    summary: 'Balances fluids with sodium and potassium, and makes stomach acid.',
+    about:
+      'Chloride is the other half of salt (sodium chloride). It works with sodium and potassium to keep the right amount of fluid in and around your cells and to carry nerve signals, and your stomach uses it to make the acid that digests food and kills germs.',
+    tips: [
+      'Nearly all of it comes from salt, so getting enough sodium means getting enough chloride.',
+      'Tomatoes, celery, lettuce, olives, rye and seaweed have some of their own.',
+    ],
+    facts: [
+      'A shortage is very rare. It can follow a lot of vomiting, diarrhea or heavy sweating.',
+      'The adult upper limit is 3,600 mg a day. Too much comes with too much salt, so keeping sodium down keeps chloride down too.',
+    ],
+  },
+  {
+    key: 'bicarbonate',
+    name: 'Bicarbonate',
+    subtitle: 'The base your body makes from food',
+    category: 'mineral',
+    listed: 'mineral',
+    unit: 'mg',
+    dailyNote: 'No set amount: your kidneys and lungs keep it in balance',
+    fdcIds: [],
+    derived:
+      'Food holds almost no bicarbonate as such, so each food’s amount is the bicarbonate your body makes from it, worked out from its protein, phosphorus, potassium, magnesium and calcium (the PRAL method of Remer and Manz, 1995). Foods that leave acid instead show none.',
+    summary: 'Keeps your blood from turning too acidic. Fruit and vegetables give your body the most.',
+    about:
+      'Bicarbonate is the base that holds your blood’s acidity in a narrow, healthy range. Your kidneys make most of it, but food adds to it: the potassium, magnesium and calcium in fruit and vegetables come with acids your body turns into bicarbonate, while the protein and phosphorus in meat, cheese and grains leave acid for it to neutralize.',
+    tips: [
+      'Fruit, vegetables, potatoes and beans give the most. Raisins, spinach and bananas are among the richest.',
+      'Meat, fish, eggs, cheese and grains show none: they leave acid instead. Plenty of vegetables alongside them balances it.',
+      'Baking soda is sodium bicarbonate, so food baked with it, and some mineral waters, have some of their own.',
+    ],
+    facts: [
+      'There’s no daily need from food, so there’s no target here, only how much base each food leaves.',
+      'A day of mostly meat and grains leaves acid for your kidneys to clear; a day with plenty of plants leaves base instead.',
     ],
   },
   {

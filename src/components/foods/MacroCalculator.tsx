@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { LanguageMenu } from '../LanguageMenu';
 import { Segmented } from '../ui/Segmented';
-import { inputFont, Text } from '../ui/Text';
+import { inputFont, Text, MAX_TEXT_SCALE } from '../ui/Text';
 import { formatAmount, formatNumber, splitName } from '../../data/format';
 import {
   ACTIVITY_LEVELS,
@@ -17,23 +17,29 @@ import {
   MACRO_KEYS,
   type Goal,
   type MacroKey,
-  type MacroTargets,
 } from '../../data/macros';
-import { NUTRIENTS, NUTRIENTS_BY_KEY } from '../../data/nutrients';
+import { standardTargetOf, targetOf } from '../../data/dailyTargets';
+import { NUTRIENT_SECTIONS, NUTRIENTS_BY_KEY, sectionNutrients, type NutrientDef, type NutrientKey } from '../../data/nutrients';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { dirIcon, t } from '../../i18n';
 import {
   ageOf,
-  dailyTargetOf,
   foodUnitOf,
   heightCmOf,
   heightUnitOf,
   inRange,
+  KCAL_LIMITS,
+  setOwnNeed,
+  setSex,
+  SPLIT_KEYS,
+  splitTotalOf,
   updateProfile,
   useMacroTargets,
   usePerson,
   useProfile,
   weightKgOf,
+  type DailyTargets,
+  type MacroSplitText,
 } from '../../profile';
 import { onShell, shellColor, usePalette, type Palette } from '../../theme';
 
@@ -65,10 +71,6 @@ export function MacroCalculator({ compact = false, onDone }: { compact?: boolean
   const palette = usePalette();
   const profile = useProfile();
   const targets = useMacroTargets();
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const us = profile.units === 'us';
-  const feet = heightUnitOf(profile) === 'ftin';
-  const { age, heightCm, weightKg } = BODY_LIMITS;
 
   return (
     <View style={styles.content}>
@@ -76,9 +78,71 @@ export function MacroCalculator({ compact = false, onDone }: { compact?: boolean
         {t('Adjust the macronutrients to your body. Fill in your details for an estimate of what you need each day.')}
       </Text>
 
+      <BodyDetails />
+
+      {/* The results under the details they come from, ahead of the vitamins and minerals. */}
+      <Results targets={targets} goal={profile.goal} growing={ageOf(profile) < ADULT_AGE} />
+
+      <OwnGoals targets={targets} />
+
+      {compact ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !targets }}
+          disabled={!targets}
+          onPress={onDone}
+          style={({ pressed }) => [styles.button, { backgroundColor: shellColor(palette, 'food'), opacity: !targets ? 0.4 : pressed ? 0.88 : 1 }]}
+        >
+          <Text style={[styles.buttonLabel, { color: onShell(palette) }]}>{t('Done')}</Text>
+        </Pressable>
+      ) : (
+        <>
+          <NutrientNeeds />
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => (router.canGoBack() ? router.back() : router.navigate('/eat'))}
+            style={({ pressed }) => [styles.back, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card }]}
+          >
+            <Ionicons name={dirIcon('arrow-back')} size={18} color={palette.text} />
+            <Text style={[styles.backLabel, { color: palette.text }]}>{t('Go back')}</Text>
+          </Pressable>
+
+          <HowItWorks />
+        </>
+      )}
+    </View>
+  );
+}
+
+/**
+ * The person's details the calculator works from: the units, sex, age, height, weight, how active
+ * they are and their goal. Saved as they're typed; shared by the calculator and the profile.
+ */
+export function BodyDetails() {
+  const palette = usePalette();
+  const profile = useProfile();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const us = profile.units === 'us';
+  const feet = heightUnitOf(profile) === 'ftin';
+  const { age, heightCm, weightKg } = BODY_LIMITS;
+  return (
+    <>
       <Text style={[styles.sectionTitle, { color: palette.text }]}>{t('Your details')}</Text>
 
       <SettingsRow onPress={() => setSettingsOpen(true)} />
+
+      <Labeled label={t('Sex')}>
+        <Segmented
+          options={[
+            { value: 'female' as const, label: t('Female') },
+            { value: 'male' as const, label: t('Male') },
+          ]}
+          value={profile.sex}
+          color={palette.food}
+          onChange={setSex}
+        />
+      </Labeled>
 
       <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
         <NumberRow
@@ -178,38 +242,8 @@ export function MacroCalculator({ compact = false, onDone }: { compact?: boolean
           options={GOALS.map((option) => ({ ...option, label: t(option.label) }))}
           value={profile.goal} color={palette.food} onChange={(goal) => updateProfile(() => ({ goal }))} />
       </Labeled>
-
-      {/* The results under the details they come from, ahead of the vitamins and minerals. */}
-      <Results targets={targets} goal={profile.goal} growing={ageOf(profile) < ADULT_AGE} />
-
-      {compact ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !targets }}
-          disabled={!targets}
-          onPress={onDone}
-          style={({ pressed }) => [styles.button, { backgroundColor: shellColor(palette, 'food'), opacity: !targets ? 0.4 : pressed ? 0.88 : 1 }]}
-        >
-          <Text style={[styles.buttonLabel, { color: onShell(palette) }]}>{t('Done')}</Text>
-        </Pressable>
-      ) : (
-        <>
-          <MicronutrientNeeds />
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => (router.canGoBack() ? router.back() : router.navigate('/eat'))}
-            style={({ pressed }) => [styles.back, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card }]}
-          >
-            <Ionicons name={dirIcon('arrow-back')} size={18} color={palette.text} />
-            <Text style={[styles.backLabel, { color: palette.text }]}>{t('Go back')}</Text>
-          </Pressable>
-
-          <HowItWorks />
-        </>
-      )}
       {settingsOpen && <LanguageMenu open onClose={() => setSettingsOpen(false)} />}
-    </View>
+    </>
   );
 }
 
@@ -243,7 +277,7 @@ function HowItWorks() {
   );
 }
 
-/** The sex and units from the settings, which open from here to change them. */
+/** The units from the settings, which open from here to change them. */
 function SettingsRow({ onPress }: { onPress: () => void }) {
   const palette = usePalette();
   const profile = useProfile();
@@ -259,32 +293,134 @@ function SettingsRow({ onPress }: { onPress: () => void }) {
       style={({ pressed }) => [styles.settings, { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border }]}
     >
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[styles.optionName, { color: palette.text }]}>{t('Sex and units')}</Text>
-        <Text style={[styles.optionDetail, { color: profile.sex ? palette.textMuted : palette.text }]}>
-          {profile.sex
-            ? [t(profile.sex === 'female' ? 'Female' : 'Male'), ...units].join(' · ')
-            : t('Set your sex: the calorie formula and the vitamins and minerals you need depend on it.')}
-        </Text>
+        <Text style={[styles.optionName, { color: palette.text }]}>{t('Units')}</Text>
+        <Text style={[styles.optionDetail, { color: palette.textMuted }]}>{units.join(' · ')}</Text>
       </View>
       <Text style={[styles.change, { color: palette.food }]}>{t('Change')}</Text>
     </Pressable>
   );
 }
 
-/** How much of each vitamin and mineral a day the person needs, by their age and sex. */
-function MicronutrientNeeds() {
+/** The calories, and how they split between protein, carbs and fat, typed in by the user over the calculator's. */
+function OwnGoals({ targets }: { targets: DailyTargets | null }) {
   const palette = usePalette();
-  const person = usePerson();
+  const profile = useProfile();
+  const typedKcal = Number((profile.customKcal ?? '').replace(',', '.'));
+  const kcalError = profile.customKcal && !inRange(typedKcal, KCAL_LIMITS) ? t('Between {min} and {max} kcal.', KCAL_LIMITS) : null;
+  const calculatedKcal = targets?.calculated?.kcal;
+  const split = profile.customSplit;
+  const total = split ? splitTotalOf(split) : 100;
+  const splitWrong = !!split && (Number.isNaN(total) || Math.abs(total - 100) > 0.01);
 
-  const groups = [
-    { listed: 'vitamin', title: 'Vitamins' },
-    { listed: 'mineral', title: 'Minerals' },
-  ] as const;
+  // The split as it stands, in whole percents that add up to 100, to start typing over.
+  const startSplit = (): MacroSplitText => {
+    const shares = targets?.split ?? { protein: 20, carbs: 50, fat: 30 };
+    const protein = Math.round(shares.protein);
+    const fat = Math.round(shares.fat);
+    return { protein: String(protein), carbs: String(100 - protein - fat), fat: String(fat) };
+  };
+
   return (
     <View style={{ gap: 10 }}>
-      <Text style={[styles.sectionTitle, { color: palette.text }]}>{t('Vitamins and minerals')}</Text>
+      <Text style={[styles.sectionTitle, { color: palette.text }]}>{t('Set your own')}</Text>
       <Text style={[styles.small, { color: palette.textMuted }]}>
-        {t(
+        {t('Change the calories, or how they split between protein, carbs and fat. Leave a box empty to use the calculator’s.')}
+      </Text>
+      <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
+        <NumberRow label={t('Calories')} first error={kcalError}>
+          <NumberInput
+            label={t('Calories')}
+            unit={t('kcal')}
+            placeholder={calculatedKcal ? String(calculatedKcal) : undefined}
+            value={profile.customKcal ?? ''}
+            onChange={(text) => updateProfile(() => ({ customKcal: text }))}
+          />
+        </NumberRow>
+      </View>
+
+      <Labeled label={t('Share of your calories')}>
+        <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          {SPLIT_KEYS.map((key, i) => (
+            <NumberRow key={key} label={t(NUTRIENTS_BY_KEY[key].name)} first={i === 0} error={null}>
+              <NumberInput
+                label={t(NUTRIENTS_BY_KEY[key].name)}
+                unit="%"
+                narrow
+                placeholder={targets ? String(Math.round(targets.split[key])) : undefined}
+                value={split?.[key] ?? ''}
+                onChange={(text) => updateProfile((current) => ({ customSplit: { ...(current.customSplit ?? startSplit()), [key]: text } }))}
+              />
+            </NumberRow>
+          ))}
+        </View>
+      </Labeled>
+      {split && (
+        <View style={styles.error}>
+          <Ionicons name={splitWrong ? 'alert-circle-outline' : 'checkmark-circle-outline'} size={14} color={palette.textMuted} />
+          <Text style={[styles.small, { color: splitWrong ? palette.text : palette.textMuted }]}>
+            {splitWrong
+              ? t('These add up to {total}%. Make them add up to 100% to use them.', {
+                  total: Number.isNaN(total) ? '–' : formatNumber(Math.round(total * 10) / 10),
+                })
+              : t('These add up to 100%.')}
+          </Text>
+        </View>
+      )}
+
+      {(profile.customKcal || split) && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => updateProfile(() => ({ customKcal: '', customSplit: null }))}
+          style={({ pressed }) => [styles.reset, pressed && { opacity: 0.6 }]}
+        >
+          <Ionicons name="refresh" size={16} color={palette.food} />
+          <Text style={[styles.change, { color: palette.food }]}>{t('Use the calculator’s numbers')}</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+/**
+ * How much of each nutrient a day the person needs, by their age and sex, and with "Set your own"
+ * a box on each to type their own amount over it.
+ */
+function NutrientNeeds() {
+  const palette = usePalette();
+  const person = usePerson();
+  const profile = useProfile();
+  const [editing, setEditing] = useState(false);
+  const standard = { ...person, custom: undefined };
+  const anyOwn = Object.values(profile.customNeeds ?? {}).some(Boolean);
+
+  // Each nutrient once, in the first section it shows in; protein, carbs and fat follow the calories above.
+  const seen = new Set<NutrientKey>(['protein', 'carbs', 'fat']);
+  const groups = NUTRIENT_SECTIONS.map((section) => ({
+    section,
+    defs: sectionNutrients(section.id).filter((def) => {
+      if (seen.has(def.key) || !standardTargetOf(def, standard)) return false;
+      seen.add(def.key);
+      return true;
+    }),
+  })).filter((group) => group.defs.length > 0);
+
+  return (
+    <View style={{ gap: 10 }}>
+      <View style={styles.needsHead}>
+        <Text style={[styles.sectionTitle, { flex: 1, color: palette.text }]}>{t('Nutrients')}</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setEditing((on) => !on)}
+          style={({ pressed }) => [styles.editButton, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card }]}
+        >
+          <Ionicons name={editing ? 'checkmark' : 'create-outline'} size={16} color={palette.food} />
+          <Text style={[styles.change, { color: palette.food }]}>{t(editing ? 'Done' : 'Set your own')}</Text>
+        </Pressable>
+      </View>
+      <Text style={[styles.small, { color: palette.textMuted }]}>
+        {editing
+          ? t('Type your own amount for any nutrient. The food tracker and the food pages measure against it. Leave a box empty to use the need worked out for you.')
+          : t(
           person.sex && person.age !== null
             ? 'What you need each day for your age and sex. The food tracker and the food pages measure against these.'
             : person.sex
@@ -294,39 +430,22 @@ function MicronutrientNeeds() {
                 : 'Fill in your sex and age to see what you need each day. Until then, these are the standard Daily Values.',
         )}
       </Text>
-      {groups.map(({ listed, title }) => (
-        <Labeled key={listed} label={t(title)}>
+      {editing && anyOwn && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => updateProfile(() => ({ customNeeds: {} }))}
+          style={({ pressed }) => [styles.reset, pressed && { opacity: 0.6 }]}
+        >
+          <Ionicons name="refresh" size={16} color={palette.food} />
+          <Text style={[styles.change, { color: palette.food }]}>{t('Use the worked-out needs for all')}</Text>
+        </Pressable>
+      )}
+      {groups.map(({ section, defs }) => (
+        <Labeled key={section.id} label={t(section.title)}>
           <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
-            {NUTRIENTS.filter((def) => def.listed === listed && !def.limit).map((def, i) => {
-              const target = dailyTargetOf(def, null, person);
-              if (!target) return null;
-              const { name, alias } = splitName(t(def.name));
-              return (
-                <Pressable
-                  key={def.key}
-                  onPress={() => router.push({ pathname: '/foods/nutrient/[key]', params: { key: def.key } })}
-                  style={({ pressed }) => [
-                    styles.need,
-                    i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border },
-                    pressed && { backgroundColor: palette.cardPressed },
-                  ]}
-                >
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.needName, { color: palette.text }]} numberOfLines={1}>
-                      {name}
-                    </Text>
-                    {alias && (
-                      <Text style={[styles.optionDetail, { color: palette.textMuted }]} numberOfLines={1}>
-                        {alias}
-                      </Text>
-                    )}
-                  </View>
-                  <Text style={[styles.needAmount, { color: palette.text }]} numberOfLines={1}>
-                    {formatAmount(target.amount, def.unit)}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {defs.map((def, i) => (
+              <NeedRow key={def.key} def={def} first={i === 0} editing={editing} own={profile.customNeeds?.[def.key] ?? ''} />
+            ))}
           </View>
         </Labeled>
       ))}
@@ -334,9 +453,93 @@ function MicronutrientNeeds() {
   );
 }
 
+/** One nutrient's daily need: the amount, or a box to type your own over it while editing. */
+function NeedRow({ def, first, editing, own }: { def: NutrientDef; first: boolean; editing: boolean; own: string }) {
+  const palette = usePalette();
+  const person = usePerson();
+  const standard = standardTargetOf(def, { ...person, custom: undefined });
+  const target = targetOf(def, person);
+  if (!standard || !target) return null;
+  const { name, alias } = splitName(t(def.name));
+  const isOwn = Number(own.replace(',', '.')) > 0;
+  const nameBlock = (
+    <View style={{ flex: 1 }}>
+      <Text style={[styles.needName, { color: palette.text }]} numberOfLines={1}>
+        {name}
+      </Text>
+      {alias && (
+        <Text style={[styles.optionDetail, { color: palette.textMuted }]} numberOfLines={1}>
+          {alias}
+        </Text>
+      )}
+      {isOwn && !editing && <Text style={[styles.optionDetail, { color: palette.food }]}>{t('Your own')}</Text>}
+    </View>
+  );
+  const rowStyle = [styles.need, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border }];
+
+  if (editing) {
+    return (
+      <View style={rowStyle}>
+        {nameBlock}
+        <NumberInput
+          label={name}
+          unit={t(def.unit)}
+          decimal
+          placeholder={formatNumber(standard.amount)}
+          value={own}
+          onChange={(text) => setOwnNeed(def.key, text)}
+        />
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/foods/nutrient/[key]', params: { key: def.key } })}
+      style={({ pressed }) => [...rowStyle, pressed && { backgroundColor: palette.cardPressed }]}
+    >
+      {nameBlock}
+      <View style={styles.amountBlock}>
+        <Text style={[styles.needAmount, { color: palette.text }]} numberOfLines={1}>
+          {target.limit ? t('At most {amount}', { amount: formatAmount(target.amount, def.unit) }) : formatAmount(target.amount, def.unit)}
+        </Text>
+        <VsAverage yours={target.amount} average={averageOf(def)} unit={t(def.unit)} />
+      </View>
+    </Pressable>
+  );
+}
+
+/** The calories the Daily Values are set for: the usual adult's day, the "average" the results compare with. */
+const AVERAGE_KCAL = 2000;
+const NOBODY = { sex: null, age: null, weightKg: null } as const;
+
+/** An average adult's day of a nutrient: the Daily Value, or the need of an adult of unknown sex and age. */
+function averageOf(def: NutrientDef): number {
+  return standardTargetOf(def, NOBODY)?.amount ?? 0;
+}
+
+/**
+ * How a need compares with the average adult's: an arrow up or down and by how much, then the
+ * average. Nothing when either is unknown.
+ */
+function VsAverage({ yours, average, unit, wide = false }: { yours: number; average: number; unit: string; wide?: boolean }) {
+  const palette = usePalette();
+  if (!(yours > 0) || !(average > 0)) return null;
+  const change = Math.round((yours / average - 1) * 100);
+  const avg = t('avg {amount}', { amount: `${formatNumber(average)} ${unit}` });
+  return (
+    <View style={[styles.vs, wide && styles.vsWide]} accessible accessibilityLabel={change === 0 ? t('Same as average') : t('{percent}% {direction} average', { percent: Math.abs(change), direction: change > 0 ? t('above') : t('below') })}>
+      {change !== 0 && <Ionicons name={change > 0 ? 'arrow-up' : 'arrow-down'} size={12} color={change > 0 ? palette.food : palette.textMuted} />}
+      <Text style={[styles.vsLabel, { color: change > 0 ? palette.food : palette.textMuted }]} numberOfLines={1}>
+        {change === 0 ? t('Same as average') : `${Math.abs(change)}%`}
+        {change !== 0 && <Text style={{ color: palette.textMuted, fontWeight: '500' }}> · {avg}</Text>}
+      </Text>
+    </View>
+  );
+}
+
 /** The calories for the goal, how they split into protein, carbs and fat, and the fiber to go with them. */
 /** The daily needs; `growing` for someone under 18, whose needs come from the teenage equation. */
-function Results({ targets, goal, growing }: { targets: MacroTargets | null; goal: Goal; growing: boolean }) {
+function Results({ targets, goal, growing }: { targets: DailyTargets | null; goal: Goal; growing: boolean }) {
   const palette = usePalette();
 
   if (!targets) {
@@ -346,17 +549,22 @@ function Results({ targets, goal, growing }: { targets: MacroTargets | null; goa
         <Text style={[styles.note, { color: palette.text }]}>
           {t('Fill in your details above to see the calories, protein, carbs, fat and fiber you need each day.')}
         </Text>
+        <Text style={[styles.note, { color: palette.textMuted }]}>{t('Or set your own calories below.')}</Text>
       </View>
     );
   }
 
   const { kcal, maintenance, grams } = targets;
   const kcalOf = (key: Exclude<MacroKey, 'fiber'>) => grams[key] * KCAL_PER_GRAM[key];
-  const total = kcalOf('protein') + kcalOf('carbs') + kcalOf('fat');
-  const share = (key: Exclude<MacroKey, 'fiber'>) => Math.round((kcalOf(key) / total) * 100);
+  // The shares as set, not as the rounded grams give them back.
+  const share = (key: Exclude<MacroKey, 'fiber'>) => Math.round(targets.split[key]);
   const difference = Math.abs(kcal - maintenance);
-  const aim =
-    goal === 'maintain'
+  const fromCalculator = !targets.ownKcal && targets.calculated;
+  const aim = !fromCalculator
+    ? targets.calculated
+      ? t('Your own calories. The calculator worked out {kcal}.', { kcal: formatNumber(targets.calculated.kcal) })
+      : t('Your own calories.')
+    : goal === 'maintain'
       ? t('Keeps your weight steady.')
       : growing && goal === 'lose'
         ? t('You’re still growing, so these calories keep your weight steady: eating less to lose weight isn’t advised at your age without a doctor.')
@@ -376,8 +584,9 @@ function Results({ targets, goal, growing }: { targets: MacroTargets | null; goa
         <Text style={[styles.kcal, { color: palette.text }]}>{formatNumber(kcal)}</Text>
         <Text style={[styles.kcalUnit, { color: palette.textMuted }]}>{t('kcal a day')}</Text>
       </View>
+      <VsAverage yours={kcal} average={AVERAGE_KCAL} unit={t('kcal')} wide />
       <Text style={[styles.note, { color: palette.textMuted }]}>{aim}</Text>
-      {growing && (
+      {growing && fromCalculator && (
         <Text style={[styles.note, { color: palette.textMuted }]}>
           {t('Worked out with the formula for teenagers, which allows for growing.')}
         </Text>
@@ -417,12 +626,15 @@ function Results({ targets, goal, growing }: { targets: MacroTargets | null; goa
               <Text style={[styles.macroDetail, { color: palette.textMuted }]}>
                 {key === 'fiber'
                   ? t('For digestion and feeling full')
-                  : key === 'protein'
+                  : key === 'protein' && !Number.isNaN(targets.proteinPerKg)
                     ? t('{perKg} g per kg · {share}% of calories', { perKg: targets.proteinPerKg, share: share(key) })
                     : t('{share}% of calories', { share: share(key) })}
               </Text>
             </View>
-            <Text style={[styles.grams, { color: palette.text }]}>{formatAmount(grams[key], 'g')}</Text>
+            <View style={styles.amountBlock}>
+              <Text style={[styles.grams, { color: palette.text }]}>{formatAmount(grams[key], 'g')}</Text>
+              <VsAverage yours={grams[key]} average={averageOf(NUTRIENTS_BY_KEY[key])} unit={t('g')} />
+            </View>
             <Ionicons name={dirIcon('chevron-forward')} size={16} color={palette.textMuted} />
           </Pressable>
         ))}
@@ -477,11 +689,14 @@ function NumberInput({
   value,
   decimal = false,
   narrow = false,
+  placeholder = '–',
   onChange,
 }: {
   label: string;
   unit: string;
   value: string;
+  /** Shown while the box is empty: what's used until something is typed. */
+  placeholder?: string;
   /** Allows a decimal point, e.g. 72.5 kg. */
   decimal?: boolean;
   /** Half of a pair, like feet and inches. */
@@ -497,12 +712,12 @@ function NumberInput({
         { backgroundColor: palette.background, borderColor: palette.border },
       ]}
     >
-      <TextInput
+      <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
         value={value}
         onChangeText={(text) => onChange(numberText(text, decimal))}
         keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
         maxLength={5}
-        placeholder="–"
+        placeholder={placeholder}
         placeholderTextColor={palette.textMuted}
         selectTextOnFocus
         accessibilityLabel={t('{label} in {unit}', { label, unit })}
@@ -567,7 +782,14 @@ const styles = StyleSheet.create({
   change: { fontSize: 14, fontWeight: '700' },
   need: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10 },
   needName: { fontSize: 15, fontWeight: '600' },
+  amountBlock: { alignItems: 'flex-end', gap: 1, flexShrink: 0 },
+  vs: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  vsWide: { marginTop: -4 },
+  vsLabel: { fontSize: 11, lineHeight: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
   needAmount: { fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  needsHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  editButton: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, marginTop: 6 },
+  reset: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 40 },
   how: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16, gap: 8 },
   howTitle: CAPTION,
 });

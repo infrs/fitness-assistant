@@ -360,7 +360,15 @@ function solve(spec, override = {}) {
   set('pelvis', turn(Z, root.roll ?? 0).multiply(turn(X, root.pitch ?? 0)));
   P[SEGMENT.pelvis.i].add(v3(root.offset ?? [0, 0, 0]));
   const spine = spec.spine ?? {};
-  for (const name of ['lumbar', 'chest', 'neck', 'head']) set(name, turn(X, spine[name] ?? 0));
+  // Turning (twist, toward the left) and bending sideways (side, toward the right) are shared by the lower back and the chest.
+  // The head turns (toward the left) and tilts (toward the right shoulder) at the neck.
+  const across = (name) =>
+    name === 'lumbar' || name === 'chest'
+      ? turn(Y, (spine.twist ?? 0) / 2).multiply(turn(Z, (spine.side ?? 0) / 2))
+      : name === 'neck'
+        ? turn(Y, spine.headTurn ?? 0).multiply(turn(Z, spine.headTilt ?? 0))
+        : new THREE.Quaternion();
+  for (const name of ['lumbar', 'chest', 'neck', 'head']) set(name, across(name).multiply(turn(X, spine[name] ?? 0)));
 
   for (const [S, side] of [['L', 1], ['R', -1]]) {
     const J = JOINTS[S];
@@ -390,9 +398,11 @@ function solve(spec, override = {}) {
     const arm = (side > 0 ? spec.arm : (spec.armR ?? spec.arm)) ?? {};
     const hand = (side > 0 ? spec.hand : (spec.handR ?? spec.hand)) ?? {};
     curl[S] = hand.curl ?? 0;
-    const shoulder = at(SEGMENT.chest, J.shoulder);
+    // Shrugging lifts the shoulder joints along the chest's up direction; reaching takes them forward (back when negative).
+    const lift = Y.clone().multiplyScalar(spine.shrug ?? 0).addScaledVector(Z, spine.reach ?? 0).applyQuaternion(R[SEGMENT.chest.i]);
+    const shoulder = at(SEGMENT.chest, J.shoulder).add(lift);
     const forearmAxis = J.wrist.clone().sub(J.elbow).normalize();
-    const flat = hand.flat || override.hands;
+    const flat = hand.flat || override.hands?.[S];
     const handTurn = flat ? frameTurn(J.fingertip.clone().sub(J.wrist), Z, Z, Y.clone().negate()) : null;
     // From the forearm: turned palm in (pronation), then bent toward the palm.
     const handLocal = new THREE.Quaternion().setFromAxisAngle(forearmAxis, THREE.MathUtils.degToRad(side * (hand.pronate ?? 0))).multiply(turn(X, -(hand.flex ?? 0)));
@@ -408,10 +418,11 @@ function solve(spec, override = {}) {
     };
     const armPole = mirror(arm.pole ?? [0, -1, -1]);
     const keyPoint = flat ? palmOf(J) : gripOf(J);
-    if (override.hands) reachFor(override.hands[S], armPole, keyPoint);
+    if (override.hands?.[S]) reachFor(override.hands[S], armPole, keyPoint);
     else if (arm.ik) reachFor(point(arm.ik), armPole, keyPoint);
     else {
       set('upperArm' + S, limbTurn(arm, side));
+      P[SEGMENT['upperArm' + S].i].add(lift);
       set('forearm' + S, turn(X, -(arm.bend ?? 0)));
       placeHand();
     }
@@ -454,12 +465,16 @@ function solvePlank(spec) {
   const hands = {};
   for (const [S, side] of [['L', 1], ['R', -1]]) {
     const s = top.shoulder(S);
-    hands[S] = new THREE.Vector3(s.x + side * width, 0.004 + raise, s.z + 0.03);
+    const w = S === 'R' && spec.plank.widthR !== undefined ? spec.plank.widthR : width;
+    hands[S] = new THREE.Vector3(s.x + side * w, 0.004 + raise, s.z + 0.03 + (spec.plank.forward ?? 0));
   }
+  if (spec.plank.raiseR) hands.R.y += spec.plank.raiseR;
+  // A free right hand leaves the floor and follows armR.
+  if (spec.plank.free === 'R') delete hands.R;
   const pitch = spec.plank.shoulders === 'straight' ? topPitch : find(spec.plank.shoulders + raise);
   const toes = straight(pitch).toes;
   const lift = Math.max(0, -raise);
-  for (const S of ['L', 'R']) hands[S].y += lift;
+  for (const S of Object.keys(hands)) hands[S].y += lift;
   return solve(spec, { root: { pitch, offset: [0, lift - toes, 0] }, hands });
 }
 
@@ -673,24 +688,49 @@ function equip(list, state, drop, shifts = [], fixedDrop = drop) {
   const forearmDirection = (S) =>
     state.at(SEGMENT['hand' + S], JOINTS[S].wrist).sub(state.at(SEGMENT['forearm' + S], JOINTS[S].elbow)).normalize();
   const between = () => mid(grip('L'), grip('R'));
+  // In the crook of an elbow: inside the bend, where it touches both the upper arm and the forearm.
+  const crook = (S) => {
+    const J = JOINTS[S];
+    const elbow = state.at(SEGMENT['upperArm' + S], J.elbow);
+    const along = state.at(SEGMENT['forearm' + S], J.wrist).sub(elbow).normalize();
+    const back = state.at(SEGMENT['upperArm' + S], J.shoulder).sub(elbow).normalize();
+    const inside = along.clone().add(back).normalize();
+    const half = along.angleTo(back) / 2;
+    return elbow.addScaledVector(inside, 0.065 / Math.sin(half)).add(down);
+  };
+  const ballOfFoot = (S) => state.at(SEGMENT['foot' + S], JOINTS[S].ankle.clone().lerp(JOINTS[S].toe, 0.7)).add(down);
+  /**
+   * Two points along a barbell: in the fists; in the crooks of the elbows; across the front of the
+   * shoulders; under the balls of the feet; or in one fist (side), running across the body (x,
+   * centred on it) or front to back (z, as a briefcase).
+   */
+  const barEnds = (prop) => {
+    if (prop.on === 'elbows') return [crook('L'), crook('R')];
+    if (prop.on === 'feet') return [ballOfFoot('L'), ballOfFoot('R')];
+    if (prop.on === 'shoulders') {
+      const chest = state.R[SEGMENT.chest.i];
+      return ['L', 'R'].map((S) =>
+        state.at(SEGMENT.chest, JOINTS[S].shoulder).addScaledVector(Z.clone().applyQuaternion(chest), 0.1).addScaledVector(Y.clone().applyQuaternion(chest), 0.02).add(down),
+      );
+    }
+    if (prop.side) {
+      const c = grip(prop.side);
+      if ((prop.along ?? 'x') === 'x') {
+        c.x = 0;
+        return [c.clone().add(new THREE.Vector3(0.2, 0, 0)), c.clone().add(new THREE.Vector3(-0.2, 0, 0))];
+      }
+      const forward = Z.clone().applyQuaternion(state.R[SEGMENT.pelvis.i]).setY(0).normalize();
+      return [c.clone().addScaledVector(forward, 0.2), c.clone().addScaledVector(forward, -0.2)];
+    }
+    return [grip('L'), grip('R')];
+  };
   for (const [index, prop] of list.entries()) {
     propLabel = prop.kind + (prop.look ? ' ' + prop.look : '');
     propIndex = index;
     shift = shifts[index] ?? new THREE.Vector3();
     switch (prop.kind) {
       case 'barbell': {
-        // In the fists, or in the crooks of the elbows: inside the bend, where it touches both the
-        // upper arm and the forearm.
-        const crook = (S) => {
-          const J = JOINTS[S];
-          const elbow = state.at(SEGMENT['upperArm' + S], J.elbow);
-          const along = state.at(SEGMENT['forearm' + S], J.wrist).sub(elbow).normalize();
-          const back = state.at(SEGMENT['upperArm' + S], J.shoulder).sub(elbow).normalize();
-          const inside = along.clone().add(back).normalize();
-          const half = along.angleTo(back) / 2;
-          return elbow.addScaledVector(inside, 0.065 / Math.sin(half)).add(down);
-        };
-        const ends = prop.on === 'elbows' ? [crook('L'), crook('R')] : [grip('L'), grip('R')];
+        const ends = barEnds(prop);
         barbell(ends[0], ends[1], prop.plates === 'small');
         break;
       }
@@ -717,6 +757,58 @@ function equip(list, state, drop, shifts = [], fixedDrop = drop) {
       case 'handle':
         cylinder(0.014, prop.length, 12, looks.metal, between(), grip('L').sub(grip('R')), true);
         break;
+      case 'rails': {
+        // A Smith machine: upright rails just outside the bar's collars, at the bar, joined at the top.
+        const ends = barEnds(prop);
+        const center = prop.at ? fixed(prop.at) : mid(ends[0], ends[1]);
+        const across = prop.at ? X.clone() : ends[0].clone().sub(ends[1]).setY(0).normalize();
+        const tops = [1, -1].map((sign) => {
+          const p = center.clone().addScaledVector(across, sign * 0.62);
+          tube(new THREE.Vector3(p.x, 0, p.z), new THREE.Vector3(p.x, 2.15, p.z), 0.03, looks.frame);
+          box(new THREE.Vector3(p.x - 0.12, 0, p.z - 0.25), new THREE.Vector3(p.x + 0.12, 0.03, p.z + 0.25), looks.frame);
+          return new THREE.Vector3(p.x, 2.15, p.z);
+        });
+        tube(tops[0], tops[1], 0.03, looks.frame);
+        break;
+      }
+      case 'ball': {
+        // A ball held between the hands (pushed out along the palms' facing so it rests in them), or at a fixed point.
+        const radius = prop.radius ?? 0.12;
+        const center = prop.at
+          ? fixed(prop.at)
+          : prop.on === 'feet'
+            ? mid(ballOfFoot('L'), ballOfFoot('R')).add(new THREE.Vector3(0, -radius + 0.02, 0))
+            : (prop.side ? grip(prop.side) : between()).addScaledVector(Y, prop.lift ?? 0);
+        const ball = add(new THREE.Mesh(new THREE.SphereGeometry(radius, 40, 24), looks[prop.look ?? 'plate']), !prop.at, !!prop.at);
+        ball.position.copy(center);
+        break;
+      }
+      case 'band': {
+        // An elastic band or strap between two ends: a fist, the ball of a foot, or a fixed point.
+        const barEnd = (left) => between().addScaledVector(grip('L').sub(grip('R')).normalize(), left ? 0.78 : -0.78);
+        const end = (e) =>
+          e === 'mid'
+            ? between()
+            : e === 'floorL' || e === 'floorR' || e === 'topL' || e === 'topR'
+            ? barEnd(e.endsWith('L')).setY(e.startsWith('floor') ? 0 : 2.3)
+            : e === 'barL' || e === 'barR'
+            ? between().addScaledVector(grip('L').sub(grip('R')).normalize(), e === 'barL' ? 0.78 : -0.78)
+            : e === 'L' || e === 'R'
+            ? grip(e)
+            : e === 'footL' || e === 'footR'
+              ? ballOfFoot(e.slice(4))
+              : e === 'kneeL' || e === 'kneeR'
+                ? state.at(SEGMENT['shin' + e.slice(4)], JOINTS[e.slice(4)].knee).add(down)
+                : e === 'hipL' || e === 'hipR'
+                  ? state.at(SEGMENT.pelvis, JOINTS[e.slice(3)].hip).addScaledVector(Z.clone().applyQuaternion(state.R[SEGMENT.pelvis.i]), 0.1).add(down)
+                  : e === 'head'
+                    ? state.at(SEGMENT.head, HEAD).add(down)
+                    : e === 'belowL' || e === 'belowR'
+                      ? grip(e.slice(5)).setY(0)
+                      : fixed(e);
+        tube(end(prop.from), end(prop.to), prop.radius ?? 0.009, looks.plate, true);
+        break;
+      }
       case 'thighPads':
         // A pad on each thigh by the knee, outside or inside it, turning with the thigh, on an arm from a pivot.
         for (const [S, side] of [['L', 1], ['R', -1]]) {
@@ -738,10 +830,11 @@ function equip(list, state, drop, shifts = [], fixedDrop = drop) {
         break;
       }
       case 'plate': {
-        // Flat on the face, its rim in the fists.
-        const face = Z.clone().applyQuaternion(state.R[SEGMENT.head.i]);
-        cylinder(0.12, 0.025, 48, looks.plate, between(), face, true);
-        cylinder(0.03, 0.03, 16, looks.metal, between(), face, true);
+        // Flat on the face, its rim in the fists; or pinched in one hand (side), hanging edge-on beside it.
+        const face = prop.side ? X.clone() : Z.clone().applyQuaternion(state.R[SEGMENT.head.i]);
+        const at = prop.side ? grip(prop.side).add(new THREE.Vector3(0, -0.09, 0)) : between();
+        cylinder(0.12, 0.025, 48, looks.plate, at, face, true);
+        cylinder(0.03, 0.03, 16, looks.metal, at, face, true);
         break;
       }
       case 'cable': {

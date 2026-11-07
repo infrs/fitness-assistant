@@ -1,5 +1,7 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { router } from "expo-router";
 import { useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Backup } from "../../components/journal/Backup";
 import { DayList } from "../../components/journal/DayList";
 import { MonthView } from "../../components/journal/MonthView";
@@ -34,6 +36,7 @@ export default function Journal() {
         collapsable={false}
         style={styles.switch}
       >
+        <View style={{ flex: 1 }}>
         <Segmented
           options={[
             { value: "month", label: t("Month") },
@@ -43,6 +46,16 @@ export default function Journal() {
           color={palette.anatomy}
           onChange={setView}
         />
+        </View>
+        {/* The charts, by the week or the month. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('Charts')}
+          onPress={() => router.push('/journal/chart')}
+          style={({ pressed }) => [styles.chart, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card }]}
+        >
+          <Ionicons name="stats-chart-outline" size={20} color={palette.text} />
+        </Pressable>
       </View>
       <SwipeSwitch
         options={MODES}
@@ -84,7 +97,18 @@ export default function Journal() {
 }
 
 const styles = StyleSheet.create({
+  chart: {
+    width: 44,
+    height: 44,
+    borderRadius: 8,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   switch: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
     paddingHorizontal: 16,
     paddingTop: 12,
     width: "100%",

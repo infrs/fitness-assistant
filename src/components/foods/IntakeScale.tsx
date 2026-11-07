@@ -43,9 +43,22 @@ export function IntakeScale({ nutrient, need }: { nutrient: NutrientDef; need: T
   // The scale runs a little past the furthest of the marks and today's amount.
   const end = Math.max(most ?? (enough ?? 0) * 1.6, enough ?? 0, today) * (most !== undefined ? 1.2 : 1.1);
   const at = (amount: number) => Math.min(100, (amount / end) * 100);
-  /** Where a mark's name sits: centred under it, or set from the mark's side near either end of the scale. */
-  const nameAt = (amount: number): TextStyle => {
+  /**
+   * Where a mark's name sits: centred under it, or set from the mark's side near either end of the
+   * scale. When the other mark is too close for both names to be centred, each name runs outward from
+   * its own mark: the left one ends at it, the right one starts at it.
+   */
+  const nameAt = (amount: number, other: number | undefined): TextStyle => {
     const x = (at(amount) / 100) * width;
+    if (other !== undefined) {
+      const xOther = (at(other) / 100) * width;
+      if (Math.abs(x - xOther) < NAME) {
+        // Each name gets the room between its mark and its end of the scale.
+        return x <= xOther
+          ? { width: 'auto', start: 0, end: Math.max(0, width - x - 3), textAlign: 'right' }
+          : { width: 'auto', start: Math.max(0, x - 3), end: 0, textAlign: 'left' };
+      }
+    }
     if (x < NAME / 2) return { start: Math.max(0, x - 4), textAlign: 'left' };
     if (x > width - NAME / 2) return { end: Math.max(0, width - x - 4), textAlign: 'right' };
     return { start: x - NAME / 2 };
@@ -89,12 +102,12 @@ export function IntakeScale({ nutrient, need }: { nutrient: NutrientDef; need: T
       {/* Each mark named under it in italic, like the labels on a plate. */}
       <View style={styles.names} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         {enough !== undefined && (
-          <Text style={[styles.markName, nameAt(enough), { color: palette.text }]} numberOfLines={1}>
+          <Text style={[styles.markName, nameAt(enough, most), { color: palette.text }]} numberOfLines={1}>
             {t('enough')}
           </Text>
         )}
         {most !== undefined && (
-          <Text style={[styles.markName, nameAt(most), { color: red }]} numberOfLines={1}>
+          <Text style={[styles.markName, nameAt(most, enough), { color: red }]} numberOfLines={1}>
             {keepLow ? t('keep under') : t('the most')}
           </Text>
         )}

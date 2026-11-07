@@ -3,7 +3,8 @@
 // screen's step always comes before the main menu, whichever handler the phone registered last
 // (coming back to a tab registered the tabs' handler after the screen's, so back went home).
 
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
 const steps: (() => void)[] = [];
 
@@ -22,6 +23,29 @@ export function useBackStep(active: boolean, step: () => void) {
       if (i >= 0) steps.splice(i, 1);
     };
   }, [active]);
+}
+
+/**
+ * As useBackStep, but only while the screen is in view: it follows the screen coming into view
+ * and going out of it without drawing the screen again, as useIsFocused would (both times you
+ * switch tabs, the whole 3D body screen and its panel drew again for this alone).
+ */
+export function useFocusedBackStep(active: boolean, step: () => void) {
+  const latest = useRef(step);
+  useLayoutEffect(() => {
+    latest.current = step;
+  });
+  useFocusEffect(
+    useCallback(() => {
+      if (!active) return;
+      const run = () => latest.current();
+      steps.push(run);
+      return () => {
+        const i = steps.indexOf(run);
+        if (i >= 0) steps.splice(i, 1);
+      };
+    }, [active]),
+  );
 }
 
 /** Runs the newest step, if there is one; whether one ran. */

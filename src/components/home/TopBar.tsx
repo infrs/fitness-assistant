@@ -4,21 +4,19 @@ import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { getLanguage, LANGUAGE_NAMES, t } from '../../i18n';
 import { useSaved } from '../../saved';
-import { perksOf, useSupport } from '../../support/store';
 import { usePalette } from '../../theme';
 import { useTourTarget } from '../../tour';
 import { unitLabel, useWeightUnit } from '../../weightUnits';
-import { SupporterBadge } from '../ui/SupporterBadge';
 import { Text } from '../ui/Text';
 
-/** The top of the home screen: a supporter's badge, then the language, themes, saved and about buttons. */
+/** The top of the home screen: the language, themes, saved and about buttons (a supporter's seal sits by the name, below). */
 export function TopBar({ onLanguage, onAbout }: { onLanguage: () => void; onAbout: () => void }) {
   const saved = useSaved();
-  const { badge } = perksOf(useSupport());
   const savedCount = saved.exercises.length + saved.foods.length;
   return (
     <View style={styles.bar}>
-      <View style={{ flex: 1, alignItems: 'flex-start' }}>{badge && <SupporterBadge badge={badge} />}</View>
+      <View style={{ flex: 1 }} />
+      <TopButton icon="person-circle-outline" label={t('Your profile')} onPress={() => router.push('/profile')} />
       <LanguageButton onPress={onLanguage} />
       <TopButton icon="color-palette-outline" label={t('Themes & badges')} onPress={() => router.push('/themes')} />
       <TopButton
@@ -32,7 +30,7 @@ export function TopBar({ onLanguage, onAbout }: { onLanguage: () => void; onAbou
   );
 }
 
-/** Shows the app's language and units, and opens the settings: the language, how names are shown, the units and sex. */
+/** Shows the app's language and units, and opens the settings: the language, how names are shown, and the units. */
 function LanguageButton({ onPress }: { onPress: () => void }) {
   const palette = usePalette();
   const language = LANGUAGE_NAMES[getLanguage()];

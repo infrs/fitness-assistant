@@ -8,7 +8,7 @@
 import type { GlowLayer } from '../components/anatomy/parts';
 import type { GroupCamera } from './muscles';
 import type { NutrientKey } from './nutrients';
-import type { OrganAreaId, OrganPartId } from './organs';
+import type { BodySex, OrganAreaId, OrganPartId } from './organs';
 
 /** Body areas in food mode: the ones with named parts on the body, plus whole-body systems. */
 export type BodyAreaId = OrganAreaId | 'muscles' | 'skin' | 'blood' | 'energy';
@@ -27,7 +27,8 @@ export interface BodyArea {
   label: string;
   view: AreaView;
   summary: string;
-  nutrients: { key: NutrientKey; why: string }[];
+  /** With `sex`, only shown for a body of that sex (the reproductive organs'). */
+  nutrients: { key: NutrientKey; why: string; sex?: BodySex }[];
   note?: string;
 }
 
@@ -78,11 +79,20 @@ export const BODY_AREAS: readonly BodyArea[] = [
     ],
   },
   {
-    id: 'thyroid',
-    label: 'Thyroid',
+    id: 'glands',
+    label: 'Hormone glands',
     view: { kind: 'parts', camera: { azimuth: -25, frame: 'both' } },
-    summary: 'This small gland in your neck makes hormones that set how fast your body uses energy.',
-    nutrients: [{ key: 'selenium', why: 'Needed by the enzymes that activate thyroid hormone.' }],
+    summary:
+      'Small glands in your head, neck and belly release hormones into your blood: messengers that steer your energy, stress response, sleep, growth and blood calcium.',
+    nutrients: [
+      { key: 'selenium', why: 'Needed by the enzymes that activate thyroid hormone.' },
+      {
+        key: 'vitaminC',
+        why: 'The adrenal glands hold more vitamin C than almost any other part of the body, and use it to make noradrenaline, which becomes adrenaline.',
+      },
+      { key: 'vitaminD', why: 'Works with parathyroid hormone to keep your blood calcium steady.' },
+      { key: 'magnesium', why: 'Needed to release parathyroid hormone, and for it to work.' },
+    ],
     note: 'Iodine matters most for the thyroid. It comes mainly from iodized salt, dairy and seafood. We don’t have food-by-food iodine data yet.',
   },
   {
@@ -125,10 +135,57 @@ export const BODY_AREAS: readonly BodyArea[] = [
   {
     id: 'digestion',
     label: 'Stomach & gut',
-    view: { kind: 'parts', camera: { azimuth: 0, frame: 'both' } },
+    view: {
+      kind: 'parts',
+      camera: { azimuth: 0, frame: 'both' },
+      // The gut; the tongue and salivary glands up in the head can be picked from the list.
+      frame: [
+        'esophagus',
+        'stomach',
+        'duodenum',
+        'small_intestine',
+        'appendix',
+        'ascending_colon',
+        'transverse_colon',
+        'descending_colon',
+        'sigmoid_colon',
+        'pancreas',
+      ],
+    },
     summary: 'Your gut breaks down food and is home to trillions of helpful bacteria.',
     nutrients: [{ key: 'fiber', why: 'Feeds healthy gut bacteria and keeps digestion regular.' }],
     note: 'Add fiber gradually and drink enough water.',
+  },
+  {
+    id: 'kidneys',
+    label: 'Kidneys & bladder',
+    view: { kind: 'parts', camera: { azimuth: -30, frame: 'both' } },
+    summary:
+      'Your two kidneys filter all of your blood dozens of times a day, keeping what you need and sending waste, extra water and salt out as urine.',
+    nutrients: [
+      { key: 'water', why: 'Keeps urine dilute, so minerals are less likely to form stones.' },
+      { key: 'potassium', why: 'Fruit and vegetables rich in it help keep blood pressure down, which protects the kidneys’ tiny filters.' },
+      { key: 'calcium', why: 'Calcium in a meal binds oxalate in the gut, so less of it reaches the kidneys to form stones.' },
+      { key: 'sodium', why: 'Too much raises blood pressure and puts more calcium into the urine, both hard on the kidneys.' },
+      {
+        key: 'oxalate',
+        why: 'Most kidney stones are calcium oxalate. If you’ve had them, go easy on high-oxalate foods like spinach, rhubarb and nuts.',
+      },
+    ],
+    note: 'If you have kidney disease, your doctor may ask you to limit protein, potassium or phosphorus. Follow their advice over these general tips.',
+  },
+  {
+    id: 'reproductive',
+    label: 'Reproductive organs',
+    view: { kind: 'parts', camera: { azimuth: -30, frame: 'both' } },
+    summary:
+      'The ovaries or testes make eggs or sperm, and the sex hormones that shape the body from puberty on. The body shows the organs of the sex picked in the settings.',
+    nutrients: [
+      { key: 'zinc', why: 'Supports normal fertility and reproduction.' },
+      { key: 'selenium', why: 'Needed to make healthy sperm.', sex: 'male' },
+      { key: 'folate', why: 'Getting enough before and early in pregnancy helps the baby’s spine and brain form normally.', sex: 'female' },
+      { key: 'iron', why: 'Replaces the iron lost in monthly periods.', sex: 'female' },
+    ],
   },
   {
     id: 'immunity',

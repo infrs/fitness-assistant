@@ -5,6 +5,30 @@
 // Imported by scripts/check-translations.ts too, so this file must not import anything.
 
 export const UI: Record<string, string> = {
+  '{drunk} from drinks · {food} from food':
+    '飲み物から{drunk} · 食べ物から{food}',
+  'Set from the macro calculator: all the water you need a day, from drinks and food together. Change it here to set your own.':
+    'マクロ計算機から設定：1日に必要な水分すべて（飲み物と食べ物の合計）。ここで変えると自分の目標になります。',
+  'See what’s in {food}':
+    '{food}に含まれるものを見る',
+  'See its vitamins, minerals and more':
+    'ビタミン・ミネラルなどを見る',
+  'Pull-up bar, bench & other':
+    '懸垂バー・ベンチ・その他',
+  'Chloride':
+    '塩化物',
+  'Bicarbonate':
+    '重炭酸塩',
+  'The base your body makes from food':
+    '食べ物から体がつくるアルカリ',
+  'No set amount: your kidneys and lungs keep it in balance':
+    '決まった量はなし：腎臓と肺がバランスを保ちます',
+  'Full body on 2 days; on more, push, pull and legs, with one leg day a week':
+    '週2日は全身、それ以上はプッシュ・プル・脚で、脚の日は週1回',
+  'USDA doesn’t measure it, so each food’s amount is worked out from its sodium: nearly all the chloride in food comes with sodium, as salt. Foods with chloride of their own, such as tomatoes, celery and olives, may have a little more.':
+    'USDAは測定していないため、各食品の量はナトリウムから計算しています。食品中の塩化物はほぼすべて、塩としてナトリウムと一緒に含まれるからです。トマト、セロリ、オリーブなど塩化物を独自に含む食品は、もう少し多いことがあります。',
+  'Food holds almost no bicarbonate as such, so each food’s amount is the bicarbonate your body makes from it, worked out from its protein, phosphorus, potassium, magnesium and calcium (the PRAL method of Remer and Manz, 1995). Foods that leave acid instead show none.':
+    '食品には重炭酸塩そのものはほとんど含まれないため、各食品の量は体がそこからつくる重炭酸塩で、たんぱく質・リン・カリウム・マグネシウム・カルシウムから計算しています（RemerとManzのPRAL法、1995年）。代わりに酸を残す食品は0と表示します。',
   // --- Home -------------------------------------------------------------------------
   'Saved, {n} items': '保存済み、{n}件',
   'About and credits': 'アプリについて・クレジット',
@@ -191,7 +215,7 @@ export const UI: Record<string, string> = {
   'Vitamin D hormone': 'ビタミンDホルモン',
   'Calcitriol, made by the skin, liver and kidneys': 'カルシトリオール、皮膚・肝臓・腎臓でつくられる',
   'Estrogen and progesterone': 'エストロゲンとプロゲステロン',
-  'Made by the ovaries': '卵巣でつくられる',
+  'Made by the ovaries, and a little by the testes': '卵巣でつくられ、精巣でも少しつくられる',
   Testosterone: 'テストステロン',
   'Made by the testes, and a little by the ovaries': '精巣でつくられ、卵巣でも少しつくられる',
   'Digestive enzymes': '消化酵素',
@@ -260,9 +284,6 @@ export const UI: Record<string, string> = {
   '% = share of a day: of what your age and sex need, and of the Daily Value for protein, carbs, fat and fiber.': '% = 1日に占める割合：あなたの年齢と性別の必要量に対して。たんぱく質・炭水化物・脂質・食物繊維は1日の基準値に対して。',
   'Vitamins and minerals: the US Dietary Reference Intakes for your age and sex (the RDA, or the Adequate Intake where there is none). Essential amino acids: the WHO’s needs per kg of body weight.': 'ビタミンとミネラル：年齢と性別に応じた米国の食事摂取基準（RDA、ない場合は目安量）。必須アミノ酸：体重1 kgあたりのWHOの必要量。',
   'ft · in': 'ft・in',
-  'Sex and units': '性別と単位',
-  'Set your sex: the calorie formula and the vitamins and minerals you need depend on it.': '性別を設定してください：カロリーの計算式と必要なビタミン・ミネラルはそれによって変わります。',
-  'Vitamins and minerals': 'ビタミンとミネラル',
   'What you need each day for your age and sex. The food tracker and the food pages measure against these.': 'あなたの年齢と性別に必要な1日の量です。食事記録と食品ページはこれを基準にします。',
   'Fill in your sex and age to see what you need each day. Until then, these are the standard Daily Values.': '性別と年齢を入力すると、1日に必要な量が表示されます。それまでは標準の1日の基準値です。',
   'Fill in your age to see exactly what you need each day. Until then, these are for an adult of 31 to 50.': '年齢を入力すると、1日に必要な量が正確にわかります。それまでは31〜50歳の成人の値です。',
@@ -285,7 +306,6 @@ export const UI: Record<string, string> = {
   '1 day logged': '記録した日 1日',
   '{n} days logged': '記録した日 {n}日',
   'Body weight': '体重',
-  'Your daily needs of calories, vitamins and minerals depend on it, and on your age in the calculator.': '1日に必要なカロリー・ビタミン・ミネラルは性別と、計算機の年齢によって変わります。',
   Female: '女性',
   Male: '男性',
   'Mostly sitting': 'ほぼ座りがち',
@@ -496,10 +516,7 @@ export const UI: Record<string, string> = {
   // --- Equipment, types and levels ----------------------------------------------------
   'No equipment': '器具なし',
   Dumbbells: 'ダンベル',
-  Barbell: 'バーベル',
-  'Gym machines': 'ジムマシン',
   Kettlebells: 'ケトルベル',
-  Bands: 'バンド',
   Other: 'その他',
   Strength: '筋トレ',
   Stretching: 'ストレッチ',
@@ -511,11 +528,9 @@ export const UI: Record<string, string> = {
   'Flexibility work: stretches, mobility drills and strength at the end of your range. Stretch when you’re warm, ease in slowly and never into pain, and hold stretches for 30–60 seconds, most days. The Progress tab shows the steps toward the splits and the bridge.':
     '柔軟性のトレーニング：ストレッチ、可動性ドリル、可動域の端での筋力づくりです。体が温まっているときに、ゆっくり、痛みが出ない範囲で伸ばし、各ストレッチを30〜60秒、ほぼ毎日行いましょう。「ステップアップ」タブで開脚やブリッジへの段階を確認できます。',
   'Cable machine': 'ケーブルマシン',
-  Machine: 'マシン',
   'Resistance bands': 'チューブ',
   'Medicine ball': 'メディシンボール',
   'Foam roller': 'フォームローラー',
-  'Other equipment': 'その他の器具',
   Powerlifting: 'パワーリフティング',
   'Olympic lifting': 'ウエイトリフティング',
   Beginner: '初級',
@@ -536,11 +551,13 @@ export const UI: Record<string, string> = {
   'Bones & teeth': '骨と歯',
   'Brain & nerves': '脳と神経',
   Eyes: '目',
-  Thyroid: '甲状腺',
   'Heart & blood vessels': '心臓と血管',
   Lungs: '肺',
   Liver: '肝臓',
   'Stomach & gut': '胃と腸',
+  'Hormone glands': 'ホルモン腺',
+  'Kidneys & bladder': '腎臓と膀胱',
+  'Reproductive organs': '生殖器',
   'Immune system': '免疫',
   Skin: '肌',
   Blood: '血液',
@@ -622,8 +639,6 @@ export const UI: Record<string, string> = {
   Tyrosine: 'チロシン',
   'Per serving': '1食あたり',
   'Per 100 g': '100gあたり',
-  'Types of fat': '脂質の種類',
-  'Protein quality & amino acids': 'タンパク質の質とアミノ酸',
 
   // --- Food groups, diets and prices ---------------------------------------------------
   Pescatarian: 'ペスカタリアン',
@@ -940,7 +955,7 @@ export const UI: Record<string, string> = {
   'Days a week': '週の日数',
   'Minutes a session': '1回の時間(分)',
   'Muscles to focus on': '重点的に鍛える筋肉',
-  'Optional. Their exercises come first in each session.': '任意。その種目が各メニューの最初に来ます。',
+  'Optional. They get more of the week’s sets, on two days a week at least, and their exercises come first.': '任意。週のセット数が多くなり、週2日以上鍛え、その種目が最初に来ます。',
   'Areas to go easy on': '負担を減らしたい部位',
   'Optional. Exercises that load them most are left out. If something hurts, see a doctor or physiotherapist first.': '任意。その部位に最も負担のかかる種目を外します。痛みがあるときは、まず医師か理学療法士に相談してください。',
   'Update my plan': 'プランを更新',
@@ -1013,6 +1028,7 @@ export const UI: Record<string, string> = {
   'Food': '食事',
   '{g} g carbs': '炭水化物{g} g',
   '{g} g fat': '脂質{g} g',
+  'Nothing logged': '記録なし',
   'Nothing logged this day.': 'この日の記録はありません。',
   'Previous month': '前の月',
   'Next month': '次の月',
@@ -1078,6 +1094,9 @@ export const UI: Record<string, string> = {
   'Stay fit': '体力を保つ',
   'A bit of everything, 10 reps': 'いろいろ少しずつ、10回',
   'Full gym': 'ジムの設備一式',
+  'Pull-up bar': '懸垂バー',
+  'Dip bars': 'ディップスバー',
+  'Gymnastic rings': '吊り輪',
   'Core': '体幹',
   'Glutes': 'お尻',
   'Elbows': 'ひじ',
@@ -1119,10 +1138,8 @@ export const UI: Record<string, string> = {
   'Full flow': '全身フロー',
   'Every joint, gently': 'すべての関節を、やさしく',
   'Upper body B': '上半身B',
-  'Lower body B': '下半身B',
   'Push B': 'プッシュB',
   'Pull B': 'プルB',
-  'Legs B': '脚B',
   'Traps': '僧帽筋',
   'Biceps': '上腕二頭筋',
   'Triceps': '上腕三頭筋',
@@ -1184,8 +1201,43 @@ export const UI: Record<string, string> = {
   'Save changes': '変更を保存',
   'Save this food': 'この食品を保存',
   'Your own food': '自分の食品',
-  'Only the permission you choose': '選んだ許可だけ',
-  'The app never asks for your camera, location, contacts or files. It asks to send notifications only if you turn on workout reminders, and then sends nothing but those.': 'アプリがカメラ、位置情報、連絡先、ファイルを求めることはありません。トレーニングのリマインダーをオンにしたときだけ通知の許可を求め、送るのはそのリマインダーだけです。',
+  'No pop-ups, no nagging': 'ポップアップも催促もなし',
+  'No surprise notifications, no unwanted permissions, no annoying pop-ups. The app never asks for your camera, location, contacts or files. Reminders are there if you want them: it asks to send notifications only when you turn one on, and then sends nothing but the reminders you set.': '突然の通知も、不要な許可も、うっとうしいポップアップもありません。アプリがカメラ、位置情報、連絡先、ファイルを求めることはありません。リマインダーは使いたいときだけ：オンにしたときだけ通知の許可を求め、送るのは設定したリマインダーだけです。',
+  'Missing something? Tell us': '足りないものは？教えてください',
+  'A food or exercise you’d like to see, or an idea to make the app better. We read every message.': '見たい食品や運動、アプリをもっと良くするアイデアを送ってください。すべてのメッセージを読んでいます。',
+  'Switch here for the hormones and enzymes your organs make. Pick one, like insulin, and the body points at the organ that makes it, with the nutrients it needs.': 'ここで、臓器が作るホルモンと酵素に切り替えます。インスリンなどを選ぶと、それを作る臓器を体の上で示し、必要な栄養素も表示します。',
+  'Pick one to see where on the body it’s made, what it does, and the nutrients it needs. You can also tap an organ, like the pancreas or the thyroid.': '選ぶと、体のどこで作られるか、何をするか、必要な栄養素がわかります。膵臓や甲状腺などの臓器をタップすることもできます。',
+  'Pick a hormone or enzyme to share it': 'ホルモンか酵素を選んで共有',
+  'Lit up on the body: {parts}': '体で表示中：{parts}',
+  'Lit up on the body: the skin': '体で表示中：皮膚',
+  'Made in every cell, so there’s no one place on the body to point at.': 'すべての細胞で作られるため、体の一か所を示すことはできません。',
+  'The glands that make it aren’t part of this 3D body.': 'これを作る腺は、この3Dの体には含まれていません。',
+  'about {kcal} kcal burned': '約{kcal} kcal消費',
+  'Supporter': 'サポーター',
+  'Diamond': 'ダイヤモンド',
+  'Gold': 'ゴールド',
+  'You’re a Diamond supporter!': 'ダイヤモンドサポーターになりました！',
+  'Thank you for keeping Body Atlas free. Every theme is yours, and your name goes in the credits.': 'Body Atlasを無料のままにしてくれてありがとう。すべてのテーマが使えるようになり、あなたの名前がクレジットに載ります。',
+  'You’re a Gold supporter!': 'ゴールドサポーターになりました！',
+  'Thank you for keeping Body Atlas free. Every theme is yours.': 'Body Atlasを無料のままにしてくれてありがとう。すべてのテーマが使えるようになりました。',
+  'Men': '男性',
+  'No data': 'データなし',
+  'Other amino acids': 'その他のアミノ酸',
+  'Per 3.5 oz': '3.5オンスあたり',
+  'per 3.5 oz': '3.5オンスあたり',
+  'Who’s the plan for?': '誰のためのプラン？',
+  'A women’s plan puts more of the week into the glutes, hips and legs, with a little less rest between sets, and still trains the back, shoulders and arms.': '女性向けプランは、週の多くをお尻・股関節・脚に充て、セット間の休憩を少し短くしつつ、背中・肩・腕もしっかり鍛えます。',
+  'Women': '女性',
+  'Glutes & hamstrings': 'お尻とハムストリング',
+  'Glutes & hamstrings B': 'お尻とハムストリング B',
+  'Glutes, hamstrings, hips': 'お尻、ハムストリング、股関節',
+  'Legs & glutes': '脚とお尻',
+  'Legs & glutes B': '脚とお尻 B',
+  'Back, shoulders, arms, chest': '背中、肩、腕、胸',
+  'Glutes, legs, back, shoulders': 'お尻、脚、背中、肩',
+  'Glutes, legs, chest, back': 'お尻、脚、胸、背中',
+  'Pick where it hurts to share it': '痛む場所を選んで共有',
+  'See where it hurts on a 3D body, what each sore spot usually means, and when to see a doctor, in {name}. It’s free on Google Play:': '{name}なら、3Dの体で痛む場所、それぞれの痛みがふつう何を意味するか、いつ医師に診てもらうべきかがわかります。Google Playで無料：',
   '{n} over the limit': '上限超え{n}項目',
   'All under the limit': 'すべて上限内',
   'of at most': '/ 上限',
@@ -1286,8 +1338,6 @@ export const UI: Record<string, string> = {
     '推定と記した量は、公表された表による推定値です（掲載されている食品のみ）。',
   'Water':
     '水',
-  'Plus about {amount} in your food':
-    'ほかに食事から約{amount}',
   'Add {amount} of water':
     '水を{amount}追加',
   'Add your amount, {amount} of water':
@@ -1410,18 +1460,12 @@ export const UI: Record<string, string> = {
     'メチオニンからつくられる',
   'Made from phenylalanine':
     'フェニルアラニンからつくられる',
-  'Types of carbohydrate':
-    '炭水化物の種類',
   'Barbell & plates':
     'バーベルとプレート',
   'Weight machines':
     'ウエイトマシン',
-  'Pull-up bar & bench':
-    '懸垂バーとベンチ',
   'Best for my days':
     '自分の日数に合わせて',
-  'Full body on 2 days, push/pull/legs on 3, upper/lower on 4…':
-    '2日なら全身、3日ならプッシュ/プル/脚、4日なら上半身/下半身…',
   'Full body':
     '全身',
   'Every muscle each session':
@@ -1556,6 +1600,113 @@ export const UI: Record<string, string> = {
     '「ジムの設備一式」か「器具なし」をタップすればすぐ始められます。持っている器具を1つずつ選ぶこともできます。',
   'Your answers are kept as you go. Once you’ve picked a goal and your experience, tap here and your week is ready.':
     '答えはその都度保存されます。目標と経験を選んだらここをタップすると、1週間のメニューができあがります。',
+  // --- Your own calories, split and needs -------------------------------------------
+  'Set your own':
+    '自分で設定',
+  'Change the calories, or how they split between protein, carbs and fat. Leave a box empty to use the calculator’s.':
+    'カロリーや、たんぱく質・炭水化物・脂質への配分を変えられます。空欄にすると計算機の値を使います。',
+  'Between {min} and {max} kcal.':
+    '{min}〜{max}kcalの間で。',
+  'Share of your calories':
+    'カロリーに占める割合',
+  'These add up to {total}%. Make them add up to 100% to use them.':
+    '合計は{total}%です。合計を100%にすると反映されます。',
+  'These add up to 100%.':
+    '合計100%です。',
+  'Use the calculator’s numbers':
+    '計算機の値に戻す',
+  'Type your own amount for any nutrient. The food tracker and the food pages measure against it. Leave a box empty to use the need worked out for you.':
+    'どの栄養素にも自分の量を入力できます。食事記録と食品ページはその量を基準にします。空欄にすると、あなた向けに計算された必要量を使います。',
+  'Use the worked-out needs for all':
+    'すべて計算された必要量に戻す',
+  'Your own':
+    '自分で設定',
+  'At most {amount}':
+    '上限{amount}',
+  'Or set your own calories below.':
+    'または下で自分のカロリーを設定してください。',
+  'Your own calories. The calculator worked out {kcal}.':
+    '自分で設定したカロリーです。計算機の値は{kcal}でした。',
+  'Your own calories.':
+    '自分で設定したカロリーです。',
+  "1 day trained": "トレーニング1日",
+  "1 set by you": "1つを自分で設定",
+  "About {kcal} kcal burned": "約{kcal} kcalを消費",
+  "Add cardio": "有酸素運動を追加",
+  "Add": "追加",
+  "Basketball": "バスケットボール",
+  "Between {min} and {max} minutes.": "{min}〜{max}分の間で入力してください。",
+  "Boxing": "ボクシング",
+  "Calories burned": "消費カロリー",
+  "Calories eaten": "摂取カロリー",
+  "Change or remove it": "変更または削除",
+  "Charts": "グラフ",
+  "Circuit or HIIT": "サーキット・HIIT",
+  "Cycling": "サイクリング",
+  "Dance workout": "ダンスエクササイズ",
+  "Days logged": "記録した日",
+  "Days trained": "トレーニングした日",
+  "Easy": "楽",
+  "Elliptical": "クロストレーナー",
+  "Everything you’ve told the app, in one place. It stays on this phone, with no account.": "アプリに入力したことをすべて一か所に。アカウントなしで、このスマホだけに保存されます。",
+  "Exercise bike": "エアロバイク",
+  "Fill in your details above": "上で情報を入力してください",
+  "Football (soccer)": "サッカー",
+  "Goal": "目標",
+  "Hard": "きつい",
+  "Hiking": "ハイキング",
+  "How hard": "強度",
+  "How long": "時間",
+  "Jump rope": "縄跳び",
+  "Last weighed": "最後の体重",
+  "Minutes": "分",
+  "Next week": "翌週",
+  "No food logged in this time.": "この期間の食事の記録はありません。",
+  "No training logged in this time.": "この期間のトレーニングの記録はありません。",
+  "No weight logged in this time.": "この期間の体重の記録はありません。",
+  "Not made yet": "まだ作成していません",
+  "Not yet": "まだありません",
+  "Off": "オフ",
+  "Previous week": "前の週",
+  "Rowing machine": "ローイングマシン",
+  "Running": "ランニング",
+  "Same as average": "平均と同じ",
+  "Saved meals": "保存した食事",
+  "Ski machine": "スキーマシン",
+  "Stair climber": "ステアクライマー",
+  "Swimming": "水泳",
+  "Tap a day to see its numbers.": "日をタップすると数値が表示されます。",
+  "Tennis": "テニス",
+  "This week: {n} of {goal} active minutes": "今週：活動時間 {n}／{goal}分",
+  "Training days": "トレーニング日",
+  "Training style": "トレーニングの種類",
+  "Use the calculator’s goal, {amount}": "計算機の目標を使う（{amount}）",
+  "Very hard": "とてもきつい",
+  "Walking": "ウォーキング",
+  "Week of {date}": "{date}の週",
+  "Week": "週",
+  "What did you do?": "何をしましたか？",
+  "Worked out for you": "あなた向けに計算",
+  "Your journal": "あなたの記録",
+  "Your own foods": "自分の食品",
+  "Your profile": "プロフィール",
+  "above": "上回る",
+  "avg {amount}": "平均 {amount}",
+  "below": "下回る",
+  "min": "分",
+  "target {kcal}": "目標 {kcal}",
+  "{change} since {date}": "{date}から{change}",
+  "{from}–{to} skips a minute": "毎分{from}〜{to}回",
+  "{h} h {m} min": "{h}時間{m}分",
+  "{h} h": "{h}時間",
+  "{kcal} burned": "{kcal}消費",
+  "{kcal} eaten": "{kcal}摂取",
+  "{n} a day, {from} to {to}": "1日{n}回、{from}〜{to}",
+  "{n} a week": "週{n}日",
+  "{n} days trained": "トレーニング{n}日",
+  "{n} min": "{n}分",
+  "{n} set by you": "{n}つを自分で設定",
+  "{percent}% {direction} average": "平均を{percent}%{direction}",
 };
 
 /** Counted nouns, as in "12 exercises": the form for each plural category, with {n} for the number. */

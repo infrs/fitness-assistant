@@ -30,7 +30,7 @@ function mealNow(): Meal {
 /**
  * Adds food to a day's meal. Before any search: meals you saved (all their foods at once), foods
  * you saved, and foods you've eaten before; or any food by name. Picking a food opens how much,
- * in servings, grams or ounces.
+ * in servings, grams or ounces; its page button shows what's in it first.
  */
 export default function AddFood() {
   const palette = usePalette();
@@ -186,39 +186,59 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** A food to add: tap it to open how much, then add it. */
+/** Opens a food's page over the picker; back comes straight back to it, with the search kept. */
+const openFoodPage = (food: Food) => router.push({ pathname: '/foods/item/[id]', params: { id: String(food.id) } });
+
+/** A food to add: tap it to open how much, then add it; the page button shows what's in it first. */
 function FoodChoice({ food, start, open, onOpen, onAdd }: { id: string; food: Food; start: Amount; open: boolean; onOpen: () => void; onAdd: (a: Amount) => void }) {
   const palette = usePalette();
   const [amount, setAmount] = useState<Amount>(start);
   const foodUnit = useFoodUnit();
   const kcal = kcalOf({ food, meal: 'lunch', servings: amount.servings });
+  const ink = foodInk(palette);
   return (
     <View style={[styles.choice, { borderColor: palette.border }]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        onPress={onOpen}
-        style={({ pressed }) => [styles.row, pressed && { backgroundColor: palette.cardPressed }]}
-      >
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={[styles.name, { color: palette.text }]}>{tn(food.name)}</Text>
-          <Text style={[styles.detail, { color: palette.textMuted }]}>
-            {amountText(start, food, servingText(food), foodUnit)}
-            {food.kcal !== null && ` · ${t('{kcal} kcal', { kcal: formatNumber(Math.round(kcalOf({ food, meal: 'lunch', servings: start.servings }))) })}`}
-          </Text>
-        </View>
-        <Ionicons name={open ? 'chevron-up' : 'add-circle-outline'} size={24} color={foodInk(palette)} />
-      </Pressable>
+      <View style={styles.rowWrap}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: open }}
+          onPress={onOpen}
+          style={({ pressed }) => [styles.row, { flex: 1 }, pressed && { backgroundColor: palette.cardPressed }]}
+        >
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={[styles.name, { color: palette.text }]}>{tn(food.name)}</Text>
+            <Text style={[styles.detail, { color: palette.textMuted }]}>
+              {amountText(start, food, servingText(food, foodUnit), foodUnit)}
+              {food.kcal !== null && ` · ${t('{kcal} kcal', { kcal: formatNumber(Math.round(kcalOf({ food, meal: 'lunch', servings: start.servings }))) })}`}
+            </Text>
+          </View>
+          <Ionicons name={open ? 'chevron-up' : 'add-circle-outline'} size={24} color={ink} />
+        </Pressable>
+        {/* The food's own page, to look at what's in it before adding it. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('See what’s in {food}', { food: tn(food.name) })}
+          onPress={() => openFoodPage(food)}
+          hitSlop={4}
+          style={({ pressed }) => [styles.info, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.background }]}
+        >
+          <Ionicons name="document-text-outline" size={18} color={palette.textMuted} />
+        </Pressable>
+      </View>
       {open && (
         <View style={[styles.panel, { backgroundColor: palette.foodSoft }]}>
           <AmountPicker food={food} value={amount} onChange={setAmount} color={palette.food} />
+          <Pressable accessibilityRole="button" onPress={() => openFoodPage(food)} style={({ pressed }) => [styles.pageLink, { opacity: pressed ? 0.6 : 1 }]}>
+            <Ionicons name="document-text-outline" size={16} color={ink} />
+            <Text style={[styles.pageLinkLabel, { color: ink }]}>{t('See its vitamins, minerals and more')}</Text>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             onPress={() => onAdd(amount)}
             style={({ pressed }) => [styles.primary, { backgroundColor: shellColor(palette, 'food'), opacity: pressed ? 0.88 : 1 }]}
           >
             <Text style={[styles.primaryLabel, { color: onShell(palette) }]}>
-              {t('Add {amount}', { amount: amountText(amount, food, servingText(food), foodUnit) })}
+              {t('Add {amount}', { amount: amountText(amount, food, servingText(food, foodUnit), foodUnit) })}
               {food.kcal !== null ? ` · ${t('{kcal} kcal', { kcal: formatNumber(Math.round(kcal)) })}` : ''}
             </Text>
           </Pressable>
@@ -272,6 +292,7 @@ const styles = StyleSheet.create({
   caption: CAPTION,
   list: { borderWidth: 1, borderRadius: 10, overflow: 'hidden' },
   choice: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: -StyleSheet.hairlineWidth },
+  rowWrap: { flexDirection: 'row', alignItems: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
   name: { fontFamily: DISPLAY, fontSize: 18, lineHeight: 23 },
   detail: { fontSize: 13, lineHeight: 18 },
@@ -279,6 +300,9 @@ const styles = StyleSheet.create({
   primary: { alignItems: 'center', justifyContent: 'center', minHeight: 48, borderRadius: 8, paddingHorizontal: 12 },
   primaryLabel: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
   remove: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  info: { width: 40, height: 40, marginEnd: 10, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  pageLink: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, minHeight: 32 },
+  pageLinkLabel: { fontSize: 14, fontWeight: '600' },
   empty: { fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 24, paddingHorizontal: 16 },
   create: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, borderStyle: 'dashed' },
   createLabel: { flexShrink: 1, fontSize: 14, fontWeight: '600' },

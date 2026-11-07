@@ -13,8 +13,9 @@ import { Backdrop } from '../components/ui/Backdrop';
 import { Chip } from '../components/ui/Chip';
 import { Collapsible } from '../components/ui/Collapsible';
 import { THEME_FACES, ThemeMiniCard } from '../components/home/ThemeFigure';
-import { BADGES, SupporterBadge } from '../components/ui/SupporterBadge';
-import { inputFont, Text } from '../components/ui/Text';
+import { BADGES } from '../components/ui/SupporterBadge';
+import { SupporterSeal } from '../components/ui/SupporterSeal';
+import { inputFont, Text, MAX_TEXT_SCALE } from '../components/ui/Text';
 import { collectionProgress, useCollection } from '../collection';
 import { getCard } from '../data/cardDraw';
 import { DISPLAY } from '../fonts';
@@ -126,7 +127,7 @@ export default function ThemesAndBadges() {
     <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
       <ScrollView ref={scrollView} {...scroll} contentContainerStyle={styles.content}>
         {perks.credits && !support.creditName && !support.creditsAsked && <CreditsWelcome />}
-        {perks.badge && <SupporterBadge badge={perks.badge} />}
+        {perks.badge && <SupporterSeal badge={perks.badge} />}
 
         <TryingBanner chosen={chosen} />
 
@@ -757,7 +758,7 @@ function NameForm({ onSent }: { onSent?: () => void }) {
 
   return (
     <View style={styles.nameRow}>
-      <TextInput
+      <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
         value={name}
         onChangeText={setName}
         placeholder={t('Name or nickname')}

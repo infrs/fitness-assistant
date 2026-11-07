@@ -97,7 +97,7 @@ export function ThemeFigure({ clock, height, paper, muted }: ThemeFigureProps) {
 
   return (
     <View style={styles.stage}>
-      <Floating clock={clock} steps={steps} size={height}>
+      <Floating size={height}>
         <View style={{ width: width * 1.5, height: height * 1.08, alignItems: 'center', justifyContent: 'center' }}>
           <Animated.View style={[styles.card, card, styles.left, after]}>
             <Papers clock={clock} steps={steps} ahead={2} />

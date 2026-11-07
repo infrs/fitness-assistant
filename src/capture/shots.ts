@@ -116,6 +116,36 @@ export const SHOT_LISTS = {
       { do: 'orbit', azimuth: 90, fly: 2600, hold: 3000 },
     ],
   },
+  /** Store screenshot: the whole body from the front, nothing picked (use ui=all). */
+  'store-body': {
+    title: 'Store: the whole body',
+    fly: 900,
+    hold: 1400,
+    steps: [{ do: 'home', hold: 1500 }],
+  },
+  /** Store screenshot: the middle of the chest picked, with its panel open (use ui=all). */
+  'store-chest': {
+    title: 'Store: chest picked',
+    fly: 900,
+    hold: 1400,
+    steps: [
+      { do: 'home', hold: 600 },
+      { do: 'group', group: 'chest' },
+      { do: 'muscle', muscle: 'pec_major_sternocostal' },
+      { do: 'sheet', open: true, hold: 1500 },
+    ],
+  },
+  /** Store screenshot: the heart on the organs layer, with its panel open (use ui=all). */
+  'store-heart': {
+    title: 'Store: the heart',
+    fly: 900,
+    hold: 1400,
+    steps: [
+      { do: 'layer', layer: 'organs', fly: 1, hold: 800 },
+      { do: 'area', area: 'heart' },
+      { do: 'sheet', open: true, hold: 1500 },
+    ],
+  },
 } satisfies Record<string, ShotList>;
 
 export type ShotListName = keyof typeof SHOT_LISTS;

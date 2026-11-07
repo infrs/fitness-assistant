@@ -49,14 +49,15 @@ export function createStore<T extends object>(key: string, defaults: T) {
      * straight away, but the other screens draw it a moment after the last of a run of changes,
      * rather than all of them on each tap.
      */
-    update(change: (current: T) => Partial<T>, { soon = false } = {}) {
+    update(change: (current: T) => Partial<T>, { soon = false } = {}): Promise<void> {
       state = { ...state, ...change(state) };
       if (!soon) emit();
       else {
         if (soonTimer) clearTimeout(soonTimer);
         soonTimer = setTimeout(emit, SOON_MS);
       }
-      AsyncStorage.setItem(key, JSON.stringify(state)).catch(() => {});
+      // Returned for a background task, which must wait for the write before it ends.
+      return AsyncStorage.setItem(key, JSON.stringify(state)).catch(() => {});
     },
     useValue: () => useSyncExternalStore(subscribe, get, get),
     useLoaded: () => useSyncExternalStore(subscribe, isLoaded, isLoaded),

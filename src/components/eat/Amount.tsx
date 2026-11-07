@@ -2,15 +2,15 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import type { AmountUnit } from '../../data/foodBenefits';
-import type { Food } from '../../data/foods';
+import { GRAMS_PER_OUNCE, weightText, type Food } from '../../data/foods';
 import { formatNumber } from '../../data/format';
 import { t } from '../../i18n';
 import { useFoodUnit, type FoodUnit } from '../../profile';
 import { usePalette } from '../../theme';
 import { Segmented } from '../ui/Segmented';
-import { inputFont, Text } from '../ui/Text';
+import { inputFont, Text, MAX_TEXT_SCALE } from '../ui/Text';
 
-export const GRAMS_PER_OUNCE = 28.3495;
+export { GRAMS_PER_OUNCE };
 
 /** An amount eaten: how many of the food's servings, and the unit it was given in. */
 export interface Amount {
@@ -79,7 +79,7 @@ export function AmountPicker({ food, value: given, onChange, color }: { food: Fo
           <Ionicons name="remove" size={20} color={palette.text} />
         </Pressable>
         <View style={[styles.box, { borderColor: palette.border, backgroundColor: palette.card }]}>
-          <TextInput
+          <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
             value={typing ?? shown}
             onChangeText={(text) => {
               const clean = text.replace(',', '.').replace(/[^\d.]/g, '');
@@ -129,7 +129,7 @@ export function AmountPicker({ food, value: given, onChange, color }: { food: Fo
         })}
       </View>
       {value.unit === 'serving' ? (
-        <Text style={[styles.note, { color: palette.textMuted }]}>{t('A serving is {serving}.', { serving: `${food.serving.label} (${formatNumber(food.serving.grams)} ${t('g')})` })}</Text>
+        <Text style={[styles.note, { color: palette.textMuted }]}>{t('A serving is {serving}.', { serving: `${t(food.serving.label)} (${weightText(food.serving.grams, weightUnit)})` })}</Text>
       ) : (
         <Text style={[styles.note, { color: palette.textMuted }]}>{t('About {n} servings.', { n: formatNumber(Math.round(value.servings * 10) / 10) })}</Text>
       )}

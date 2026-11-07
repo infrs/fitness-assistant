@@ -13,7 +13,7 @@ import { getDay, updateDay, type StoredDay } from '../../journal';
 import { onShell, shellColor, usePalette } from '../../theme';
 import { ExerciseThumb } from '../exercises/ExerciseThumb';
 import { trainInkOf } from '../plan/ink';
-import { inputFont, Text } from '../ui/Text';
+import { inputFont, Text, MAX_TEXT_SCALE } from '../ui/Text';
 import { kgOf, shownWeight, unitLabel, useWeightUnit, weightText, type WeightUnit } from '../../weightUnits';
 
 /** A set as it's typed: text, so a half-typed number stays as it is, and whether it's done. */
@@ -361,7 +361,7 @@ const ExerciseCard = memo(function ExerciseCard({
           <View key={s} style={[styles.setRow, set.done && { backgroundColor: palette.exerciseSoft }]}>
             <Text style={[styles.setNumber, styles.setNo, { color: palette.text }]}>{s + 1}</Text>
             {!draft.bodyweight && (
-            <TextInput
+            <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
               value={set.kg}
               onChangeText={(text) => changeSet(s, { kg: numberText(text, true) })}
               keyboardType="decimal-pad"
@@ -373,7 +373,7 @@ const ExerciseCard = memo(function ExerciseCard({
               style={boxStyle}
             />
             )}
-            <TextInput
+            <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
               value={set.reps}
               onChangeText={(text) => changeSet(s, { reps: numberText(text, false) })}
               keyboardType="number-pad"

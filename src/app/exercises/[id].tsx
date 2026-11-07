@@ -8,7 +8,7 @@ import { StartEndPictures } from '../../components/exercises/StartEndPictures';
 import { PagePrompts } from '../../components/PagePrompts';
 import { Segmented } from '../../components/ui/Segmented';
 import { Text } from '../../components/ui/Text';
-import { EQUIPMENT_NAMES, getExercise, LEVEL_LABELS, TYPE_NAMES, type Exercise } from '../../data/exercises';
+import { equipmentLabel, getExercise, LEVEL_LABELS, TYPE_NAMES, type Exercise } from '../../data/exercises';
 import { MUSCLE_GROUP_BY_MUSCLE, SUB_MUSCLE_BY_ID } from '../../data/muscles';
 import { harderTips, laddersFor, type Ladder } from '../../data/progressions';
 import type { ExerciseVariation, Muscle } from '../../data/types';
@@ -18,7 +18,7 @@ import { exerciseText, type ExerciseText } from '../../i18n/exerciseText';
 import { toggleSavedExercise, useSaved } from '../../saved';
 import { APP_NAME, shareLines } from '../../share';
 import { usePalette } from '../../theme';
-import { useTour, useTourTarget } from '../../tour';
+import { useTour, useTourScroll, useTourTarget } from '../../tour';
 
 type VariationText = ExerciseText['variations'][number];
 
@@ -62,6 +62,7 @@ export default function ExerciseDetail() {
   );
   const tabsTarget = useTourTarget('exercise.tabs');
   const tabTarget = useTourTarget('exercise.tab');
+  const { frame: scrollFrame, view: scrollView, scroll } = useTourScroll('exercise');
 
   if (!exercise) {
     return (
@@ -72,7 +73,7 @@ export default function ExerciseDetail() {
   }
 
   const facts: [string, string][] = [
-    [t('Equipment'), t(EQUIPMENT_NAMES[exercise.equipment])],
+    [t('Equipment'), t(equipmentLabel(exercise))],
     [t('Level'), t(LEVEL_LABELS[exercise.level])],
     [t('Type'), t(TYPE_NAMES[exercise.category])],
   ];
@@ -84,8 +85,8 @@ export default function ExerciseDetail() {
   }
 
   return (
-    <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={styles.content}>
+    <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
+      <ScrollView ref={scrollView} {...scroll} contentContainerStyle={styles.content}>
         <Stack.Screen
           options={{
             title: '',

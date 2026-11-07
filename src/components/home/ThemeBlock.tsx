@@ -1,16 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedReaction, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { DISPLAY_BOLD, DISPLAY_ITALIC } from '../../fonts';
-import { t } from '../../i18n';
+import { isRTL, t } from '../../i18n';
 import { Backdrop } from '../ui/Backdrop';
 import { Text } from '../ui/Text';
 import { phase } from './plateClock';
 import { THEME_FACES } from './ThemeFigure';
 
 /** As the home's PLATE_TEXT_SCALE: the most these words grow with the phone's text size. */
-const MAX_SCALE = 1.4;
+const MAX_SCALE = 1.25;
 
 type Face = (typeof THEME_FACES)[number];
 
@@ -35,8 +36,16 @@ interface ThemeBlockProps {
  * backdrop, ink and the four sections' colours), and on each beat a slanted slash in the next
  * theme's colours sweeps across and leaves that theme behind it, round every theme.
  */
-export const ThemeBlock = memo(function ThemeBlock({ clock, width, height, numeral, title, facts, flag }: ThemeBlockProps) {
+export const ThemeBlock = memo(function ThemeBlock({ clock, width: estimate, height, numeral, title, facts, flag }: ThemeBlockProps) {
   const steps = THEME_FACES.length;
+  // The block takes the width its plate really has, which on some phones comes out a little
+  // narrower than the screen's width says (rounding, display size, insets): drawn at the width
+  // worked out from the screen, its far side was cut off by the plate's edge, by a different
+  // amount on each phone. The estimate only stands in until it's measured.
+  const [measured, setMeasured] = useState(0);
+  const width = measured || estimate;
+  // The slash crosses from the start side, which is the right in Arabic; moves aren't mirrored.
+  const across = isRTL() ? -1 : 1;
   // The theme coming in shows from the start up to the slash, which crosses the block as it changes.
   const reveal = useAnimatedStyle(() => {
     const { change } = phase(clock.get(), steps);
@@ -45,26 +54,48 @@ export const ThemeBlock = memo(function ThemeBlock({ clock, width, height, numer
   const slash = useAnimatedStyle(() => {
     const { change } = phase(clock.get(), steps);
     return { opacity: change > 0 && change < 1 ? 1 : 0, // Centred on the edge of the theme coming in, so its straight edge never shows.
-      transform: [{ translateX: change * (width + SLASH * 2) - SLASH / 2 }, { skewX: LEAN }], };
+      transform: [{ translateX: across * (change * (width + SLASH * 2) - SLASH / 2) }, { skewX: LEAN }], };
   });
+  // Only the theme showing and the next two are drawn, not every theme twice over: each is a
+  // whole little home screen on its own SVG backdrop, and all of them at once (27, most unseen)
+  // made the home slow to draw and to come back to. When a change ends the window moves on by
+  // one, well before the next change needs the theme it adds.
+  const [base, setBase] = useState(0);
+  useAnimatedReaction(
+    () => Math.floor(clock.get()) % steps,
+    (now, before) => {
+      if (now !== before) scheduleOnRN(setBase, now);
+    },
+    [steps],
+  );
+  const shown = [base, (base + 1) % steps, (base + 2) % steps];
   const block = { width, height, numeral, title, facts, flag };
   return (
     // At least `height`, and as tall as the words need at the phone's text size; every theme's
     // face fills the whole of it, so none is ever cut short.
-    <View style={[styles.block, { width, minHeight: height }]}>
+    <View
+      style={[styles.block, { minHeight: height }]}
+      onLayout={(event) => {
+        // Not rounded: a theme coming in drawn even a fraction narrower than the block left a
+        // sliver of the one before along the far edge until the change was over.
+        const next = event.nativeEvent.layout.width;
+        if (next > 0 && Math.abs(next - measured) > 0.01) setMeasured(next);
+      }}
+    >
       {/* Unseen: the words laid out as a face lays them out, giving the block its height. */}
       <View style={styles.sizer} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <ThemeFace face={THEME_FACES[0]} sizer {...block} />
       </View>
       {/* The theme showing, until the next one has swept over it. */}
-      <Faces clock={clock} steps={steps} which="from" {...block} />
+      <Faces clock={clock} steps={steps} which="from" shown={shown} {...block} />
       <Animated.View style={[styles.reveal, reveal]}>
-        <View style={[styles.revealed, { width }]}>
-          <Faces clock={clock} steps={steps} which="to" {...block} />
+        {/* A pixel wider than the block, which clips it, so no edge of the theme before peeks out. */}
+        <View style={[styles.revealed, { width: width + 1 }]}>
+          <Faces clock={clock} steps={steps} which="to" shown={shown} {...block} />
         </View>
       </Animated.View>
       <Animated.View style={[styles.slash, slash]}>
-        <Slash clock={clock} steps={steps} />
+        <Slash clock={clock} steps={steps} shown={shown} />
       </Animated.View>
     </View>
   );
@@ -84,12 +115,12 @@ function sameBlock(a: ThemeBlockProps, b: ThemeBlockProps) {
   );
 }
 
-/** Every theme's block, one over another, the one showing (`from`) or coming in (`to`) seen. */
-function Faces({ clock, steps, which, ...block }: { clock: SharedValue<number>; steps: number; which: 'from' | 'to' } & BlockProps) {
+/** The themes near the one showing, one over another, the one showing (`from`) or coming in (`to`) seen. */
+function Faces({ clock, steps, which, shown, ...block }: { clock: SharedValue<number>; steps: number; which: 'from' | 'to'; shown: number[] } & BlockProps) {
   return (
     <View style={StyleSheet.absoluteFill}>
-      {THEME_FACES.map((face, i) => (
-        <FaceLayer key={face.name} face={face} index={i} clock={clock} steps={steps} which={which} {...block} />
+      {shown.map((i) => (
+        <FaceLayer key={THEME_FACES[i].name} face={THEME_FACES[i]} index={i} clock={clock} steps={steps} which={which} {...block} />
       ))}
     </View>
   );
@@ -104,7 +135,8 @@ interface BlockProps {
   flag?: string;
 }
 
-function FaceLayer({ face, index, clock, steps, which, ...block }: { face: Face; index: number; clock: SharedValue<number>; steps: number; which: 'from' | 'to' } & BlockProps) {
+/** Kept as it is while the window of themes moves on, so a theme already drawn isn't drawn again. */
+const FaceLayer = memo(function FaceLayer({ face, index, clock, steps, which, ...block }: { face: Face; index: number; clock: SharedValue<number>; steps: number; which: 'from' | 'to' } & BlockProps) {
   const style = useAnimatedStyle(() => {
     const p = phase(clock.get(), steps);
     return { opacity: p[which] === index ? 1 : 0 };
@@ -114,7 +146,7 @@ function FaceLayer({ face, index, clock, steps, which, ...block }: { face: Face;
       <ThemeFace face={face} {...block} />
     </Animated.View>
   );
-}
+});
 
 /**
  * One theme's block: its backdrop, a little home screen of the four plates in its colours, and the
@@ -169,11 +201,11 @@ function ThemeFace({ face, height, numeral, title, facts, flag, sizer = false }:
 }
 
 /** The slash: two bands, in the incoming theme's exercise and food colours. */
-function Slash({ clock, steps }: { clock: SharedValue<number>; steps: number }) {
+function Slash({ clock, steps, shown }: { clock: SharedValue<number>; steps: number; shown: number[] }) {
   return (
     <View style={StyleSheet.absoluteFill}>
-      {THEME_FACES.map((face, i) => (
-        <SlashBands key={face.name} face={face} index={i} clock={clock} steps={steps} />
+      {shown.map((i) => (
+        <SlashBands key={THEME_FACES[i].name} face={THEME_FACES[i]} index={i} clock={clock} steps={steps} />
       ))}
     </View>
   );
@@ -190,7 +222,7 @@ function SlashBands({ face, index, clock, steps }: { face: Face; index: number; 
 }
 
 const styles = StyleSheet.create({
-  block: { flexGrow: 1, overflow: 'hidden' },
+  block: { flexGrow: 1, alignSelf: 'stretch', overflow: 'hidden' },
   sizer: { opacity: 0, pointerEvents: 'none' },
   fill: { flex: 1 },
   reveal: { position: 'absolute', top: 0, bottom: 0, start: 0, overflow: 'hidden' },

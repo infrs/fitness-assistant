@@ -9,14 +9,13 @@
 // layer pictures come from the Z-Anatomy model, so like them the graphic is CC BY-SA 4.0: credit
 // Z-Anatomy in the store listing. Japanese needs a Japanese font from the computer (see JAPANESE_FONTS).
 
-import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { ROOT } from './lib/paths.ts';
 
 const OUT = join(ROOT, 'assets', 'store', 'feature-graphic');
 const PLATES = join(ROOT, 'assets', 'home-plates');
-const I18N = join(ROOT, 'src', 'i18n');
 const FONTS = join(ROOT, 'node_modules', '@expo-google-fonts');
 
 const W = 1024;
@@ -27,10 +26,10 @@ const PLATE = 430; // the plate's diameter
 const CUTS = [0.39, 0.61]; // where the body is cut, as shares of the pictures' width
 const TAGLINE = 'Pick a part of the body to train or feed, or start from a nutrient.';
 
-const TITLE_FONT = { font: 'Old Standard TT Bold 64', fontfile: join(FONTS, 'old-standard-tt', '700Bold', 'OldStandardTT_700Bold.ttf') };
+const TITLE_FONT = { font: 'Source Serif 4 SemiBold 64', fontfile: join(FONTS, 'source-serif-4', '600SemiBold', 'SourceSerif4_600SemiBold.ttf') };
 const TAGLINE_FONTS: Record<string, { font: string; fontfile: string }> = {
-  latin: { font: 'Old Standard TT Italic 23', fontfile: join(FONTS, 'old-standard-tt', '400Regular_Italic', 'OldStandardTT_400Regular_Italic.ttf') },
-  // The app's stand-in for Old Standard in Arabic (src/fonts.ts).
+  latin: { font: 'Source Serif 4 Italic 23', fontfile: join(FONTS, 'source-serif-4', '400Regular_Italic', 'SourceSerif4_400Regular_Italic.ttf') },
+  // The app's stand-in for Source Serif in Arabic (src/fonts.ts).
   ar: { font: 'Noto Naskh Arabic SemiBold 23', fontfile: join(FONTS, 'noto-naskh-arabic', '600SemiBold', 'NotoNaskhArabic_600SemiBold.ttf') },
 };
 // The app sets Japanese in the phone's own sans; this uses the computer's, the first one found.
@@ -40,19 +39,20 @@ const JAPANESE_FONTS = [
   { font: 'Noto Sans CJK JP 22', fontfile: '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc' },
 ];
 
-/** The home screen's tagline in each language, English first. */
-function taglines(): [string, string][] {
-  const translated = readdirSync(I18N, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(I18N, entry.name, 'ui.ts')))
-    .map((entry): [string, string] => {
-      const source = readFileSync(join(I18N, entry.name, 'ui.ts'), 'utf8');
-      const quoted = TAGLINE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const value = source.match(new RegExp(`'${quoted}':\\s*'((?:[^'\\\\]|\\\\.)*)'`))?.[1];
-      if (!value) throw new Error(`No tagline in ${entry.name}/ui.ts`);
-      return [entry.name, value.replace(/\\'/g, "'")];
-    });
-  return [['en', TAGLINE], ...translated];
-}
+/**
+ * The old home screen's tagline in each language. The home no longer shows it, so its translations
+ * left the app's strings and are kept here.
+ */
+const TAGLINES: [string, string][] = [
+  ['en', TAGLINE],
+  ['ar', 'اختر جزءًا من الجسم لتمرينه أو تغذيته، أو ابدأ من عنصر غذائي.'],
+  ['de', 'Wähle einen Körperteil, den du trainieren oder versorgen willst, oder starte bei einem Nährstoff.'],
+  ['es', 'Elige una parte del cuerpo para entrenarla o nutrirla, o empieza por un nutriente.'],
+  ['fr', 'Choisis une partie du corps à entraîner ou à nourrir, ou pars d’un nutriment.'],
+  ['ja', '鍛えたい・栄養をとりたい体の部位を選ぶか、栄養素から始めましょう。'],
+  ['pt', 'Escolha uma parte do corpo para treinar ou nutrir, ou comece por um nutriente.'],
+];
+const taglines = () => TAGLINES;
 
 function taglineFont(language: string) {
   if (language !== 'ja') return TAGLINE_FONTS[language] ?? TAGLINE_FONTS.latin;

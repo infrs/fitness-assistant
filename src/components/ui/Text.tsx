@@ -15,12 +15,20 @@ function hasLetters(children: ReactNode, letters: RegExp): boolean {
 }
 
 /**
+ * The most the app's words grow with the phone's font size. Past it, rows, buttons and plates
+ * (whose boxes and icons don't grow) got crowded and overlapped; up to it, larger text still
+ * helps those who set it. Every Text and text field keeps to it, even one asking for more.
+ */
+export const MAX_TEXT_SCALE = 1.25;
+
+/**
  * React Native's Text in the app's fonts: Jost at the style's fontWeight, unless the style picks
  * a family itself (like DISPLAY for headings). Use this instead of importing Text from react-native.
  * In Arabic, text with Arabic letters takes the matching Arabic font, and in Japanese, text with
  * Japanese letters takes the phone's font, while names left in English keep the Latin one.
  */
-export function Text({ style, children, ...props }: TextProps) {
+export function Text({ style, children, maxFontSizeMultiplier, ...props }: TextProps) {
+  const scale = Math.min(maxFontSizeMultiplier ?? MAX_TEXT_SCALE, MAX_TEXT_SCALE);
   const { fontFamily, fontWeight, lineHeight } = StyleSheet.flatten(style) ?? {};
   const family = fontFamily ?? bodyFont(fontWeight);
   const language = getLanguage();
@@ -33,7 +41,7 @@ export function Text({ style, children, ...props }: TextProps) {
       // Arabic letters join up, so they're never spaced apart, and there are no capitals.
       letterSpacing: 0,
       textTransform: 'none',
-      // The Arabic book face reaches further down than Old Standard; room for it so it isn't clipped.
+      // The Arabic book face reaches further down than Source Serif; room for it so it isn't clipped.
       ...(lineHeight ? { lineHeight: Math.round(lineHeight * (arabic.startsWith('NotoNaskh') ? 1.3 : 1.08)) } : null),
     };
   } else if (language === 'ja' && hasLetters(children, JAPANESE_LETTER)) {
@@ -46,7 +54,7 @@ export function Text({ style, children, ...props }: TextProps) {
     };
   }
   return (
-    <NativeText {...props} style={[style, font]}>
+    <NativeText {...props} maxFontSizeMultiplier={scale} style={[style, font]}>
       {children}
     </NativeText>
   );

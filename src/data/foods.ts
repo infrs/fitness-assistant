@@ -1,5 +1,6 @@
 import { customFoodById } from '../customFoods';
 import { t } from '../i18n';
+import { withDerived } from './derivedNutrients';
 import { formatNumber } from './format';
 import { isAffordable, isLowInSaltSugarFat, isPopularFor } from './foodTags';
 import raw from './foods.json';
@@ -37,7 +38,7 @@ export const FOODS: readonly Food[] = data.foods.map((row) => {
     diet: row.diet,
     serving: { label: row.serving[0], grams: row.serving[1] },
     kcal: row.kcal,
-    per100g,
+    per100g: withDerived(per100g),
     aminoEstimates: row.aminoEstimates,
   };
 });
@@ -50,9 +51,20 @@ export function getFood(id: number): Food | undefined {
 }
 
 /** "1 cup (243 g)", or just "170 g" when the serving is already given in grams. */
-export function servingText(food: Food): string {
+/** Grams in an ounce. */
+export const GRAMS_PER_OUNCE = 28.3495;
+
+/** A weight of food in the settings' unit: "234 g", or "8.3 oz" for someone who weighs food in ounces. */
+export function weightText(grams: number, unit: 'g' | 'oz' = 'g'): string {
+  return unit === 'oz' ? `${formatNumber(Math.round((grams / GRAMS_PER_OUNCE) * 10) / 10)} ${t('oz')}` : `${formatNumber(Math.round(grams))} ${t('g')}`;
+}
+
+/** A food's serving, "1 cup (234 g)", its weight in the settings' unit: "1 cup (8.3 oz)". */
+export function servingText(food: Food, unit: 'g' | 'oz' = 'g'): string {
   const { label, grams } = food.serving;
-  return /^[\d.]+ g$/.test(label) ? t(label) : `${t(label)} (${formatNumber(grams)} ${t('g')})`;
+  // A serving that's only a weight ("100 g") is said in the unit alone.
+  if (/^[\d.]+ g$/.test(label)) return unit === 'oz' ? weightText(grams, unit) : t(label);
+  return `${t(label)} (${weightText(grams, unit)})`;
 }
 
 /** True when a food is suitable for someone following `diet`. */

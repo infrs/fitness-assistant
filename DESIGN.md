@@ -20,41 +20,41 @@ colors:
   on-shell: "#ffffff"
 typography:
   display:
-    fontFamily: "Old Standard TT Bold, Georgia, serif"
+    fontFamily: "Source Serif 4 SemiBold, Georgia, serif"
     fontSize: "44px"
     fontWeight: 700
     lineHeight: "50px"
   headline:
-    fontFamily: "Old Standard TT, Georgia, serif"
+    fontFamily: "Source Serif 4, Georgia, serif"
     fontSize: "32px"
     fontWeight: 400
     lineHeight: "39px"
   title:
-    fontFamily: "Old Standard TT, Georgia, serif"
+    fontFamily: "Source Serif 4, Georgia, serif"
     fontSize: "24px"
     fontWeight: 400
     lineHeight: "30px"
   title-on-shell:
-    fontFamily: "Old Standard TT Bold, Georgia, serif"
+    fontFamily: "Source Serif 4 SemiBold, Georgia, serif"
     fontSize: "26px"
     fontWeight: 700
     lineHeight: "32px"
   header-bar:
-    fontFamily: "Old Standard TT Bold, Georgia, serif"
+    fontFamily: "Source Serif 4 SemiBold, Georgia, serif"
     fontSize: "20px"
     fontWeight: 700
   plate-title:
-    fontFamily: "Old Standard TT Bold, Georgia, serif"
+    fontFamily: "Source Serif 4 SemiBold, Georgia, serif"
     fontSize: "18px"
     fontWeight: 700
     lineHeight: "22px"
   part-name:
-    fontFamily: "Old Standard TT, Georgia, serif"
+    fontFamily: "Source Serif 4, Georgia, serif"
     fontSize: "18px"
     fontWeight: 400
     lineHeight: "23px"
   caption:
-    fontFamily: "Old Standard TT Italic, Georgia, serif"
+    fontFamily: "Source Serif 4 Italic, Georgia, serif"
     fontSize: "15px"
     fontWeight: 400
     lineHeight: "20px"
@@ -179,7 +179,7 @@ components:
 
 The app is a nineteenth-century anatomical atlas put to work on a phone. White plate paper, near-black ink, and a colour code borrowed from atlas page-edge tabs: crimson for muscle and exercise, green for food and organs, sepia for bones, ink for the body plate itself. Every answer starts from a named part, and the part is named on the plate with a dot, a hairline leader and a serif name, or numbered in a margin column that matches the numbered chips in the key below.
 
-Density is that of a reference book, not a wellness feed. Surfaces are matte and flat; structure comes from hairline rules, 1px borders and solid colour fields, never from gloss or gradients. Type does the atmosphere: Old Standard TT, the "modern" serif of late-Victorian science books, names screens, parts, foods and exercises and sets italic captions where other apps put small-caps labels; Jost, a geometric sans, carries controls, numbers and running text. The build explicitly refuses the wellness template it replaced: white floating cards, pill chips, gloss, Playfair, centred icon cards.
+Density is that of a reference book, not a wellness feed. Surfaces are matte and flat; structure comes from hairline rules, 1px borders and solid colour fields, never from gloss or gradients. Type does the atmosphere: Source Serif TT, the "modern" serif of late-Victorian science books, names screens, parts, foods and exercises and sets italic captions where other apps put small-caps labels; Jost, a geometric sans, carries controls, numbers and running text. The build explicitly refuses the wellness template it replaced: white floating cards, pill chips, gloss, Playfair, centred icon cards.
 
 The home is an atlas's list of plates: four framed plates, each a moving figure of what its part of the app holds (rendered from the 3D body, or drawn like an engraving), and a numbered key below carrying the full sentences. Five tabs (Anatomy, Exercises, Home in the middle, Foods, Themes) keep every part one tap away, along the bottom on a phone and down the start side on a tablet.
 
@@ -189,7 +189,7 @@ The default "Light" palette is the atlas. The twelve unlockable themes predate t
 - White plate paper and ink, with colour reserved for the section code.
 - Section colour as solid header bars with white serif titles; on home, as 4px plate head edges; in the tabs, as the open tab's icon, label and 12% tint.
 - Parts named on the 3D plate with leader lines; several picks numbered in a margin column matching numbered chips.
-- Old Standard TT for names and italic captions; Jost for controls and numbers.
+- Source Serif 4 for names and italic captions; Jost for controls and numbers.
 - Matte 8px controls, 10px lists and plates, hairline rules; no pills, no gloss.
 - Home figures drawn like engravings (hairline ink outline, section wash, ink hatching) or rendered from the 3D body, changing in one slow shared rhythm.
 
@@ -228,28 +228,28 @@ An ink-on-paper base with four code colours, each owning one part of the app and
 
 ## Typography
 
-**Display Font:** Old Standard TT (regular, italic, bold), with Georgia as the web fallback
+**Display Font:** Source Serif 4 (regular, italic, semibold), with Georgia as the web fallback
 **Body Font:** Jost (400, 500, 600, 700), Futura-like geometric sans
-**Arabic stand-ins:** Noto Naskh Arabic 600/700 for Old Standard; IBM Plex Sans Arabic at matching weights for Jost (line heights scaled x1.3 and x1.08)
-**Japanese stand-in:** the platform sans; Old Standard maps to its bold, italic to its regular
+**Arabic stand-ins:** Noto Naskh Arabic 600/700 for Source Serif; IBM Plex Sans Arabic at matching weights for Jost (line heights scaled x1.3 and x1.08)
+**Japanese stand-in:** the platform sans; Source Serif maps to its bold, italic to its regular
 
-**Character:** A late-nineteenth-century scientific serif against a clean geometric sans: the serif names things, the sans operates things.
+**Character:** A calm book serif against a clean geometric sans: the serif names things, the sans operates things.
 
 ### Hierarchy
-- **Display** (Old Standard bold, 44/50): the "Body Atlas" masthead on home only, over a full-width title-page double rule in ink (2px over 1px, 5px overall, 10px above and 14px below).
-- **Headline** (Old Standard regular, 32/39 to 34/41): the name of a single food, exercise or nutrient at the top of its page.
-- **Title** (Old Standard regular, 22/28 to 25/30): section headings ("Macronutrients", "Vitamins"), area and muscle names on area cards (30/36 on the hero card).
-- **Title on shell** (Old Standard bold, 26/32): titles on solid section fields; the bold is used on colour because the regular's hairlines thin out there. Header bar titles are the same bold at 20.
-- **Plate title** (Old Standard bold, 18/22): a home plate's printed name, after its italic graphite numeral (I to IV, 15/22). Key entries set the same bold at 24/30 in white on their section colour, after the numeral ringed at 14.
-- **Part name** (Old Standard regular, 17/22 to 18/23): names of parts, foods and exercises in lists; plate labels at 15/19.
-- **Caption** (Old Standard italic, 15/20, graphite): what a list or control group is, set like the legend under a plate ("Plates", "Key to the plates"). The peel control's "Layers" title is the same italic at 13/15, as is the layer name at the foot of Plate I (13/17); the home tagline at 19/26.
+- **Display** (Source Serif semibold, 44/50): the "Body Atlas" masthead on home only, over a full-width title-page double rule in ink (2px over 1px, 5px overall, 10px above and 14px below).
+- **Headline** (Source Serif regular, 32/39 to 34/41): the name of a single food, exercise or nutrient at the top of its page.
+- **Title** (Source Serif regular, 22/28 to 25/30): section headings ("Macronutrients", "Vitamins"), area and muscle names on area cards (30/36 on the hero card).
+- **Title on shell** (Source Serif semibold, 26/32): titles on solid section fields; the bold is used on colour because the regular's hairlines thin out there. Header bar titles are the same bold at 20.
+- **Plate title** (Source Serif semibold, 18/22): a home plate's printed name, after its italic graphite numeral (I to IV, 15/22). Key entries set the same bold at 24/30 in white on their section colour, after the numeral ringed at 14.
+- **Part name** (Source Serif regular, 17/22 to 18/23): names of parts, foods and exercises in lists; plate labels at 15/19.
+- **Caption** (Source Serif italic, 15/20, graphite): what a list or control group is, set like the legend under a plate ("Plates", "Key to the plates"). The peel control's "Layers" title is the same italic at 13/15, as is the layer name at the foot of Plate I (13/17); the home tagline at 19/26.
 - **Body** (Jost 400, 15/22): descriptions and running text; inputs and key descriptions at 16 (16/25 in the key).
 - **Label** (Jost 500-600, 13-14): chip, button and segmented labels.
 - **Meta** (Jost 600, 13/18, +0.2 tracking): counts and stats ("1254 exercises · 17 muscle groups").
 - **Tab label** (Jost 12/15): 500 when closed, 600 when open.
 
 ### Named Rules
-**The Names-In-Serif Rule.** Anything that is a thing in the world (a part, a food, an exercise, a nutrient, a screen, a plate) is set in Old Standard. Anything you press or count is Jost.
+**The Names-In-Serif Rule.** Anything that is a thing in the world (a part, a food, an exercise, a nutrient, a screen, a plate) is set in Source Serif. Anything you press or count is Jost.
 
 **The Italic Legend Rule.** Labels that describe a group are italic serif captions in graphite, in sentence case. There are no uppercase tracked small labels in this system.
 
@@ -328,7 +328,7 @@ Outlined 8px track with 2px padding and 3px gaps; the highlight (section colour,
 - **Layer rail (body):** a 52px column holding icon-only layer buttons (muscles, organs, bones); the open layer is filled in its colour. Icon-only is a binding user decision. Below it, the peel control titled "Layers" in italic caption.
 
 ### Plate labels (signature)
-When the camera rests, the picked part is inked onto the plate: an 8px dot in the layer colour with a paper rim on a visible point, a 1px ink leader over a 3px paper halo, and its name in Old Standard 15/19 on a 90%-paper backing, placed beside the part on the free side, else above or below, and only then on the rail side. Several picks get 20px numbered markers in a margin column, ordered top to bottom, leaders running to their dots; numbers match the chips in the key, and the part just picked has its marker filled. A part hidden under others gets a hollow 12px ring and a dashed leader (4 on, 3 off). Labels hide while the camera moves and fade in over 220ms.
+When the camera rests, the picked part is inked onto the plate: an 8px dot in the layer colour with a paper rim on a visible point, a 1px ink leader over a 3px paper halo, and its name in Source Serif 15/19 on a 90%-paper backing, placed beside the part on the free side, else above or below, and only then on the rail side. Several picks get 20px numbered markers in a margin column, ordered top to bottom, leaders running to their dots; numbers match the chips in the key, and the part just picked has its marker filled. A part hidden under others gets a hollow 12px ring and a dashed leader (4 on, 3 off). Labels hide while the camera moves and fade in over 220ms.
 
 ### Supporter badge
 Fixed gold `#d4a017` or diamond `#2fa8de` in every theme: 1px border in the badge colour over a 12% tint, 8px corners, icon plus Jost 700/13 label.
@@ -337,7 +337,7 @@ Fixed gold `#d4a017` or diamond `#2fa8de` in every theme: 1px border in the badg
 
 ### Do:
 - **Do** give every non-home screen the header bar of its section, coloured through `shellColor` so white text reads at 4.5:1 in every theme.
-- **Do** set names of parts, foods, exercises, plates and screens in Old Standard, and controls, numbers and descriptions in Jost.
+- **Do** set names of parts, foods, exercises, plates and screens in Source Serif, and controls, numbers and descriptions in Jost.
 - **Do** label groups with italic serif captions in graphite (15/20).
 - **Do** keep controls at 8px corners and lists and plates at 10px, with 1px hairline borders on plate paper.
 - **Do** name parts on the plate with a dot, a haloed hairline leader and a serif label, and number multiple picks in the margin to match their chips.
@@ -350,7 +350,7 @@ Fixed gold `#d4a017` or diamond `#2fa8de` in every theme: 1px border in the badg
 ### Don't:
 - **Don't** use pill-shaped chips or buttons; full rounding is for markers and counts only.
 - **Don't** put shadows, gradients or gloss on anything that sits on the page; only floating overlays cast soft shadows.
-- **Don't** use Playfair or any other display face in place of Old Standard TT.
+- **Don't** use Playfair or any other display face in place of Source Serif 4.
 - **Don't** set uppercase tracked small labels; captions are italic serif.
 - **Don't** put white text on a raw section accent; darken it through `readableOnWhite`.
 - **Don't** use section colours as decoration outside their section's job.

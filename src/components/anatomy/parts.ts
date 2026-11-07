@@ -2,7 +2,7 @@
 // Plain TypeScript with type-only imports: this file is imported by Node, the DOM component and React Native.
 
 import type { GroupCamera, MuscleLayer, SubMuscleId } from '../../data/muscles';
-import type { OrganPartId } from '../../data/organs';
+import type { BodySex, OrganPartId } from '../../data/organs';
 
 export type Vec3 = [x: number, y: number, z: number];
 
@@ -75,6 +75,9 @@ export type GlowLayer = 'skin' | 'muscles' | 'vessels' | 'bones';
  * - `organ-<part>`: organ parts, bones, blood vessels, nerves and immune organs (see organs.ts)
  * - `detail-<kind>`: every other branch of the arteries, veins and nerves; shown, but taps pass through
  * - `skin`
+ * - `<node>--male`, `<node>--female`: a part as it is in that sex's body, shown only for that
+ *   sex (see SexedNode); `skin--male` and `skin--female` are the genitals, the rest of the skin is
+ *   `skin`; `detail-arteries--male` and `detail-veins--male` the vessels of the penis and testes
  */
 export type ModelNodeName =
   | `muscle-${SubMuscleId}`
@@ -82,7 +85,27 @@ export type ModelNodeName =
   | 'muscle-sheets'
   | `organ-${OrganPartId}`
   | DetailNode
-  | 'skin';
+  | 'skin'
+  | SexedNode;
+
+/**
+ * A part that differs between the sexes, as it is in one of them. The model's body is a man's;
+ * for a woman's the build adds the female organs (and the skin of her genitals) and moves the
+ * organs around them aside, like the bladder, so each of those comes in two.
+ */
+export type SexedNode = `${`organ-${OrganPartId}` | 'skin' | DetailNode}--${BodySex}`;
+
+const SEX_SUFFIX = /--(male|female)$/;
+
+/** The node a sexed node is a version of (`organ-urinary_bladder--female` → `organ-urinary_bladder`); others as they are. */
+export function baseNode(node: ModelNodeName): Exclude<ModelNodeName, SexedNode> {
+  return node.replace(SEX_SUFFIX, '') as Exclude<ModelNodeName, SexedNode>;
+}
+
+/** The sex a node's version is for, or null for a node every body has. */
+export function nodeSex(node: ModelNodeName): BodySex | null {
+  return (SEX_SUFFIX.exec(node)?.[1] as BodySex | undefined) ?? null;
+}
 
 /** The branches of each network that aren't named parts, by the kind of part they continue. */
 export const DETAIL_NODES = {

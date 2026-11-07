@@ -2,7 +2,9 @@
 // and the person's settings for it, kept on the phone: a daily goal and reminders through the day.
 
 import { getDay, updateDay } from './journal';
-import { foodUnitOf, useProfile, weightKgOf, type ProfileState } from './profile';
+import { isPersonal, targetOf } from './data/dailyTargets';
+import { NUTRIENTS_BY_KEY } from './data/nutrients';
+import { foodUnitOf, personOf, useProfile, weightKgOf, type ProfileState } from './profile';
 import { createStore } from './storage';
 
 export const ML_PER_FL_OZ = 29.5735;
@@ -19,7 +21,7 @@ export interface WaterReminders {
 }
 
 interface WaterSettings {
-  /** Millilitres a day; null works it out from body weight. */
+  /** Millilitres a day, set by hand; null follows the calculator (see calculatorGoalOf). */
   goal: number | null;
   reminders: WaterReminders;
   /** The last notification response acted on, so one isn't counted again when the app reopens. */
@@ -40,11 +42,25 @@ export const updateWater = store.update;
 
 const round = (ml: number, step: number) => Math.round(ml / step) * step;
 
-/** About 35 ml for each kilogram, between 1.5 and 4 L, or 2 L until a weight is known. */
-export function goalOf(settings: WaterSettings, profile: ProfileState): number {
-  if (settings.goal) return settings.goal;
+/**
+ * The day's water goal the calculator's results give: the whole day's water need for the person's
+ * sex and age (or their own need, set in the calculator). It counts drinks and food together, as the
+ * tracker adds the water in the day's food to what's drunk. Until sex or age is set, about 40 ml for
+ * each kilogram, between 2 and 5 L, or 2.7 L until a weight is known.
+ */
+export function calculatorGoalOf(profile: ProfileState): number {
+  const person = personOf(profile);
+  if (isPersonal(person) || person.custom?.water) {
+    const need = targetOf(NUTRIENTS_BY_KEY.water, person)?.amount;
+    if (need) return round(need, 50);
+  }
   const kg = weightKgOf(profile);
-  return kg > 0 ? Math.min(4000, Math.max(1500, round(kg * 35, 250))) : 2000;
+  return kg > 0 ? Math.min(5000, Math.max(2000, round(kg * 40, 250))) : 2700;
+}
+
+/** The person's own goal when they set one, else the calculator's. */
+export function goalOf(settings: WaterSettings, profile: ProfileState): number {
+  return settings.goal ?? calculatorGoalOf(profile);
 }
 
 export function useWaterGoal(): number {

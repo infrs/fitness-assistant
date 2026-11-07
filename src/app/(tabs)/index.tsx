@@ -15,6 +15,7 @@ import { THEME_FACES } from '../../components/home/ThemeFigure';
 import { TopBar } from '../../components/home/TopBar';
 import { LanguageMenu } from '../../components/LanguageMenu';
 import { RAIL_FROM, RAIL_WIDTH } from '../../components/ui/TabBar';
+import { SupporterSeal } from '../../components/ui/SupporterSeal';
 import { Text } from '../../components/ui/Text';
 import { BODY_AREAS } from '../../data/bodyMap';
 import { EXERCISES } from '../../data/exercises';
@@ -24,7 +25,7 @@ import { NUTRIENTS } from '../../data/nutrients';
 import { DISPLAY_BOLD, DISPLAY_ITALIC } from '../../fonts';
 import { count, isRTL, t } from '../../i18n';
 import { useJournalCounts } from '../../journal';
-import { useSupport } from '../../support/store';
+import { perksOf, useSupport } from '../../support/store';
 import { isThemeUnlocked, onShell, readableOnWhite, shellColor, THEMES, usePalette, type Palette, type Section } from '../../theme';
 import { useTour, useTourScroll, useTourTarget, type TourStep } from '../../tour';
 
@@ -38,7 +39,7 @@ const GAP = 10;
 /** A plate's caption under its figure: its name and two facts, at the phone's usual text size. */
 const CAPTION_HEIGHT = 76;
 /** The most the plates' words grow with the phone's text size, so the plates still fit one screen. */
-const PLATE_TEXT_SCALE = 1.4;
+const PLATE_TEXT_SCALE = 1.25;
 /** A plate's coloured edge and its hairline frame, top and bottom. */
 const PLATE_CHROME = 4 + 2;
 
@@ -57,6 +58,7 @@ function inkOf(palette: Palette, section: Section): string {
 export default function Home() {
   const palette = usePalette();
   const support = useSupport();
+  const { badge } = perksOf(support);
   const collection = useCollection();
   const screen = useWindowDimensions();
   const logged = useJournalCounts();
@@ -242,8 +244,14 @@ export default function Home() {
           <View onLayout={(event) => setHeadHeight(event.nativeEvent.layout.height)}>
             <TopBar onLanguage={() => setLanguageOpen(true)} onAbout={() => setCreditsOpen(true)} />
             <View style={styles.masthead}>
-              {/* A Latin name sets itself left; in Arabic it goes to the start side with the rules under it. */}
-              <Text style={[styles.name, { color: palette.text, textAlign: isRTL() ? 'right' : 'left' }]}>{NAME}</Text>
+              {/* A Latin name sets itself left; in Arabic it goes to the start side with the rules under it.
+                  A supporter's seal stands beside it, where it has the room it needs. */}
+              <View style={styles.nameRow}>
+                <Text style={[styles.name, { color: palette.text, textAlign: isRTL() ? 'right' : 'left', flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit>
+                  {NAME}
+                </Text>
+                {badge && <SupporterSeal badge={badge} />}
+              </View>
               {/* A title page's double rule, thick over thin. */}
               <View style={[styles.rules, { borderColor: palette.text }]} />
             </View>
@@ -393,6 +401,7 @@ const styles = StyleSheet.create({
   // One column, centred on a tablet rather than stretched into bands.
   content: { paddingHorizontal: MARGIN, paddingTop: 12, paddingBottom: 12, gap: GAP, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   masthead: { marginTop: 2 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   name: { fontFamily: DISPLAY_BOLD, fontSize: 38, lineHeight: 44 },
   rules: { height: 5, borderTopWidth: 2, borderBottomWidth: 1, marginTop: 6, marginBottom: 2 },
   grid: { gap: GAP },

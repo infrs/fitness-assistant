@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ExerciseThumb } from '../../../components/exercises/ExerciseThumb';
 import { trainInkOf } from '../../../components/plan/ink';
 import { Chip } from '../../../components/ui/Chip';
-import { inputFont, Text } from '../../../components/ui/Text';
+import { inputFont, Text, MAX_TEXT_SCALE } from '../../../components/ui/Text';
 import { getExercise } from '../../../data/exercises';
 import { isTimed, removeSession, updateSession, usePlanner, type StoredSession } from '../../../data/planner';
 import { kgOf, shownWeight, unitLabel, useWeightUnit } from '../../../weightUnits';
@@ -44,7 +44,7 @@ export default function EditSession() {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.group}>
           <Text style={[styles.caption, { color: palette.textMuted }]}>{t('Name')}</Text>
-          <TextInput
+          <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
             value={session.name}
             onChangeText={(name) => change(() => ({ name }))}
             placeholder={t('Session name')}
@@ -104,7 +104,7 @@ export default function EditSession() {
                           changeExercise(i, { reps: n === 1 ? `${bare || '30'} s` : bare || '10' });
                         }}
                       />
-                      <TextInput
+                      <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
                         value={e.reps.replace(/\s*s$/, '')}
                         onChangeText={(text) => {
                           const clean = text.replace(/[^\d–\-]/g, '').slice(0, 7);
@@ -208,7 +208,7 @@ function WeightBox({ kg, label, onChange }: { kg: number | undefined; label: str
   const unit = useWeightUnit();
   const [text, setText] = useState(kg === undefined ? '' : String(shownWeight(kg, unit)));
   return (
-    <TextInput
+    <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
       value={text}
       onChangeText={(value) => {
         const clean = value.replace(',', '.').replace(/[^\d.]/g, '').slice(0, 5);

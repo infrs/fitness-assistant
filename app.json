@@ -160,8 +160,9 @@
         "expo-build-properties",
         {
           "android": {
-            "enableMinifyInReleaseBuilds": false,
-            "enableShrinkResourcesInReleaseBuilds": false
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": false,
+            "extraProguardRules": "# Body Atlas: R8 removes code nothing uses but renames nothing, so every class that native code,\n# the manifest or reflection finds by name keeps its name, and Play Console crash reports stay readable.\n-dontobfuscate\n-keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions\n\n# The app's own native module (modules/splash-theme).\n-keep class expo.modules.splashtheme.** { *; }\n\n# Native libraries that ship no R8 rules of their own: kept whole.\n-keep class expo.modules.sqlite.** { *; }\n-keep class expo.modules.iap.** { *; }\n-keep class dev.hyo.openiap.** { *; }\n-keep class com.android.billingclient.** { *; }\n-keep class io.invertase.googlemobileads.** { *; }\n-keep class expo.modules.alternateappicons.** { *; }\n-keep class expo.modules.webview.** { *; }\n-keep class com.reactnativecommunity.webview.** { *; }\n-keep class expo.modules.taskmanager.** { *; }\n-keep class expo.modules.notifications.** { *; }\n-keep class com.swmansion.reanimated.** { *; }\n-keep class com.swmansion.worklets.** { *; }\n-keep class com.facebook.react.turbomodule.** { *; }\n\n# The 3D body's page talks to the app through WebView JavaScript interfaces, found by name.\n-keepclassmembers class * {\n  @android.webkit.JavascriptInterface <methods>;\n}\n"
           }
         }
       ]

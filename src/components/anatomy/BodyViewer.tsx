@@ -8,6 +8,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type DerivedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { backdropCss } from '../../backdrops';
+import { useBodySex } from '../../profile';
 import { MUSCLE_LAYERS } from '../../data/muscles';
 import { DISPLAY_ITALIC } from '../../fonts';
 import { dirIcon, t, tc } from '../../i18n';
@@ -225,6 +226,7 @@ export function BodyViewer({
   onReady,
 }: BodyViewerProps) {
   const palette = usePalette();
+  const sex = useBodySex();
   const insets = useSafeAreaInsets();
   const [turning, setTurning] = useState(false);
   // Counts each time the tab comes back into view, for the viewer to measure itself again.
@@ -281,6 +283,7 @@ export function BodyViewer({
         pain={pain}
         peel={peel}
         hidden={hidden}
+        sex={sex}
         isolated={isolated}
         isolatedGroup={isolatedGroup}
         camera={camera}

@@ -16,10 +16,12 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { SUB_MUSCLE_BY_ID, SUB_MUSCLES, type MuscleGroupId, type MuscleLayer, type SubMuscleId } from '../../data/muscles';
-import { ORGAN_PART_BY_ID, partsOf, type OrganAreaId, type OrganPart, type OrganPartId } from '../../data/organs';
+import { ORGAN_PART_BY_ID, partsOf, SEXED_PARTS, type BodySex, type OrganAreaId, type OrganPart, type OrganPartId } from '../../data/organs';
 import { ANATOMY_MODEL_GLB_BASE64 } from './model.generated';
 import {
+  baseNode,
   DETAIL_NODES,
+  nodeSex,
   OTHER_MUSCLE_LAYERS,
   type DetailNode,
   type CameraCommand,
@@ -58,6 +60,8 @@ export interface AnatomyViewerProps {
   peel: number;
   /** Part ids hidden from view (organ and bone mode). */
   hidden: string[];
+  /** The body's sex: the other sex's parts are left out (see SexedNode). */
+  sex: BodySex;
   /** The one part shown on its own, with everything else hidden; null shows everything. */
   isolated: string | null;
   /** A group of parts shown on their own (a muscle group, a body area); null shows everything. */
@@ -135,6 +139,23 @@ const PART_COLORS: Partial<Record<OrganPartId, string>> = {
   descending_colon: '#c99475',
   sigmoid_colon: '#c28b6c',
   pancreas: '#e6c37d',
+  tongue: '#c9666e',
+  salivary_glands: '#e2b9a0',
+  hypothalamus: '#dba39b',
+  pituitary_gland: '#c97d70',
+  pineal_gland: '#cf9a86',
+  parathyroid_glands: '#c58a4c',
+  adrenal_glands: '#d9a548',
+  kidneys: '#8f3b36',
+  ureters: '#e0c7a0',
+  urinary_bladder: '#d9a58c',
+  testes: '#e6cdc3',
+  vas_deferens: '#e3d2b8',
+  seminal_vesicles: '#d8b48e',
+  prostate: '#c98d7c',
+  ovaries: '#e8c4ab',
+  fallopian_tubes: '#d88f88',
+  uterus: '#c9727a',
   thymus: '#d8aaa0',
   spleen: '#7d3045',
   palatine_tonsils: '#d4848b',
@@ -192,16 +213,29 @@ function muscleLayer(node: ModelNodeName): MuscleLayer | null {
   return id ? SUB_MUSCLE_BY_ID[id].layer : null;
 }
 
-/** The organ part a model node shows, or null (muscles, skin, lungs). */
+/** The organ part a model node shows (either sex's version of it), or null (muscles, skin, lungs). */
 function organPart(node: ModelNodeName): OrganPart | null {
-  if (!node.startsWith('organ-')) return null;
-  return ORGAN_PART_BY_ID[node.slice('organ-'.length) as OrganPartId] ?? null;
+  const base = baseNode(node);
+  if (!base.startsWith('organ-')) return null;
+  return ORGAN_PART_BY_ID[base.slice('organ-'.length) as OrganPartId] ?? null;
+}
+
+/** Whether a node is the skin, or the skin of either sex's genitals. */
+const isSkin = (node: ModelNodeName) => baseNode(node) === 'skin';
+
+/** The sex a node is only for (its version of a part, or a part only that sex has), or null for both. */
+function sexOf(node: ModelNodeName): BodySex | null {
+  const part = organPart(node);
+  return nodeSex(node) ?? (part ? (SEXED_PARTS[part.id] ?? null) : null);
 }
 
 type DetailKind = (typeof DETAIL_NODES)[DetailNode];
 
 /** The kind of part a detail network carries on from (artery, vein or nerve), or null for any other node. */
-const detailKind = (node: ModelNodeName): DetailKind | null => (node in DETAIL_NODES ? DETAIL_NODES[node as DetailNode] : null);
+const detailKind = (node: ModelNodeName): DetailKind | null => {
+  const base = baseNode(node);
+  return base in DETAIL_NODES ? DETAIL_NODES[base as DetailNode] : null;
+};
 
 /** The area holding the named vessels or nerves each network branches from. */
 const DETAIL_AREAS: Record<DetailKind, OrganAreaId> = { artery: 'heart', vein: 'heart', nerve: 'brain', lymph: 'immunity' };
@@ -229,7 +263,7 @@ function partId(node: ModelNodeName, mode: ViewerMode): string | null {
 }
 
 function isGlowing(node: ModelNodeName, glow: GlowLayer | null): boolean {
-  if (glow === 'skin') return node === 'skin';
+  if (glow === 'skin') return isSkin(node);
   if (glow === 'muscles') return node.startsWith('muscle-');
   if (glow === 'bones') return organPart(node)?.kind === 'bone';
   if (glow === 'vessels') {
@@ -276,6 +310,7 @@ interface Look {
   pain: PainLook | null;
   peel: number;
   hidden: string[];
+  sex: BodySex;
   isolated: string | null;
   isolatedGroup: string[] | null;
   colors: ViewerColors;
@@ -738,7 +773,7 @@ function createScene(
           emissive = accent;
           emissiveIntensity = 0.08;
         }
-      } else if (node === 'skin') {
+      } else if (isSkin(node)) {
         visible = mode === 'organs';
         color.set(colors.skin);
         opacity = 0.14;
@@ -798,6 +833,9 @@ function createScene(
       const userHidden = id !== null ? hidden.has(id) : network !== null && network.every((p) => hidden.has(p));
       const inGroup = group === null || (id !== null ? group.has(id) : network !== null && network.some((p) => group.has(p)));
       if (userHidden || !inGroup || (isolated !== null && id !== isolated)) visible = false;
+      // The other sex's parts, and its version of the parts that differ.
+      const sex = sexOf(node);
+      if (sex !== null && sex !== look.sex) visible = false;
       // A peeled muscle is gone, unless it's selected: then its see-through highlight stays,
       // a ghost of it, so you can still see where it is.
       mesh.visible = visible && (!peeled || isSelected);
@@ -818,7 +856,7 @@ function createScene(
       // solid can't show its inside either, so its inside isn't drawn; that halves the triangles
       // drawn for most of the body, and the pixels shaded for them. See-through parts keep both
       // sides, as their far side shows through.
-      const side = node === 'skin' || (mesh.userData.closed === true && !transparent) ? THREE.FrontSide : THREE.DoubleSide;
+      const side = isSkin(node) || (mesh.userData.closed === true && !transparent) ? THREE.FrontSide : THREE.DoubleSide;
       // Colors and opacity are read on every draw; these two pick the shader, which three.js
       // then has to look up again, so only flag the materials where they change.
       if (material.transparent !== transparent || material.side !== side) {
@@ -827,7 +865,7 @@ function createScene(
         material.needsUpdate = true;
       }
       // Draw see-through layers after solid ones, outermost last.
-      mesh.renderOrder = node === 'skin' ? 3 : opacity < 1 ? 2 : 0;
+      mesh.renderOrder = isSkin(node) ? 3 : opacity < 1 ? 2 : 0;
 
       const xray = xrays.get(node);
       if (xray) xray.visible = painted && visible;
@@ -924,7 +962,7 @@ function createScene(
     camera.updateMatrixWorld();
     const sight = controls.target.clone().sub(camera.position).normalize();
     raycaster.set(camera.position, sight);
-    const solid = [...meshes].filter(([node, mesh]) => drawn(mesh) && node !== 'skin' && node !== 'muscle-sheets');
+    const solid = [...meshes].filter(([node, mesh]) => drawn(mesh) && !isSkin(node) && node !== 'muscle-sheets');
     const hits = raycaster.intersectObjects(
       solid.map(([, mesh]) => mesh),
       false,
@@ -1036,7 +1074,7 @@ function createScene(
     // parts onto a part of the open area means that part; on the whole body, the first part hit
     // other than the lungs, which wrap around the heart, so a lung is what a tap on its own edge
     // means. The muscle layer, when lit up, covers everything inside.
-    const visible = [...meshes].filter(([node, mesh]) => drawn(mesh) && node !== 'skin');
+    const visible = [...meshes].filter(([node, mesh]) => drawn(mesh) && !isSkin(node));
     const hits = raycaster.intersectObjects(
       visible.map(([, mesh]) => mesh),
       false,
@@ -1198,6 +1236,17 @@ function createScene(
           else left.expandByPoint(point);
         }
         bounds.set(node, { all, right: right.isEmpty() ? all : right, left: left.isEmpty() ? all : left });
+        // A part that differs between the sexes is framed by where either version of it is.
+        const base = baseNode(node);
+        if (base !== node) {
+          const both = bounds.get(base);
+          const join = (a: THREE.Box3 | undefined, b: THREE.Box3) => (a ? a.clone().union(b) : b.clone());
+          bounds.set(base, {
+            all: join(both?.all, all),
+            right: join(both?.right, right.isEmpty() ? all : right),
+            left: join(both?.left, left.isEmpty() ? all : left),
+          });
+        }
         body.union(all);
 
         if (!muscleId(node) && !organPart(node)) continue;
@@ -1289,6 +1338,7 @@ export default function AnatomyViewer({
   pain,
   peel,
   hidden,
+  sex,
   isolated,
   isolatedGroup,
   camera,
@@ -1325,8 +1375,8 @@ export default function AnatomyViewer({
   }, []);
 
   useEffect(() => {
-    sceneRef.current?.update({ mode, selected, bright, glow, pain, peel, hidden, isolated, isolatedGroup, colors, backdrop, page: !!page });
-  }, [mode, selected, bright, glow, pain, peel, hidden, isolated, isolatedGroup, colors, backdrop, page, loaded]);
+    sceneRef.current?.update({ mode, selected, bright, glow, pain, peel, hidden, sex, isolated, isolatedGroup, colors, backdrop, page: !!page });
+  }, [mode, selected, bright, glow, pain, peel, hidden, sex, isolated, isolatedGroup, colors, backdrop, page, loaded]);
 
   useEffect(() => {
     sceneRef.current?.setInset(inset);

@@ -110,13 +110,13 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
   const spot = (area && area.spots.find((s) => s.id === spotId)) ?? null;
   const openJoint = joint ? JOINT_BY_ID[joint] : null;
 
-  // Bones and joints
+  // Bones and joints. Picking one again unpicks it, leaving the camera where it is, like the X.
   const toggleBone = (id: OrganPartId) => {
     setIsolated(false);
     setJoint(null);
     if (picked === id) {
       setPicked(null);
-      go(home());
+      go(stay());
     } else {
       setPicked(id);
       go(framePart(id));
@@ -128,7 +128,7 @@ export function useBoneLayer(go: (shot: CameraShot) => void) {
     setPicked(null);
     if (joint === id) {
       setJoint(null);
-      go(home());
+      go(stay());
     } else {
       setJoint(id);
       go(frameJoint(JOINT_BY_ID[id]));
@@ -302,7 +302,7 @@ export type BoneLayer = ReturnType<typeof useBoneLayer>;
 
 export function BonePanel({ layer }: { layer: BoneLayer }) {
   const palette = usePalette();
-  const { view, pickedBone, openJoint, area } = layer;
+  const { view, pickedBone, openJoint, area, spot } = layer;
   const somethingOpen = view === 'names' ? pickedBone !== null || openJoint !== null : area !== null;
   const openName = pickedBone ? tn(pickedBone.label) : openJoint ? tn(openJoint.label) : null;
 
@@ -322,12 +322,20 @@ export function BonePanel({ layer }: { layer: BoneLayer }) {
 
       <SheetBody>
         {view === 'names' ? <BoneNames layer={layer} /> : <AchesAndPains layer={layer} />}
-        {view === 'names' && (
+        {view === 'names' ? (
           <ShareFooter
             name={openName}
             hint={t('Pick a bone or joint to share it')}
             color={palette.anatomy}
             onShare={() => openName && sharePart('bone', openName, t((pickedBone ? ORGAN_INFO[pickedBone.id].about : openJoint?.about) ?? ''))}
+          />
+        ) : (
+          // The area open, or its sore spot: where it is, and what pain there usually means.
+          <ShareFooter
+            name={area ? (spot ? `${t(area.label)} · ${t(spot.label)}` : t(area.label)) : null}
+            hint={t('Pick where it hurts to share it')}
+            color={palette.anatomy}
+            onShare={() => area && sharePart('pain', spot ? `${t(area.label)} · ${t(spot.label)}` : t(area.label), t(spot ? spot.where : area.summary))}
           />
         )}
       </SheetBody>

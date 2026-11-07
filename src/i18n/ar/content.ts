@@ -6,6 +6,32 @@
 // Imported by scripts/check-translations.ts too, so this file must not import anything.
 
 export const CONTENT: Record<string, string> = {
+  'Balances fluids with sodium and potassium, and makes stomach acid.':
+    'يوازن السوائل مع الصوديوم والبوتاسيوم، ويصنع حمض المعدة.',
+  'Chloride is the other half of salt (sodium chloride). It works with sodium and potassium to keep the right amount of fluid in and around your cells and to carry nerve signals, and your stomach uses it to make the acid that digests food and kills germs.':
+    'الكلوريد هو النصف الآخر من الملح (كلوريد الصوديوم). يعمل مع الصوديوم والبوتاسيوم ليحافظ على الكمية الصحيحة من السوائل داخل خلاياك وحولها ولينقل الإشارات العصبية، وتستخدمه معدتك لصنع الحمض الذي يهضم الطعام ويقتل الجراثيم.',
+  'Nearly all of it comes from salt, so getting enough sodium means getting enough chloride.':
+    'كله تقريبًا يأتي من الملح، فمن يحصل على ما يكفي من الصوديوم يحصل على ما يكفي من الكلوريد.',
+  'Tomatoes, celery, lettuce, olives, rye and seaweed have some of their own.':
+    'في الطماطم والكرفس والخس والزيتون والجاودار والأعشاب البحرية شيء خاص بها منه.',
+  'A shortage is very rare. It can follow a lot of vomiting, diarrhea or heavy sweating.':
+    'النقص نادر جدًا. قد يحدث بعد قيء أو إسهال كثير أو تعرق شديد.',
+  'The adult upper limit is 3,600 mg a day. Too much comes with too much salt, so keeping sodium down keeps chloride down too.':
+    'الحد الأعلى للبالغين 3,600 ملغ يوميًا. والزيادة تأتي مع زيادة الملح، فإبقاء الصوديوم منخفضًا يبقي الكلوريد منخفضًا أيضًا.',
+  'Keeps your blood from turning too acidic. Fruit and vegetables give your body the most.':
+    'يمنع دمك من أن يصبح حمضيًا جدًا. الفاكهة والخضار تمنح جسمك أكثره.',
+  'Bicarbonate is the base that holds your blood’s acidity in a narrow, healthy range. Your kidneys make most of it, but food adds to it: the potassium, magnesium and calcium in fruit and vegetables come with acids your body turns into bicarbonate, while the protein and phosphorus in meat, cheese and grains leave acid for it to neutralize.':
+    'البيكربونات هي القاعدة التي تبقي حموضة دمك في نطاق ضيق وصحي. تصنع كليتاك معظمها، لكن الطعام يضيف إليها: فالبوتاسيوم والمغنيسيوم والكالسيوم في الفاكهة والخضار تأتي مع أحماض يحولها جسمك إلى بيكربونات، بينما يترك البروتين والفوسفور في اللحم والجبن والحبوب حمضًا عليه أن يعادله.',
+  'Fruit, vegetables, potatoes and beans give the most. Raisins, spinach and bananas are among the richest.':
+    'الفاكهة والخضار والبطاطس والبقول تعطي أكثرها. الزبيب والسبانخ والموز من أغناها.',
+  'Meat, fish, eggs, cheese and grains show none: they leave acid instead. Plenty of vegetables alongside them balances it.':
+    'اللحم والسمك والبيض والجبن والحبوب لا تظهر لها أي كمية: فهي تترك حمضًا بدلًا منها. الكثير من الخضار معها يعيد التوازن.',
+  'Baking soda is sodium bicarbonate, so food baked with it, and some mineral waters, have some of their own.':
+    'صودا الخبز هي بيكربونات الصوديوم، لذا فما يُخبز بها، وبعض المياه المعدنية، فيه شيء خاص به منها.',
+  'There’s no daily need from food, so there’s no target here, only how much base each food leaves.':
+    'لا توجد حاجة يومية منها من الطعام، لذا لا هدف هنا، فقط مقدار القاعدة التي يتركها كل طعام.',
+  'A day of mostly meat and grains leaves acid for your kidneys to clear; a day with plenty of plants leaves base instead.':
+    'يوم معظمه لحم وحبوب يترك حمضًا على كليتيك التخلص منه؛ ويوم فيه الكثير من النباتات يترك قاعدة بدلًا منه.',
   // --- Nutrients: what each one does, tips and facts
   'Builds and repairs muscle, skin, enzymes and hormones.':
     'يبني ويُصلح العضلات والجلد والإنزيمات والهرمونات.',
@@ -1360,8 +1386,6 @@ export const CONTENT: Record<string, string> = {
     'يساعد عينيك على استخدام فيتامين أ.',
   'DHA is concentrated in the retina.':
     'يتركز DHA في الشبكية.',
-  'This small gland in your neck makes hormones that set how fast your body uses energy.':
-    'هذه الغدة الصغيرة في رقبتك تصنع هرمونات تحدد سرعة استخدام جسمك للطاقة.',
   'Iodine matters most for the thyroid. It comes mainly from iodized salt, dairy and seafood. We don’t have food-by-food iodine data yet.':
     'اليود أهم ما تحتاجه الغدة الدرقية. يأتي أساسًا من الملح المعالج باليود والألبان والمأكولات البحرية. وليست لدينا بعد بيانات اليود لكل طعام.',
   'Needed by the enzymes that activate thyroid hormone.':
@@ -2615,4 +2639,110 @@ export const CONTENT: Record<string, string> = {
     'الكميات الكبيرة كل يوم، مع قلة اللحم، قد تؤدي مع الوقت إلى نقص الحديد والزنك.',
   'Amounts here are estimates: phytate varies with the crop and drops a lot with soaking and cooking.':
     'الكميات هنا تقديرات: تختلف الفيتات بحسب المحصول وتنخفض كثيرًا بالنقع والطهي.',
+  'An almond-sized region at the base of the brain that links your nerves to your hormones. It senses your temperature, hunger, thirst and the hormones in your blood, tells the pituitary gland below it what to release, and keeps your body clock.':
+    'منطقة بحجم حبة اللوز في قاعدة الدماغ تربط أعصابك بهرموناتك. تستشعر حرارتك وجوعك وعطشك والهرمونات في دمك، وتخبر الغدة النخامية تحتها بما تفرزه، وتضبط ساعة جسمك.',
+  'The hypothalamus senses when you’re short of water and makes you thirsty.':
+    'يشعر الوطاء حين ينقصك الماء فيجعلك عطشان.',
+  'A pea-sized gland hanging below the brain, in a pocket of bone behind the nose. Its front lobe makes growth hormone and the hormones that tell the thyroid, adrenal glands, ovaries and testes what to do; its back lobe releases hormones that save water and start labor and breastfeeding. Most growth hormone is released in deep sleep.':
+    'غدة بحجم حبة البازلاء تتدلى تحت الدماغ في تجويف عظمي خلف الأنف. يصنع فصها الأمامي هرمون النمو والهرمونات التي توجّه الغدة الدرقية والكظرية والمبيضين والخصيتين، ويفرز فصها الخلفي هرمونات توفّر الماء وتبدأ الولادة والرضاعة. ويُفرَز معظم هرمون النمو في النوم العميق.',
+  'Growth hormone and the pituitary’s other messengers are proteins, built from the amino acids in your food.':
+    'هرمون النمو وسائر رسائل الغدة النخامية بروتينات تُبنى من الأحماض الأمينية في طعامك.',
+  'A tiny pine-cone-shaped gland deep in the middle of the brain. When it gets dark, it turns serotonin into melatonin, which tells your body it’s night and helps you fall asleep. Bright screens late in the evening can hold it back.':
+    'غدة صغيرة جدًا على شكل كوز الصنوبر في وسط الدماغ. حين يحلّ الظلام تحوّل السيروتونين إلى ميلاتونين، الذي يخبر جسمك أن الوقت ليل ويساعدك على النوم. وقد تؤخّرها الشاشات الساطعة في آخر المساء.',
+  'Melatonin is made from this amino acid, by way of serotonin. Enough protein covers it.':
+    'يُصنع الميلاتونين من هذا الحمض الأميني عبر السيروتونين. ويكفي البروتين الكافي لتغطيته.',
+  'Needed to turn tryptophan into serotonin, which becomes melatonin.':
+    'لازم لتحويل التريبتوفان إلى سيروتونين، الذي يصير ميلاتونين.',
+  'Caffeine late in the day can delay sleep, even when you don’t feel it.':
+    'الكافيين في آخر النهار قد يؤخر النوم حتى لو لم تشعر به.',
+  'Four glands the size of a grain of rice on the back of the thyroid. When the calcium in your blood drops, they release parathyroid hormone, which draws calcium from bone, has the kidneys keep more of it, and has them activate vitamin D so you absorb more from food.':
+    'أربع غدد بحجم حبة الأرز خلف الغدة الدرقية. حين ينخفض الكالسيوم في دمك تفرز هرمون الغدة جار الدرقية، الذي يسحب الكالسيوم من العظام ويجعل الكليتين تحتفظان بالمزيد منه وتنشّطان فيتامين د لتمتص المزيد من الطعام.',
+  'Getting enough from food means the glands don’t have to draw calcium out of your bones.':
+    'الحصول على ما يكفي من الطعام يعني ألا تضطر الغدد إلى سحب الكالسيوم من عظامك.',
+  'Works with parathyroid hormone to keep your blood calcium steady.':
+    'يعمل مع هرمون الغدة جار الدرقية لإبقاء الكالسيوم في دمك ثابتًا.',
+  'Needed to release parathyroid hormone, and for it to work.':
+    'لازم لإفراز هرمون الغدة جار الدرقية ولعمله.',
+  'Two small glands, one on top of each kidney. Their outer layer makes cortisol, which keeps your blood sugar up and helps you handle stress, and aldosterone, which balances salt and water. Their core makes adrenaline, the fast fight-or-flight hormone.':
+    'غدتان صغيرتان، واحدة فوق كل كلية. تصنع طبقتهما الخارجية الكورتيزول، الذي يُبقي سكر الدم مرتفعًا ويساعدك على مواجهة التوتر، والألدوستيرون الذي يوازن الملح والماء. ويصنع لبّهما الأدرينالين، هرمون الكرّ أو الفرّ السريع.',
+  'A bundle of muscles covered in thousands of taste buds that sense sweet, salty, sour, bitter and umami. It moves food around as you chew, shapes it into a ball to swallow, and shapes the sounds of speech.':
+    'حزمة من العضلات تغطيها آلاف براعم التذوق التي تميّز الحلو والمالح والحامض والمر والأومامي. يحرّك الطعام أثناء المضغ، ويشكّله كتلة للبلع، ويشكّل أصوات الكلام.',
+  'Low levels can dull your sense of taste.':
+    'انخفاضه قد يُضعف حاسة التذوق.',
+  'Running low can make the tongue sore and swollen.':
+    'نقصه قد يجعل اللسان مؤلمًا ومتورمًا.',
+  'Running low can make the tongue red, smooth and sore.':
+    'نقصه قد يجعل اللسان أحمر وأملس ومؤلمًا.',
+  'Low iron can make the tongue pale, smooth and sore.':
+    'نقص الحديد قد يجعل اللسان شاحبًا وأملس ومؤلمًا.',
+  'Three pairs of glands, in front of the ears, under the jaw and under the tongue, make half a liter to a liter and a half of saliva a day. It moistens food so you can swallow, starts digesting starch with the enzyme amylase, and washes acid off your teeth.':
+    'ثلاثة أزواج من الغدد، أمام الأذنين وتحت الفك وتحت اللسان، تصنع من نصف لتر إلى لتر ونصف من اللعاب يوميًا. يرطّب الطعام لتستطيع بلعه، ويبدأ هضم النشا بإنزيم الأميليز، ويغسل الحمض عن أسنانك.',
+  'Saliva is almost all water; when you’re short of it, your mouth goes dry.':
+    'اللعاب كله تقريبًا ماء؛ وحين ينقصك الماء يجفّ فمك.',
+  'Sugar feeds the mouth bacteria that make acid, which saliva then has to wash away.':
+    'السكر يغذّي بكتيريا الفم التي تصنع الحمض، فيضطر اللعاب إلى غسله.',
+  'Two fist-sized, bean-shaped organs against your back, under the lowest ribs. About a million tiny filters in each clean your blood and balance its water, salt and acidity. The kidneys also make the active form of vitamin D, and a hormone that tells your bone marrow to make red blood cells.':
+    'عضوان بحجم القبضة على شكل حبة الفاصوليا عند ظهرك، تحت الأضلاع السفلى. نحو مليون مرشح دقيق في كل منهما ينقّي دمك ويوازن ماءه وملحه وحموضته. وتصنع الكليتان أيضًا الشكل النشط من فيتامين د، وهرمونًا يطلب من نخاع العظم صنع خلايا الدم الحمراء.',
+  'Two thin muscular tubes, 25 to 30 cm long, that squeeze urine down from the kidneys to the bladder in small waves. A kidney stone stuck in one causes the sharp, coming-and-going pain of renal colic.':
+    'أنبوبان عضليان رفيعان بطول 25 إلى 30 سم يدفعان البول من الكليتين إلى المثانة في موجات صغيرة. والحصاة العالقة في أحدهما تسبب ألم المغص الكلوي الحاد الذي يأتي ويذهب.',
+  'Keeps urine flowing and dilute, so small crystals wash through instead of growing into stones.':
+    'يُبقي البول جاريًا ومخففًا، فتخرج البلورات الصغيرة بدل أن تكبر وتصير حصى.',
+  'Most kidney stones are calcium oxalate. If you’ve had them, go easy on high-oxalate foods like spinach, rhubarb and nuts.':
+    'معظم حصى الكلى من أكسالات الكالسيوم. إن أصابتك من قبل، فخفّف من الأطعمة الغنية بالأكسالات مثل السبانخ والراوند والمكسرات.',
+  'A stretchy muscular bag low in the pelvis that usually holds up to 400 to 600 ml of urine. Nerves in its wall tell you when it’s filling, and it squeezes to empty through the urethra.':
+    'كيس عضلي مرن في أسفل الحوض يتسع عادة لما يصل إلى 400–600 مل من البول. تخبرك الأعصاب في جداره حين يمتلئ، وينقبض ليفرغ عبر الإحليل.',
+  'Drinking enough flushes the bladder often, which may help prevent infections.':
+    'شرب ما يكفي يغسل المثانة كثيرًا، وقد يساعد ذلك على الوقاية من الالتهابات.',
+  'Can irritate the bladder and make you need to go more often.':
+    'قد يهيّج المثانة ويجعلك تحتاج إلى دخول الحمام أكثر.',
+  'Two oval glands in the scrotum, kept a few degrees cooler than the body, as sperm need. Coiled tubes inside make millions of sperm a day, which mature in the epididymis on the back of each testis, and the cells between the tubes make testosterone.':
+    'غدتان بيضاويتان في كيس الصفن، أبرد من الجسم ببضع درجات كما تحتاج الحيوانات المنوية. تصنع الأنابيب الملتفة داخلهما ملايين الحيوانات المنوية يوميًا، تنضج في البربخ خلف كل خصية، وتصنع الخلايا بين الأنابيب التستوستيرون.',
+  'Supports normal fertility, and helps keep testosterone at normal levels.':
+    'يدعم الخصوبة الطبيعية، ويساعد على إبقاء التستوستيرون عند مستوياته الطبيعية.',
+  'Needed to make healthy sperm.':
+    'لازم لصنع حيوانات منوية سليمة.',
+  'A muscular tube, 30 to 45 cm long, that carries sperm from each testis up through the groin, over the bladder and down to the prostate. Its strong squeezes push the sperm along; a vasectomy cuts it.':
+    'أنبوب عضلي بطول 30 إلى 45 سم يحمل الحيوانات المنوية من كل خصية عبر أعلى الفخذ، فوق المثانة ونزولًا إلى البروستاتا. تدفعها انقباضاته القوية، وقطعُه هو عملية قطع القناة الدافقة.',
+  'Two coiled glands behind the bladder that make most of the fluid in semen. It’s rich in fructose, the sugar that fuels the sperm as they swim.':
+    'غدتان ملتفتان خلف المثانة تصنعان معظم سائل المني. وهو غني بالفركتوز، السكر الذي يمدّ الحيوانات المنوية بالطاقة وهي تسبح.',
+  'A walnut-sized gland just under the bladder, wrapped around the urethra. It adds a thin fluid to semen that helps sperm move. It often grows after 50, which can squeeze the urethra and make it harder to pee.':
+    'غدة بحجم حبة الجوز تحت المثانة مباشرة، تلتف حول الإحليل. تضيف إلى المني سائلًا خفيفًا يساعد الحيوانات المنوية على الحركة. وكثيرًا ما تكبر بعد الخمسين، فتضغط على الإحليل وتصعّب التبول.',
+  'The prostate holds more zinc than almost any other tissue, and puts it into semen.':
+    'تحتوي البروستاتا من الزنك أكثر من أي نسيج آخر تقريبًا، وتضيفه إلى المني.',
+  'Two almond-sized glands on either side of the uterus. A girl is born with all her eggs, and from puberty usually one ripens and is released each month. The ovaries make estrogen and progesterone, which run the menstrual cycle and help keep bones strong until menopause, when they slow down.':
+    'غدتان بحجم حبة اللوز على جانبي الرحم. تولد الفتاة ومعها كل بويضاتها، ومن البلوغ تنضج عادة بويضة كل شهر وتنطلق. يصنع المبيضان الإستروجين والبروجسترون، اللذين يديران الدورة الشهرية ويساعدان على إبقاء العظام قوية حتى انقطاع الطمث، حين يتباطآن.',
+  'Supports normal fertility and reproduction.':
+    'يدعم الخصوبة والإنجاب الطبيعيين.',
+  'Replaces the iron lost in monthly periods.':
+    'يعوّض الحديد المفقود مع الدورة الشهرية.',
+  'Getting enough before and early in pregnancy helps the baby’s spine and brain form normally.':
+    'الحصول على ما يكفي منه قبل الحمل وفي بدايته يساعد العمود الفقري والدماغ لدى الجنين على التكوّن بشكل طبيعي.',
+  'Two thin tubes, about 10 cm long, from the top of the uterus out to the ovaries. Their fringed ends sweep up each egg as it’s released; it’s usually fertilized inside the tube, then tiny hairs carry it to the uterus.':
+    'أنبوبان رفيعان بطول نحو 10 سم من أعلى الرحم إلى المبيضين. تلتقط أطرافهما المهدّبة كل بويضة عند انطلاقها، وعادة ما تُخصَّب داخل القناة، ثم تحملها شعيرات دقيقة إلى الرحم.',
+  'A hollow, pear-sized muscle in the pelvis. Each month its lining thickens to receive a fertilized egg and, if none arrives, is shed as a period. In pregnancy it stretches to hold a full-term baby, and its strong muscle pushes the baby out. Its narrow lower end is the cervix.':
+    'عضلة مجوّفة بحجم حبة الكمثرى في الحوض. كل شهر تتثخن بطانتها لاستقبال بويضة مخصّبة، فإن لم تصل بويضة انسلخت مع الدورة. وفي الحمل يتمدد حتى يتسع لجنين مكتمل، وتدفع عضلته القوية الطفل إلى الخارج. وطرفه السفلي الضيق هو عنق الرحم.',
+  'Replaces the iron lost in monthly periods; heavy periods are a common cause of low iron.':
+    'يعوّض الحديد المفقود مع الدورة الشهرية؛ والدورات الغزيرة سبب شائع لنقص الحديد.',
+  'Small glands in your head, neck and belly release hormones into your blood: messengers that steer your energy, stress response, sleep, growth and blood calcium.':
+    'غدد صغيرة في الرأس والرقبة والبطن تفرز الهرمونات في دمك: رسائل توجّه طاقتك واستجابتك للتوتر ونومك ونموك والكالسيوم في دمك.',
+  'Your two kidneys filter all of your blood dozens of times a day, keeping what you need and sending waste, extra water and salt out as urine.':
+    'تنقّي كليتاك دمك كله عشرات المرات في اليوم، فتحتفظان بما تحتاجه وتُخرجان الفضلات والماء والملح الزائدين في البول.',
+  'If you have kidney disease, your doctor may ask you to limit protein, potassium or phosphorus. Follow their advice over these general tips.':
+    'إن كان لديك مرض في الكلى، فقد يطلب منك طبيبك الحد من البروتين أو البوتاسيوم أو الفوسفور. اتبع نصيحته قبل هذه النصائح العامة.',
+  'Keeps urine dilute, so minerals are less likely to form stones.':
+    'يُبقي البول مخففًا، فتقل فرصة تكوّن الحصى من المعادن.',
+  'Fruit and vegetables rich in it help keep blood pressure down, which protects the kidneys’ tiny filters.':
+    'الفواكه والخضروات الغنية به تساعد على إبقاء ضغط الدم منخفضًا، مما يحمي مرشحات الكلى الدقيقة.',
+  'Calcium in a meal binds oxalate in the gut, so less of it reaches the kidneys to form stones.':
+    'الكالسيوم في الوجبة يرتبط بالأكسالات في الأمعاء، فيصل منها أقل إلى الكليتين لتكوين الحصى.',
+  'Too much raises blood pressure and puts more calcium into the urine, both hard on the kidneys.':
+    'الإفراط فيه يرفع ضغط الدم ويزيد الكالسيوم في البول، وكلاهما يرهق الكليتين.',
+  'The ovaries or testes make eggs or sperm, and the sex hormones that shape the body from puberty on. The body shows the organs of the sex picked in the settings.':
+    'يصنع المبيضان أو الخصيتان البويضات أو الحيوانات المنوية، والهرمونات الجنسية التي تشكّل الجسم منذ البلوغ. يعرض الجسم أعضاء الجنس المختار في الإعدادات.',
+  'A muscular canal about 8 cm long, from the cervix at the bottom of the uterus to the outside of the body, lying between the bladder and the rectum. Its walls stretch greatly in childbirth, and helpful bacteria in it keep it slightly acidic, which keeps harmful germs out.':
+    'قناة عضلية بطول نحو 8 سم، من عنق الرحم في أسفل الرحم إلى خارج الجسم، بين المثانة والمستقيم. تتمدد جدرانها كثيرًا أثناء الولادة، وتُبقيها البكتيريا النافعة فيها حمضية قليلًا، مما يُبعد الجراثيم الضارة.',
+  'Helps keep the body’s moist linings, this one included, healthy.':
+    'يساعد على إبقاء الأغشية المخاطية في الجسم سليمة، ومنها هذا الغشاء.',
+  'Also helps keep the body’s linings healthy.':
+    'يساعد أيضًا على إبقاء الأغشية المخاطية في الجسم سليمة.',
 };

@@ -5,6 +5,32 @@
 // Imported by scripts/check-translations.ts too, so this file must not import anything.
 
 export const CONTENT: Record<string, string> = {
+  'Balances fluids with sodium and potassium, and makes stomach acid.':
+    'ナトリウムやカリウムと体液のバランスを保ち、胃酸をつくります。',
+  'Chloride is the other half of salt (sodium chloride). It works with sodium and potassium to keep the right amount of fluid in and around your cells and to carry nerve signals, and your stomach uses it to make the acid that digests food and kills germs.':
+    '塩化物は塩（塩化ナトリウム）のもう半分です。ナトリウムやカリウムとともに細胞の内外の水分量を適切に保ち、神経の信号を伝えます。胃はこれを使って、食べ物を消化し菌を殺す酸をつくります。',
+  'Nearly all of it comes from salt, so getting enough sodium means getting enough chloride.':
+    'ほぼすべてが塩から来るので、ナトリウムが足りていれば塩化物も足りています。',
+  'Tomatoes, celery, lettuce, olives, rye and seaweed have some of their own.':
+    'トマト、セロリ、レタス、オリーブ、ライ麦、海藻には独自に少し含まれます。',
+  'A shortage is very rare. It can follow a lot of vomiting, diarrhea or heavy sweating.':
+    '不足はとてもまれです。ひどい嘔吐や下痢、大量の汗のあとに起こることがあります。',
+  'The adult upper limit is 3,600 mg a day. Too much comes with too much salt, so keeping sodium down keeps chloride down too.':
+    '成人の上限は1日3,600 mgです。とりすぎは塩のとりすぎと一緒に起こるので、ナトリウムを控えれば塩化物も控えられます。',
+  'Keeps your blood from turning too acidic. Fruit and vegetables give your body the most.':
+    '血液が酸性に傾きすぎるのを防ぎます。体に最も多くもたらすのは果物と野菜です。',
+  'Bicarbonate is the base that holds your blood’s acidity in a narrow, healthy range. Your kidneys make most of it, but food adds to it: the potassium, magnesium and calcium in fruit and vegetables come with acids your body turns into bicarbonate, while the protein and phosphorus in meat, cheese and grains leave acid for it to neutralize.':
+    '重炭酸塩は、血液の酸性度を狭く健康的な範囲に保つアルカリです。大半は腎臓がつくりますが、食べ物も加わります。果物や野菜のカリウム・マグネシウム・カルシウムは、体が重炭酸塩に変える酸と一緒に含まれ、肉・チーズ・穀物のたんぱく質やリンは、体が中和すべき酸を残します。',
+  'Fruit, vegetables, potatoes and beans give the most. Raisins, spinach and bananas are among the richest.':
+    '果物、野菜、じゃがいも、豆が最も多くもたらします。レーズン、ほうれん草、バナナは特に豊富です。',
+  'Meat, fish, eggs, cheese and grains show none: they leave acid instead. Plenty of vegetables alongside them balances it.':
+    '肉、魚、卵、チーズ、穀物は0と表示されます。代わりに酸を残すからです。野菜をたっぷり添えるとバランスがとれます。',
+  'Baking soda is sodium bicarbonate, so food baked with it, and some mineral waters, have some of their own.':
+    '重曹は炭酸水素ナトリウムなので、重曹を使った焼き菓子や一部のミネラルウォーターには独自に含まれます。',
+  'There’s no daily need from food, so there’s no target here, only how much base each food leaves.':
+    '食べ物から毎日とる必要はないので、ここに目標はなく、各食品が残すアルカリの量だけを示します。',
+  'A day of mostly meat and grains leaves acid for your kidneys to clear; a day with plenty of plants leaves base instead.':
+    '肉と穀物中心の日は腎臓が排出すべき酸を残し、植物をたっぷりとった日は代わりにアルカリを残します。',
   'Builds and repairs muscle, skin, enzymes and hormones.':
     '筋肉、肌、酵素、ホルモンをつくり、修復します。',
   'Protein is made of amino acids, which your body uses to build and repair muscle, skin, hair and organs, and to make enzymes, hormones and antibodies. Your body can’t store extra protein the way it stores fat, so it needs some every day.':
@@ -1371,8 +1397,6 @@ export const CONTENT: Record<string, string> = {
     '目がビタミンAを使うのを助けます。',
   'DHA is concentrated in the retina.':
     'DHAは網膜に集まっています。',
-  'This small gland in your neck makes hormones that set how fast your body uses energy.':
-    '首にあるこの小さな腺は、体がエネルギーを使う速さを決めるホルモンをつくります。',
   'Iodine matters most for the thyroid. It comes mainly from iodized salt, dairy and seafood. We don’t have food-by-food iodine data yet.':
     '甲状腺に最も重要なのはヨウ素です。主にヨウ素添加塩、乳製品、海産物からとります。食品ごとのヨウ素のデータはまだありません。',
   'Needed by the enzymes that activate thyroid hormone.':
@@ -2598,4 +2622,110 @@ export const CONTENT: Record<string, string> = {
     '肉が少なく、毎日大量にとると、やがて鉄と亜鉛が不足することがあります。',
   'Amounts here are estimates: phytate varies with the crop and drops a lot with soaking and cooking.':
     'ここでの量は推定値です。フィチン酸は作物によって変わり、浸水や加熱で大きく減ります。',
+  'An almond-sized region at the base of the brain that links your nerves to your hormones. It senses your temperature, hunger, thirst and the hormones in your blood, tells the pituitary gland below it what to release, and keeps your body clock.':
+    '脳の底にあるアーモンドほどの領域で、神経とホルモンをつないでいます。体温、空腹、のどの渇き、血液中のホルモンを感じ取り、すぐ下の下垂体に何を出すかを指示し、体内時計を刻みます。',
+  'The hypothalamus senses when you’re short of water and makes you thirsty.':
+    '視床下部は水が足りないことを感じ取り、のどを渇かせます。',
+  'A pea-sized gland hanging below the brain, in a pocket of bone behind the nose. Its front lobe makes growth hormone and the hormones that tell the thyroid, adrenal glands, ovaries and testes what to do; its back lobe releases hormones that save water and start labor and breastfeeding. Most growth hormone is released in deep sleep.':
+    '脳の下、鼻の奥の骨のくぼみにぶら下がるエンドウ豆ほどの腺です。前葉は成長ホルモンと、甲状腺、副腎、卵巣、精巣に指示を出すホルモンをつくり、後葉は水分を保つホルモンや、出産と授乳を始めるホルモンを出します。成長ホルモンの多くは深い眠りの間に出ます。',
+  'Growth hormone and the pituitary’s other messengers are proteins, built from the amino acids in your food.':
+    '成長ホルモンなど下垂体の伝達物質はたんぱく質で、食べ物のアミノ酸からつくられます。',
+  'A tiny pine-cone-shaped gland deep in the middle of the brain. When it gets dark, it turns serotonin into melatonin, which tells your body it’s night and helps you fall asleep. Bright screens late in the evening can hold it back.':
+    '脳のまん中の奥にある、松かさの形をした小さな腺です。暗くなるとセロトニンをメラトニンに変え、夜だと体に知らせて眠りにつくのを助けます。夜遅くの明るい画面はこれを遅らせることがあります。',
+  'Melatonin is made from this amino acid, by way of serotonin. Enough protein covers it.':
+    'メラトニンはこのアミノ酸からセロトニンを経てつくられます。たんぱく質が足りていれば十分です。',
+  'Needed to turn tryptophan into serotonin, which becomes melatonin.':
+    'トリプトファンをセロトニンに変えるのに必要で、セロトニンはメラトニンになります。',
+  'Caffeine late in the day can delay sleep, even when you don’t feel it.':
+    '遅い時間のカフェインは、自覚がなくても眠りを遅らせることがあります。',
+  'Four glands the size of a grain of rice on the back of the thyroid. When the calcium in your blood drops, they release parathyroid hormone, which draws calcium from bone, has the kidneys keep more of it, and has them activate vitamin D so you absorb more from food.':
+    '甲状腺の裏にある米粒ほどの4つの腺です。血液中のカルシウムが下がると副甲状腺ホルモンを出し、骨からカルシウムを引き出し、腎臓にカルシウムを多く残させ、ビタミンDを活性化させて食べ物からの吸収を増やします。',
+  'Getting enough from food means the glands don’t have to draw calcium out of your bones.':
+    '食事から十分にとれば、腺が骨からカルシウムを引き出さずにすみます。',
+  'Works with parathyroid hormone to keep your blood calcium steady.':
+    '副甲状腺ホルモンと協力して、血液中のカルシウムを一定に保ちます。',
+  'Needed to release parathyroid hormone, and for it to work.':
+    '副甲状腺ホルモンを出すのにも、それが働くのにも必要です。',
+  'Two small glands, one on top of each kidney. Their outer layer makes cortisol, which keeps your blood sugar up and helps you handle stress, and aldosterone, which balances salt and water. Their core makes adrenaline, the fast fight-or-flight hormone.':
+    '左右の腎臓の上にひとつずつある小さな腺です。外側の層は、血糖を保ちストレスに対処するのを助けるコルチゾールと、塩分と水分のバランスをとるアルドステロンをつくります。中心部は、すばやく働く「闘争か逃走か」のホルモン、アドレナリンをつくります。',
+  'A bundle of muscles covered in thousands of taste buds that sense sweet, salty, sour, bitter and umami. It moves food around as you chew, shapes it into a ball to swallow, and shapes the sounds of speech.':
+    '甘味、塩味、酸味、苦味、うま味を感じる何千もの味蕾におおわれた筋肉の束です。かむ間に食べ物を動かし、飲み込めるようにまとめ、話すときの音をつくります。',
+  'Low levels can dull your sense of taste.':
+    '不足すると味覚が鈍くなることがあります。',
+  'Running low can make the tongue sore and swollen.':
+    '不足すると舌が痛んで腫れることがあります。',
+  'Running low can make the tongue red, smooth and sore.':
+    '不足すると舌が赤くつるつるになり、痛むことがあります。',
+  'Low iron can make the tongue pale, smooth and sore.':
+    '鉄が不足すると舌が青白くつるつるになり、痛むことがあります。',
+  'Three pairs of glands, in front of the ears, under the jaw and under the tongue, make half a liter to a liter and a half of saliva a day. It moistens food so you can swallow, starts digesting starch with the enzyme amylase, and washes acid off your teeth.':
+    '耳の前、あごの下、舌の下にある3対の腺で、1日に0.5〜1.5リットルの唾液をつくります。食べ物を湿らせて飲み込めるようにし、酵素アミラーゼででんぷんの消化を始め、歯についた酸を洗い流します。',
+  'Saliva is almost all water; when you’re short of it, your mouth goes dry.':
+    '唾液はほとんどが水です。水が足りないと口が乾きます。',
+  'Sugar feeds the mouth bacteria that make acid, which saliva then has to wash away.':
+    '砂糖は酸をつくる口の細菌のえさになり、唾液がその酸を洗い流さなければなりません。',
+  'Two fist-sized, bean-shaped organs against your back, under the lowest ribs. About a million tiny filters in each clean your blood and balance its water, salt and acidity. The kidneys also make the active form of vitamin D, and a hormone that tells your bone marrow to make red blood cells.':
+    '背中側、いちばん下の肋骨の下にある、こぶしほどの大きさのそら豆形の臓器です。それぞれにある約100万の小さなろ過装置が血液をきれいにし、水分、塩分、酸性度のバランスをとります。腎臓はビタミンDの活性型や、骨髄に赤血球をつくるよう伝えるホルモンもつくります。',
+  'Two thin muscular tubes, 25 to 30 cm long, that squeeze urine down from the kidneys to the bladder in small waves. A kidney stone stuck in one causes the sharp, coming-and-going pain of renal colic.':
+    '長さ25〜30cmの細い筋肉の管で、小さな波のように動いて尿を腎臓から膀胱へ押し下げます。結石が詰まると、強い痛みが波のように繰り返す腎疝痛が起こります。',
+  'Keeps urine flowing and dilute, so small crystals wash through instead of growing into stones.':
+    '尿の流れを保って薄め、小さな結晶が石に育つ前に流れ出るようにします。',
+  'Most kidney stones are calcium oxalate. If you’ve had them, go easy on high-oxalate foods like spinach, rhubarb and nuts.':
+    '腎臓結石の多くはシュウ酸カルシウムです。できたことがあるなら、ほうれん草、ルバーブ、ナッツなどシュウ酸の多い食品は控えめにしましょう。',
+  'A stretchy muscular bag low in the pelvis that usually holds up to 400 to 600 ml of urine. Nerves in its wall tell you when it’s filling, and it squeezes to empty through the urethra.':
+    '骨盤の低い位置にある伸び縮みする筋肉の袋で、ふつう400〜600mlほどの尿をためます。壁の神経がたまってきたことを知らせ、尿道から出すときに収縮します。',
+  'Drinking enough flushes the bladder often, which may help prevent infections.':
+    '十分に飲むと膀胱がこまめに洗い流され、感染の予防に役立つことがあります。',
+  'Can irritate the bladder and make you need to go more often.':
+    '膀胱を刺激して、トイレが近くなることがあります。',
+  'Two oval glands in the scrotum, kept a few degrees cooler than the body, as sperm need. Coiled tubes inside make millions of sperm a day, which mature in the epididymis on the back of each testis, and the cells between the tubes make testosterone.':
+    '陰嚢の中にある2つの楕円形の腺で、精子に必要なため体より数度低く保たれています。中の曲がりくねった管が1日に何百万もの精子をつくり、精子は精巣の裏の精巣上体で成熟します。管の間の細胞はテストステロンをつくります。',
+  'Supports normal fertility, and helps keep testosterone at normal levels.':
+    '正常な生殖能力を支え、テストステロンを正常な値に保つのを助けます。',
+  'Needed to make healthy sperm.':
+    '健康な精子をつくるのに必要です。',
+  'A muscular tube, 30 to 45 cm long, that carries sperm from each testis up through the groin, over the bladder and down to the prostate. Its strong squeezes push the sperm along; a vasectomy cuts it.':
+    '長さ30〜45cmの筋肉の管で、精子を各精巣から鼠径部を通り、膀胱を越えて前立腺まで運びます。強い収縮で精子を押し進めます。精管切除術ではこれを切ります。',
+  'Two coiled glands behind the bladder that make most of the fluid in semen. It’s rich in fructose, the sugar that fuels the sperm as they swim.':
+    '膀胱の裏にある2つの曲がりくねった腺で、精液の液体の大部分をつくります。精子が泳ぐエネルギーになる糖、果糖を多く含みます。',
+  'A walnut-sized gland just under the bladder, wrapped around the urethra. It adds a thin fluid to semen that helps sperm move. It often grows after 50, which can squeeze the urethra and make it harder to pee.':
+    '膀胱のすぐ下で尿道を囲む、くるみほどの腺です。精液に、精子が動くのを助けるさらっとした液を加えます。50歳を過ぎると大きくなることが多く、尿道を圧迫して尿が出にくくなることがあります。',
+  'The prostate holds more zinc than almost any other tissue, and puts it into semen.':
+    '前立腺はほかのほとんどの組織より多くの亜鉛を含み、それを精液に加えます。',
+  'Two almond-sized glands on either side of the uterus. A girl is born with all her eggs, and from puberty usually one ripens and is released each month. The ovaries make estrogen and progesterone, which run the menstrual cycle and help keep bones strong until menopause, when they slow down.':
+    '子宮の両側にあるアーモンドほどの2つの腺です。女の子は一生分の卵子を持って生まれ、思春期からはふつう毎月ひとつが成熟して放出されます。卵巣はエストロゲンとプロゲステロンをつくり、月経周期を動かし、働きがゆるやかになる閉経まで骨を丈夫に保つのを助けます。',
+  'Supports normal fertility and reproduction.':
+    '正常な生殖能力と生殖を支えます。',
+  'Replaces the iron lost in monthly periods.':
+    '毎月の月経で失われる鉄を補います。',
+  'Getting enough before and early in pregnancy helps the baby’s spine and brain form normally.':
+    '妊娠前と妊娠初期に十分とることで、赤ちゃんの背骨と脳が正常にできるのを助けます。',
+  'Two thin tubes, about 10 cm long, from the top of the uterus out to the ovaries. Their fringed ends sweep up each egg as it’s released; it’s usually fertilized inside the tube, then tiny hairs carry it to the uterus.':
+    '子宮の上部から卵巣へとのびる、長さ約10cmの2本の細い管です。房のある先端が放出された卵子を受け止め、卵子はふつう管の中で受精し、小さな毛によって子宮へ運ばれます。',
+  'A hollow, pear-sized muscle in the pelvis. Each month its lining thickens to receive a fertilized egg and, if none arrives, is shed as a period. In pregnancy it stretches to hold a full-term baby, and its strong muscle pushes the baby out. Its narrow lower end is the cervix.':
+    '骨盤の中にある洋梨ほどの大きさの中空の筋肉です。毎月内膜が厚くなって受精卵を迎える準備をし、来なければ月経としてはがれ落ちます。妊娠中は出産間近の赤ちゃんが入るまで広がり、強い筋肉で赤ちゃんを押し出します。下の細い部分が子宮頸部です。',
+  'Replaces the iron lost in monthly periods; heavy periods are a common cause of low iron.':
+    '毎月の月経で失われる鉄を補います。月経の量が多いことは鉄不足のよくある原因です。',
+  'Small glands in your head, neck and belly release hormones into your blood: messengers that steer your energy, stress response, sleep, growth and blood calcium.':
+    '頭、首、おなかにある小さな腺が血液にホルモンを出します。エネルギー、ストレス反応、睡眠、成長、血液中のカルシウムを動かす伝達物質です。',
+  'Your two kidneys filter all of your blood dozens of times a day, keeping what you need and sending waste, extra water and salt out as urine.':
+    '2つの腎臓は1日に何十回も全身の血液をろ過し、必要なものを残して、老廃物と余分な水分や塩分を尿として出します。',
+  'If you have kidney disease, your doctor may ask you to limit protein, potassium or phosphorus. Follow their advice over these general tips.':
+    '腎臓病がある場合、医師からたんぱく質、カリウム、リンを制限するよう言われることがあります。ここでの一般的なアドバイスより、医師の指示に従ってください。',
+  'Keeps urine dilute, so minerals are less likely to form stones.':
+    '尿を薄く保ち、ミネラルが石になりにくくします。',
+  'Fruit and vegetables rich in it help keep blood pressure down, which protects the kidneys’ tiny filters.':
+    'これを多く含む果物や野菜は血圧を低く保つのに役立ち、腎臓の小さなろ過装置を守ります。',
+  'Calcium in a meal binds oxalate in the gut, so less of it reaches the kidneys to form stones.':
+    '食事のカルシウムは腸でシュウ酸と結びつくので、石をつくりに腎臓へ届くシュウ酸が減ります。',
+  'Too much raises blood pressure and puts more calcium into the urine, both hard on the kidneys.':
+    'とりすぎると血圧が上がり、尿中のカルシウムも増えて、どちらも腎臓の負担になります。',
+  'The ovaries or testes make eggs or sperm, and the sex hormones that shape the body from puberty on. The body shows the organs of the sex picked in the settings.':
+    '卵巣または精巣が卵子か精子と、思春期から体をかたちづくる性ホルモンをつくります。体には、設定で選んだ性の器官が表示されます。',
+  'A muscular canal about 8 cm long, from the cervix at the bottom of the uterus to the outside of the body, lying between the bladder and the rectum. Its walls stretch greatly in childbirth, and helpful bacteria in it keep it slightly acidic, which keeps harmful germs out.':
+    '子宮の下端にある子宮頸部から体の外までのびる、長さ約8cmの筋肉の管で、膀胱と直腸の間にあります。出産のときには壁が大きく伸び、すむ善玉菌が弱酸性に保つことで有害な菌を防ぎます。',
+  'Helps keep the body’s moist linings, this one included, healthy.':
+    '体の粘膜を健康に保つのを助けます。ここも含めてです。',
+  'Also helps keep the body’s linings healthy.':
+    '体の粘膜を健康に保つのにも役立ちます。',
 };

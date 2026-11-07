@@ -14,7 +14,7 @@ function firstSentence(text: string): string {
   return match ? match[0] : text;
 }
 
-export type SharedPart = 'muscle' | 'organ' | 'bone';
+export type SharedPart = 'muscle' | 'organ' | 'bone' | 'pain';
 
 /** Shares a part of the body as a teaser: its name and what it is, then an invitation to the app. */
 export function sharePart(kind: SharedPart, name: string, about: string) {
@@ -23,7 +23,9 @@ export function sharePart(kind: SharedPart, name: string, about: string) {
       ? t('See it on a 3D body, and the exercises that work it best, in {name}. It’s free on Google Play:', { name: APP_NAME })
       : kind === 'organ'
         ? t('See it on a 3D body, and the nutrients it relies on, in {name}. It’s free on Google Play:', { name: APP_NAME })
-        : t('See it on a 3D body, with every bone and joint named, in {name}. It’s free on Google Play:', { name: APP_NAME });
+        : kind === 'pain'
+          ? t('See where it hurts on a 3D body, what each sore spot usually means, and when to see a doctor, in {name}. It’s free on Google Play:', { name: APP_NAME })
+          : t('See it on a 3D body, with every bone and joint named, in {name}. It’s free on Google Play:', { name: APP_NAME });
   shareLines([name, firstSentence(about)].filter(Boolean), invite);
 }
 

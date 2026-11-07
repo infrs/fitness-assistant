@@ -4,7 +4,7 @@
 
 import { createStore } from '../storage';
 import { TOP_PICKS_BY_GROUP, TOP_PICKS_BY_MUSCLE } from './exerciseRanking';
-import { EXERCISES, getExercise, type Exercise } from './exercises';
+import { EXERCISES, getExercise, KIT_OPTIONS, type Exercise } from './exercises';
 import type { Equipment, Level, Muscle } from './types';
 
 export type PlanGoal = 'muscle' | 'strength' | 'fatLoss' | 'fitness';
@@ -15,6 +15,8 @@ export type FocusArea = 'chest' | 'back' | 'shoulders' | 'arms' | 'core' | 'glut
 export type AvoidArea = 'shoulders' | 'elbows' | 'wrists' | 'lowerBack' | 'knees';
 /** The kit the person has; body weight always counts. 'other' is a pull-up bar, bench and the like. */
 export type KitItem = Exclude<Equipment, 'none'>;
+/** Who the plan is made for: men (the usual plan), or women (more glute, hip and leg work, shorter rests). */
+export type PlanAudience = 'general' | 'women';
 /** How the week's sessions are divided. 'auto' picks the usual one for the days a week. */
 export type SplitChoice = 'auto' | 'fullBody' | 'upperLower' | 'ppl' | 'bro' | 'arnold';
 
@@ -22,6 +24,8 @@ export interface PlanSettings {
   style: TrainingStyle;
   goal: PlanGoal | null;
   level: Level | null;
+  /** Who it's for; plans made before the choice are for anyone. */
+  audience?: PlanAudience;
   /** Training days a week. */
   days: number;
   /** Minutes a session. */
@@ -196,9 +200,11 @@ export const isBodyweight = (exercise: Exercise) => exercise.equipment === 'none
  * An exercise's dose for the kind of training and the goal: reps for one done for reps, seconds
  * for a hold or a stretch, so a session that mixes both gives each the right one.
  */
-function doseFor(exercise: Exercise | undefined, settings: Pick<PlanSettings, 'style' | 'goal'>): { sets: number; reps: string; rest: number } {
+type DoseSettings = Pick<PlanSettings, 'style' | 'goal'> & Partial<Pick<PlanSettings, 'level' | 'audience'>>;
+
+function doseFor(exercise: Exercise | undefined, settings: DoseSettings): { sets: number; reps: string; rest: number } {
   const style = settings.style ?? 'weights';
-  const dose = STYLE_DOSE[style] ?? DOSE[settings.goal ?? 'fitness'];
+  const dose = adjusted(STYLE_DOSE[style] ?? DOSE[settings.goal ?? 'fitness'], settings);
   if (!exercise) return dose;
   // Circuits are worked for time, whatever the move.
   if (style === 'conditioning') return dose;
@@ -206,6 +212,21 @@ function doseFor(exercise: Exercise | undefined, settings: Pick<PlanSettings, 's
   if (style === 'mobility') return held ? dose : { ...dose, reps: '8–10' };
   if (held) return { ...dose, reps: /Carry/.test(exercise.id) ? '40 s' : HOLD_SECONDS[style === 'powerlifting' ? 'strength' : (settings.goal ?? 'fitness')] };
   return dose;
+}
+
+/**
+ * A beginner's dose has a set fewer, as it always has; a beginner's plan is otherwise as long and
+ * as full as anyone's, with easier exercises in it (BEGINNER_SWAPS). A woman's plan rests a
+ * little less, as women tire less from set to set and recover between sets faster (powerlifting's
+ * long rests stay).
+ */
+function adjusted(dose: { sets: number; reps: string; rest: number }, settings: DoseSettings) {
+  let { sets, rest } = dose;
+  const { reps } = dose;
+  const style = settings.style ?? 'weights';
+  if (settings.level === 'beginner') sets = Math.max(1, sets - 1);
+  if (settings.audience === 'women' && style !== 'powerlifting' && style !== 'mobility') rest = Math.max(20, rest - 15);
+  return { sets, reps, rest };
 }
 
 /** The dose a newly added exercise starts with, from the person's goal (and body weight when it needs no equipment). */
@@ -235,21 +256,16 @@ export const LEVEL_OPTIONS: readonly { value: Level; label: string }[] = [
   { value: 'expert', label: 'Advanced' },
 ];
 
+export const AUDIENCE_OPTIONS: readonly { value: PlanAudience; label: string }[] = [
+  { value: 'general', label: 'Men' },
+  { value: 'women', label: 'Women' },
+];
+
 export const DAY_OPTIONS = [2, 3, 4, 5, 6] as const;
 export const MINUTE_OPTIONS = [30, 45, 60, 75] as const;
 
-/** Every kind of equipment to pick from, any number of them. */
-export const KIT_OPTIONS: readonly { value: KitItem; label: string; icon: string }[] = [
-  { value: 'barbell', label: 'Barbell & plates', icon: 'barbell-outline' },
-  { value: 'dumbbell', label: 'Dumbbells', icon: 'barbell-outline' },
-  { value: 'kettlebells', label: 'Kettlebells', icon: 'fitness-outline' },
-  { value: 'cable', label: 'Cable machine', icon: 'git-pull-request-outline' },
-  { value: 'machine', label: 'Weight machines', icon: 'cog-outline' },
-  { value: 'bands', label: 'Resistance bands', icon: 'git-commit-outline' },
-  { value: 'other', label: 'Pull-up bar & bench', icon: 'remove-outline' },
-  { value: 'medicine ball', label: 'Medicine ball', icon: 'basketball-outline' },
-  { value: 'foam roll', label: 'Foam roller', icon: 'ellipse-outline' },
-];
+/** Every kind of equipment to pick from, any number of them: the same list the exercise search filters by. */
+export { KIT_OPTIONS };
 export const ALL_KIT: readonly KitItem[] = KIT_OPTIONS.map((o) => o.value);
 
 /** What the older single answer meant, for plans made before several could be picked. */
@@ -266,7 +282,7 @@ export const kitOf = (settings: Pick<PlanSettings, 'kit' | 'equipment'>): readon
 
 /** The ways to divide the week most programmes use. */
 export const SPLIT_OPTIONS: readonly { value: SplitChoice; label: string; detail: string; styles: TrainingStyle[] }[] = [
-  { value: 'auto', label: 'Best for my days', detail: 'Full body on 2 days, push/pull/legs on 3, upper/lower on 4…', styles: ['weights', 'calisthenics'] },
+  { value: 'auto', label: 'Best for my days', detail: 'Full body on 2 days; on more, push, pull and legs, with one leg day a week', styles: ['weights', 'calisthenics'] },
   { value: 'fullBody', label: 'Full body', detail: 'Every muscle each session', styles: ['weights', 'calisthenics'] },
   { value: 'upperLower', label: 'Upper / lower', detail: 'Upper body one day, legs the next', styles: ['weights', 'calisthenics'] },
   { value: 'ppl', label: 'Push / pull / legs', detail: 'Pushing muscles, pulling muscles, then legs', styles: ['weights', 'calisthenics'] },
@@ -315,22 +331,22 @@ const T = {
   push: {
     name: 'Push',
     trains: 'Chest, shoulders, triceps',
-    ids: ['Barbell_Bench_Press_-_Medium_Grip', 'Standing_Military_Press', 'Incline_Dumbbell_Press', 'Side_Lateral_Raise', 'Triceps_Pushdown', 'Dips_-_Triceps_Version', 'Cable_Crossover'],
+    ids: ['Barbell_Bench_Press_-_Medium_Grip', 'Standing_Military_Press', 'Incline_Dumbbell_Press', 'Side_Lateral_Raise', 'Triceps_Pushdown', 'Dips_-_Triceps_Version', 'Cable_Crossover', 'Cable_Crunch'],
   },
   pull: {
     name: 'Pull',
     trains: 'Back, biceps, rear shoulders',
-    ids: ['Pullups', 'Bent_Over_Barbell_Row', 'Seated_Cable_Rows', 'Face_Pull', 'Barbell_Curl', 'Hammer_Curls', 'Wide-Grip_Lat_Pulldown'],
+    ids: ['Pullups', 'Bent_Over_Barbell_Row', 'Seated_Cable_Rows', 'Face_Pull', 'Barbell_Curl', 'Hammer_Curls', 'Wide-Grip_Lat_Pulldown', 'Hanging_Knee_Raise'],
   },
   legs: {
     name: 'Legs',
     trains: 'Thighs, glutes, calves',
-    ids: ['Barbell_Squat', 'Romanian_Deadlift', 'Leg_Press', 'Bulgarian_Split_Squat', 'Lying_Leg_Curls', 'Standing_Calf_Raises', 'Hanging_Leg_Raise'],
+    ids: ['Barbell_Squat', 'Romanian_Deadlift', 'Leg_Extensions', 'Lying_Leg_Curls', 'Dumbbell_Lunges', 'Barbell_Hip_Thrust', 'Standing_Calf_Raises', 'Plank'],
   },
   upper: {
     name: 'Upper body',
     trains: 'Chest, back, shoulders, arms',
-    ids: ['Dumbbell_Bench_Press', 'One-Arm_Dumbbell_Row', 'Dumbbell_Shoulder_Press', 'Chin-Up', 'Dumbbell_Bicep_Curl', 'Lying_Triceps_Press', 'Reverse_Flyes'],
+    ids: ['Dumbbell_Bench_Press', 'One-Arm_Dumbbell_Row', 'Dumbbell_Shoulder_Press', 'Chin-Up', 'Dumbbell_Bicep_Curl', 'Lying_Triceps_Press', 'Reverse_Flyes', 'Dead_Bug'],
   },
   lower: {
     name: 'Lower body',
@@ -345,7 +361,7 @@ const T = {
   fullB: {
     name: 'Full body B',
     trains: 'Every major muscle',
-    ids: ['Barbell_Deadlift', 'Dumbbell_Bench_Press', 'Pullups', 'Dumbbell_Lunges', 'Side_Lateral_Raise', 'Pallof_Press', 'Bird_Dog'],
+    ids: ['Barbell_Deadlift', 'Dumbbell_Bench_Press', 'Pullups', 'Dumbbell_Lunges', 'Side_Lateral_Raise', 'Pallof_Press', 'Standing_Calf_Raises', 'Bird_Dog'],
   },
 } satisfies Record<string, Template>;
 
@@ -358,6 +374,93 @@ const PART = {
   chestBack: { name: 'Chest & back', trains: 'Chest, back', ids: ['Barbell_Bench_Press_-_Medium_Grip', 'Pullups', 'Incline_Dumbbell_Press', 'Bent_Over_Barbell_Row', 'Dumbbell_Flyes', 'Wide-Grip_Lat_Pulldown', 'Seated_Cable_Rows'] },
   shouldersArms: { name: 'Shoulders & arms', trains: 'Shoulders, biceps, triceps', ids: ['Standing_Military_Press', 'Barbell_Curl', 'Lying_Triceps_Press', 'Side_Lateral_Raise', 'Hammer_Curls', 'Triceps_Pushdown', 'Reverse_Flyes'] },
 } satisfies Record<string, Template>;
+
+/**
+ * A woman's weights week: more of it for the glutes, hips and legs, which most women train for,
+ * with the upper body (back and shoulders most) still every week. Hip thrusts, Romanian deadlifts,
+ * split squats, abduction and kickbacks lead the lower days.
+ */
+const W = {
+  glutes: {
+    name: 'Glutes & hamstrings',
+    trains: 'Glutes, hamstrings, hips',
+    ids: ['Barbell_Hip_Thrust', 'Romanian_Deadlift', 'Bulgarian_Split_Squat', 'Thigh_Abductor', 'One-Legged_Cable_Kickback', 'Seated_Leg_Curl', 'Dead_Bug'],
+  },
+  legs: {
+    name: 'Legs & glutes',
+    trains: 'Thighs, glutes, calves',
+    ids: ['Goblet_Squat', 'Leg_Press', 'Dumbbell_Lunges', 'Glute_Kickback', 'Side-Lying_Hip_Abduction', 'Standing_Calf_Raises', 'Plank'],
+  },
+  upper: {
+    name: 'Upper body',
+    trains: 'Back, shoulders, arms, chest',
+    ids: ['Wide-Grip_Lat_Pulldown', 'Seated_Cable_Rows', 'Dumbbell_Shoulder_Press', 'Side_Lateral_Raise', 'Incline_Dumbbell_Press', 'Face_Pull', 'Triceps_Pushdown'],
+  },
+  upperB: {
+    name: 'Upper body B',
+    trains: 'Back, shoulders, arms, chest',
+    ids: ['One-Arm_Dumbbell_Row', 'Dumbbell_Bench_Press', 'Close-Grip_Front_Lat_Pulldown', 'Reverse_Flyes', 'Dumbbell_Bicep_Curl', 'Side_Lateral_Raise', 'Dead_Bug'],
+  },
+  fullA: {
+    name: 'Full body A',
+    trains: 'Glutes, legs, back, shoulders',
+    ids: ['Goblet_Squat', 'Barbell_Hip_Thrust', 'Wide-Grip_Lat_Pulldown', 'Romanian_Deadlift', 'Dumbbell_Shoulder_Press', 'Seated_Cable_Rows', 'Dead_Bug'],
+  },
+  fullB: {
+    name: 'Full body B',
+    trains: 'Glutes, legs, chest, back',
+    ids: ['Dumbbell_Lunges', 'Barbell_Glute_Bridge', 'Dumbbell_Bench_Press', 'One-Arm_Dumbbell_Row', 'Thigh_Abductor', 'Side_Lateral_Raise', 'Plank'],
+  },
+} satisfies Record<string, Template>;
+
+const WOMEN_SPLITS: Split = {
+  2: { templates: [W.fullA, W.fullB], weekdays: [0, 3] },
+  3: { templates: [W.glutes, W.upper, W.legs], weekdays: [0, 2, 4] },
+  4: { templates: [W.glutes, W.upper, W.legs, W.upperB], weekdays: [0, 1, 3, 4] },
+  5: { templates: [W.glutes, W.upper, W.legs, W.upperB, { ...W.glutes, name: 'Glutes & hamstrings B' }], weekdays: [0, 1, 2, 4, 5] },
+  6: {
+    templates: [W.glutes, W.upper, W.legs, W.upperB, { ...W.glutes, name: 'Glutes & hamstrings B' }, { ...W.legs, name: 'Legs & glutes B' }],
+    weekdays: [0, 1, 2, 3, 4, 5],
+  },
+};
+
+/** Glute and hip moves that need nothing, to fill a woman's body-weight session first. */
+const WOMEN_BODYWEIGHT = ['Single_Leg_Glute_Bridge', 'Glute_Kickback', 'Side-Lying_Hip_Abduction', 'Butt_Lift_Bridge', 'Reverse_Lunge'];
+
+/**
+ * For a beginner, the hard moves the plans are built on, each with easier ones that train the
+ * same (the first the kit allows), before any other easier move for the same muscle.
+ */
+const BEGINNER_SWAPS: Record<string, string[]> = {
+  Pullups: ['Wide-Grip_Lat_Pulldown', 'Band_Assisted_Pull-Up', 'Inverted_Row'],
+  'Chin-Up': ['Close-Grip_Front_Lat_Pulldown', 'Band_Assisted_Pull-Up', 'Inverted_Row'],
+  'Dips_-_Triceps_Version': ['Triceps_Pushdown', 'Bench_Dips'],
+  'Dips_-_Chest_Version': ['Dumbbell_Bench_Press', 'Incline_Push-Up'],
+  Pushups: ['Incline_Push-Up'],
+  Barbell_Squat: ['Goblet_Squat', 'Leg_Press', 'Bodyweight_Squat'],
+  Front_Squat_Clean_Grip: ['Goblet_Squat', 'Leg_Press', 'Bodyweight_Squat'],
+  Barbell_Deadlift: ['Trap_Bar_Deadlift', 'Stiff-Legged_Dumbbell_Deadlift', 'Butt_Lift_Bridge'],
+  Romanian_Deadlift: ['Stiff-Legged_Dumbbell_Deadlift', 'Butt_Lift_Bridge'],
+  'Single-Leg_Romanian_Deadlift': ['Stiff-Legged_Dumbbell_Deadlift', 'Butt_Lift_Bridge'],
+  Bulgarian_Split_Squat: ['Reverse_Lunge', 'Bodyweight_Step-Up'],
+  Bent_Over_Barbell_Row: ['Seated_Cable_Rows', 'One-Arm_Dumbbell_Row', 'Inverted_Row'],
+  Lying_Triceps_Press: ['Triceps_Pushdown'],
+  Face_Pull: ['Reverse_Flyes'],
+  Dumbbell_Shoulder_Press: ['Machine_Shoulder_Military_Press', 'Standing_Military_Press'],
+  Arnold_Dumbbell_Press: ['Machine_Shoulder_Military_Press', 'Standing_Military_Press'],
+  Nordic_Curl_Negative: ['Lying_Leg_Curls', 'Butt_Lift_Bridge'],
+  'Single-Leg_Hip_Thrust': ['Butt_Lift_Bridge'],
+  Sissy_Squat: ['Wall_Sit', 'Bodyweight_Squat'],
+  Cossack_Squat: ['Bodyweight_Squat'],
+  Hanging_Leg_Raise: ['Reverse_Crunch', 'Dead_Bug'],
+  Hanging_Knee_Raise: ['Reverse_Crunch', 'Dead_Bug'],
+  'Toes-to-Bar': ['Reverse_Crunch', 'Dead_Bug'],
+  Ab_Roller: ['Plank', 'Dead_Bug'],
+  Bench_Jump: ['Bodyweight_Step-Up'],
+  Burpee: ['Bodyweight_Squat'],
+  Jefferson_Curl: ['Standing_Toe_Touches'],
+  German_Hang: ['Standing_Biceps_Stretch'],
+};
 
 /** Moves that need nothing but the floor, to fill a session when the kit rules others out. */
 const BODYWEIGHT = ['Pushups', 'Bodyweight_Squat', 'Inverted_Row', 'Reverse_Lunge', 'Single_Leg_Glute_Bridge', 'Bench_Dips', 'Superman', 'Mountain_Climbers', 'Bodyweight_Step-Up', 'Crunches', 'Bird_Dog', 'Dead_Bug'];
@@ -420,34 +523,44 @@ const STYLE_SPLITS: Partial<Record<TrainingStyle, Split>> = {
   calisthenics: {
     2: { templates: [CAL.fullA, CAL.fullB], weekdays: [0, 3] },
     3: { templates: [CAL.push, CAL.pull, CAL.legs], weekdays: [0, 2, 4] },
-    4: { templates: [CAL.upper, CAL.lower, { ...CAL.upper, name: 'Upper body B' }, { ...CAL.lower, name: 'Lower body B' }], weekdays: [0, 1, 3, 4] },
-    5: { templates: [CAL.push, CAL.pull, CAL.legs, CAL.upper, CAL.lower], weekdays: [0, 1, 2, 4, 5] },
-    6: { templates: [CAL.push, CAL.pull, CAL.legs, { ...CAL.push, name: 'Push B' }, { ...CAL.pull, name: 'Pull B' }, { ...CAL.legs, name: 'Legs B' }], weekdays: [0, 1, 2, 3, 4, 5] },
+    4: { templates: [CAL.push, CAL.pull, CAL.legs, CAL.upper], weekdays: [0, 1, 3, 4] },
+    5: { templates: [CAL.push, CAL.pull, CAL.legs, CAL.upper, { ...CAL.pull, name: 'Pull B' }], weekdays: [0, 1, 2, 4, 5] },
+    6: { templates: [CAL.push, CAL.pull, CAL.legs, { ...CAL.push, name: 'Push B' }, { ...CAL.pull, name: 'Pull B' }, CAL.upper], weekdays: [0, 1, 2, 3, 4, 5] },
   },
   powerlifting: rotate([PL.squat, PL.bench, PL.deadlift, PL.volume]),
   conditioning: rotate([CON.a, CON.c, CON.b]),
   mobility: rotate([MOB.hips, MOB.spine, MOB.upper, MOB.flow]),
 };
 
+/**
+ * The usual week for the days a week: full body on 2 days, then push, pull and legs, with the
+ * days past 3 for the upper body, shoulders and arms. One leg day a week: legs recover slowly and
+ * one hard day trains them well enough for most people (two days with legs only in full body).
+ */
 const SPLITS: Split = {
   2: { templates: [T.fullA, T.fullB], weekdays: [0, 3] },
   3: { templates: [T.push, T.pull, T.legs], weekdays: [0, 2, 4] },
-  4: { templates: [T.upper, T.lower, { ...T.upper, name: 'Upper body B' }, { ...T.lower, name: 'Lower body B' }], weekdays: [0, 1, 3, 4] },
-  5: { templates: [T.push, T.pull, T.legs, T.upper, T.lower], weekdays: [0, 1, 2, 4, 5] },
-  6: { templates: [T.push, T.pull, T.legs, { ...T.push, name: 'Push B' }, { ...T.pull, name: 'Pull B' }, { ...T.legs, name: 'Legs B' }], weekdays: [0, 1, 2, 3, 4, 5] },
+  4: { templates: [T.push, T.pull, T.legs, T.upper], weekdays: [0, 1, 3, 4] },
+  5: { templates: [T.push, T.pull, T.legs, T.upper, PART.shouldersArms], weekdays: [0, 1, 2, 4, 5] },
+  6: { templates: [T.push, T.pull, T.legs, { ...T.push, name: 'Push B' }, { ...T.pull, name: 'Pull B' }, PART.shouldersArms], weekdays: [0, 1, 2, 3, 4, 5] },
 };
 
-/** A split's sessions, the same rotation over however many days, named A, B… when they repeat. */
+/**
+ * A split's sessions, the same rotation over however many days, named A, B… when they repeat.
+ * Days already lettered (Full body A and B) go on through the alphabet: A, B, C, D…
+ */
 const lettered = (templates: Template[]): Split =>
   Object.fromEntries(
     Object.entries(WEEKDAYS).map(([days, weekdays]) => {
       const repeats = weekdays.length > templates.length;
+      const already = templates.every((t) => / [A-F]$/.test(t.name));
       return [
         days,
         {
           weekdays,
           templates: weekdays.map((_, i) => {
             const t = templates[i % templates.length];
+            if (already) return { ...t, name: `${t.name.slice(0, -2)} ${'ABCDEF'[i]}` };
             return repeats ? { ...t, name: `${t.name} ${'ABC'[Math.floor(i / templates.length)]}` } : t;
           }),
         },
@@ -492,11 +605,13 @@ const STAPLES = new Set([...Object.values(TOP_PICKS_BY_GROUP).flat(), ...Object.
 
 /**
  * An exercise the kit allows for one it doesn't: the same main muscle and the same kind of move
- * (compound or isolation), a staple if there is one, then the easier. Null when there's none.
+ * (compound or isolation) and the same direction (a pull for a pull), a staple if there is one,
+ * then the easier. With `wellKnown`, only staples (or, for a calisthenics move, calisthenics). Null
+ * when there's none.
  */
-function swapFor(exercise: Exercise, allowed: (e: Exercise) => boolean, taken: Set<string>, level: Level | null): Exercise | null {
+function swapFor(exercise: Exercise, allowed: (e: Exercise) => boolean, taken: Set<string>, level: Level | null, wellKnown = false): Exercise | null {
   const muscle = exercise.primary[0];
-  const levels: Level[] = level === 'beginner' ? ['beginner'] : level === 'intermediate' ? ['beginner', 'intermediate'] : ['beginner', 'intermediate', 'expert'];
+  const levels = LEVELS.slice(0, LEVELS.indexOf(levelCap(level)) + 1);
   const candidates = EXERCISES.filter(
     (e) =>
       e.primary[0] === muscle &&
@@ -504,6 +619,9 @@ function swapFor(exercise: Exercise, allowed: (e: Exercise) => boolean, taken: S
       (e.mechanic ?? null) === (exercise.mechanic ?? null) &&
       levels.includes(e.level) &&
       !taken.has(e.id) &&
+      // A pull stays a pull and a push a push, so a pull day never gets a press.
+      (!exercise.force || !e.force || e.force === exercise.force) &&
+      (!wellKnown || STAPLES.has(e.id) || (!!exercise.tags?.includes('calisthenics') && !!e.tags?.includes('calisthenics'))) &&
       allowed(e),
   );
   // The same movement first (a bench press for a bench press, a squat for a squat), then the
@@ -517,6 +635,18 @@ function swapFor(exercise: Exercise, allowed: (e: Exercise) => boolean, taken: S
   };
   return candidates.sort((a, b) => score(a) - score(b))[0] ?? null;
 }
+
+const LEVELS: readonly Level[] = ['beginner', 'intermediate', 'expert'];
+
+/**
+ * The hardest exercises a plan gives: the person's level, or an intermediate's when it isn't set.
+ * Advanced moves (front levers, toes-to-bar) are for those who say they're advanced.
+ */
+const levelCap = (level: Level | null): Level => level ?? 'intermediate';
+const withinLevel = (e: Exercise, level: Level | null) => LEVELS.indexOf(e.level) <= LEVELS.indexOf(levelCap(level));
+
+/** Kinds of training whose repeated days get other exercises, so no two days of the week are the same. */
+const VARIED: ReadonlySet<TrainingStyle> = new Set(['weights', 'calisthenics']);
 
 const DOSE: Record<PlanGoal, { sets: number; reps: string; rest: number }> = {
   muscle: { sets: 3, reps: '8–12', rest: 90 },
@@ -532,53 +662,304 @@ const STYLE_DOSE: Partial<Record<TrainingStyle, { sets: number; reps: string; re
   mobility: { sets: 2, reps: '30–45 s', rest: 15 },
 };
 
+/**
+ * How the week's sets are shared out between the muscles, the big ones most: the chest, back and
+ * thighs, then the shoulders, then the arms, calves and core. A plan aims each muscle at its share
+ * of all the week's sets, so none is trained far past what helps while another gets nothing.
+ */
+const SHARE: Partial<Record<Muscle, number>> = {
+  chest: 12,
+  lats: 9,
+  'middle back': 9,
+  shoulders: 10,
+  biceps: 6,
+  triceps: 6,
+  quadriceps: 11,
+  hamstrings: 8,
+  glutes: 8,
+  calves: 5,
+  abdominals: 6,
+  'lower back': 3,
+  traps: 3,
+  forearms: 2,
+  abductors: 2,
+  adductors: 2,
+};
+
+/** A woman's shares: more for the glutes, hips and hamstrings, less for the chest and arms. */
+const WOMEN_SHARE: Partial<Record<Muscle, number>> = {
+  ...SHARE,
+  chest: 6,
+  lats: 8,
+  'middle back': 8,
+  shoulders: 9,
+  biceps: 4,
+  triceps: 4,
+  glutes: 14,
+  hamstrings: 10,
+  abductors: 4,
+};
+
+/** Small muscles, which stop gaining from more sets sooner (about 10 a week) than the big ones (about 20). */
+const SMALL: ReadonlySet<Muscle> = new Set(['calves', 'abdominals', 'lower back', 'traps', 'forearms', 'abductors', 'adductors', 'neck']);
+
+/**
+ * Helping muscles that a move barely trains (the calves in a squat, the grip in a row), which don't
+ * count towards their week. Other helping muscles count for part of a set (a third or less), so a
+ * muscle's own moves are what make up most of its week.
+ */
+const NOT_COUNTED: ReadonlySet<Muscle> = new Set(['calves', 'forearms', 'neck']);
+
+/** The share of a muscle's week a move adds, per set: all of it for its main muscles, about a third for helpers. */
+function credits(e: Exercise): [Muscle, number][] {
+  // A hold trains its main muscle only. A move with a long list of helpers (a deadlift) shares one
+  // set between them, so the list's length doesn't make a move count for more than it does; the
+  // front of the shoulder, which a press works, is a quarter of the whole shoulder's.
+  const helpers = isHeld(e) ? [] : e.secondary.filter((m) => !NOT_COUNTED.has(m) && !e.primary.includes(m));
+  const each = Math.min(0.35, 0.7 / Math.max(1, helpers.length));
+  return [
+    ...e.primary.map((m): [Muscle, number] => [m, 1]),
+    ...helpers.map((m): [Muscle, number] => [m, m === 'shoulders' ? each / 2 : each]),
+  ];
+}
+
+/**
+ * The muscles whose days a focus muscle joins: glutes go to the days that train the thighs,
+ * biceps to the pulling days, triceps to the pushing days. The core goes with every day.
+ */
+const FOCUS_JOINS: Partial<Record<Muscle, Muscle[]>> = {
+  chest: ['chest', 'triceps'],
+  shoulders: ['shoulders', 'chest', 'lats', 'middle back'],
+  lats: ['lats', 'middle back'],
+  'middle back': ['lats', 'middle back'],
+  traps: ['lats', 'middle back', 'shoulders'],
+  biceps: ['biceps', 'lats', 'middle back'],
+  triceps: ['triceps', 'chest', 'shoulders'],
+  forearms: ['biceps', 'lats', 'middle back'],
+  glutes: ['glutes', 'quadriceps', 'hamstrings'],
+  quadriceps: ['quadriceps', 'glutes', 'hamstrings'],
+  hamstrings: ['hamstrings', 'glutes', 'quadriceps'],
+  calves: ['quadriceps', 'hamstrings', 'glutes', 'calves'],
+};
+
+/** "Other" kit that only a gym has: plates, battle ropes, sleds, chains, tyres and the like. */
+const GYM_ONLY = /plate|rope|sled|chain|tire|tyre|sandbag|svend|\blog\b|keg|yoke|atlas|landmine|prowler/i;
+
+/** The core and lower back, which any day can train whatever its direction. */
+const CORE: ReadonlySet<Muscle> = new Set(['abdominals', 'lower back']);
+
+/** Words of a move's name too common to say two moves are the same one ("press", "raise"). */
+const GENERIC_WORDS: ReadonlySet<string> = new Set(['press', 'raise', 'raises', 'curl', 'curls', 'row', 'rows', 'extension', 'flyes', 'fly', 'pull', 'incline', 'decline', 'reverse', 'single', 'leg', 'legged', 'dumbbells']);
+
 /** The week the settings make. */
 export function makePlan(settings: PlanSettings): Session[] {
   const style = settings.style ?? 'weights';
-  const splits = chosenSplit(style, settings.split) ?? STYLE_SPLITS[style] ?? SPLITS;
-  const split = splits[settings.days] ?? splits[3];
-  // The kit limits weights, powerlifting and calisthenics (a bar, a bench); the others bring their own.
+  const women = settings.audience === 'women';
+  const auto = !settings.split || settings.split === 'auto';
+  // The kit limits weights, powerlifting and calisthenics; the others bring their own.
+  // Calisthenics is body weight, with a bar and a bench at most.
   const owned = new Set<Equipment>(['none', ...kitOf(settings)]);
-  const kit = style === 'weights' || style === 'powerlifting' || style === 'calisthenics' ? owned : null;
+  const kit =
+    style === 'weights' || style === 'powerlifting'
+      ? owned
+      : style === 'calisthenics'
+        ? new Set([...owned].filter((k) => k === 'none' || k === 'other'))
+        : null;
   const avoided = new Set(settings.avoid.flatMap((a) => AVOID_OPTIONS.find((o) => o.value === a)?.muscles ?? []));
-  const focused = new Set(settings.focus.flatMap((f) => FOCUS_OPTIONS.find((o) => o.value === f)?.muscles ?? []));
-  const perSession = { 30: 4, 45: 5, 60: 6, 75: 7 }[settings.minutes] ?? 5;
-  const dose = STYLE_DOSE[style] ?? DOSE[settings.goal ?? 'fitness'];
-  // Beginners start with one set fewer.
-  const sets = settings.level === 'beginner' ? dose.sets - 1 : dose.sets;
-
+  // "Other" kit is a bar, a bench and the like; its moves with plates, ropes, sleds or chains need a gym.
+  const gym = owned.has('barbell') && owned.has('machine');
   const fits = (e: Exercise | undefined): e is Exercise =>
-    !!e && (!kit || kit.has(e.equipment)) && !e.primary.some((m) => avoided.has(m));
+    !!e &&
+    (!kit || kit.has(e.equipment)) &&
+    (e.equipment !== 'other' || gym || !GYM_ONLY.test(e.name)) &&
+    !e.primary.some((m) => avoided.has(m));
+  /** Fits the kit and the person's level. */
+  const suits = (e: Exercise | undefined): e is Exercise => fits(e) && withinLevel(e, settings.level);
+  const lifts = (e: Exercise) => e.category === 'strength' || e.category === 'powerlifting';
+  const splits =
+    chosenSplit(style, settings.split) ??
+    (women && style === 'weights' && auto ? WOMEN_SPLITS : null) ??
+    STYLE_SPLITS[style] ??
+    SPLITS;
+  const split = splits[settings.days] ?? splits[3];
+  // A woman's plan leads with the glutes and legs unless she picked muscles of her own.
+  const focusAreas: FocusArea[] = settings.focus.length || !women ? settings.focus : ['glutes', 'legs'];
+  const focused = new Set(focusAreas.flatMap((f) => FOCUS_OPTIONS.find((o) => o.value === f)?.muscles ?? []));
+  const perSession = { 30: 4, 45: 5, 60: 6, 75: 7 }[settings.minutes] ?? 5;
+  // A set fewer for beginners; shorter rests for women (see adjusted).
+  const { sets } = adjusted(STYLE_DOSE[style] ?? DOSE[settings.goal ?? 'fitness'], settings);
+  const dosed = (exercise: Exercise): PlannedExercise => {
+    const own = doseFor(exercise, settings);
+    return { exercise, sets: own.sets === sets ? sets : own.sets, reps: own.reps, rest: own.rest, bodyweight: isBodyweight(exercise) || undefined };
+  };
+
+  // Powerlifting, circuits and stretching keep their days as they are: the big three and their
+  // helpers, or a set list of moves, with a swap for each the kit or the level rules out.
+  if (!VARIED.has(style)) {
+    return split.templates.map((template, i) => {
+      const taken = new Set(template.ids);
+      const picked: Exercise[] = [];
+      for (const id of template.ids) {
+        const found = getExercise(id);
+        if (!found || found.primary.some((m) => avoided.has(m))) continue;
+        const easier = suits(found) ? undefined : (BEGINNER_SWAPS[id] ?? []).map(getExercise).find((x) => suits(x) && !picked.includes(x));
+        const use = easier ?? (suits(found) ? found : kit || !withinLevel(found, settings.level) ? swapFor(found, suits, taken, settings.level) : null);
+        if (use && !picked.includes(use)) {
+          picked.push(use);
+          taken.add(use.id);
+        }
+      }
+      return { name: template.name, trains: template.trains, weekday: split.weekdays[i], exercises: picked.slice(0, perSession).map(dosed) };
+    });
+  }
+
+  // What each day is for: the main muscles of its exercises ("Push" is the chest, shoulders and
+  // triceps), and so the muscles the week trains.
+  const dayTargets = split.templates.map(
+    (template) => new Set(template.ids.flatMap((id) => getExercise(id)?.primary ?? []).filter((m) => !avoided.has(m))),
+  );
+  // A muscle the person wants to focus on joins every day that trains the muscles next to it
+  // (glutes the leg days, biceps the pulling days, the core every day), or every day when none does.
+  for (const m of focused) {
+    if (avoided.has(m)) continue;
+    const joins = FOCUS_JOINS[m];
+    const days = joins ? dayTargets.filter((d) => joins.some((j) => d.has(j))) : dayTargets;
+    for (const d of days.length ? days : dayTargets) d.add(m);
+    // Twice a week at least, which a muscle grows best from: a muscle on one day only (the glutes
+    // on the leg day) also goes on the day furthest from it in the week, for the most rest between.
+    const on = dayTargets.flatMap((d, i) => (d.has(m) ? [i] : []));
+    if (on.length === 1 && dayTargets.length > 1) {
+      const gap = (i: number) => Math.min(...on.map((j) => Math.min(Math.abs(split.weekdays[i] - split.weekdays[j]), 7 - Math.abs(split.weekdays[i] - split.weekdays[j]))));
+      const far = dayTargets.map((_, i) => i).filter((i) => !on.includes(i)).sort((a, b) => gap(b) - gap(a))[0];
+      dayTargets[far].add(m);
+    }
+  }
+  const trained = new Set(dayTargets.flatMap((d) => [...d]));
+  // Each muscle's aim for the week: its share of all the week's sets, twice as much for a muscle
+  // the person wants to focus on, and no more than helps (about 20 sets, 10 for a small one; a
+  // focus muscle a few more).
+  const shares = women ? WOMEN_SHARE : SHARE;
+  const shareOf = (m: Muscle) => (shares[m] ?? 1) * (focused.has(m) ? 2 : 1);
+  const totalShare = [...trained].reduce((sum, m) => sum + shareOf(m), 0) || 1;
+  // A set of a move adds about 1.4 sets across its main and helping muscles.
+  const weekSets = split.templates.length * perSession * sets * 1.4;
+  const most = (m: Muscle) => (SMALL.has(m) ? 10 : 20) * (focused.has(m) ? 1.3 : 1);
+  const aim = (m: Muscle) => Math.min(most(m), Math.max(3, (shareOf(m) / totalShare) * weekSets));
+  const done = new Map<Muscle, number>();
+  // What a set more is worth to a muscle: most to one far from its aim, little once it's there,
+  // and less than nothing once it's well past it.
+  const worth = (m: Muscle) => {
+    const r = (done.get(m) ?? 0) / aim(m);
+    return r < 1 ? 1 - 0.6 * r : r < 1.5 ? 0.2 : -0.5;
+  };
+  const hasWeights = !!kit && [...kit].some((k) => k !== 'none' && k !== 'other');
+  const fill = new Set(women ? [...WOMEN_BODYWEIGHT, ...BODYWEIGHT] : BODYWEIGHT);
+  // What earlier days of the week already have, so a later day (Push B, Upper body) trains the
+  // same muscles with other exercises rather than repeating them.
+  const week = new Set<string>();
 
   return split.templates.map((template, i) => {
-    // Each move the kit rules out swaps for one it allows that trains the same, where there is one.
-    const taken = new Set(template.ids);
-    const picked: Exercise[] = [];
-    for (const id of template.ids) {
-      const e = getExercise(id);
-      if (!e || e.primary.some((m) => avoided.has(m))) continue;
-      const use = fits(e) ? e : kit ? swapFor(e, fits, taken, settings.level) : null;
-      if (use && !picked.includes(use)) {
-        picked.push(use);
-        taken.add(use.id);
-      }
-    }
-    for (const id of style === 'weights' || style === 'calisthenics' ? BODYWEIGHT : []) {
-      if (picked.length >= perSession + 2) break;
-      const e = getExercise(id);
-      if (fits(e) && !picked.includes(e)) picked.push(e);
-    }
-    // Focus muscles first, the rest in the template's order.
-    const order = (e: Exercise) => (e.primary.some((m) => focused.has(m)) ? 0 : 1);
-    const chosen = [...picked].sort((a, b) => order(a) - order(b)).slice(0, perSession);
-    return {
-      name: template.name,
-      trains: template.trains,
-      weekday: split.weekdays[i],
-      exercises: chosen.map((exercise) => {
-        const own = doseFor(exercise, settings);
-        return { exercise, sets: own.sets === dose.sets ? sets : own.sets, reps: own.reps, rest: own.rest, bodyweight: isBodyweight(exercise) || undefined };
-      }),
+    const targets = dayTargets[i];
+    // The moves the day can have, each with how much the plan prefers it: the day's own (the
+    // first most), easier or kit-friendly swaps for those, other moves for the same muscles for a
+    // day that repeats an earlier one, then the best-known moves for the day's muscles.
+    const options = new Map<string, { e: Exercise; bonus: number }>();
+    const offer = (e: Exercise | null | undefined, bonus: number) => {
+      if (!e || !suits(e) || !lifts(e) || !sameWay(e)) return;
+      const had = options.get(e.id);
+      if (!had || had.bonus < bonus) options.set(e.id, { e, bonus });
     };
+    const own = new Set(template.ids);
+    // A push day stays pushing and a pull day pulling (the core aside), so a pull day that trains
+    // the rear shoulders never gets a shoulder press.
+    const forces = new Set(
+      template.ids.flatMap((id) => {
+        const e = getExercise(id);
+        return e?.force && e.force !== 'static' && !CORE.has(e.primary[0]) ? [e.force] : [];
+      }),
+    );
+    const sameWay = (e: Exercise) => forces.size !== 1 || CORE.has(e.primary[0]) || !e.force || e.force === 'static' || forces.has(e.force);
+    template.ids.forEach((id, n) => {
+      const found = getExercise(id);
+      if (!found || found.primary.some((m) => avoided.has(m))) return;
+      const preferred = 3 - n * 0.15;
+      if (suits(found)) offer(found, preferred);
+      else {
+        // An easier move that trains the same, for a move above the person's level (a beginner's
+        // pull-ups), or one the kit allows: the plan's own pick first.
+        const easier = (BEGINNER_SWAPS[id] ?? []).map(getExercise).find(suits);
+        offer(easier ?? swapFor(found, suits, own, settings.level), preferred - 0.4);
+      }
+      offer(swapFor(found, suits, own, settings.level, true), preferred - 1.2);
+    });
+    for (const e of EXERCISES) {
+      if (!targets.has(e.primary[0]) || e.id.startsWith('wger-')) continue;
+      // The best-known moves for a focus muscle the day's own list has none of rank with the day's own.
+      const forFocus = focused.has(e.primary[0]) && !template.ids.some((id) => getExercise(id)?.primary[0] === e.primary[0]);
+      if (STAPLES.has(e.id)) offer(e, forFocus ? 2 : 0.5);
+      else if (fill.has(e.id) || (style === 'calisthenics' && e.tags?.includes('calisthenics'))) offer(e, 0.2);
+    }
+
+    const picked: Exercise[] = [];
+    const perMuscle = new Map<Muscle, number>();
+    // No more than a fair part of the session on one muscle: a chest day is all chest, a push day
+    // about two moves each for the chest, shoulders and triceps.
+    // One calf, core or grip move a session is plenty; a focus muscle may have one move more.
+    const even = targets.size <= 1 ? perSession : Math.max(2, Math.ceil(perSession / targets.size));
+    const cap = (m: Muscle) => (SMALL.has(m) ? 1 : even) + (focused.has(m) ? 1 : 0);
+    const score = ({ e, bonus }: { e: Exercise; bonus: number }) => {
+      const words = movementWords(e.id);
+      const sameMove = picked.some(
+        (p) => p.primary[0] === e.primary[0] && [...movementWords(p.id)].some((w) => words.has(w) && !GENERIC_WORDS.has(w)),
+      );
+      // A second move of the same kind for the same muscle (two shoulder presses, two hinges)
+      // counts for less than a different one (a press and a raise).
+      const sameKind = picked.some((p) => p.primary[0] === e.primary[0] && p.mechanic === e.mechanic);
+      return (
+        credits(e).reduce((sum, [m, part]) => sum + sets * part * worth(m), 0) +
+        bonus +
+        (e.mechanic === 'compound' && !CORE.has(e.primary[0]) ? 1 : 0) +
+        (e.primary.some((m) => focused.has(m)) ? 1.5 : 0) -
+        (week.has(e.id) ? 3 : 0) -
+        (sameMove ? 2 : 0) -
+        (sameKind ? 1 : 0) -
+        (hasWeights && e.equipment === 'none' && !isHeld(e) ? 0.5 : 0)
+      );
+    };
+    for (let round = 0; round < 2; round++) {
+      // A day the kit leaves too few moves for (a pull day with no bar or weights) is filled with
+      // the body-weight moves anyone can do.
+      if (round === 1) {
+        if (picked.length >= perSession) break;
+        for (const id of fill) {
+          const e = getExercise(id);
+          if (suits(e) && !options.has(e.id)) options.set(e.id, { e, bonus: 0 });
+        }
+      }
+    while (picked.length < perSession) {
+      let best: { e: Exercise; bonus: number } | null = null;
+      let bestScore = -Infinity;
+      for (const option of options.values()) {
+        if (picked.includes(option.e) || (perMuscle.get(option.e.primary[0]) ?? 0) >= cap(option.e.primary[0])) continue;
+        const s = score(option);
+        if (s > bestScore) {
+          best = option;
+          bestScore = s;
+        }
+      }
+      if (!best) break;
+      picked.push(best.e);
+      perMuscle.set(best.e.primary[0], (perMuscle.get(best.e.primary[0]) ?? 0) + 1);
+      for (const [m, part] of credits(best.e)) done.set(m, (done.get(m) ?? 0) + sets * part);
+    }
+    }
+    for (const e of picked) week.add(e.id);
+
+    // Big compound lifts first, while fresh (the focus muscles first among them), then the smaller
+    // moves, and holds last.
+    const kind = (e: Exercise) => (e.mechanic === 'compound' ? 0 : 1) + (isHeld(e) ? 1 : 0);
+    const order = (e: Exercise) => (e.primary.some((m) => focused.has(m)) ? 0 : 1);
+    const chosen = [...picked].sort((a, b) => kind(a) - kind(b) || order(a) - order(b));
+    return { name: template.name, trains: template.trains, weekday: split.weekdays[i], exercises: chosen.map(dosed) };
   });
 }

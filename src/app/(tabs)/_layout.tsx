@@ -2,7 +2,6 @@ import { Tabs } from 'expo-router/js-tabs';
 import { router, usePathname } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, BackHandler, Easing, Platform, useWindowDimensions } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 import { takeBackStep } from '../../backSteps';
 import { RAIL_FROM, TabBar, type TabItem } from '../../components/ui/TabBar';
 import { arabicFamily, DISPLAY_BOLD, JAPANESE_FAMILY, weightOf } from '../../fonts';
@@ -31,7 +30,6 @@ export default function TabsLayout() {
   const { language } = useLanguageSettings();
   const { width } = useWindowDimensions();
   const rail = width >= RAIL_FROM;
-  const reduceMotion = useReducedMotion();
   useBackToHome();
   const [warm, setWarm] = useState(false);
   useEffect(() => {
@@ -73,7 +71,10 @@ export default function TabsLayout() {
             : { fontFamily: language === 'ar' ? arabicFamily(DISPLAY_BOLD) : DISPLAY_BOLD, fontSize: 20 },
         // Sliding, unless the phone asks for less motion. A page out of view sits a screen's width
         // away, so the see-through tabs never show through one another.
-        ...(reduceMotion ? { animation: 'none' as const } : { transitionSpec: SLIDE, sceneStyleInterpolator: slide }),
+        // Always, even when the phone asks for reduced motion: Android does whenever its transition
+        // animations are off (many tablets in battery saver), and the pages then just jumped.
+        transitionSpec: SLIDE,
+        sceneStyleInterpolator: slide,
         // Drawn ahead once the app has settled (see WARM_AFTER_MS), so a first tap slides straight away.
         lazy: !warm,
         // See-through, over the theme's backdrop that the root stack paints behind the tabs.

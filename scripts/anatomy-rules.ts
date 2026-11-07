@@ -337,6 +337,36 @@ export const ORGAN_RULES: Rule[] = [
   [/^spleen$/, 'organ-spleen'],
   [/^(left|right) lobe of thymus$/, 'organ-thymus'],
   [/^palatine tonsil[lr]$/, 'organ-palatine_tonsils'],
+
+  // Hormone glands. The pituitary comes as its two lobes.
+  [/^hypothalamus$/, 'organ-hypothalamus'],
+  [/^(adeno|neuro)hypophysis$/, 'organ-pituitary_gland'],
+  [/^pineal gland$/, 'organ-pineal_gland'],
+  [/^(superior|inferior) parathyroid gland[lr]$/, 'organ-parathyroid_glands'],
+  [/^suprarenal gland[lr]$/, 'organ-adrenal_glands'],
+
+  // Mouth. The salivary glands with the ducts that carry saliva into the mouth.
+  [/^tongue$/, 'organ-tongue'],
+  [/^(parotid|submandibular|sublingual) gland[lr]$|^\(accessory parotid gland\)[lr]$|^(parotid|submandibular) duct[lr]$/, 'organ-salivary_glands'],
+
+  // Kidneys, each with the funnel inside it that collects the urine. The male urethra runs through
+  // the prostate and penis, so it's left out with them.
+  [/^(kidney|renal pelvis)[lr]$/, 'organ-kidneys'],
+  [/^ureter[lr]$/, 'organ-ureters'],
+  [/^urinary bladder$/, 'organ-urinary_bladder'],
+
+  // Male reproductive organs (the female ones are made by the build). Each testis with the
+  // epididymis on its back; each vas deferens with the ejaculatory duct it ends in.
+  [/^(testis|epididymis)[lr]$/, 'organ-testes'],
+  [/^(ductus deferens|ejaculatory duct)[lr]$/, 'organ-vas_deferens'],
+  [/^seminal gland[lr]$/, 'organ-seminal_vesicles'],
+  [/^prostate$/, 'organ-prostate'],
+  // The vessels and nerves of the penis, the testes and the scrotum only a man's body has (a
+  // woman's external pudendal vessels and genital nerve are small branches to the labia, which the
+  // source doesn't have); the rest of the networks are everyone's.
+  [/^(deep|dorsal) artery of penis[lr]$|testicular artery|superficial external pudendal artery/, 'detail-arteries--male'],
+  [/dorsal veins? of penis|testicular vein|external pudendal veins/, 'detail-veins--male'],
+  [/^genital branch of genitofemoral nerve[lr]$/, 'detail-nerves--male'],
 ];
 
 export const ORGAN_GROUP_RULES: Rule[] = [
@@ -498,11 +528,18 @@ export const NESTED_NERVE_GROUPS = /^peripheral nervous systemg$/;
 export const SEGMENTED_NODES = new Set<ModelNodeName>(['organ-liver_right_lobe', 'organ-liver_left_lobe', 'organ-caudate_lobe']);
 
 /**
+ * The skin of the male genitals (the penis and scrotum), kept apart from the rest of the skin so
+ * a woman's body can show hers instead (see scripts/lib/femaleOrgans.ts).
+ */
+export const MALE_GENITAL_SKIN = /^urogenital region[lr]$/;
+
+/**
  * Nodes made of many touching patches, welded into one surface before simplifying.
- * The brain parts also touch each other, so their borders are kept in place.
+ * The brain parts also touch each other, and the skin the genitals, so their borders are kept in place.
  */
 export const WELDED_NODES = new Set<ModelNodeName>([
   'skin',
+  'skin--male',
   'organ-frontal_lobe',
   'organ-parietal_lobe',
   'organ-temporal_lobe',

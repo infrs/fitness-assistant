@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
-import Animated, { Easing, interpolateColor, makeMutable, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, interpolateColor, makeMutable, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { readableOnWhite, shellColor, usePalette, type Section } from '../../theme';
 import { useTourTarget } from '../../tour';
@@ -109,7 +109,6 @@ export function TabBar({
   const start = useSharedValue(-1);
   const end = useSharedValue(-1);
   const tintAt = useSharedValue(state.index);
-  const reduceMotion = useReducedMotion();
   const placed = useRef(false);
   const spot = spots[state.index];
   const along = rail ? 'y' : 'x';
@@ -118,7 +117,7 @@ export function TabBar({
     if (!spot) return;
     const from = rail ? spot.y + MARK_TOP.rail : spot.x + (spot.width - MARK_WIDTH) / 2;
     const to = from + size;
-    if (!placed.current || reduceMotion) {
+    if (!placed.current) {
       placed.current = true;
       start.set(from);
       end.set(to);
@@ -131,7 +130,7 @@ export function TabBar({
     start.set(withTiming(from, forward ? slow : quick));
     end.set(withTiming(to, forward ? quick : slow));
     tintAt.set(withTiming(state.index, { duration: 300 }));
-  }, [spot, state.index, rail, size, along, start, end, tintAt, reduceMotion]);
+  }, [spot, state.index, rail, size, along, start, end, tintAt]);
   const tints = state.routes.map((route) => {
     const item = items[route.name];
     if (!item) return 'transparent';

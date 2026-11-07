@@ -112,7 +112,12 @@ function Overlay({ id, step, number, total }: { id: TourId; step: TourStep; numb
     let busy = false;
     let tries = 0;
     let last: Rect | null = null;
-    let scrolled = false;
+    /** Scrolls made for this step, when the next may be, and where the target was when it scrolled. */
+    let scrolls = 0;
+    let waitUntil = 0;
+    let before: Rect | null = null;
+    /** The target didn't move when its screen scrolled: it's outside the scroll view (a button at the foot). */
+    let fixed = false;
     if (!step.target) return;
     const target = step.target;
     const tick = async () => {
@@ -137,16 +142,26 @@ function Overlay({ id, step, number, total }: { id: TourId; step: TourStep; numb
         // The screen between its bars; the ring stays inside it.
         const screen = { x: 4, y: insets.top + 2, width: self.width - 8, height: self.height - insets.top - insets.bottom - 4 };
 
-        // Once, scroll a target further down the scroll view up near its top. Tours start at the
-        // top of their screens, so nothing in the scroll view is above it; what is (like a search
-        // field over the list) isn't in it.
-        if (scroller && frame && !scrolled) {
+        // Bring the target into view, wherever the screen was scrolled to (further down the list,
+        // or scrolled past it): near the top of the scroll view, a few tries at most, waiting for
+        // each scroll to land. A target that doesn't move when the screen scrolls isn't in the
+        // scroll view, and is left where it is. A step left to try things out isn't scrolled.
+        if (scroller && frame && !step.free && !fixed && scrolls < 3 && Date.now() >= waitUntil) {
           const view = local(frame);
-          if (rect.y >= view.y && rect.y + Math.min(rect.height, view.height * 0.6) > view.y + view.height) {
-            scrolled = true;
-            last = null;
-            scroller.scrollBy(rect.y - (view.y + 24));
-            return;
+          if (before && near(before, rect)) fixed = true;
+          else {
+            const tall = Math.min(rect.height, view.height * 0.6);
+            const below = rect.y + tall > view.y + view.height;
+            const above = rect.y < view.y;
+            if (below || above) {
+              scrolls++;
+              waitUntil = Date.now() + 700;
+              before = rect;
+              last = null;
+              scroller.scrollBy(rect.y - (view.y + 24));
+              return;
+            }
+            before = null;
           }
         }
 

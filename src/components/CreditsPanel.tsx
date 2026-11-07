@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SUPPORTERS } from '../data/supporters';
 import { DISPLAY } from '../fonts';
@@ -68,6 +69,7 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
   const ownName = perksOf(support).credits ? support.creditName : null;
   const supporters = ownName && !SUPPORTERS.includes(ownName) ? [...SUPPORTERS, ownName] : SUPPORTERS;
   const adPrivacy = useAdPrivacyOptions();
+  const [contactOpen, setContactOpen] = useState(false);
 
   return (
     <SidePanel open={open} onClose={onClose} title={t('About & credits')}>
@@ -126,10 +128,10 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
         )}
       </Text>
 
-      <Text style={[styles.heading, { color: palette.text }]}>{t('Only the permission you choose')}</Text>
+      <Text style={[styles.heading, { color: palette.text }]}>{t('No pop-ups, no nagging')}</Text>
       <Text style={[styles.body, { color: palette.textMuted }]}>
         {t(
-          'The app never asks for your camera, location, contacts or files. It asks to send notifications only if you turn on workout reminders, and then sends nothing but those.',
+          'No surprise notifications, no unwanted permissions, no annoying pop-ups. The app never asks for your camera, location, contacts or files. Reminders are there if you want them: it asks to send notifications only when you turn one on, and then sends nothing but the reminders you set.',
         )}
       </Text>
 
@@ -161,7 +163,26 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
         ))}
       </Collapsible>
 
-      <Collapsible title={t('Contact us')} titleStyle={styles.heading}>
+      {/* Above Contact us, which it opens: an invitation to tell us what's missing. */}
+      <Pressable
+        onPress={() => setContactOpen(true)}
+        accessibilityRole="button"
+        style={({ pressed }) => [
+          styles.suggest,
+          { backgroundColor: pressed ? palette.cardPressed : palette.foodSoft, borderColor: palette.food },
+        ]}
+      >
+        <Ionicons name="bulb-outline" size={22} color={palette.food} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[styles.replayLabel, { color: palette.text }]}>{t('Missing something? Tell us')}</Text>
+          <Text style={[styles.small, { color: palette.textMuted }]}>
+            {t('A food or exercise you’d like to see, or an idea to make the app better. We read every message.')}
+          </Text>
+        </View>
+        <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.food} />
+      </Pressable>
+
+      <Collapsible title={t('Contact us')} titleStyle={styles.heading} open={contactOpen} onOpenChange={setContactOpen}>
         <Text style={[styles.body, { color: palette.textMuted }]}>
           {t('Questions, ideas, or something that looks wrong in the app? Write to us: we read every email.')}
         </Text>
@@ -198,4 +219,6 @@ const styles = StyleSheet.create({
   supportersHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   replay: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 10, borderWidth: 1 },
   replayLabel: { flex: 1, fontSize: 15, fontWeight: '600' },
+  small: { fontSize: 13, lineHeight: 18 },
+  suggest: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 10, borderWidth: 1, marginTop: 8 },
 });

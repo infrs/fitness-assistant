@@ -2,6 +2,7 @@
 // the journal's backup file. They take negative ids so they never clash with USDA's, and they're
 // found, logged and shown like any other food.
 
+import { withDerived } from './data/derivedNutrients';
 import type { Food } from './data/foods';
 import type { NutrientKey } from './data/nutrients';
 import { createStore } from './storage';
@@ -24,7 +25,7 @@ export const useCustomFoods = () => store.useValue().foods;
 
 /** A custom food in the shape of the app's foods. */
 export function asFood(custom: CustomFood): Food {
-  return { id: custom.id, name: custom.name, group: 'other', diet: 'omnivore', serving: custom.serving, kcal: custom.kcal, per100g: custom.per100g };
+  return { id: custom.id, name: custom.name, group: 'other', diet: 'omnivore', serving: custom.serving, kcal: custom.kcal, per100g: withDerived(custom.per100g) };
 }
 
 export function customFoodById(id: number): Food | undefined {

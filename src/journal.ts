@@ -4,6 +4,7 @@
 // phone (exportJournal, importJournal).
 
 import { useSyncExternalStore } from 'react';
+import { getCardio } from './data/cardio';
 import { getExercise } from './data/exercises';
 import type { AmountUnit, Meal } from './data/foodBenefits';
 import { getFood } from './data/foods';
@@ -28,6 +29,8 @@ export interface StoredDay {
     /** The plan's exercises taken off this day. */
     skipped?: string[];
   };
+  /** Cardio sessions: the activity's id, its level (an index into its levels) and the minutes. */
+  cardio?: StoredCardio[];
   foods: { id: number; meal: Meal; servings: number; unit?: AmountUnit }[];
   /** Kilograms. */
   bodyWeight?: number;
@@ -35,6 +38,12 @@ export interface StoredDay {
   water?: number;
   /** When the day last changed, in ms: on import, the newer copy of a day wins. */
   updated: number;
+}
+
+export interface StoredCardio {
+  id: string;
+  level: number;
+  minutes: number;
 }
 
 let days = new Map<string, StoredDay>();
@@ -92,17 +101,25 @@ function scheduleWrite(date: string) {
   timer = setTimeout(flush, 400);
 }
 
-function flush() {
+function flush(): Promise<unknown> {
   timer = null;
   const dates = [...pending];
   pending.clear();
   const kept = dates.map((d) => days.get(d)).filter((d): d is StoredDay => !!d && !isEmpty(d));
   const gone = dates.filter((d) => !days.get(d) || isEmpty(days.get(d)!));
-  if (kept.length) writeDays(kept).catch(() => {});
-  if (gone.length) deleteDays(gone).catch(() => {});
+  return Promise.all([kept.length && writeDays(kept).catch(() => {}), gone.length && deleteDays(gone).catch(() => {})]);
 }
 
-const isEmpty = (day: StoredDay) => !day.workout && !day.foods.length && day.bodyWeight === undefined && !day.water;
+/**
+ * Writes the changes waiting to be saved now rather than a moment later: for a background task
+ * (a water reminder's button), which may be stopped as soon as it returns.
+ */
+export function saveJournalNow(): Promise<unknown> {
+  if (timer) clearTimeout(timer);
+  return flush();
+}
+
+const isEmpty = (day: StoredDay) => !day.workout && !day.cardio?.length && !day.foods.length && day.bodyWeight === undefined && !day.water;
 
 /**
  * Changes one day; an empty day is dropped. `soon` is for a screen that already shows the change
@@ -169,12 +186,12 @@ export function useJournalCounts(): { workouts: number; days: number; kept: numb
 }
 const countWorkouts = () => {
   let n = 0;
-  for (const day of resolvedJournal().values()) if (day.workout) n++;
+  for (const day of resolvedJournal().values()) if (day.workout || day.cardio?.length) n++;
   return n;
 };
 const countLogged = () => {
   let n = 0;
-  for (const day of resolvedJournal().values()) if (day.workout || day.foods.length) n++;
+  for (const day of resolvedJournal().values()) if (day.workout || day.cardio?.length || day.foods.length) n++;
   return n;
 };
 const countKept = () => days.size;
@@ -200,6 +217,12 @@ function resolve(stored: Map<string, StoredDay>): Map<string, DayLog> {
         minutes: day.workout.minutes ?? 0,
         exercises,
       } : undefined,
+      cardio: day.cardio?.length
+        ? day.cardio.flatMap((c) => {
+            const activity = getCardio(c.id);
+            return activity && c.minutes > 0 ? [{ activity, level: c.level, minutes: c.minutes }] : [];
+          })
+        : undefined,
       foods: day.foods.flatMap((f, position) => {
         const food = getFood(f.id);
         return food ? [{ food, meal: f.meal, servings: f.servings, unit: f.unit, position }] : [];
@@ -222,6 +245,7 @@ export function storedOf(log: DayLog, updated = Date.now()): StoredDay {
       minutes: log.workout.minutes,
       exercises: log.workout.exercises.map((e) => ({ id: e.exercise.id, sets: e.sets, seconds: e.seconds })),
     },
+    cardio: log.cardio?.map((c) => ({ id: c.activity.id, level: c.level, minutes: c.minutes })),
     foods: log.foods.map((f) => ({ id: f.food.id, meal: f.meal, servings: f.servings, unit: f.unit })),
     bodyWeight: log.bodyWeight,
     water: log.water,
@@ -278,7 +302,8 @@ function isDay(value: unknown): value is StoredDay {
     DATE.test(day.date) &&
     Array.isArray(day.foods) &&
     typeof day.updated === 'number' &&
-    (day.workout === undefined || Array.isArray(day.workout.exercises))
+    (day.workout === undefined || Array.isArray(day.workout.exercises)) &&
+    (day.cardio === undefined || Array.isArray(day.cardio))
   );
 }
 

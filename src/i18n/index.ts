@@ -210,10 +210,20 @@ function isolate(value: string): string {
   return /[A-Za-z]/.test(value) ? `${FIRST_STRONG_ISOLATE}${value}${POP_ISOLATE}` : value;
 }
 
+/**
+ * A plan session's name with a letter or number after it ("Legs B", "Full body C", "Squat day 2"),
+ * translated by its first part when the whole isn't in the list; otherwise the English.
+ */
+function lettered(pack: Pack, text: string): string {
+  const match = /^(.+) ([A-F]|\d{1,2})$/.exec(text);
+  const base = match ? pack.text[match[1]] : undefined;
+  return base && match ? `${base} ${match[2]}` : text;
+}
+
 /** The text in the app's language, with `{name}` placeholders filled in from `vars`. */
 export function t(text: string, vars?: Vars): string {
   const language = getLanguage();
-  const translated = language === 'en' ? text : (packOf(language).text[text] ?? text);
+  const translated = language === 'en' ? text : (packOf(language).text[text] ?? lettered(packOf(language), text));
   if (!vars) return translated;
   const arabic = language === 'ar' && translated !== text;
   return translated.replace(/\{(\w+)\}/g, (match: string, key: string) => {

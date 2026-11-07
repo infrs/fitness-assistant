@@ -1,12 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { burnedOn } from '../../data/burn';
 import { totalsOf } from '../../data/foodBenefits';
 import { formatNumber } from '../../data/format';
 import { dayKey, weekdayOf, type DayLog } from '../../data/journal';
-import { dayTitle, monthTitle, weekdayName } from '../../dates';
+import { dateOf, dayTitle, monthTitle, shortDay, weekdayName } from '../../dates';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { dirIcon, t } from '../../i18n';
+import { useBurnPerson } from '../../profile';
 import { readableOnWhite, shellColor, usePalette } from '../../theme';
 import { foodInk } from '../eat/TodayLog';
 import { EXERCISE_PICTURES } from '../exercises/exercisePictures.generated';
@@ -22,7 +24,14 @@ const MARGIN = 16;
 /** The picture a trained day shows: its first exercise that has one. */
 export function leadPicture(log: DayLog | undefined) {
   const lead = log?.workout?.exercises.find((e) => EXERCISE_PICTURES[e.exercise.id]);
-  return lead ? EXERCISE_PICTURES[lead.exercise.id] : undefined;
+  if (lead) return EXERCISE_PICTURES[lead.exercise.id];
+  const cardio = log?.cardio?.find((c) => c.activity.picture && EXERCISE_PICTURES[c.activity.picture]);
+  return cardio ? EXERCISE_PICTURES[cardio.activity.picture!] : undefined;
+}
+
+/** Whether a day had any training: a workout or cardio. */
+export function trained(log: DayLog | undefined): boolean {
+  return !!log?.workout || !!log?.cardio?.length;
 }
 
 /**
@@ -32,10 +41,11 @@ export function leadPicture(log: DayLog | undefined) {
 export function MonthView({ journal, active = true }: { journal: Map<string, DayLog>; active?: boolean }) {
   const palette = usePalette();
   const screen = useWindowDimensions();
+  const person = useBurnPerson();
   const today = new Date();
   const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
   const [chosen, setChosen] = useState(dayKey(today));
-  /** The chosen day's open block; while one is open the calendar shows only its week. */
+  /** The chosen day's open block. */
   const [open, setOpen] = useState<DayPart | null>(null);
 
   /** The day to open in a month: today when it's in it, else its last logged day, else its first. */
@@ -58,11 +68,19 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
   });
   const weeks = Array.from({ length: slots.length / 7 }, (_, w) => slots.slice(w * 7, w * 7 + 7));
 
-  const logs = slots.flatMap((d) => (d ? (journal.get(dayKey(d)) ?? []) : []));
-  const workouts = logs.filter((l) => l.workout);
+  // The totals are for the chosen day's week, Monday to Sunday.
+  const chosenDate = dateOf(chosen);
+  const monday = new Date(chosenDate.getFullYear(), chosenDate.getMonth(), chosenDate.getDate() - weekdayOf(chosenDate));
+  const weekLogs = Array.from({ length: 7 }, (_, i) => journal.get(dayKey(new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i)))).filter(
+    (l): l is DayLog => !!l,
+  );
+  const thisWeek = dayKey(monday) === dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - weekdayOf(today)));
+  const workouts = weekLogs.filter(trained);
   // Today's food isn't all in yet, so it's left out of the day's average.
-  const fed = logs.filter((l) => l.foods.length && l.date !== dayKey(today));
+  const fed = weekLogs.filter((l) => l.foods.length && l.date !== dayKey(today));
   const kcal = fed.length ? fed.reduce((n, l) => n + totalsOf(l.foods).kcal, 0) / fed.length : 0;
+  // What the week's training burned, each day at the weight logged by then (see data/burn.ts).
+  const burnedTotal = workouts.reduce((n, l) => n + (burnedOn(journal, l.date, person) ?? 0), 0);
 
   // The page under the grid always belongs to the month on screen.
   const shift = (by: number) => {
@@ -164,15 +182,15 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
               </Text>
             ))}
           </View>
-          {weeks
-            .filter((week) => !open || week.some((day) => day && dayKey(day) === chosen))
-            .map((week, w) => (
+          {/* Every week stays drawn while a block is open, so nothing above the page moves. */}
+          {weeks.map((week, w) => (
               <View key={w} style={styles.week}>
                 {week.map((date, d) => {
                   if (!date) return <View key={d} style={{ width: cell }} />;
                   const key = dayKey(date);
                   const log = journal.get(key);
                   const picture = leadPicture(log);
+                  const dayBurn = trained(log) ? burnedOn(journal, key, person) : undefined;
                   const isToday = key === dayKey(today);
                   const isChosen = key === chosen;
                   const future = date > today && !isToday;
@@ -181,7 +199,7 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
                       key={d}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isChosen }}
-                      accessibilityLabel={[dayTitle(date), log?.workout ? t(log.workout.name) : null, log?.foods.length ? t('Food logged') : null]
+                      accessibilityLabel={[dayTitle(date), log?.workout ? t(log.workout.name) : null, log?.cardio?.length ? t('Cardio') : null, log?.foods.length ? t('Food logged') : null]
                         .filter(Boolean)
                         .join('. ')}
                       onPress={() => setChosen(key)}
@@ -194,7 +212,7 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
                           // The chosen day in the journal's sepia, so it isn't taken for today's ink ring.
                           borderColor: isChosen ? chosenInk : future ? 'transparent' : palette.border,
                           borderWidth: isChosen ? 2 : 1,
-                          backgroundColor: log?.workout
+                          backgroundColor: trained(log)
                             ? palette.exerciseSoft
                             : pressed
                               ? palette.cardPressed
@@ -205,7 +223,7 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
                       ]}
                     >
                       {picture && (
-                        <View style={styles.pictureBox}>
+                        <View style={[styles.pictureBox, dayBurn !== undefined && styles.pictureAboveBurn]}>
                           <Image source={picture.start} resizeMode="contain" style={styles.picture} accessibilityIgnoresInvertColors />
                         </View>
                       )}
@@ -231,6 +249,12 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
                           {date.getDate()}
                         </Text>
                       </View>
+                      {/* What the day's workout burned, under its picture. */}
+                      {dayBurn !== undefined && (
+                        <Text style={[styles.burn, { color: train }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.2}>
+                          {t('{kcal} kcal', { kcal: formatNumber(Math.round(dayBurn / 10) * 10) })}
+                        </Text>
+                      )}
                       {log?.foods.length ? <View style={[styles.foodRule, { backgroundColor: food }]} /> : null}
                     </Pressable>
                   );
@@ -240,7 +264,7 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
         </View>
 
         {/* The key to the marks, as under a plate. */}
-        {!open && (
+        {(
           <View style={styles.legend}>
             <View style={styles.legendItem}>
               <View style={[styles.legendTrain, { backgroundColor: palette.exerciseSoft, borderColor: train }]} />
@@ -257,12 +281,20 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
           </View>
         )}
 
-        {/* The month's totals, a line each for its training and its food. */}
-        {!open && (workouts.length > 0 || fed.length > 0) && (
+        {/* The chosen week's totals, a line each for its training and its food. */}
+        {(workouts.length > 0 || fed.length > 0) && (
           <View style={[styles.totals, { borderColor: palette.border }]}>
+            <Text style={[styles.totalsTitle, { color: palette.textMuted }]}>
+              {thisWeek ? t('This week') : t('Week of {date}', { date: shortDay(monday) })}
+            </Text>
             {workouts.length > 0 && (
               <Text style={[styles.total, { color: train }]}>
-                {workouts.length === 1 ? t('1 workout') : t('{n} workouts', { n: workouts.length })}
+                {[
+                  workouts.length === 1 ? t('1 day trained') : t('{n} days trained', { n: workouts.length }),
+                  burnedTotal > 0 ? t('about {kcal} kcal burned', { kcal: formatNumber(Math.round(burnedTotal / 10) * 10) }) : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </Text>
             )}
             {fed.length > 0 && (
@@ -330,6 +362,9 @@ const styles = StyleSheet.create({
   cell: { borderRadius: 6, overflow: 'hidden' },
   pictureBox: { position: 'absolute', start: 1, end: 1, top: 13, bottom: 5 },
   picture: { width: '100%', height: '100%' },
+  // Room under the picture for what the workout burned.
+  pictureAboveBurn: { bottom: 17 },
+  burn: { position: 'absolute', start: 1, end: 1, bottom: 7, fontSize: 9, lineHeight: 11, fontWeight: '700', textAlign: 'center', fontVariant: ['tabular-nums'] },
   dateRing: {
     position: 'absolute',
     top: 2,
@@ -369,6 +404,7 @@ const styles = StyleSheet.create({
   legendFood: { width: 14, height: 3, borderRadius: 1.5 },
   legendToday: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5 },
   legendLabel: { ...CAPTION, fontSize: 14, lineHeight: 18 },
+  totalsTitle: { ...CAPTION, fontSize: 14, lineHeight: 19 },
   totals: {
     gap: 2,
     paddingTop: 10,

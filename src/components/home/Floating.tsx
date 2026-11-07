@@ -1,20 +1,42 @@
-import type { ReactNode } from 'react';
-import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, type ReactNode } from 'react';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+import { STEP_MS } from './plateClock';
 
-/** About how long one bob up and down takes. */
-const BOB_STEPS = 2;
+/** One sway to and fro; it bobs up and down twice in that time, about once every two pictures. */
+const SWAY_MS = STEP_MS * 4;
 
 /**
- * Its contents floating: bobbing gently up and down and swaying a little, about one bob every
- * two pictures. Both come full circle as the clock does, so the loop has no seam.
+ * Its contents floating: bobbing gently up and down and swaying a little. It runs on a clock of
+ * its own, as the plates' clocks sit still while a picture holds; like theirs, it stops while the
+ * home screen is out of view and carries on from there, and stays still under reduce motion.
  */
-export function Floating({ clock, steps, size, children }: { clock: SharedValue<number>; steps: number; size: number; children: ReactNode }) {
-  const bobs = Math.max(1, Math.round(steps / BOB_STEPS));
-  const sways = Math.max(1, Math.round(bobs / 2));
+export function Floating({ size, children }: { size: number; children: ReactNode }) {
+  const turn = useSharedValue(0);
+  const reduceMotion = useReducedMotion();
+  useFocusEffect(
+    useCallback(() => {
+      if (reduceMotion) return;
+      const linear = { easing: Easing.linear };
+      const round = withRepeat(withSequence(withTiming(0, { duration: 0 }), withTiming(1, { ...linear, duration: SWAY_MS })), -1);
+      const at = turn.get() % 1;
+      turn.set(at === 0 ? round : withSequence(withTiming(1, { ...linear, duration: (1 - at) * SWAY_MS }), round));
+      return () => cancelAnimation(turn);
+    }, [turn, reduceMotion]),
+  );
   const style = useAnimatedStyle(() => {
-    const turn = (clock.get() / steps) * Math.PI * 2;
+    const angle = turn.get() * Math.PI * 2;
     return {
-      transform: [{ translateY: Math.sin(turn * bobs) * size * 0.035 }, { rotate: `${Math.sin(turn * sways) * 3}deg` }],
+      transform: [{ translateY: Math.sin(angle * 2) * size * 0.035 }, { rotate: `${Math.sin(angle) * 3}deg` }],
     };
   });
   return <Animated.View style={style}>{children}</Animated.View>;

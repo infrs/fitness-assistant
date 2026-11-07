@@ -17,7 +17,7 @@ import {
 import { DISPLAY } from '../../fonts';
 import { count, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
-import { frameGroup, frameMuscle, home, moveFor, stay, type PickedFrom } from '../anatomy/cameraCommands';
+import { frameGroup, frameMuscle, home, stay } from '../anatomy/cameraCommands';
 import type { CameraShot } from '../anatomy/parts';
 import { Chip } from '../ui/Chip';
 import { useTourTarget } from '../../tour';
@@ -81,25 +81,25 @@ export function useMuscleLayer(go: (shot: CameraShot) => void) {
     go(stay());
   };
 
-  const toggleMuscle = (id: SubMuscleId, from: PickedFrom = 'body') => {
+  const toggleMuscle = (id: SubMuscleId) => {
     setIsolated(false);
     if (selected.includes(id)) {
       setSelected((current) => current.filter((s) => s !== id));
       setLastPicked(null);
-      go(moveFor(from, frameGroup(SUB_MUSCLE_BY_ID[id].group)));
+      go(frameGroup(SUB_MUSCLE_BY_ID[id].group));
     } else {
       setSelected((current) => (current.includes(id) ? current : [...current, id]));
       setLastPicked(id);
-      go(moveFor(from, frameMuscle(id)));
+      go(frameMuscle(id));
     }
   };
 
-  const openGroup = (group: MuscleGroupId, from: PickedFrom = 'body') => {
+  const openGroup = (group: MuscleGroupId) => {
     setLastPicked(null);
     setIsolated(false);
     setGroupIsolated(false);
     setFocusGroup(group);
-    go(moveFor(from, frameGroup(group)));
+    go(frameGroup(group));
   };
 
   const leaveGroup = () => {
@@ -304,7 +304,7 @@ export function MusclePanel({ layer }: { layer: MuscleLayer }) {
                       label={tn(muscle.label)}
                       color={palette.exercise}
                       selected={selected.includes(muscle.id)}
-                      onPress={() => layer.toggleMuscle(muscle.id, 'list')}
+                      onPress={() => layer.toggleMuscle(muscle.id)}
                     />
                   ))
                 : MUSCLE_GROUP_INFO.map((group) => {
@@ -315,7 +315,7 @@ export function MusclePanel({ layer }: { layer: MuscleLayer }) {
                         label={picked ? `${tn(group.label)} · ${picked}` : tn(group.label)}
                         color={palette.exercise}
                         selected={picked > 0}
-                        onPress={() => layer.openGroup(group.id, 'list')}
+                        onPress={() => layer.openGroup(group.id)}
                       />
                     );
                   })}

@@ -1,8 +1,8 @@
 // Camera moves for the 3D body, built from the camera angles in the data files, so every
 // layer flies the same way: open a group or area → frame it; pick a part → frame that part;
 // tap it again → back to the group or area; back out of the group or area → back to the whole
-// body. In the muscles and organs layers that's for taps on the body: picks from the panel's list
-// leave the camera be, and so does the panel's X, which clears what's picked.
+// body. Picks from the panel's list fly the same way as taps on the body; the panel's X, which
+// clears what's picked, leaves the camera where it is.
 
 import { useCallback, useState } from 'react';
 import { BODY_AREA_BY_ID, type BodyAreaId } from '../../data/bodyMap';
@@ -14,7 +14,7 @@ import {
   type MuscleGroupId,
   type SubMuscleId,
 } from '../../data/muscles';
-import { ORGAN_PART_BY_ID, ORGAN_PART_CAMERAS, partsOf, type OrganAreaId, type OrganPartId } from '../../data/organs';
+import { hasPart, ORGAN_PART_BY_ID, ORGAN_PART_CAMERAS, partsOf, type BodySex, type OrganAreaId, type OrganPartId } from '../../data/organs';
 import type { Joint } from '../../data/joints';
 import { PAIN_AREA_BY_ID, type Facing, type PainArea, type PainSpot } from '../../data/pains';
 import type { CameraCommand, CameraPose, CameraShot } from './parts';
@@ -36,16 +36,6 @@ export const home = (): CameraShot => ({ to: 'home' });
 
 /** Keeps the camera where it is, for changes that are a step of their own but don't move it. */
 export const stay = (): CameraShot => ({ to: 'stay' });
-
-/**
- * Where a pick was made: a tap on the body (or a scripted capture step, which stands in for one),
- * or the list in the panel. You're looking at what you tap, so the camera flies to it; a pick
- * from the list leaves the camera where you put it.
- */
-export type PickedFrom = 'body' | 'list';
-
-/** The camera move for a pick: `shot` for a tap on the body, none for a pick from the list. */
-export const moveFor = (from: PickedFrom, shot: CameraShot): CameraShot => (from === 'body' ? shot : stay());
 
 /** Which way the body faces on screen. Facing right shows its right side, so the camera looks from there. */
 export type BodyFacing = 'front' | 'back' | 'left' | 'right';
@@ -74,11 +64,12 @@ export function frameMuscle(id: SubMuscleId): CameraShot {
   return { to: 'parts', ids: [id], minSize: 0.1, ...camera };
 }
 
-/** Frames a body area's parts; areas that aren't one place on the body show the whole body. */
-export function frameArea(area: BodyAreaId): CameraShot {
+/** Frames a body area's parts in a body of this sex; areas that aren't one place on the body show the whole body. */
+export function frameArea(area: BodyAreaId, sex: BodySex): CameraShot {
   const { view } = BODY_AREA_BY_ID[area];
   if (view.kind !== 'parts') return home();
-  return { to: 'parts', ids: view.frame ?? partsOf(area as OrganAreaId).map((p) => p.id), ...view.camera };
+  const ids = view.frame?.filter((id) => hasPart(id, sex)) ?? partsOf(area as OrganAreaId, sex).map((p) => p.id);
+  return { to: 'parts', ids, ...view.camera };
 }
 
 /**

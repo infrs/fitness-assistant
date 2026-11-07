@@ -1,6 +1,6 @@
 import { isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PanResponder, StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { isRTL } from '../../i18n';
 
 /** How a page slides in: as the tabs do, and as long as the switch's highlight takes, so they arrive together. */
@@ -33,7 +33,6 @@ export function SwipeSwitch<T extends string>({
 }) {
   const [width, setWidth] = useState(0);
   const index = Math.max(0, options.indexOf(value));
-  const reduceMotion = useReducedMotion();
   // Which way a page further along the switch lies: to the right, or the left in Arabic.
   const sign = isRTL() ? 1 : -1;
   const offset = useSharedValue(0);
@@ -51,13 +50,13 @@ export function SwipeSwitch<T extends string>({
   useEffect(() => {
     if (!width) return;
     const to = sign * index * width;
-    if (!placed.current || reduceMotion) {
+    if (!placed.current) {
       placed.current = true;
       offset.set(to);
     } else if (!dragging.get()) {
       offset.set(withTiming(to, PAGE_SLIDE));
     }
-  }, [index, width, sign, reduceMotion, offset, dragging]);
+  }, [index, width, sign, offset, dragging]);
 
   // Made again when the switch changes, so a swipe always starts from the page shown.
   const responder = useMemo(() => {

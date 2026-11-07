@@ -215,14 +215,14 @@ for (const candidate of candidates) {
 for (const [id, helpers] of Object.entries(HELPER_MUSCLES)) {
   const row = rows.get(id);
   if (!row) fail(`HELPER_MUSCLES lists an unknown exercise: ${id}`);
-  if (row.secondary.length > 0) fail(`HELPER_MUSCLES lists ${id}, which has helper muscles already: ${row.secondary.join(', ')}`);
+  if (row.secondary.some((m) => !row.primary.includes(m))) fail(`HELPER_MUSCLES lists ${id}, which has helper muscles already: ${row.secondary.join(', ')}`);
   if (helpers.some((m) => row.primary.includes(m))) fail(`HELPER_MUSCLES gives ${id} one of its main muscles`);
   row.secondary = helpers;
 }
 for (const id of ISOLATION) {
   const row = rows.get(id);
   if (!row) fail(`ISOLATION lists an unknown exercise: ${id}`);
-  if (row.secondary.length > 0) fail(`ISOLATION lists ${id}, which has helper muscles`);
+  if (row.secondary.some((m) => !row.primary.includes(m))) fail(`ISOLATION lists ${id}, which has helper muscles`);
 }
 
 // ---------------------------------------------------------------------------
@@ -277,6 +277,14 @@ const NOT_CALISTHENICS = /kegel|pelvic|neck/i;
 const FLEXIBILITY_NAMES =
   /pancake|side splits|dislocates|90\/90|\bcars\b|dorsiflexion|elephant walk|wall angels|thoracic rotation|sit & reach|yoga|cow-cat/i;
 
+/**
+ * Mobility drills and stretches wger files as strength (only names with "stretch" in them come
+ * through as stretching): moved to stretching, so a stretch like the elephant walk isn't offered
+ * as strength work. The loaded ones (pancake good mornings, band dorsiflexion) stay strength.
+ */
+const MOBILITY_DRILLS =
+  /elephant walk|thoracic rotation|90\/90 hip switch|dorsiflexion rocks|neck cars|shoulder dislocates|sit & reach|wall angels|cow-cat|side splits/i;
+
 /** Training styles, for the type filter: the hand-written exercises' own, and these rules. */
 function tagsOf(r: Draft): ExerciseTag[] {
   const tags = new Set(r.tags ?? []);
@@ -286,6 +294,22 @@ function tagsOf(r: Draft): ExerciseTag[] {
   if (r.category === 'cardio' && r.equipment === 'none' && CALISTHENICS_CARDIO.test(r.name)) tags.add('calisthenics');
   if (r.category === 'stretching' || FLEXIBILITY_NAMES.test(r.name)) tags.add('flexibility');
   return (['calisthenics', 'flexibility'] as const).filter((tag) => tags.has(tag));
+}
+
+for (const r of rows.values()) if (r.category === 'strength' && MOBILITY_DRILLS.test(r.name)) r.category = 'stretching';
+
+/**
+ * Moves done hanging from a bar, which the sources file as needing nothing: they need a pull-up
+ * bar ("other", the kit's "Pull-up bar & bench"), as do dips on parallel bars. Floor, chair and
+ * bench dips stay body weight only.
+ */
+const ON_A_BAR = /pull-?ups?|chin-?ups?|hanging|toes-to-bar|muscle.?up/i;
+const BAR_IDS = new Set(['Dips_-_Triceps_Version']);
+/** Full pull-ups, chin-ups and bar dips take real strength: the sources call them "beginner". */
+const NOT_FOR_BEGINNERS = new Set(['Pullups', 'Chin-Up', 'V-Bar_Pullup', 'Dips_-_Triceps_Version']);
+for (const r of rows.values()) {
+  if (r.equipment === 'none' && (ON_A_BAR.test(r.name) || BAR_IDS.has(r.id))) r.equipment = 'other';
+  if (NOT_FOR_BEGINNERS.has(r.id) && r.level === 'beginner') r.level = 'intermediate';
 }
 
 const exercises: ExerciseRow[] = [...rows.values()]

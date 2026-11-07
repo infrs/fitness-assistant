@@ -6,7 +6,10 @@
 // hormone levels higher, and nutrients *support normal function*; they don't treat or cure
 // anything. Nutrients we have no food data for (iodine) are mentioned in the text instead.
 
+import type { GlowLayer } from '../components/anatomy/parts';
+import type { GroupCamera } from './muscles';
 import type { Need } from './organInfo';
+import { hasPart, type BodySex, type OrganPartId } from './organs';
 
 export type HormoneEnzymeKey =
   | 'thyroid'
@@ -182,7 +185,7 @@ export const HORMONES_ENZYMES: readonly HormoneEnzyme[] = [
     key: 'estrogen',
     kind: 'hormone',
     name: 'Estrogen and progesterone',
-    subtitle: 'Made by the ovaries',
+    subtitle: 'Made by the ovaries, and a little by the testes',
     summary: 'Run your periods and help keep your bones strong.',
     about:
       'In the first half of each cycle, estrogen rises, building up the lining of the womb, and an egg is released. Progesterone then rises to ready the lining for a pregnancy. When no pregnancy starts, both fall and the lining is shed as your period. Estrogen also helps keep bones strong, which is why bone loss speeds up after menopause.',
@@ -351,3 +354,48 @@ export const HORMONE_ENZYME_BY_KEY = Object.fromEntries(HORMONES_ENZYMES.map((h)
   HormoneEnzymeKey,
   HormoneEnzyme
 >;
+
+/**
+ * Where each one is made, for the 3D body to point at in the organs layer's Hormones & enzymes
+ * view: the parts that make it (lit, the rest faded, the camera flying to them), a whole layer
+ * lit up, made in every cell (nothing to point at), or made by glands the model doesn't have
+ * (none now, but kept for any added later).
+ */
+export type HormoneEnzymePlace =
+  | { kind: 'parts'; parts: OrganPartId[]; camera: GroupCamera }
+  | { kind: 'glow'; layer: GlowLayer }
+  | { kind: 'everywhere' }
+  | { kind: 'unseen' };
+
+export const HORMONE_ENZYME_PLACES: Record<HormoneEnzymeKey, HormoneEnzymePlace> = {
+  thyroid: { kind: 'parts', parts: ['thyroid_gland'], camera: { azimuth: -20, frame: 'both' } },
+  insulin: { kind: 'parts', parts: ['pancreas'], camera: { azimuth: 0, frame: 'both' } },
+  stress: { kind: 'parts', parts: ['adrenal_glands'], camera: { azimuth: 160, frame: 'both' } },
+  // Most serotonin is made in the gut; the brain's own comes from the brainstem.
+  serotonin: { kind: 'parts', parts: ['small_intestine', 'brainstem'], camera: { azimuth: -20, frame: 'both' } },
+  // The liver makes the first step, the kidneys the active form.
+  calcitriol: {
+    kind: 'parts',
+    parts: ['liver_right_lobe', 'liver_left_lobe', 'caudate_lobe', 'kidneys'],
+    camera: { azimuth: -60, frame: 'both' },
+  },
+  // Both sexes make both, mostly in their own glands; the body points at the ones it has (placeFor).
+  estrogen: { kind: 'parts', parts: ['ovaries', 'testes'], camera: { azimuth: -20, frame: 'both' } },
+  testosterone: { kind: 'parts', parts: ['testes', 'ovaries'], camera: { azimuth: -20, frame: 'both' } },
+  digestive: {
+    kind: 'parts',
+    parts: ['salivary_glands', 'stomach', 'pancreas', 'duodenum', 'small_intestine'],
+    camera: { azimuth: 0, frame: 'both' },
+  },
+  energy: { kind: 'everywhere' },
+  antioxidant: { kind: 'everywhere' },
+  collagen: { kind: 'glow', layer: 'skin' },
+  clotting: { kind: 'parts', parts: ['liver_right_lobe', 'liver_left_lobe', 'caudate_lobe'], camera: { azimuth: -30, frame: 'both' } },
+  dna: { kind: 'everywhere' },
+};
+
+/** Where one is made in a body of this sex: its place, with only the parts that body has. */
+export function placeFor(key: HormoneEnzymeKey, sex: BodySex): HormoneEnzymePlace {
+  const place = HORMONE_ENZYME_PLACES[key];
+  return place.kind === 'parts' ? { ...place, parts: place.parts.filter((id) => hasPart(id, sex)) } : place;
+}

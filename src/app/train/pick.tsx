@@ -8,7 +8,7 @@ import { trainInkOf } from '../../components/plan/ink';
 import { SearchBar } from '../../components/ui/SearchBar';
 import { Text } from '../../components/ui/Text';
 import { searchExercises } from '../../data/exerciseSearch';
-import { EQUIPMENT_NAMES, EXERCISES, getExercise, type Exercise } from '../../data/exercises';
+import { equipmentLabel, EXERCISES, getExercise, type Exercise } from '../../data/exercises';
 import { startingDose, updateSession } from '../../data/planner';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { count, t, tn } from '../../i18n';
@@ -89,7 +89,7 @@ export default function PickExercise() {
             <ExerciseThumb id={item.id} size={48} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={[styles.name, { color: palette.text }]}>{tn(item.name)}</Text>
-              <Text style={[styles.detail, { color: palette.textMuted }]}>{t(EQUIPMENT_NAMES[item.equipment])}</Text>
+              <Text style={[styles.detail, { color: palette.textMuted }]}>{t(equipmentLabel(item))}</Text>
             </View>
             <Ionicons name="add-circle-outline" size={24} color={trainInkOf(palette)} />
           </Pressable>

@@ -7,7 +7,11 @@ import { Platform, View } from 'react-native';
 import { iconInUse, iconOf } from '../appIcons';
 import { loadCollection, useCollectionLoaded } from '../collection';
 import { StartScreen } from '../components/StartScreen';
+import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 import { TourHost } from '../components/tour/TourHost';
+import { Celebration } from '../components/ui/Celebration';
+import { celebrate } from '../support/celebration';
+
 import { BackdropPage } from '../components/ui/Backdrop';
 import { arabicFamily, ARABIC_FONT_FILES, DISPLAY_BOLD, FONT_FILES, JAPANESE_FAMILY, weightOf } from '../fonts';
 import { direction, directionProps, loadLanguage, t, useLanguageLoaded, useLanguageSettings } from '../i18n';
@@ -24,6 +28,9 @@ import { startPurchases } from '../support/purchases';
 import { loadSupport, useSupport, useSupportLoaded } from '../support/store';
 import { onShell, shellColor, shellTextIsLight, usePalette, type Section } from '../theme';
 import { loadTour, useTourLoaded } from '../tour';
+
+// In development, the celebrations can be watched without buying: __celebrate('diamond') in the console.
+if (__DEV__) (globalThis as { __celebrate?: typeof celebrate }).__celebrate = celebrate;
 
 // Whatever screen the app opens on, from a link, the tabs are under it to come back to.
 export const unstable_settings = { anchor: '(tabs)' };
@@ -193,6 +200,8 @@ export default function RootLayout() {
             <Stack.Screen name="themes" options={bar('body', t('Themes & badges'))} />
             <Stack.Screen name="train/setup" options={bar('exercise', t('Tailor your plan'))} />
             <Stack.Screen name="journal/[date]" options={bar('anatomy', '')} />
+            <Stack.Screen name="journal/chart" options={bar('anatomy', t('Charts'))} />
+            <Stack.Screen name="profile" options={bar('body', t('Your profile'))} />
             <Stack.Screen name="eat/add" options={bar('food', t('Add food'))} />
             <Stack.Screen name="eat/custom" options={bar('food', t('Your own food'))} />
             <Stack.Screen name="train/session/[id]" options={bar('exercise', t('Edit session'))} />
@@ -202,6 +211,12 @@ export default function RootLayout() {
       </LocaleProvider>
       {/* The tutorial, over every screen and its header bar. */}
       <TourHost />
+      {/* Panels, pages and switches slide even when the phone asks for reduced motion: Android does
+          whenever its transition animations are off (many tablets in battery saver), and they then
+          jumped. What moves just for show (the floating drawings, confetti) still checks for itself. */}
+      <ReducedMotionConfig mode={ReduceMotion.Never} />
+      {/* A badge just bought, celebrated over everything. */}
+      <Celebration />
     </View>
   );
 

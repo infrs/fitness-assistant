@@ -17,18 +17,29 @@ export function getExercise(id: string): Exercise | undefined {
   return EXERCISE_BY_ID.get(id);
 }
 
-/** Equipment as people think about it, grouping the dataset's finer categories. */
-export const EQUIPMENT_FILTERS = [
-  { value: 'none', label: 'No equipment', matches: ['none'] },
-  { value: 'dumbbell', label: 'Dumbbells', matches: ['dumbbell'] },
-  { value: 'barbell', label: 'Barbell', matches: ['barbell'] },
-  { value: 'gym', label: 'Gym machines', matches: ['cable', 'machine'] },
-  { value: 'kettlebells', label: 'Kettlebells', matches: ['kettlebells'] },
-  { value: 'bands', label: 'Bands', matches: ['bands'] },
-  { value: 'other', label: 'Other', matches: ['medicine ball', 'foam roll', 'other'] },
-] as const satisfies readonly { value: string; label: string; matches: readonly Equipment[] }[];
+/**
+ * Every kind of equipment, listed the same everywhere: the planner's kit question, the exercise
+ * search's filter and each exercise's page. 'other' is a pull-up bar, a bench and the like.
+ */
+export const KIT_OPTIONS = [
+  { value: 'barbell', label: 'Barbell & plates', icon: 'barbell-outline' },
+  { value: 'dumbbell', label: 'Dumbbells', icon: 'barbell-outline' },
+  { value: 'kettlebells', label: 'Kettlebells', icon: 'fitness-outline' },
+  { value: 'cable', label: 'Cable machine', icon: 'git-pull-request-outline' },
+  { value: 'machine', label: 'Weight machines', icon: 'cog-outline' },
+  { value: 'bands', label: 'Resistance bands', icon: 'git-commit-outline' },
+  { value: 'other', label: 'Pull-up bar, bench & other', icon: 'remove-outline' },
+  { value: 'medicine ball', label: 'Medicine ball', icon: 'basketball-outline' },
+  { value: 'foam roll', label: 'Foam roller', icon: 'ellipse-outline' },
+] as const satisfies readonly { value: Exclude<Equipment, 'none'>; label: string; icon: string }[];
 
-export type EquipmentFilter = (typeof EQUIPMENT_FILTERS)[number]['value'];
+/** The search's equipment filter: body weight only, then the same kit as the planner's. */
+export const EQUIPMENT_FILTERS: readonly { value: Equipment; label: string; icon: string }[] = [
+  { value: 'none', label: 'No equipment', icon: 'body-outline' },
+  ...KIT_OPTIONS,
+];
+
+export type EquipmentFilter = Equipment;
 
 const STRENGTH = new Set<ExerciseCategory>(['strength', 'powerlifting', 'olympic weightlifting']);
 
@@ -144,7 +155,7 @@ function matchExercises({ muscles, equipment, types, levels }: ExerciseQuery): S
   const picked = new Set(muscles);
   const groups = new Set(muscles.map((id) => MUSCLE_GROUP_BY_ID[SUB_MUSCLE_BY_ID[id].group].muscle));
   const allowedEquipment = new Set<Equipment>(
-    EQUIPMENT_FILTERS.filter((f) => equipment.includes(f.value)).flatMap((f) => f.matches),
+    equipment,
   );
   const typeFilters = TYPE_FILTERS.filter((f) => types.includes(f.value));
   const top = topPicks(muscles);
@@ -190,17 +201,30 @@ export function countExercises(muscles: SubMuscleId[]): number {
   return matchExercises({ muscles, equipment: [], types: [], levels: [] }).length;
 }
 
-export const EQUIPMENT_NAMES: Record<Equipment, string> = {
-  none: 'No equipment',
-  dumbbell: 'Dumbbells',
-  barbell: 'Barbell',
-  kettlebells: 'Kettlebells',
-  cable: 'Cable machine',
-  machine: 'Machine',
-  bands: 'Resistance bands',
-  'medicine ball': 'Medicine ball',
-  'foam roll': 'Foam roller',
-  other: 'Other equipment',
+/** An exercise's equipment, named as the kit lists it. */
+export const EQUIPMENT_NAMES = Object.fromEntries([...EQUIPMENT_FILTERS].map((o) => [o.value, o.label])) as Record<Equipment, string>;
+
+/** Moves done hanging from a bar: pull-ups, chin-ups, hangs, levers, hanging raises, muscle-ups. */
+const ON_A_BAR = /pull-?ups?|chin-?ups?|\bchins\b|hanging|\bhang\b|toes-to-bar|muscle.?up|lever|rope climb|skin the cat/i;
+
+/**
+ * What an exercise needs, as exactly as it's known: a bar move says "Pull-up bar" and a dip "Dip
+ * bars" rather than the kit list's "Pull-up bar, bench & other".
+ */
+export function equipmentLabel(exercise: Pick<Exercise, 'equipment' | 'name'>): string {
+  if (exercise.equipment === 'other') {
+    if (/\bring\b|\brings\b/i.test(exercise.name)) return EXACT_KIT.rings.label;
+    if (ON_A_BAR.test(exercise.name)) return EXACT_KIT.bar.label;
+    if (/\bdips?\b/i.test(exercise.name) && !/bench/i.test(exercise.name)) return EXACT_KIT.dips.label;
+  }
+  return EQUIPMENT_NAMES[exercise.equipment];
+}
+
+/** The exact names equipmentLabel gives for 'other' kit. */
+const EXACT_KIT = {
+  rings: { label: 'Gymnastic rings' },
+  bar: { label: 'Pull-up bar' },
+  dips: { label: 'Dip bars' },
 };
 
 export const TYPE_NAMES: Record<ExerciseCategory, string> = {

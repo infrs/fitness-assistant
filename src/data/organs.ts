@@ -7,7 +7,18 @@
 import type { GroupCamera } from './muscles';
 
 /** Body areas that have parts on the 3D body. */
-export type OrganAreaId = 'bones' | 'brain' | 'eyes' | 'thyroid' | 'heart' | 'lungs' | 'liver' | 'digestion' | 'immunity';
+export type OrganAreaId =
+  | 'bones'
+  | 'brain'
+  | 'eyes'
+  | 'glands'
+  | 'heart'
+  | 'lungs'
+  | 'liver'
+  | 'digestion'
+  | 'kidneys'
+  | 'reproductive'
+  | 'immunity';
 
 /** Decides how a part is drawn. */
 export type OrganKind = 'organ' | 'bone' | 'artery' | 'vein' | 'nerve' | 'lymph';
@@ -67,8 +78,13 @@ export const ORGAN_PARTS = [
   { id: 'retina', area: 'eyes', kind: 'organ', label: 'Retina', detail: 'The light-sensing layer at the back of the eye' },
   { id: 'optic_nerve', area: 'eyes', kind: 'nerve', label: 'Optic nerve', detail: 'Carries what you see from the eye to the brain' },
 
-  // Thyroid
-  { id: 'thyroid_gland', area: 'thyroid', kind: 'organ', label: 'Thyroid gland', detail: 'Makes the hormones that set your metabolism' },
+  // Hormone glands
+  { id: 'hypothalamus', area: 'glands', kind: 'organ', label: 'Hypothalamus', detail: 'Links the brain to the hormone glands; runs hunger, thirst and body temperature' },
+  { id: 'pituitary_gland', area: 'glands', kind: 'organ', label: 'Pituitary gland', detail: 'The pea-sized gland under the brain that steers the other glands' },
+  { id: 'pineal_gland', area: 'glands', kind: 'organ', label: 'Pineal gland', detail: 'Makes melatonin, the hormone of darkness and sleep' },
+  { id: 'thyroid_gland', area: 'glands', kind: 'organ', label: 'Thyroid gland', detail: 'Makes the hormones that set your metabolism' },
+  { id: 'parathyroid_glands', area: 'glands', kind: 'organ', label: 'Parathyroid glands', detail: 'Four tiny glands behind the thyroid that keep blood calcium steady' },
+  { id: 'adrenal_glands', area: 'glands', kind: 'organ', label: 'Adrenal glands', detail: 'Sit on top of the kidneys; make cortisol and adrenaline' },
 
   // Heart and blood vessels
   { id: 'right_atrium', area: 'heart', kind: 'organ', label: 'Right atrium', detail: 'Receives blood returning from the body' },
@@ -104,7 +120,9 @@ export const ORGAN_PARTS = [
   { id: 'caudate_lobe', area: 'liver', kind: 'organ', label: 'Caudate lobe', detail: 'Segment I, a small lobe at the back of the liver' },
   { id: 'gallbladder', area: 'liver', kind: 'organ', label: 'Gallbladder', detail: 'Stores bile from the liver to help digest fat' },
 
-  // Stomach and gut
+  // Mouth, stomach and gut
+  { id: 'tongue', area: 'digestion', kind: 'organ', label: 'Tongue', detail: 'Tastes and moves food, and shapes your words' },
+  { id: 'salivary_glands', area: 'digestion', kind: 'organ', label: 'Salivary glands', detail: 'Make saliva, which starts digesting starch' },
   { id: 'esophagus', area: 'digestion', kind: 'organ', label: 'Esophagus', detail: 'Carries food from the throat to the stomach' },
   { id: 'stomach', area: 'digestion', kind: 'organ', label: 'Stomach', detail: 'Mixes food with acid and enzymes' },
   { id: 'duodenum', area: 'digestion', kind: 'organ', label: 'Duodenum', detail: 'First part of the small intestine, where bile and enzymes join' },
@@ -115,6 +133,22 @@ export const ORGAN_PARTS = [
   { id: 'descending_colon', area: 'digestion', kind: 'organ', label: 'Descending colon', detail: 'Large intestine, left side' },
   { id: 'sigmoid_colon', area: 'digestion', kind: 'organ', label: 'Sigmoid colon', detail: 'The S-shaped last part of the colon' },
   { id: 'pancreas', area: 'digestion', kind: 'organ', label: 'Pancreas', detail: 'Makes digestive enzymes and insulin' },
+
+  // Kidneys and bladder
+  { id: 'kidneys', area: 'kidneys', kind: 'organ', label: 'Kidneys', detail: 'Filter your blood and make urine' },
+  { id: 'ureters', area: 'kidneys', kind: 'organ', label: 'Ureters', detail: 'Carry urine from the kidneys to the bladder' },
+  { id: 'urinary_bladder', area: 'kidneys', kind: 'organ', label: 'Bladder', detail: 'Stores urine until you go' },
+
+  // Reproductive organs. The source body is male; the female organs are made by the build (see
+  // scripts/lib/femaleOrgans.ts), and the body shows one set at a time (see SEXED_PARTS).
+  { id: 'testes', area: 'reproductive', kind: 'organ', label: 'Testes', detail: 'Make sperm and testosterone' },
+  { id: 'vas_deferens', area: 'reproductive', kind: 'organ', label: 'Vas deferens', detail: 'Carries sperm from the testes up to the prostate' },
+  { id: 'seminal_vesicles', area: 'reproductive', kind: 'organ', label: 'Seminal vesicles', detail: 'Make most of the fluid in semen' },
+  { id: 'prostate', area: 'reproductive', kind: 'organ', label: 'Prostate', detail: 'Adds fluid to semen; sits just under the bladder' },
+  { id: 'ovaries', area: 'reproductive', kind: 'organ', label: 'Ovaries', detail: 'Hold the eggs and make estrogen and progesterone' },
+  { id: 'fallopian_tubes', area: 'reproductive', kind: 'organ', label: 'Fallopian tubes', detail: 'Carry each egg from the ovary to the uterus' },
+  { id: 'uterus', area: 'reproductive', kind: 'organ', label: 'Uterus', detail: 'Where a baby grows during pregnancy' },
+  { id: 'vagina', area: 'reproductive', kind: 'organ', label: 'Vagina', detail: 'Leads from the uterus to the outside of the body' },
 
   // Immune system
   { id: 'thymus', area: 'immunity', kind: 'organ', label: 'Thymus', detail: 'Trains immune T cells; largest in childhood' },
@@ -195,6 +229,28 @@ export const ORGAN_PART_CAMERAS: Partial<Record<OrganPartId, GroupCamera>> = {
 
   trachea_bronchi: { azimuth: -30, frame: 'both' },
 
+  hypothalamus: { azimuth: -90, frame: 'both' },
+  pituitary_gland: { azimuth: -90, frame: 'both' },
+  pineal_gland: { azimuth: -110, frame: 'both' },
+  parathyroid_glands: { azimuth: 160, frame: 'both' },
+  adrenal_glands: { azimuth: 160, frame: 'both' },
+
+  tongue: { azimuth: -70, frame: 'both' },
+  salivary_glands: { azimuth: -60, frame: 'both' },
+
+  kidneys: { azimuth: 170, frame: 'both' },
+  ureters: { azimuth: 150, frame: 'both' },
+  urinary_bladder: { azimuth: -30, frame: 'both' },
+
+  testes: { azimuth: -20, frame: 'both' },
+  vas_deferens: { azimuth: -50, frame: 'both' },
+  seminal_vesicles: { azimuth: 160, frame: 'both' },
+  prostate: { azimuth: -90, frame: 'both' },
+  ovaries: { azimuth: -20, frame: 'both' },
+  fallopian_tubes: { azimuth: -20, frame: 'both' },
+  uterus: { azimuth: -60, frame: 'both' },
+  vagina: { azimuth: -90, frame: 'both' },
+
   caudate_lobe: { azimuth: 160, frame: 'both' },
   esophagus: { azimuth: -70, frame: 'both' },
 
@@ -205,10 +261,33 @@ export const ORGAN_PART_CAMERAS: Partial<Record<OrganPartId, GroupCamera>> = {
   lower_limb_lymph_nodes: { azimuth: 0, frame: 'right' },
 };
 
+export type BodySex = 'male' | 'female';
+
+/**
+ * The parts only one sex has. The body is the sex picked in the settings (male when none is, as the
+ * model is): the other sex's parts are left out of the body and the lists.
+ */
+export const SEXED_PARTS: Partial<Record<OrganPartId, BodySex>> = {
+  testes: 'male',
+  vas_deferens: 'male',
+  seminal_vesicles: 'male',
+  prostate: 'male',
+  ovaries: 'female',
+  fallopian_tubes: 'female',
+  uterus: 'female',
+  vagina: 'female',
+};
+
+/** Whether a body of this sex has the part. */
+export function hasPart(id: OrganPartId, sex: BodySex): boolean {
+  return (SEXED_PARTS[id] ?? sex) === sex;
+}
+
 export function isOrganPartId(id: string): id is OrganPartId {
   return id in ORGAN_PART_BY_ID;
 }
 
-export function partsOf(area: OrganAreaId): OrganPart[] {
-  return ORGAN_PARTS.filter((p) => p.area === area);
+/** An area's parts; with `sex`, only the ones a body of that sex has. */
+export function partsOf(area: OrganAreaId, sex?: BodySex): OrganPart[] {
+  return ORGAN_PARTS.filter((p) => p.area === area && (!sex || hasPart(p.id, sex)));
 }

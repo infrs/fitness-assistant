@@ -12,7 +12,7 @@ import { Text } from '../../../components/ui/Text';
 import { popularNutrientsOf, priceOf, PRICE_LABELS } from '../../../data/foodTags';
 import { getFood, servingText, type Food } from '../../../data/foods';
 import { DIET_LABELS, FOOD_GROUP_LABELS, formatAmount, formatNumber, formatPercent, splitName } from '../../../data/format';
-import { CARB_ORDER, NUTRIENTS, NUTRIENTS_BY_KEY, type NutrientCategory, type NutrientDef, type NutrientKey } from '../../../data/nutrients';
+import { NUTRIENT_SECTIONS, NUTRIENTS, NUTRIENTS_BY_KEY, sectionNutrients, type NutrientDef, type NutrientKey, type NutrientSectionId } from '../../../data/nutrients';
 import { proteinQuality } from '../../../data/proteinQuality';
 import { CAPTION, DISPLAY } from '../../../fonts';
 import { dirIcon, getLanguage, listSeparator, t } from '../../../i18n';
@@ -22,15 +22,22 @@ import { toggleSavedFood, useSaved } from '../../../saved';
 import { APP_NAME, shareLines } from '../../../share';
 import { dangerColor, usePalette } from '../../../theme';
 
-const SECTIONS: { category: NutrientCategory; title: string; byDailyValue?: boolean }[] = [
-  { category: 'macro', title: 'Macronutrients' },
-  { category: 'carb', title: 'Types of carbohydrate' },
-  { category: 'vitamin', title: 'Vitamins', byDailyValue: true },
-  { category: 'mineral', title: 'Minerals', byDailyValue: true },
-  { category: 'fat', title: 'Types of fat' },
-  { category: 'aminoAcid', title: 'Protein quality & amino acids' },
-  { category: 'other', title: 'Water, caffeine & more' },
-];
+/**
+ * The page's sections: the Nutrients menu's, in its order and under its names, each listing its
+ * nutrients in the same order as there and in Eat, so a nutrient is always found in the same place.
+ * The amino acids the body makes, which only a food's page lists, follow the essential ones.
+ */
+type Section = NutrientSectionId | 'otherAmino';
+const SECTIONS: { id: Section; title: string }[] = NUTRIENT_SECTIONS.flatMap((section): { id: Section; title: string }[] =>
+  section.id === 'essentialAmino'
+    ? [
+        { id: section.id, title: section.title },
+        { id: 'otherAmino' as const, title: 'Other amino acids' },
+      ]
+    : [{ id: section.id, title: section.title }],
+);
+const OTHER_AMINO = NUTRIENTS.filter((n) => n.category === 'aminoAcid' && !n.listed);
+const nutrientsOf = (section: Section): readonly NutrientDef[] => (section === 'otherAmino' ? OTHER_AMINO : sectionNutrients(section));
 
 /** Shown indented under fiber in the carbohydrates, since they are part of it. */
 const PART_OF_FIBER = new Set<NutrientKey>(['solubleFiber', 'insolubleFiber']);
@@ -38,6 +45,8 @@ const PART_OF_FIBER = new Set<NutrientKey>(['solubleFiber', 'insolubleFiber']);
 interface Row {
   def: NutrientDef;
   amount: number;
+  /** USDA measured it in this food; when not, the row says so rather than showing a 0 it doesn't know. */
+  known: boolean;
   dvFraction?: number;
   /** The share is of a limit to stay under. */
   limit: boolean;
@@ -69,7 +78,7 @@ export default function FoodDetail() {
 
   const grams = shownAmount.servings * food.serving.grams;
   const scale = grams / 100;
-  const amountLabel = amountText(shownAmount, food, servingText(food), foodUnit);
+  const amountLabel = amountText(shownAmount, food, servingText(food, foodUnit), foodUnit);
 
   return (
     <View style={{ flex: 1 }}>
@@ -141,30 +150,26 @@ const NutrientTables = memo(function NutrientTables({ food, grams }: { food: Foo
   const targets = useMacroTargets();
   const person = usePerson();
   const scale = grams / 100;
-  const rowsFor = (category: NutrientCategory, byDailyValue = false): Row[] => {
-    const rows = NUTRIENTS.filter((def) => def.category === category).flatMap((def) => {
+  // Every nutrient, in the same order on every food: those it has none of show 0, and those USDA
+  // didn't measure in it say so.
+  const rowsFor = (section: Section): Row[] =>
+    nutrientsOf(section).map((def) => {
       const per100g = food.per100g[def.key];
-      if (per100g === undefined) return [];
-      const amount = per100g * scale;
+      const known = per100g !== undefined;
+      const amount = (per100g ?? 0) * scale;
       const daily = dailyTargetOf(def, targets, person);
       // Limits on supplements count a food of the person's own (a multivitamin), not USDA's foods.
       const ulAmount = ulAmountOf(def, amount, (key) => (food.per100g[key] ?? 0) * scale, food.id < 0 ? amount : 0);
-      return [{ def, amount, dvFraction: daily ? amount / daily.amount : undefined, limit: daily?.limit ?? !!def.limit, daily, ulAmount }];
+      return { def, amount, known, dvFraction: known && daily ? amount / daily.amount : undefined, limit: daily?.limit ?? !!def.limit, daily, ulAmount };
     });
-    if (category === 'carb') return rows.sort((a, b) => CARB_ORDER.indexOf(a.def.key) - CARB_ORDER.indexOf(b.def.key));
-    return byDailyValue ? rows.sort((a, b) => (b.dvFraction ?? -1) - (a.dvFraction ?? -1)) : rows;
-  };
 
-  return SECTIONS.map(({ category, title, byDailyValue }) => {
-    const rows = rowsFor(category, byDailyValue);
-    // Where USDA has no amino acids at all, estimates can still rate the protein: the note comes alone.
-    const rated = category === 'aminoAcid' && proteinQuality(food) !== undefined;
-    if (rows.length === 0 && !rated) return null;
+  return SECTIONS.map(({ id, title }) => {
+    const rows = rowsFor(id);
     return (
-      <View key={category} style={{ gap: 8 }}>
+      <View key={id} style={{ gap: 8 }}>
         <Text style={[styles.sectionTitle, { color: palette.text }]}>{t(title)}</Text>
-        {category === 'macro' && <MacroBasis personal={targets !== null} />}
-        {category === 'aminoAcid' && <ProteinQualityNote food={food} />}
+        {id === 'macro' && <MacroBasis personal={targets !== null} />}
+        {id === 'essentialAmino' && <ProteinQualityNote food={food} />}
         {rows.length > 0 && (
           <View style={[styles.table, { backgroundColor: palette.card, borderColor: palette.border }]}>
             {rows.map((row, i) => (
@@ -179,8 +184,8 @@ const NutrientTables = memo(function NutrientTables({ food, grams }: { food: Foo
 
 function NutrientRow({ row, first }: { row: Row; first: boolean }) {
   const palette = usePalette();
-  const { def, amount, dvFraction, limit, daily, ulAmount } = row;
-  const bar = barReading(amount, daily, def.ul, ulAmount);
+  const { def, amount, known, dvFraction, limit, daily, ulAmount } = row;
+  const bar = known ? barReading(amount, daily, def.ul, ulAmount) : null;
   // Red once a limit, or the upper limit, is reached.
   const accent = bar?.danger ? dangerColor(palette) : limit ? palette.textMuted : palette.food;
   const { name, alias } = splitName(t(def.name));
@@ -200,14 +205,14 @@ function NutrientRow({ row, first }: { row: Row; first: boolean }) {
           <Text style={[styles.nutrient, { color: palette.text }]} numberOfLines={1}>
             {name}
           </Text>
-          {(alias || def.estimated) && (
+          {(alias || def.estimated || def.derived) && (
             <Text style={[styles.alias, { color: palette.textMuted }]} numberOfLines={1}>
-              {[alias, def.estimated ? t('estimate') : null].filter(Boolean).join(' · ')}
+              {[alias, def.estimated || def.derived ? t('estimate') : null].filter(Boolean).join(' · ')}
             </Text>
           )}
         </View>
-        <Text style={[styles.amount, { color: palette.text }]} numberOfLines={1}>
-          {formatAmount(amount, def.unit)}
+        <Text style={[styles.amount, { color: known ? palette.text : palette.textMuted }]} numberOfLines={1}>
+          {known ? formatAmount(amount, def.unit) : t('No data')}
         </Text>
         <Text style={[styles.percent, { color: accent }]} numberOfLines={1}>
           {dvFraction !== undefined ? formatPercent(dvFraction) : ''}

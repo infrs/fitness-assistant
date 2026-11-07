@@ -12,15 +12,17 @@ import { dirIcon, listSeparator, t, tn } from '../../i18n';
 import { readableOnWhite, shellColor, usePalette, type Palette } from '../../theme';
 import { foodInk, NO_FOODS } from '../eat/TodayLog';
 import { WaterBar } from '../eat/WaterBar';
-import { useProfile } from '../../profile';
+import { useBurnPerson, useProfile } from '../../profile';
 import { usesFlOz, waterText } from '../../water';
 import { ExerciseThumb } from '../exercises/ExerciseThumb';
 import { PlateFrame } from '../ui/PlateFrame';
-import { inputFont, Text } from '../ui/Text';
+import { inputFont, Text, MAX_TEXT_SCALE } from '../ui/Text';
 import { useTourTarget } from '../../tour';
 import { WorkoutEditor } from './WorkoutEditor';
 import { getDay, updateDay } from '../../journal';
 import { kgOf, shownWeight, unitLabel, useWeightUnit, weightText, type WeightUnit } from '../../weightUnits';
+import { burnedOn } from '../../data/burn';
+import { CardioLog, minutesText } from './CardioLog';
 
 export const trainInk = (palette: Palette) => (palette.dark ? shellColor(palette, 'exercise') : readableOnWhite(palette.exercise));
 
@@ -60,13 +62,25 @@ export function DayPage({
   const workout = log?.workout;
   const foods = log?.foods ?? NO_FOODS;
   const count = (n: number) => (n === 1 ? t('1 exercise') : t('{n} exercises', { n }));
-  const us = usesFlOz(useProfile());
+  const profile = useProfile();
+  const us = usesFlOz(profile);
   const weightTarget = useTourTarget(tour ? 'journal.weight' : undefined);
   const trainingTarget = useTourTarget(tour ? 'journal.training' : undefined);
   const foodTarget = useTourTarget(tour ? 'journal.food' : undefined);
 
-  const trainingLine = workout
-    ? `${t(workout.name)} · ${count(workout.exercises.length)}`
+  // About what the workout burned, at the weight logged by then (see data/burn.ts).
+  const burnPerson = useBurnPerson();
+  const cardio = log?.cardio ?? [];
+  const burned = workout || cardio.length ? burnedOn(journal, date, burnPerson) : undefined;
+  const trainingLine = workout || cardio.length
+    ? [
+        workout ? t(workout.name) : null,
+        workout ? count(workout.exercises.length) : null,
+        ...cardio.map((c) => `${t(c.activity.name)} ${minutesText(c.minutes)}`),
+        burned !== undefined ? t('about {kcal} kcal burned', { kcal: formatNumber(Math.round(burned / 10) * 10) }) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
     : planned
       ? past
         ? t('{session}, not logged yet', { session: t(planned.name) })
@@ -102,7 +116,10 @@ export function DayPage({
         {/* Up to today the day's workout is logged right here; a day to come shows what's planned. */}
         {open === 'training' &&
           (past ? (
-            <WorkoutEditor key={`${date}-${unit}-${stored?.session ?? ''}-${stored?.skipped?.length ?? 0}`} date={date} journal={journal} />
+            <>
+              <WorkoutEditor key={`${date}-${unit}-${stored?.session ?? ''}-${stored?.skipped?.length ?? 0}`} date={date} journal={journal} />
+              <CardioLog key={date} date={date} log={log} journal={journal} />
+            </>
           ) : (
             <Training date={date} log={log} journal={journal} />
           ))}
@@ -147,7 +164,7 @@ function WeightInput({ date, kg }: { date: string; kg: number | undefined }) {
     <View style={[styles.weight, styles.weightBox, { borderColor: palette.border, backgroundColor: palette.card }]}>
       <Ionicons name="scale-outline" size={16} color={palette.textMuted} />
       <Text style={[styles.weightLabel, { color: palette.textMuted }]}>{t('Weight')}</Text>
-      <TextInput
+      <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
         value={text}
         onChangeText={(value) => {
           const clean = value

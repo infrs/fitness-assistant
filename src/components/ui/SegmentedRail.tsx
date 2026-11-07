@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { startTransition, useEffect, useRef, type ReactNode } from 'react';
+import { startTransition, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Image, Pressable, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { usePalette } from '../../theme';
@@ -59,12 +59,17 @@ export function SegmentedRail<T extends string>({ options, value, color, onColor
     transform: [{ translateY: y.get() }],
     backgroundColor: colors.length > 1 ? interpolateColor(y.get(), stops, colors) : colors[0],
   }));
-  // The icons again in the highlight's colour, sliding the other way, so the one under the
-  // highlight turns that colour as it passes.
-  const iconsStyle = useAnimatedStyle(() => ({ transform: [{ translateY: -y.get() }] }));
-
   /** The option the highlight is on, or sliding to. */
   const target = useRef(index);
+  // Which icon is drawn in the highlight's colour: the one it's on or sliding to. Each icon is
+  // drawn once, still, over the sliding highlight; a copy of them sliding inside it (so each
+  // turned colour as it passed) came out blurred on phones whose pixels don't line up with it.
+  const [lit, setLit] = useState(index);
+  const [litFor, setLitFor] = useState(index);
+  if (index !== litFor) {
+    setLitFor(index);
+    setLit(index);
+  }
   const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Follows the value when it changes for another reason, like undo.
@@ -84,6 +89,7 @@ export function SegmentedRail<T extends string>({ options, value, color, onColor
   const press = (i: number) => {
     if (target.current === i) return;
     target.current = i;
+    setLit(i);
     y.set(withTiming(i * STEP, SLIDE));
     const next = options[i].value;
     if (pending.current) clearTimeout(pending.current);
@@ -95,6 +101,11 @@ export function SegmentedRail<T extends string>({ options, value, color, onColor
 
   return (
     <View style={[styles.track, { backgroundColor: palette.card, borderColor: palette.border }]}>
+      <Animated.View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={[styles.highlight, highlightStyle]}
+      />
       {options.map((option, i) => (
         <Pressable
           key={option.value}
@@ -104,23 +115,9 @@ export function SegmentedRail<T extends string>({ options, value, color, onColor
           accessibilityState={{ selected: i === index }}
           style={({ pressed }) => [styles.item, pressed && i !== index && { backgroundColor: palette.cardPressed }]}
         >
-          <RailIcon icon={option.icon} color={palette.text} />
+          <RailIcon icon={option.icon} color={i === lit ? onColor : palette.text} />
         </Pressable>
       ))}
-
-      <Animated.View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        style={[styles.highlight, highlightStyle]}
-      >
-        <Animated.View style={[styles.highlightIcons, iconsStyle]}>
-          {options.map((option) => (
-            <View key={option.value} style={styles.item}>
-              <RailIcon icon={option.icon} color={onColor} />
-            </View>
-          ))}
-        </Animated.View>
-      </Animated.View>
     </View>
   );
 }
@@ -217,5 +214,4 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     pointerEvents: 'none',
   },
-  highlightIcons: { position: 'absolute', top: 0, start: 0, width: ITEM, gap: GAP },
 });

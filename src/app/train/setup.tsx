@@ -7,6 +7,7 @@ import { Chip } from '../../components/ui/Chip';
 import { Segmented } from '../../components/ui/Segmented';
 import { Text } from '../../components/ui/Text';
 import {
+  AUDIENCE_OPTIONS,
   AVOID_OPTIONS,
   ALL_KIT,
   DAY_OPTIONS,
@@ -158,7 +159,20 @@ export default function PlanSetup() {
             </Question>
           </View>
 
-          <Question numeral="IV" target="setup.days" title={t('Days and time')}>
+          <Question
+            numeral="IV"
+            title={t('Who’s the plan for?')}
+            note={t('A women’s plan puts more of the week into the glutes, hips and legs, with a little less rest between sets, and still trains the back, shoulders and arms.')}
+          >
+            <Segmented
+              options={AUDIENCE_OPTIONS.map((a) => ({ value: a.value, label: t(a.label) }))}
+              value={settings.audience ?? 'general'}
+              color={color}
+              onChange={(audience) => answer(() => ({ audience }))}
+            />
+          </Question>
+
+          <Question numeral="V" target="setup.days" title={t('Days and time')}>
             <Text style={[styles.caption, { color: palette.textMuted }]}>{t('Days a week')}</Text>
             <Segmented
               options={DAY_OPTIONS.map((n) => ({ value: String(n), label: String(n) }))}
@@ -176,7 +190,7 @@ export default function PlanSetup() {
           </Question>
 
           {splits.length > 0 && (
-            <Question numeral="V" title={t('How to split the week')}>
+            <Question numeral="VI" title={t('How to split the week')}>
               <View style={[styles.list, { borderColor: palette.border, backgroundColor: palette.card }]}>
                 {splits.map((split, i) => {
                   const chosen = (settings.split ?? 'auto') === split.value;
@@ -205,7 +219,7 @@ export default function PlanSetup() {
           )}
 
           <Question
-            numeral="VI"
+            numeral="VII"
             target="setup.kit"
             title={t('Your equipment')}
             note={t('Pick everything you have. Exercises you can’t do are swapped for ones that train the same muscles.')}
@@ -242,7 +256,7 @@ export default function PlanSetup() {
             </View>
           </Question>
 
-          <Question numeral="VII" title={t('Muscles to focus on')} note={t('Optional. Their exercises come first in each session.')}>
+          <Question numeral="VIII" title={t('Muscles to focus on')} note={t('Optional. They get more of the week’s sets, on two days a week at least, and their exercises come first.')}>
             <View style={styles.chips}>
               {FOCUS_OPTIONS.map((area) => (
                 <Chip
@@ -258,7 +272,7 @@ export default function PlanSetup() {
           </Question>
 
           <Question
-            numeral="VIII"
+            numeral="IX"
             title={t('Areas to go easy on')}
             note={t('Optional. Exercises that load them most are left out. If something hurts, see a doctor or physiotherapist first.')}
           >

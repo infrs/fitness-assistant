@@ -2,6 +2,7 @@
 // days: five weeks of a four-day plan with real exercises and real foods, so its screens can be
 // laid out and read. Screens that show it say it's a sample.
 
+import type { CardioActivity } from './cardio';
 import type { Exercise } from './exercises';
 import { MEALS, type LoggedFood, type Meal } from './foodBenefits';
 import { getFood } from './foods';
@@ -29,10 +30,19 @@ export interface Workout {
   exercises: LoggedExercise[];
 }
 
+/** A cardio session: what it was, how hard (an index into its levels) and for how long. */
+export interface CardioDone {
+  activity: CardioActivity;
+  level: number;
+  minutes: number;
+}
+
 export interface DayLog {
   /** "2026-11-03", the phone's own date. */
   date: string;
   workout?: Workout;
+  /** Cardio done that day, in the order logged. */
+  cardio?: CardioDone[];
   foods: LoggedFood[];
   /** Kilograms, when weighed that morning. */
   bodyWeight?: number;

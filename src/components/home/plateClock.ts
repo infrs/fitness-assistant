@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import {
   cancelAnimation,
   Easing,
-  useReducedMotion,
+  ReduceMotion,
   useSharedValue,
   withDelay,
   withRepeat,
@@ -16,40 +16,50 @@ import {
 export const STEP_MS = 3200;
 /** How long the change into the next picture takes, at the end of each step. */
 export const CHANGE_MS = 900;
-/** How far into its step a plate starts changing. */
-const HOLD = 1 - CHANGE_MS / STEP_MS;
+/** How long a plate holds each picture before it starts changing. */
+const HOLD_MS = STEP_MS - CHANGE_MS;
 
 /** How far the plates' changes are apart, so they run across the grid one after another. */
 export const WAVE_MS = 800;
 
 /**
  * A plate's clock: counts up from 0 to `steps` once a picture and starts again, so its pictures go
- * round on the UI thread. It stops while the home screen is out of view (another tab, or a screen
+ * round on the UI thread. It sits still on a whole number while a picture holds and only moves
+ * through the change into the next, so the plates' many animated styles (the themes plate alone
+ * has dozens) aren't worked out again on every frame while nothing on them changes. It stops
+ * while the home screen is out of view (another tab, or a screen
  * opened over it), and carries on from where it stopped when the screen is back, rather than
- * starting the pictures again. Under reduce motion it stays at 0, on the first picture.
+ * starting the pictures again.
+ *
+ * It runs even when the phone asks for reduced motion. Android says so whenever its transition
+ * animations are off, which many tablets do in battery saver, and the plates then sat still on
+ * their first pictures. A picture changing in place isn't motion that moves across the screen;
+ * the floating drawings (Floating.tsx) still keep still.
  */
 export function usePlateClock(steps: number, delay: number): SharedValue<number> {
   const clock = useSharedValue(0);
-  const reduceMotion = useReducedMotion();
   useFocusEffect(
     useCallback(() => {
-      if (reduceMotion) return;
-      const linear = { easing: Easing.linear };
+      const never = ReduceMotion.Never;
+      const linear = { easing: Easing.linear, reduceMotion: never };
+      /** Holds the picture showing, then changes into picture `i`. */
+      const stepTo = (i: number) => withDelay(HOLD_MS, withTiming(i, { ...linear, duration: CHANGE_MS }), never);
+      const pictures = Array.from({ length: steps }, (_, i) => i + 1);
       // Round and round: from the first picture (`steps` and 0 show the same one) to the last.
-      const round = withRepeat(
-        withSequence(withTiming(0, { duration: 0 }), withTiming(steps, { ...linear, duration: steps * STEP_MS })),
-        -1,
-      );
+      const round = withRepeat(withSequence(never, withTiming(0, { duration: 0, reduceMotion: never }), ...pictures.map(stepTo)), -1, false, undefined, never);
       const at = clock.get() % steps;
-      clock.set(
-        at === 0
-          ? // The first time, a little after the plate before it, so the changes run across the grid.
-            withDelay(delay, round)
-          : // Back on the screen: the rest of the round it stopped in, at the same pace, then on as before.
-            withSequence(withTiming(steps, { ...linear, duration: (steps - at) * STEP_MS }), round),
-      );
+      if (at === 0) {
+        // The first time, a little after the plate before it, so the changes run across the grid.
+        clock.set(withDelay(delay, round, never));
+      } else {
+        // Back on the screen: the change it stopped in finished, the rest of the round, then on as before.
+        const whole = Math.floor(at);
+        const finish = at > whole ? [withTiming(whole + 1, { ...linear, duration: (whole + 1 - at) * CHANGE_MS })] : [];
+        const rest = pictures.filter((i) => i > Math.ceil(at)).map(stepTo);
+        clock.set(withSequence(never, ...finish, ...rest, round));
+      }
       return () => cancelAnimation(clock);
-    }, [clock, steps, delay, reduceMotion]),
+    }, [clock, steps, delay]),
   );
   return clock;
 }
@@ -71,7 +81,8 @@ export function phase(clock: number, steps: number): { from: number; to: number;
   return {
     from: whole % steps,
     to: (whole + 1) % steps,
-    change: into < HOLD ? 0 : easeInOut((into - HOLD) / (1 - HOLD)),
+    // The clock holds on whole numbers, so all of its fraction is the change.
+    change: easeInOut(into),
   };
 }
 

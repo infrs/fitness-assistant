@@ -6,8 +6,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { GRAMS_PER_OUNCE } from '../../components/eat/Amount';
 import { foodInk } from '../../components/eat/TodayLog';
 import { Segmented } from '../../components/ui/Segmented';
-import { inputFont, Text } from '../../components/ui/Text';
-import { NUTRIENT_SECTIONS, NUTRIENTS, NUTRIENTS_BY_KEY, type NutrientKey } from '../../data/nutrients';
+import { inputFont, Text, MAX_TEXT_SCALE } from '../../components/ui/Text';
+import { NUTRIENT_SECTIONS, NUTRIENTS_BY_KEY, sectionNutrients, type NutrientKey } from '../../data/nutrients';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { t } from '../../i18n';
 import { getCustomFoods, removeCustomFood, saveCustomFood } from '../../customFoods';
@@ -88,7 +88,7 @@ export default function CustomFood() {
       <Text style={[styles.label, { color: palette.text }]} numberOfLines={2}>
         {label}
       </Text>
-      <TextInput
+      <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
         value={values[key] ?? ''}
         onChangeText={(text) => setValues((v) => ({ ...v, [key]: clean(text) }))}
         keyboardType="decimal-pad"
@@ -107,7 +107,7 @@ export default function CustomFood() {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.group}>
           <Text style={[styles.caption, { color: palette.textMuted }]}>{t('Name')}</Text>
-          <TextInput
+          <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
             value={name}
             onChangeText={setName}
             placeholder={t('For example, Grandma’s lentil soup')}
@@ -148,14 +148,14 @@ export default function CustomFood() {
         <View style={styles.group}>
           <Text style={[styles.caption, { color: palette.textMuted }]}>{t('A serving')}</Text>
           <View style={styles.servingRow}>
-            <TextInput
+            <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
               value={servingLabel}
               onChangeText={setServingLabel}
               maxLength={30}
               accessibilityLabel={t('What a serving is')}
               style={[styles.servingInput, { color: palette.text, borderColor: palette.border, backgroundColor: palette.card, fontFamily: inputFont('500') }]}
             />
-            <TextInput
+            <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
               value={size}
               onChangeText={(text) => setSize(clean(text))}
               keyboardType="decimal-pad"
@@ -186,7 +186,8 @@ export default function CustomFood() {
         </View>
 
         {NUTRIENT_SECTIONS.filter((s) => s.id !== 'macro').map((section) => {
-          const list = NUTRIENTS.filter((n) => n.listed === section.id && !MAIN.includes(n.key));
+          // In the order every other list has them (sectionNutrients), each once, in its own section.
+          const list = sectionNutrients(section.id).filter((n) => n.listed === section.id && !MAIN.includes(n.key));
           if (!list.length) return null;
           const open = openSection === section.id;
           const filled = list.filter((n) => values[n.key]).length;

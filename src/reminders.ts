@@ -1,5 +1,6 @@
 // Workout reminders: a local notification on each day the plan has a session, at the time the
-// person picked. Water reminders: a few through each day, each with a button that counts the water.
+// person picked. Water reminders: a few through each day, each with a button that counts the water
+// right there on the notification, without opening the app (see waterButton.ts).
 // Nothing leaves the phone; the only permission is to show notifications, asked for when the
 // person turns reminders on. The web has reminders.web.ts.
 
@@ -10,16 +11,30 @@ import { Platform } from 'react-native';
 import { dayKey } from './data/journal';
 import { usePlan, usePlanner, type Session } from './data/planner';
 import { t } from './i18n';
-import { useJournalLoaded } from './journal';
 import { useProfile } from './profile';
-import { addWater, getWater, goalOf, reminderAmount, reminderTimes, updateWater, usesFlOz, useWaterLoaded, useWaterSettings, waterText } from './water';
+import { goalOf, reminderAmount, reminderTimes, usesFlOz, useWaterLoaded, useWaterSettings, waterText } from './water';
+import { ADD_WATER, countWaterButton, WATER_CATEGORY, WATER_TASK } from './waterButton';
 
 export const REMINDERS_SUPPORTED = true;
 
 const CHANNEL = 'workouts';
-const WATER_CHANNEL = 'water';
-const WATER_CATEGORY = 'water';
-const ADD_WATER = 'add-water';
+/**
+ * The water reminders' channel: high importance, so a reminder drops down at the top of the
+ * screen with its "Add" button on it, as a message's Reply button does, rather than only in the
+ * pulled-down list; silent and still, so it doesn't buzz through the day. A channel's importance
+ * can't change once made, so it's a new one, and the old one (OLD_WATER_CHANNEL) is removed.
+ */
+const WATER_CHANNEL = 'water_quick';
+const OLD_WATER_CHANNEL = 'water';
+const waterChannel = () =>
+  Notifications.setNotificationChannelAsync(WATER_CHANNEL, {
+    name: t('Water reminders'),
+    // eslint-disable-next-line import/namespace -- re-exported with export *, which the rule can't follow
+    importance: Notifications.AndroidImportance.HIGH,
+    sound: null,
+    enableVibrate: false,
+    vibrationPattern: null,
+  });
 
 /** Each kind's notifications go by their own ids, so scheduling one kind leaves the other be. */
 const WATER_PREFIX = 'water-';
@@ -41,11 +56,13 @@ Notifications.setNotificationHandler({
 export async function allowReminders(channel: string = CHANNEL): Promise<boolean> {
   if (Platform.OS === 'android') {
     // Android 13 asks only once the app has a channel for its notifications.
-    await Notifications.setNotificationChannelAsync(channel, {
-      name: t(channel === WATER_CHANNEL ? 'Water reminders' : 'Workout reminders'),
-      // eslint-disable-next-line import/namespace -- re-exported with export *, which the rule can't follow
-      importance: Notifications.AndroidImportance.DEFAULT,
-    });
+    if (channel === WATER_CHANNEL) await waterChannel();
+    else
+      await Notifications.setNotificationChannelAsync(channel, {
+        name: t('Workout reminders'),
+        // eslint-disable-next-line import/namespace -- re-exported with export *, which the rule can't follow
+        importance: Notifications.AndroidImportance.DEFAULT,
+      });
   }
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
@@ -115,18 +132,18 @@ async function scheduleWater(times: { hour: number; minute: number }[] | null, m
   let withButton = true;
   try {
     await Notifications.setNotificationCategoryAsync(WATER_CATEGORY, [
-      { identifier: ADD_WATER, buttonTitle: t('Add {amount}', { amount }), options: { opensAppToForeground: true } },
+      // Counted where it's tapped: the app stays closed (the background task counts it).
+      { identifier: ADD_WATER, buttonTitle: t('Add {amount}', { amount }), options: { opensAppToForeground: false } },
     ]);
   } catch {
     withButton = false;
   }
-  // A channel of its own, made again in case reminders were allowed before it existed (from the workouts').
+  // A channel of its own, made again in case reminders were allowed before it existed (from the
+  // workouts'), and the task that counts the button while the app isn't open.
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync(WATER_CHANNEL, {
-      name: t('Water reminders'),
-      // eslint-disable-next-line import/namespace -- re-exported with export *, which the rule can't follow
-      importance: Notifications.AndroidImportance.DEFAULT,
-    }).catch(() => {});
+    await waterChannel().catch(() => {});
+    await Notifications.deleteNotificationChannelAsync(OLD_WATER_CHANNEL).catch(() => {});
+    if (withButton) await Notifications.registerTaskAsync(WATER_TASK).catch(() => {});
   }
   for (const [i, at] of times.entries()) {
     await Notifications.scheduleNotificationAsync({
@@ -144,8 +161,8 @@ async function scheduleWater(times: { hour: number; minute: number }[] | null, m
 
 /**
  * Keeps the water reminders in step with their settings, and counts the water when a
- * reminder's "Add" button is pressed, also when that's what opened the app. Used once, in the
- * root layout.
+ * reminder's "Add" button is pressed while the app is open (the background task counts it
+ * otherwise). Used once, in the root layout.
  */
 export function useWaterReminders() {
   const settings = useWaterSettings();
@@ -163,18 +180,9 @@ export function useWaterReminders() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  // Water is added to the journal only once it's read, so the day's food isn't written over.
-  const journalLoaded = useJournalLoaded();
+  // The last response stays the same after the app reopens; countWaterButton counts each one once.
   const response = Notifications.useLastNotificationResponse();
   useEffect(() => {
-    if (!loaded || !journalLoaded || !response || response.actionIdentifier !== ADD_WATER) return;
-    const { request, date } = response.notification;
-    const id = `${request.identifier}@${date}`;
-    // The last response stays the same after the app reopens: count each one once.
-    if (getWater().handled === id) return;
-    updateWater(() => ({ handled: id }));
-    const amount = Number(request.content.data?.ml);
-    if (amount > 0) addWater(dayKey(new Date(date)), amount);
-    Notifications.dismissNotificationAsync(request.identifier).catch(() => {});
-  }, [loaded, journalLoaded, response]);
+    if (response) countWaterButton(response).catch(() => {});
+  }, [response]);
 }

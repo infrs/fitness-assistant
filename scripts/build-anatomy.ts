@@ -20,14 +20,15 @@ import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { DETAIL_NODES, OTHER_MUSCLE_LAYERS, type DetailNode, type ModelNodeName } from '../src/components/anatomy/parts.ts';
+import { baseNode, DETAIL_NODES, OTHER_MUSCLE_LAYERS, type DetailNode, type ModelNodeName } from '../src/components/anatomy/parts.ts';
 import { SUB_MUSCLE_BY_ID, SUB_MUSCLE_IDS, type SubMuscleId } from '../src/data/muscles.ts';
-import { ORGAN_PART_BY_ID, ORGAN_PART_IDS, type OrganPartId } from '../src/data/organs.ts';
+import { ORGAN_PART_BY_ID, ORGAN_PART_IDS, SEXED_PARTS, type OrganPartId } from '../src/data/organs.ts';
 import {
   BONE_GROUP_RULES,
   BONE_RULES,
   FIRMNESS,
   JOINED,
+  MALE_GENITAL_SKIN,
   LYMPH_VEINS,
   MUSCLE_RULES,
   NESTED_MUSCLES,
@@ -43,6 +44,7 @@ import {
   type Rule,
   type Target,
 } from './anatomy-rules.ts';
+import { femaleBladder, femaleCrotchSkin, FEMALE_FIRMNESS, femaleOrgans } from './lib/femaleOrgans.ts';
 import { blobs, centreline, lymphatics, lymphNode, seeded, tonsil, type Geometry, type LymphNodePoint } from './lib/lymphatics.ts';
 import { adjacency, vertexNormals } from './lib/mesh.ts';
 import { holesIn, indexSolid, pushOut, separate, type Solid } from './lib/overlaps.ts';
@@ -55,7 +57,8 @@ import { fillHoles, joinPieces, outerWall, smoothSurface, wrapOnto } from './lib
  * pixel is about 2.5 mm, and about 0.6 mm when zoomed in 4×, so muscles (what people
  * zoom in on) get 0.4 mm, and see-through or half-hidden parts get less detail.
  */
-function maxErrorCm(node: ModelNodeName): number {
+function maxErrorCm(name: ModelNodeName): number {
+  const node = baseNode(name);
   if (node.startsWith('muscle-other-')) return 0.08;
   if (node.startsWith('muscle-')) return 0.04;
   if (node === 'skin') return 0.12;
@@ -64,6 +67,7 @@ function maxErrorCm(node: ModelNodeName): number {
   const part = ORGAN_PART_BY_ID[node.slice('organ-'.length) as OrganPartId];
   if (part.area === 'brain' && part.kind === 'organ') return 0.15; // folded surface, seen through the skull
   if (part.area === 'eyes') return 0.025; // small, and framed up close
+  if (part.id === 'pituitary_gland' || part.id === 'pineal_gland' || part.id === 'parathyroid_glands') return 0.02; // pea-sized
   if (part.kind === 'bone') return 0.07;
   return 0.06; // organs, vessels, nerves, lymph nodes
 }
@@ -682,11 +686,15 @@ collect(
 );
 
 console.log('Loading skin…');
+// Some regions sit inside others in the source's tree, like the groin's femoral triangles and the
+// folds under the buttocks, but they're patches of their own that fill holes in the regions around
+// them, so they're kept too.
 collect(
   loadFbx(Z_ANATOMY.skin.file),
-  (mesh) => (SKIN_EXCLUDE.test(normalize(mesh.name)) ? null : 'skin'),
+  (mesh) => (SKIN_EXCLUDE.test(normalize(mesh.name)) ? null : MALE_GENITAL_SKIN.test(normalize(mesh.name)) ? 'skin--male' : 'skin'),
   buckets,
   ignored,
+  { nested: true },
 );
 
 /** The whole liver, which the source has besides its segments: the smooth surface its lobes are wrapped onto. */
@@ -837,14 +845,91 @@ buckets.set(
   console.log(`Lymphatics: ${report}; ${movedNodes} nodes moved out of the organs they were half inside`);
 }
 
+/**
+ * A woman's body (see scripts/lib/femaleOrgans.ts): the skin of her crotch, in place of his
+ * genitals' (`skin--male`), which cover a gap between the thighs; her bladder; the female organs;
+ * and her copies of the organs around them, pushed aside where the female organs press into them.
+ * A part with a copy of its own is written as two nodes, `--male` and `--female`. The vessels of
+ * the penis and testes are his alone (see anatomy-rules.ts).
+ */
+function buildWomansBody() {
+  // The anal region: the top of the skin between the buttocks, in the middle of the body.
+  const [skin] = buckets.get('skin')!;
+  let anus: THREE.Vector3 | null = null;
+  for (let v = 0; v < skin.positions.length / 3; v++) {
+    const [x, y, z] = skin.positions.subarray(v * 3, v * 3 + 3);
+    if (Math.abs(x) < 0.6 && z < -1 && z > -6 && y > 70 && y < 82 && (!anus || y > anus.y)) anus = new THREE.Vector3(0, y, z);
+  }
+  if (!anus) throw new Error('Cannot find the skin of the perineum.');
+  // Her crotch, closed over from a point in the pelvis just above it, level with the perineum.
+  const crotch = femaleCrotchSkin(skin, anus.clone().add(new THREE.Vector3(0, 2.8, 5.6)), anus.y - 1.5);
+  buckets.set('skin--female', [generatedPiece('female genitals', crotch)]);
+  // The opening of the vagina: in the middle of her crotch, about 5 cm in front of the anal region.
+  let opening: THREE.Vector3 | null = null;
+  for (let v = 0; v < crotch.positions.length / 3; v++) {
+    const [x, y, z] = crotch.positions.subarray(v * 3, v * 3 + 3);
+    const at = anus.z + 4.9;
+    if (Math.abs(x) < 0.3 && (!opening || Math.abs(z - at) < Math.abs(opening.z - at))) opening = new THREE.Vector3(0, y + 0.4, z);
+  }
+  if (!opening) throw new Error('Cannot find the middle of her crotch.');
+  console.log(`Her crotch: ${crotch.indices.length / 3} triangles; the vagina opens at height ${opening.y.toFixed(1)} cm, ${opening.z.toFixed(1)} cm forward`);
+
+  const hisBladder = buckets.get('organ-urinary_bladder')!;
+  const bladderBox = new THREE.Box3();
+  for (const piece of hisBladder) bladderBox.union(new THREE.Box3().setFromArray(piece.positions));
+  for (const [node, geometries] of Object.entries(femaleOrgans(bladderBox, opening))) {
+    buckets.set(node as ModelNodeName, geometries.map((geometry) => generatedPiece('female organs', geometry)));
+  }
+
+  // Her copies, and the female organs themselves, which may give way to the vessels.
+  const herBladder = hisBladder.map((piece) => {
+    const positions = femaleBladder(piece.positions, bladderBox);
+    return { ...piece, positions, normals: vertexNormals(positions, piece.indices) };
+  });
+  const female = (node: ModelNodeName) => SEXED_PARTS[node.slice('organ-'.length) as OrganPartId] === 'female';
+  const solids = (Object.keys(FEMALE_FIRMNESS) as ModelNodeName[]).map((node) => {
+    const pieces = node === 'organ-urinary_bladder' ? herBladder : buckets.get(node)!;
+    const { positions, indices, normals } = concat(pieces, node);
+    const extraEnds = node === 'organ-small_intestine' ? intestineEnds : [];
+    return { node, pieces, before: positions.slice(), solid: indexSolid({ name: node, positions, indices, normals, firmness: FEMALE_FIRMNESS[node]!, extraEnds }) };
+  });
+  console.log('Pushing the organs around the female ones aside…');
+  // Only where a female organ meets another: the rest already met in the man's body.
+  const report = separate(
+    solids.map((s) => s.solid),
+    { gap: 0.1, reach: 4, rounds: 8, meets: (a, b) => female(a.name as ModelNodeName) !== female(b.name as ModelNodeName) },
+  );
+  console.log(report.join('\n'));
+  for (const { node, pieces, before, solid } of solids) {
+    let offset = 0;
+    const moved = pieces.map((piece) => {
+      const [start, end] = [offset, offset + piece.positions.length];
+      offset = end;
+      return { ...piece, positions: solid.positions.slice(start, end), normals: solid.normals.slice(start, end) };
+    });
+    if (female(node)) {
+      buckets.set(node, moved);
+      continue;
+    }
+    let most = 0;
+    for (let i = 0; i < before.length; i += 3) {
+      most = Math.max(most, Math.hypot(before[i] - solid.positions[i], before[i + 1] - solid.positions[i + 1], before[i + 2] - solid.positions[i + 2]));
+    }
+    // Her bladder is her own shape even where nothing presses on it.
+    if (node !== 'organ-urinary_bladder' && most < 0.02) continue;
+    buckets.set(`${node}--male` as ModelNodeName, buckets.get(node)!);
+    buckets.set(`${node}--female` as ModelNodeName, moved);
+    buckets.delete(node);
+    console.log(`  ${node}: her own copy, moved up to ${(most * 10).toFixed(1)} mm`);
+  }
+}
+
 if (unmatchedMuscles.size > 0) {
   console.warn(`\nMuscle meshes matched by no rule (dropped):\n  ${[...unmatchedMuscles].sort().join('\n  ')}\n`);
 }
 if (unmatchedBones.size > 0) {
   console.warn(`\nSkeleton meshes matched by no rule (dropped):\n  ${[...unmatchedBones].sort().join('\n  ')}\n`);
 }
-const missing = NODE_ORDER.filter((name) => !buckets.get(name)?.length);
-if (missing.length > 0) throw new Error(`No meshes found for: ${missing.join(', ')}. Check anatomy-rules.ts.`);
 
 // Guard against label mix-ups in the source (see the trapezius note in anatomy-rules.ts).
 const upperTraps = buckets.get('muscle-trapezius_upper');
@@ -864,15 +949,25 @@ for (const { node, uncover, side } of TRIMS) {
 }
 
 // Patchwork surfaces are welded into one before simplifying, so no cracks open between patches.
-// The brain parts meet each other along their open borders, so those borders stay put.
+// The brain parts meet each other along their open borders, and the skin meets the skin of either
+// sex's genitals, so those borders stay put.
 for (const name of WELDED_NODES) {
   const pieces = buckets.get(name);
-  if (pieces) buckets.set(name, [{ ...weld(pieces, name), open: name !== 'skin' }]);
+  if (pieces) buckets.set(name, [{ ...weld(pieces, name), open: true }]);
 }
+
+buildWomansBody();
+
+const missing = NODE_ORDER.filter((name) => !buckets.get(name)?.length && !buckets.get(`${name}--male` as ModelNodeName)?.length);
+if (missing.length > 0) throw new Error(`No meshes found for: ${missing.join(', ')}. Check anatomy-rules.ts.`);
+/** The nodes written out: each part that differs between the sexes as its two versions. */
+const OUTPUT_ORDER = NODE_ORDER.flatMap((name) =>
+  ([name, `${name}--male`, `${name}--female`] as ModelNodeName[]).filter((node) => buckets.get(node)?.length),
+);
 
 // Place the body with feet at y = 0, centered on x/z, in meters (the source is in centimeters).
 const skinBox = new THREE.Box3();
-for (const p of buckets.get('skin') ?? []) skinBox.union(new THREE.Box3().setFromArray(p.positions));
+for (const p of [...(buckets.get('skin') ?? []), ...(buckets.get('skin--male') ?? [])]) skinBox.union(new THREE.Box3().setFromArray(p.positions));
 const center = skinBox.getCenter(new THREE.Vector3());
 const toMeters = (positions: Float32Array) => {
   const out = new Float32Array(positions.length);
@@ -886,7 +981,7 @@ const toMeters = (positions: Float32Array) => {
 
 const report: string[] = [];
 const built: BuiltNode[] = [];
-for (const name of NODE_ORDER) {
+for (const name of OUTPUT_ORDER) {
   const pieces = buckets.get(name)!;
   const before = triangles(pieces);
   const piece = concat(
@@ -909,10 +1004,12 @@ const scene = doc.createScene('body');
 let totalTriangles = 0;
 /** Triangles per kind of part, for the summary line. */
 const byKind = new Map<string, number>();
-const kindOf = (name: ModelNodeName) =>
-  name.startsWith('muscle-') || name === 'skin' || name in DETAIL_NODES
+const kindOf = (node: ModelNodeName) => {
+  const name = baseNode(node);
+  return name.startsWith('muscle-') || name === 'skin' || name in DETAIL_NODES
     ? name.split('-')[0]
     : ORGAN_PART_BY_ID[name.slice('organ-'.length) as OrganPartId].kind;
+};
 
 /** Values as bytes, four per vertex (glTF wants vertex data in 4-byte steps): -1 to 1 signed, or 0 to 1. */
 const toBytes = (count: number, values: (i: number) => [number, number, number, number], signed: boolean) => {

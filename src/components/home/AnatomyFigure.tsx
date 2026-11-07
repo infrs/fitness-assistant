@@ -32,7 +32,8 @@ interface AnatomyFigureProps {
 export function AnatomyFigure({ clock, width, height, paper, ink, muted, dots }: AnatomyFigureProps) {
   const size = { width, height };
   return (
-    <View style={size}>
+    // Clipped: each sweep's window waits above the figure until its turn.
+    <View style={[size, { overflow: 'hidden' }]}>
       <Image source={LAYERS[0].image} style={size} resizeMode="contain" />
       {/* The organs, the bones and the muscles once more, each swept in over the one before. */}
       {[1, 2, 0].map((layer, i) => (
@@ -68,7 +69,16 @@ function Sweep({
     const { change } = phase(now, LAYERS.length);
     const done = Math.floor(now) > step;
     const showing = done ? 1 : Math.floor(now) === step ? change : 0;
-    return { height: showing * height };
+    // Moved rather than resized, so the sweep never lays the plate out again as it goes.
+    return { transform: [{ translateY: (showing - 1) * height }] };
+  });
+  // The layer stays put while its window slides down over it.
+  const hold = useAnimatedStyle(() => {
+    const now = clock.get();
+    const { change } = phase(now, LAYERS.length);
+    const done = Math.floor(now) > step;
+    const showing = done ? 1 : Math.floor(now) === step ? change : 0;
+    return { transform: [{ translateY: (1 - showing) * height }] };
   });
   // The line rides the edge only while it moves.
   const line = useAnimatedStyle(() => {
@@ -78,8 +88,10 @@ function Sweep({
   });
   return (
     // On paper, so it covers the layer before it rather than showing through to it.
-    <Animated.View style={[styles.sweep, { width, backgroundColor: paper }, reveal]}>
-      <Image source={image} style={{ width, height }} resizeMode="contain" />
+    <Animated.View style={[styles.sweep, { width, height, backgroundColor: paper }, reveal]}>
+      <Animated.View style={hold}>
+        <Image source={image} style={{ width, height }} resizeMode="contain" />
+      </Animated.View>
       <Animated.View style={[styles.edge, { backgroundColor: paper }, line]}>
         <View style={[styles.line, { backgroundColor: ink }]} />
       </Animated.View>

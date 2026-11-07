@@ -92,7 +92,7 @@ const DATA: [file: string, properties: string[]][] = [
   ['src/data/regions.ts', ['label']],
   ['src/data/bodyMap.ts', ['label']],
   ['src/data/macros.ts', ['label', 'detail']],
-  ['src/data/nutrients.ts', ['name', 'subtitle', 'title', 'note', 'dailyNote']],
+  ['src/data/nutrients.ts', ['name', 'subtitle', 'title', 'note', 'dailyNote', 'derived']],
   ['src/data/hormonesEnzymes.ts', ['name', 'subtitle', 'title', 'note']],
   ['src/data/cards.ts', ['name']],
   ['src/components/CreditsPanel.tsx', ['use', 'license']],
@@ -107,6 +107,9 @@ const DATA: [file: string, properties: string[]][] = [
   ['src/data/planner.ts', ['label', 'detail', 'name', 'trains']],
   ['src/data/planCheck.ts', ['label', 'title', 'text']],
   ['src/data/foodBenefits.ts', ['label']],
+  ['src/data/cardio.ts', ['name', 'effort']],
+  // The kit and the search's filters: equipment, types.
+  ['src/data/exercises.ts', ['label']],
 ];
 for (const [file, properties] of DATA) {
   const source = readFileSync(file, 'utf8');
@@ -125,7 +128,6 @@ need(unquote(pains.match(new RegExp(String.raw`PAIN_DISCLAIMER =\s*(${STRING})`)
 // Value maps shown through t(): equipment, levels, types, food groups, diets, food prices.
 for (const [file, name] of [
   ['src/data/foodTags.ts', 'PRICE_LABELS'],
-  ['src/data/exercises.ts', 'EQUIPMENT_NAMES'],
   ['src/data/exercises.ts', 'TYPE_NAMES'],
   ['src/data/exercises.ts', 'LEVEL_LABELS'],
   ['src/data/format.ts', 'FOOD_GROUP_LABELS'],

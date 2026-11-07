@@ -5,6 +5,32 @@
 // Imported by scripts/check-translations.ts too, so this file must not import anything.
 
 export const CONTENT: Record<string, string> = {
+  'Balances fluids with sodium and potassium, and makes stomach acid.':
+    'Hält mit Natrium und Kalium den Flüssigkeitshaushalt im Gleichgewicht und bildet Magensäure.',
+  'Chloride is the other half of salt (sodium chloride). It works with sodium and potassium to keep the right amount of fluid in and around your cells and to carry nerve signals, and your stomach uses it to make the acid that digests food and kills germs.':
+    'Chlorid ist die andere Hälfte von Salz (Natriumchlorid). Es sorgt mit Natrium und Kalium für die richtige Menge Flüssigkeit in und um deine Zellen und leitet Nervensignale weiter, und dein Magen bildet daraus die Säure, die Essen verdaut und Keime abtötet.',
+  'Nearly all of it comes from salt, so getting enough sodium means getting enough chloride.':
+    'Fast alles kommt aus Salz: Wer genug Natrium bekommt, bekommt auch genug Chlorid.',
+  'Tomatoes, celery, lettuce, olives, rye and seaweed have some of their own.':
+    'Tomaten, Sellerie, Salat, Oliven, Roggen und Algen haben etwas eigenes.',
+  'A shortage is very rare. It can follow a lot of vomiting, diarrhea or heavy sweating.':
+    'Ein Mangel ist sehr selten. Er kann nach starkem Erbrechen, Durchfall oder heftigem Schwitzen auftreten.',
+  'The adult upper limit is 3,600 mg a day. Too much comes with too much salt, so keeping sodium down keeps chloride down too.':
+    'Die Obergrenze für Erwachsene liegt bei 3.600 mg am Tag. Zu viel kommt mit zu viel Salz, wer also Natrium niedrig hält, hält auch Chlorid niedrig.',
+  'Keeps your blood from turning too acidic. Fruit and vegetables give your body the most.':
+    'Verhindert, dass dein Blut zu sauer wird. Obst und Gemüse liefern deinem Körper am meisten.',
+  'Bicarbonate is the base that holds your blood’s acidity in a narrow, healthy range. Your kidneys make most of it, but food adds to it: the potassium, magnesium and calcium in fruit and vegetables come with acids your body turns into bicarbonate, while the protein and phosphorus in meat, cheese and grains leave acid for it to neutralize.':
+    'Bicarbonat ist die Base, die den Säuregrad deines Blutes in einem engen, gesunden Bereich hält. Deine Nieren bilden das meiste, aber Essen trägt dazu bei: Kalium, Magnesium und Calcium in Obst und Gemüse kommen mit Säuren, die dein Körper in Bicarbonat umwandelt, während Protein und Phosphor in Fleisch, Käse und Getreide Säure hinterlassen, die es neutralisieren muss.',
+  'Fruit, vegetables, potatoes and beans give the most. Raisins, spinach and bananas are among the richest.':
+    'Obst, Gemüse, Kartoffeln und Bohnen liefern am meisten. Rosinen, Spinat und Bananen gehören zu den reichsten.',
+  'Meat, fish, eggs, cheese and grains show none: they leave acid instead. Plenty of vegetables alongside them balances it.':
+    'Fleisch, Fisch, Eier, Käse und Getreide zeigen keins: Sie hinterlassen stattdessen Säure. Viel Gemüse dazu gleicht das aus.',
+  'Baking soda is sodium bicarbonate, so food baked with it, and some mineral waters, have some of their own.':
+    'Natron ist Natriumbicarbonat, darum haben damit Gebackenes und manche Mineralwässer etwas eigenes.',
+  'There’s no daily need from food, so there’s no target here, only how much base each food leaves.':
+    'Es gibt keinen täglichen Bedarf aus Essen, darum hier kein Ziel, nur wie viel Base jedes Lebensmittel hinterlässt.',
+  'A day of mostly meat and grains leaves acid for your kidneys to clear; a day with plenty of plants leaves base instead.':
+    'Ein Tag mit vor allem Fleisch und Getreide hinterlässt Säure, die deine Nieren ausscheiden müssen; ein Tag mit viel Pflanzlichem hinterlässt stattdessen Base.',
   // --- Nutrients -----------------------------------------------------------------------
   'Builds and repairs muscle, skin, enzymes and hormones.':
     'Baut Muskeln, Haut, Enzyme und Hormone auf und repariert sie.',
@@ -1376,8 +1402,6 @@ export const CONTENT: Record<string, string> = {
     'Hilft deinen Augen, Vitamin A zu nutzen.',
   'DHA is concentrated in the retina.':
     'DHA ist in der Netzhaut angereichert.',
-  'This small gland in your neck makes hormones that set how fast your body uses energy.':
-    'Diese kleine Drüse am Hals stellt Hormone her, die bestimmen, wie schnell dein Körper Energie verbraucht.',
   'Iodine matters most for the thyroid. It comes mainly from iodized salt, dairy and seafood. We don’t have food-by-food iodine data yet.':
     'Jod ist für die Schilddrüse am wichtigsten. Es kommt vor allem aus Jodsalz, Milchprodukten und Meeresfrüchten. Jodwerte für einzelne Lebensmittel haben wir noch nicht.',
   'Needed by the enzymes that activate thyroid hormone.':
@@ -2633,4 +2657,110 @@ export const CONTENT: Record<string, string> = {
     'Große Mengen jeden Tag, mit wenig Fleisch, können mit der Zeit zu wenig Eisen und Zink führen.',
   'Amounts here are estimates: phytate varies with the crop and drops a lot with soaking and cooking.':
     'Die Mengen hier sind Schätzungen: Phytat schwankt mit der Ernte und sinkt stark durch Einweichen und Kochen.',
+  'An almond-sized region at the base of the brain that links your nerves to your hormones. It senses your temperature, hunger, thirst and the hormones in your blood, tells the pituitary gland below it what to release, and keeps your body clock.':
+    'Ein mandelgroßer Bereich an der Unterseite des Gehirns, der deine Nerven mit deinen Hormonen verbindet. Er spürt Körpertemperatur, Hunger, Durst und die Hormone in deinem Blut, sagt der Hirnanhangsdrüse darunter, was sie ausschütten soll, und führt deine innere Uhr.',
+  'The hypothalamus senses when you’re short of water and makes you thirsty.':
+    'Der Hypothalamus merkt, wenn dir Wasser fehlt, und macht dich durstig.',
+  'A pea-sized gland hanging below the brain, in a pocket of bone behind the nose. Its front lobe makes growth hormone and the hormones that tell the thyroid, adrenal glands, ovaries and testes what to do; its back lobe releases hormones that save water and start labor and breastfeeding. Most growth hormone is released in deep sleep.':
+    'Eine erbsengroße Drüse, die unter dem Gehirn in einer Knochenmulde hinter der Nase hängt. Ihr vorderer Lappen bildet Wachstumshormon und die Hormone, die Schilddrüse, Nebennieren, Eierstöcken und Hoden sagen, was sie tun sollen; ihr hinterer Lappen schüttet Hormone aus, die Wasser sparen und Wehen und Stillen in Gang setzen. Das meiste Wachstumshormon wird im Tiefschlaf ausgeschüttet.',
+  'Growth hormone and the pituitary’s other messengers are proteins, built from the amino acids in your food.':
+    'Wachstumshormon und die anderen Botenstoffe der Hirnanhangsdrüse sind Proteine, gebaut aus den Aminosäuren deiner Nahrung.',
+  'A tiny pine-cone-shaped gland deep in the middle of the brain. When it gets dark, it turns serotonin into melatonin, which tells your body it’s night and helps you fall asleep. Bright screens late in the evening can hold it back.':
+    'Eine winzige, zapfenförmige Drüse tief in der Mitte des Gehirns. Wenn es dunkel wird, macht sie aus Serotonin Melatonin, das deinem Körper sagt, dass es Nacht ist, und dir beim Einschlafen hilft. Helle Bildschirme spät am Abend können sie bremsen.',
+  'Melatonin is made from this amino acid, by way of serotonin. Enough protein covers it.':
+    'Melatonin wird über Serotonin aus dieser Aminosäure gebildet. Genug Protein deckt den Bedarf.',
+  'Needed to turn tryptophan into serotonin, which becomes melatonin.':
+    'Nötig, um Tryptophan in Serotonin umzuwandeln, aus dem Melatonin wird.',
+  'Caffeine late in the day can delay sleep, even when you don’t feel it.':
+    'Koffein spät am Tag kann den Schlaf verzögern, auch wenn du es nicht spürst.',
+  'Four glands the size of a grain of rice on the back of the thyroid. When the calcium in your blood drops, they release parathyroid hormone, which draws calcium from bone, has the kidneys keep more of it, and has them activate vitamin D so you absorb more from food.':
+    'Vier reiskorngroße Drüsen auf der Rückseite der Schilddrüse. Sinkt das Kalzium in deinem Blut, schütten sie Parathormon aus, das Kalzium aus den Knochen holt, die Nieren mehr davon zurückhalten lässt und sie Vitamin D aktivieren lässt, damit du mehr aus der Nahrung aufnimmst.',
+  'Getting enough from food means the glands don’t have to draw calcium out of your bones.':
+    'Bekommst du genug aus der Nahrung, müssen die Drüsen kein Kalzium aus deinen Knochen holen.',
+  'Works with parathyroid hormone to keep your blood calcium steady.':
+    'Arbeitet mit dem Parathormon zusammen, um dein Blutkalzium stabil zu halten.',
+  'Needed to release parathyroid hormone, and for it to work.':
+    'Nötig, damit Parathormon ausgeschüttet wird und wirken kann.',
+  'Two small glands, one on top of each kidney. Their outer layer makes cortisol, which keeps your blood sugar up and helps you handle stress, and aldosterone, which balances salt and water. Their core makes adrenaline, the fast fight-or-flight hormone.':
+    'Zwei kleine Drüsen, je eine auf jeder Niere. Ihre äußere Schicht bildet Cortisol, das deinen Blutzucker oben hält und dir hilft, mit Stress umzugehen, und Aldosteron, das Salz und Wasser ausgleicht. Ihr Kern bildet Adrenalin, das schnelle Kampf-oder-Flucht-Hormon.',
+  'A bundle of muscles covered in thousands of taste buds that sense sweet, salty, sour, bitter and umami. It moves food around as you chew, shapes it into a ball to swallow, and shapes the sounds of speech.':
+    'Ein Bündel Muskeln, bedeckt mit Tausenden Geschmacksknospen, die süß, salzig, sauer, bitter und umami wahrnehmen. Sie bewegt das Essen beim Kauen, formt es zu einem Bissen zum Schlucken und formt die Laute beim Sprechen.',
+  'Low levels can dull your sense of taste.':
+    'Niedrige Werte können deinen Geschmackssinn abstumpfen.',
+  'Running low can make the tongue sore and swollen.':
+    'Ein Mangel kann die Zunge wund und geschwollen machen.',
+  'Running low can make the tongue red, smooth and sore.':
+    'Ein Mangel kann die Zunge rot, glatt und wund machen.',
+  'Low iron can make the tongue pale, smooth and sore.':
+    'Zu wenig Eisen kann die Zunge blass, glatt und wund machen.',
+  'Three pairs of glands, in front of the ears, under the jaw and under the tongue, make half a liter to a liter and a half of saliva a day. It moistens food so you can swallow, starts digesting starch with the enzyme amylase, and washes acid off your teeth.':
+    'Drei Paar Drüsen, vor den Ohren, unter dem Kiefer und unter der Zunge, bilden einen halben bis anderthalb Liter Speichel am Tag. Er macht das Essen feucht, damit du schlucken kannst, beginnt mit dem Enzym Amylase Stärke zu verdauen und spült Säure von deinen Zähnen.',
+  'Saliva is almost all water; when you’re short of it, your mouth goes dry.':
+    'Speichel ist fast nur Wasser; fehlt dir Wasser, wird dein Mund trocken.',
+  'Sugar feeds the mouth bacteria that make acid, which saliva then has to wash away.':
+    'Zucker füttert die Mundbakterien, die Säure bilden, die der Speichel dann wegspülen muss.',
+  'Two fist-sized, bean-shaped organs against your back, under the lowest ribs. About a million tiny filters in each clean your blood and balance its water, salt and acidity. The kidneys also make the active form of vitamin D, and a hormone that tells your bone marrow to make red blood cells.':
+    'Zwei faustgroße, bohnenförmige Organe an deinem Rücken, unter den untersten Rippen. Etwa eine Million winziger Filter in jeder reinigen dein Blut und halten Wasser, Salz und Säure darin im Gleichgewicht. Die Nieren bilden außerdem die aktive Form von Vitamin D und ein Hormon, das dem Knochenmark sagt, rote Blutkörperchen zu bilden.',
+  'Two thin muscular tubes, 25 to 30 cm long, that squeeze urine down from the kidneys to the bladder in small waves. A kidney stone stuck in one causes the sharp, coming-and-going pain of renal colic.':
+    'Zwei dünne Muskelschläuche, 25 bis 30 cm lang, die den Urin in kleinen Wellen von den Nieren zur Blase drücken. Ein Nierenstein, der in einem stecken bleibt, verursacht den scharfen, kommenden und gehenden Schmerz einer Nierenkolik.',
+  'Keeps urine flowing and dilute, so small crystals wash through instead of growing into stones.':
+    'Hält den Urin im Fluss und verdünnt, sodass kleine Kristalle ausgespült werden, statt zu Steinen zu wachsen.',
+  'Most kidney stones are calcium oxalate. If you’ve had them, go easy on high-oxalate foods like spinach, rhubarb and nuts.':
+    'Die meisten Nierensteine sind Kalziumoxalat. Hattest du schon welche, sei sparsam mit oxalatreichen Lebensmitteln wie Spinat, Rhabarber und Nüssen.',
+  'A stretchy muscular bag low in the pelvis that usually holds up to 400 to 600 ml of urine. Nerves in its wall tell you when it’s filling, and it squeezes to empty through the urethra.':
+    'Ein dehnbarer Muskelbeutel tief im Becken, der meist bis zu 400 bis 600 ml Urin fasst. Nerven in seiner Wand melden dir, wenn er sich füllt, und er zieht sich zusammen, um sich über die Harnröhre zu leeren.',
+  'Drinking enough flushes the bladder often, which may help prevent infections.':
+    'Genug zu trinken spült die Blase oft durch, was Infektionen vorbeugen kann.',
+  'Can irritate the bladder and make you need to go more often.':
+    'Kann die Blase reizen und dich öfter auf die Toilette müssen lassen.',
+  'Two oval glands in the scrotum, kept a few degrees cooler than the body, as sperm need. Coiled tubes inside make millions of sperm a day, which mature in the epididymis on the back of each testis, and the cells between the tubes make testosterone.':
+    'Zwei ovale Drüsen im Hodensack, ein paar Grad kühler als der Körper, wie es Spermien brauchen. Gewundene Kanälchen darin bilden täglich Millionen Spermien, die im Nebenhoden auf der Rückseite jedes Hodens reifen, und die Zellen zwischen den Kanälchen bilden Testosteron.',
+  'Supports normal fertility, and helps keep testosterone at normal levels.':
+    'Unterstützt eine normale Fruchtbarkeit und hilft, das Testosteron auf normalem Niveau zu halten.',
+  'Needed to make healthy sperm.':
+    'Nötig, um gesunde Spermien zu bilden.',
+  'A muscular tube, 30 to 45 cm long, that carries sperm from each testis up through the groin, over the bladder and down to the prostate. Its strong squeezes push the sperm along; a vasectomy cuts it.':
+    'Ein Muskelschlauch, 30 bis 45 cm lang, der Spermien von jedem Hoden durch die Leiste, über die Blase und hinunter zur Prostata trägt. Seine kräftigen Kontraktionen treiben die Spermien voran; bei einer Vasektomie wird er durchtrennt.',
+  'Two coiled glands behind the bladder that make most of the fluid in semen. It’s rich in fructose, the sugar that fuels the sperm as they swim.':
+    'Zwei gewundene Drüsen hinter der Blase, die den Großteil der Samenflüssigkeit bilden. Sie ist reich an Fruktose, dem Zucker, der die Spermien beim Schwimmen antreibt.',
+  'A walnut-sized gland just under the bladder, wrapped around the urethra. It adds a thin fluid to semen that helps sperm move. It often grows after 50, which can squeeze the urethra and make it harder to pee.':
+    'Eine walnussgroße Drüse direkt unter der Blase, die die Harnröhre umschließt. Sie gibt dem Samen eine dünne Flüssigkeit bei, die den Spermien hilft, sich zu bewegen. Nach 50 wächst sie oft, was die Harnröhre einengen und das Wasserlassen erschweren kann.',
+  'The prostate holds more zinc than almost any other tissue, and puts it into semen.':
+    'Die Prostata enthält mehr Zink als fast jedes andere Gewebe und gibt es an den Samen ab.',
+  'Two almond-sized glands on either side of the uterus. A girl is born with all her eggs, and from puberty usually one ripens and is released each month. The ovaries make estrogen and progesterone, which run the menstrual cycle and help keep bones strong until menopause, when they slow down.':
+    'Zwei mandelgroße Drüsen zu beiden Seiten der Gebärmutter. Ein Mädchen kommt mit all seinen Eizellen zur Welt, und ab der Pubertät reift meist jeden Monat eine heran und wird freigesetzt. Die Eierstöcke bilden Östrogen und Progesteron, die den Menstruationszyklus steuern und bis zu den Wechseljahren, wenn sie nachlassen, helfen, die Knochen stark zu halten.',
+  'Supports normal fertility and reproduction.':
+    'Unterstützt eine normale Fruchtbarkeit und Fortpflanzung.',
+  'Replaces the iron lost in monthly periods.':
+    'Ersetzt das Eisen, das mit der monatlichen Periode verloren geht.',
+  'Getting enough before and early in pregnancy helps the baby’s spine and brain form normally.':
+    'Genug davon vor und früh in der Schwangerschaft hilft, dass sich Wirbelsäule und Gehirn des Babys normal bilden.',
+  'Two thin tubes, about 10 cm long, from the top of the uterus out to the ovaries. Their fringed ends sweep up each egg as it’s released; it’s usually fertilized inside the tube, then tiny hairs carry it to the uterus.':
+    'Zwei dünne Röhren, etwa 10 cm lang, von der Oberseite der Gebärmutter hinaus zu den Eierstöcken. Ihre gefransten Enden fangen jede Eizelle beim Eisprung auf; meist wird sie im Eileiter befruchtet, dann tragen winzige Härchen sie zur Gebärmutter.',
+  'A hollow, pear-sized muscle in the pelvis. Each month its lining thickens to receive a fertilized egg and, if none arrives, is shed as a period. In pregnancy it stretches to hold a full-term baby, and its strong muscle pushes the baby out. Its narrow lower end is the cervix.':
+    'Ein hohler, birnengroßer Muskel im Becken. Jeden Monat verdickt sich seine Schleimhaut, um eine befruchtete Eizelle aufzunehmen, und wird, wenn keine ankommt, als Periode abgestoßen. In der Schwangerschaft dehnt er sich, bis er ein ausgetragenes Baby fasst, und sein kräftiger Muskel schiebt das Baby hinaus. Sein schmales unteres Ende ist der Gebärmutterhals.',
+  'Replaces the iron lost in monthly periods; heavy periods are a common cause of low iron.':
+    'Ersetzt das Eisen, das mit der monatlichen Periode verloren geht; starke Perioden sind eine häufige Ursache für Eisenmangel.',
+  'Small glands in your head, neck and belly release hormones into your blood: messengers that steer your energy, stress response, sleep, growth and blood calcium.':
+    'Kleine Drüsen in Kopf, Hals und Bauch geben Hormone ins Blut ab: Botenstoffe, die Energie, Stressreaktion, Schlaf, Wachstum und Blutkalzium steuern.',
+  'Your two kidneys filter all of your blood dozens of times a day, keeping what you need and sending waste, extra water and salt out as urine.':
+    'Deine beiden Nieren filtern dein ganzes Blut Dutzende Male am Tag, behalten, was du brauchst, und scheiden Abfall, überschüssiges Wasser und Salz als Urin aus.',
+  'If you have kidney disease, your doctor may ask you to limit protein, potassium or phosphorus. Follow their advice over these general tips.':
+    'Wenn du eine Nierenerkrankung hast, bittet dich dein Arzt vielleicht, Protein, Kalium oder Phosphor zu begrenzen. Folge seinem Rat vor diesen allgemeinen Tipps.',
+  'Keeps urine dilute, so minerals are less likely to form stones.':
+    'Hält den Urin verdünnt, sodass Mineralstoffe seltener Steine bilden.',
+  'Fruit and vegetables rich in it help keep blood pressure down, which protects the kidneys’ tiny filters.':
+    'Obst und Gemüse, die viel davon enthalten, helfen, den Blutdruck niedrig zu halten, was die winzigen Filter der Nieren schützt.',
+  'Calcium in a meal binds oxalate in the gut, so less of it reaches the kidneys to form stones.':
+    'Kalzium in einer Mahlzeit bindet Oxalat im Darm, sodass weniger davon die Nieren erreicht und Steine bildet.',
+  'Too much raises blood pressure and puts more calcium into the urine, both hard on the kidneys.':
+    'Zu viel erhöht den Blutdruck und bringt mehr Kalzium in den Urin, beides belastet die Nieren.',
+  'The ovaries or testes make eggs or sperm, and the sex hormones that shape the body from puberty on. The body shows the organs of the sex picked in the settings.':
+    'Die Eierstöcke oder Hoden bilden Eizellen oder Spermien und die Geschlechtshormone, die den Körper ab der Pubertät prägen. Der Körper zeigt die Organe des Geschlechts, das in den Einstellungen gewählt ist.',
+  'A muscular canal about 8 cm long, from the cervix at the bottom of the uterus to the outside of the body, lying between the bladder and the rectum. Its walls stretch greatly in childbirth, and helpful bacteria in it keep it slightly acidic, which keeps harmful germs out.':
+    'Ein muskulärer Kanal, etwa 8 cm lang, vom Gebärmutterhals am unteren Ende der Gebärmutter bis nach außen, zwischen Blase und Mastdarm. Seine Wände dehnen sich bei der Geburt stark, und nützliche Bakterien halten ihn leicht sauer, was schädliche Keime fernhält.',
+  'Helps keep the body’s moist linings, this one included, healthy.':
+    'Hilft, die feuchten Schleimhäute des Körpers gesund zu halten, auch diese.',
+  'Also helps keep the body’s linings healthy.':
+    'Hilft ebenfalls, die Schleimhäute des Körpers gesund zu halten.',
 };
