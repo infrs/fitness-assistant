@@ -5,10 +5,45 @@
 // Imported by scripts/check-translations.ts too, so this file must not import anything.
 
 export const UI: Record<string, string> = {
+  'Missing something? Tell us.': '足りないものがあれば教えてください。',
+  'A food or exercise you’d like to see, an idea, or something that looks wrong. We read every message.': '追加してほしい食品や運動、アイデア、おかしなところなど。すべてのメッセージを読んでいます。',
+  'With your purchase code:': '購入コード：',
+  'With your purchase codes:': '購入コード：',
+  'You can send it later from your profile.': 'あとでプロフィールから送れます。',
+  'Find any exercise by its name, or open Filters to pick a muscle and your equipment.': '名前で運動を探すか、フィルターを開いて筋肉と器具を選びましょう。',
+  'Last time': '前回',
+  'Tap here to fill in your details: sex, age, height and weight. The 3D body, the calculator and the calories you burn all use them.': 'ここをタップして、性別・年齢・身長・体重を入力しましょう。3Dの体、計算機、消費カロリーのすべてに使われます。',
+  'Fill in your details': 'あなたの情報を入力',
+  'Your sex, age, height and weight. The 3D body then shows your sex, and the calculator, the calories you burn and the charts use your numbers. You can change them here or in the calculator any time.': '性別・年齢・身長・体重。3Dの体があなたの性別で表示され、計算機・消費カロリー・グラフにあなたの数値が使われます。ここか計算機でいつでも変更できます。',
+  'Your notifications': 'あなたの通知',
+  'Which reminders are on. Tap one to turn it on or off.': 'オンになっているリマインダーです。タップしてオン・オフを切り替えます。',
+  'Help and contact': 'ヘルプとお問い合わせ',
+  'See the tutorial again, save your journal to a file, or write to us.': 'チュートリアルをもう一度見る、記録をファイルに保存する、お問い合わせができます。',
+  'Filters ({n})': 'フィルター（{n}）',
+  'Muscle': '筋肉',
+  'mi': 'mi',
+  'km': 'km',
+  '{m} min {s} s': '{m}分{s}秒',
+  'Speed': '速さ',
+  'Speed in {unit}': '速さ（{unit}）',
+  'Between {min} and {max} {unit}.': '{min}〜{max} {unit}の間で入力してください。',
+  's': '秒',
+  '{distance} in {time}: about {kcal} kcal burned': '{time}で{distance}：約{kcal} kcal消費',
+  'Distance': '距離',
+  'Notifications': '通知',
+  'On this phone': 'このスマートフォン',
+  'Turned off in the phone’s settings': 'スマートフォンの設定でオフになっています',
+  'Allowed': '許可',
+  'Not allowed': '未許可',
+  'About': 'このアプリについて',
+  'Your journal file': '記録ファイル',
+  'Save it to a file, or read one back': 'ファイルに保存、またはファイルを読み込む',
+  'Goal weight': '目標体重',
+  'Goal {weight}': '目標 {weight}',
   '{drunk} from drinks · {food} from food':
     '飲み物から{drunk} · 食べ物から{food}',
-  'Set from the macro calculator: all the water you need a day, from drinks and food together. Change it here to set your own.':
-    'マクロ計算機から設定：1日に必要な水分すべて（飲み物と食べ物の合計）。ここで変えると自分の目標になります。',
+  'Set from the needs calculator: all the water you need a day, from drinks and food together. Change it here to set your own.':
+    '必要量計算機から設定：1日に必要な水分すべて（飲み物と食べ物の合計）。ここで変えると自分の目標になります。',
   'See what’s in {food}':
     '{food}に含まれるものを見る',
   'See its vitamins, minerals and more':
@@ -17,21 +52,11 @@ export const UI: Record<string, string> = {
     '懸垂バー・ベンチ・その他',
   'Chloride':
     '塩化物',
-  'Bicarbonate':
-    '重炭酸塩',
-  'The base your body makes from food':
-    '食べ物から体がつくるアルカリ',
-  'No set amount: your kidneys and lungs keep it in balance':
-    '決まった量はなし：腎臓と肺がバランスを保ちます',
   'Full body on 2 days; on more, push, pull and legs, with one leg day a week':
     '週2日は全身、それ以上はプッシュ・プル・脚で、脚の日は週1回',
   'USDA doesn’t measure it, so each food’s amount is worked out from its sodium: nearly all the chloride in food comes with sodium, as salt. Foods with chloride of their own, such as tomatoes, celery and olives, may have a little more.':
     'USDAは測定していないため、各食品の量はナトリウムから計算しています。食品中の塩化物はほぼすべて、塩としてナトリウムと一緒に含まれるからです。トマト、セロリ、オリーブなど塩化物を独自に含む食品は、もう少し多いことがあります。',
-  'Food holds almost no bicarbonate as such, so each food’s amount is the bicarbonate your body makes from it, worked out from its protein, phosphorus, potassium, magnesium and calcium (the PRAL method of Remer and Manz, 1995). Foods that leave acid instead show none.':
-    '食品には重炭酸塩そのものはほとんど含まれないため、各食品の量は体がそこからつくる重炭酸塩で、たんぱく質・リン・カリウム・マグネシウム・カルシウムから計算しています（RemerとManzのPRAL法、1995年）。代わりに酸を残す食品は0と表示します。',
   // --- Home -------------------------------------------------------------------------
-  'Saved, {n} items': '保存済み、{n}件',
-  'About and credits': 'アプリについて・クレジット',
   'Body Anatomy': '人体解剖',
   'Explore muscles, organs and bones in 3D. Pick muscles to get exercises, or organs to see the nutrients they need.':
     '筋肉・臓器・骨を3Dで見てみましょう。筋肉を選ぶとエクササイズが、臓器を選ぶと必要な栄養素がわかります。',
@@ -108,8 +133,8 @@ export const UI: Record<string, string> = {
   'Popular for': 'よく食べられる栄養素',
   'Popular for: {nutrients}': 'よく食べられる栄養素：{nutrients}',
   '{percent} of your {kcal} kcal a day': '1日{kcal}kcalの{percent}',
-  '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.':
-    '％＝1日分に対する割合。タンパク質・炭水化物・脂質・食物繊維はマクロ計算機で出したあなたの必要量、それ以外は1日の基準値に対する割合です。',
+  '% = share of a day: of your own needs from the needs calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.':
+    '％＝1日分に対する割合。タンパク質・炭水化物・脂質・食物繊維は必要量計算機で出したあなたの必要量、それ以外は1日の基準値に対する割合です。',
   '% = share of the Daily Value.': '％＝1日の基準値に対する割合。',
   'Protein, carbs, fat and fiber: % of your own daily needs': 'タンパク質・炭水化物・脂質・食物繊維：あなたの1日の必要量に対する％',
   '% of the standard Daily Value': '標準的な1日の基準値に対する％',
@@ -124,8 +149,8 @@ export const UI: Record<string, string> = {
   'Pair it with foods rich in {amino}.': '{amino}が豊富な食品と組み合わせましょう。',
   'Unknown nutrient.': '不明な栄養素です。',
   'Your daily need: {amount}.': 'あなたの1日の必要量：{amount}。',
-  'From the macro calculator; percentages below are of this amount.':
-    'マクロ計算機より。下の％はこの量に対する割合です。',
+  'From the needs calculator; percentages below are of this amount.':
+    '必要量計算機より。下の％はこの量に対する割合です。',
   'Daily limit: {amount}. These are the foods highest in it; percentages are of the limit.':
     '1日の上限：{amount}。これを最も多く含む食品です。％は上限に対する割合です。',
   'Keep it as low as you can. These are the foods highest in it.':
@@ -256,8 +281,6 @@ export const UI: Record<string, string> = {
   'How active are you?': 'どのくらい体を動かしますか？',
   'Your goal': '目標',
   'How it’s worked out': '計算方法',
-  'Calories: the energy your body uses at rest (the Mifflin–St Jeor equation), times how active you are. Losing fat takes off 20%; building muscle adds 10%.':
-    'カロリー：安静時に体が使うエネルギー（Mifflin–St Jeorの式）に活動量をかけたものです。減量では20%減らし、筋肉をつけるときは10%増やします。',
   'Protein: 1.0–1.8 g per kg of body weight, more the more active you are, and at least 1.6 g while losing fat or building muscle. Fat: about 30% of the calories. Carbohydrates: the rest. Fiber: 14 g per 1,000 kcal.':
     'タンパク質：体重1kgあたり1.0〜1.8g。活動量が多いほど多く、減量中や筋肉をつけるときは1.6g以上。脂質：カロリーの約30%。炭水化物：残り。食物繊維：1,000kcalあたり14g。',
   'These are estimates for healthy adults. If your weight doesn’t change the way you expect over 2–3 weeks, adjust by about 200 kcal. Not medical advice: if you’re pregnant, breastfeeding or have a health condition, ask a doctor or dietitian.':
@@ -268,19 +291,15 @@ export const UI: Record<string, string> = {
   'Keeps your weight steady.': '体重を維持します。',
   'Your body needs this much just to stay the same weight, so eating less isn’t advised without a doctor.':
     '今の体重を保つだけでこれだけ必要です。医師の指導なしにこれより減らすのはおすすめしません。',
-  '{difference} kcal under the {maintenance} that keep your weight steady, for a slow, steady loss.':
-    '体重を維持する{maintenance}より{difference}kcal少なく、ゆっくり着実に減らします。',
-  '{difference} kcal over the {maintenance} that keep your weight steady. Pair it with strength training.':
-    '体重を維持する{maintenance}より{difference}kcal多めです。筋トレと組み合わせましょう。',
   'kcal a day': 'kcal／日',
   'Your weight is already under the healthy range for your height. Losing more isn’t advised: talk to a doctor.':
     'あなたの体重は、身長に対する健康的な範囲をすでに下回っています。これ以上の減量はおすすめしません。医師に相談してください。',
-  'Macro calculator': 'マクロ計算機',
+  'Daily needs calculator': '必要量計算機',
   'Ounces in a serving': '1食分のオンス',
   'How much?': 'どのくらい？',
   '{kcal} kcal in {amount}': '{amount}で{kcal} kcal',
   'Every amount below is for {amount}.': '以下の量はすべて{amount}あたりです。',
-  '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of what your age and sex need for the rest.': '% = 1日に占める割合：たんぱく質・炭水化物・脂質・食物繊維はマクロ計算機のあなた自身の必要量、その他はあなたの年齢と性別の必要量に対して。',
+  '% = share of a day: of your own needs from the needs calculator for protein, carbs, fat and fiber, and of what your age and sex need for the rest.': '% = 1日に占める割合：たんぱく質・炭水化物・脂質・食物繊維は必要量計算機のあなた自身の必要量、その他はあなたの年齢と性別の必要量に対して。',
   '% = share of a day: of what your age and sex need, and of the Daily Value for protein, carbs, fat and fiber.': '% = 1日に占める割合：あなたの年齢と性別の必要量に対して。たんぱく質・炭水化物・脂質・食物繊維は1日の基準値に対して。',
   'Vitamins and minerals: the US Dietary Reference Intakes for your age and sex (the RDA, or the Adequate Intake where there is none). Essential amino acids: the WHO’s needs per kg of body weight.': 'ビタミンとミネラル：年齢と性別に応じた米国の食事摂取基準（RDA、ない場合は目安量）。必須アミノ酸：体重1 kgあたりのWHOの必要量。',
   'ft · in': 'ft・in',
@@ -838,7 +857,6 @@ export const UI: Record<string, string> = {
   'Switch here to find where it hurts. Pick an area, then the sore spot, to see the names of its likely causes, how each one feels, and when to see a doctor.':
     'ここで切り替えると、痛む場所から探せます。部位を選んでから痛む点を選ぶと、考えられる原因の名前、それぞれの感じ方、医師に相談すべきタイミングがわかります。',
   Search: '検索',
-  'Find any exercise by its name, or a muscle to see all of its exercises.': 'エクササイズを名前で探したり、筋肉名からその筋肉のすべてのエクササイズを探したりできます。',
   'Start from an area': 'エリアから始める',
   'Or pick an area of the body. Its best exercises come first; narrow them down to a muscle group or a single muscle, and filter them by equipment, type and level.':
     'または体のエリアを選びます。最適なエクササイズから順に表示され、部位や1つの筋肉まで絞り込んだり、器具・種類・レベルで絞り込んだりできます。',
@@ -1242,7 +1260,7 @@ export const UI: Record<string, string> = {
   'All under the limit': 'すべて上限内',
   'of at most': '/ 上限',
   'as little as you can': 'できるだけ少なく',
-  'Needs are per kg of body weight (WHO), for your weight in the macro calculator or 70 kg.': '必要量は体重1kgあたり(WHO)で、マクロ計算の体重、または70kgで計算しています。',
+  'Needs are per kg of body weight (WHO), for your weight in the needs calculator or 70 kg.': '必要量は体重1kgあたり(WHO)で、マクロ計算の体重、または70kgで計算しています。',
   'Sugars are all sugars in the food; the 50 g limit is for added sugar, so it’s a guide only.': '糖類は食品中の糖類すべてです。50gの上限は添加糖の目安なので、参考値です。',
   'Edit this food': 'この食品を編集',
   '{session}, not logged yet': '{session}、まだ記録なし',
@@ -1372,8 +1390,8 @@ export const UI: Record<string, string> = {
     '最後',
   'How many':
     '回数',
-  'Daily amounts are what your age and sex need (the US Dietary Reference Intakes), and your own from the macro calculator. General information, not medical advice.':
-    '1日の量は、あなたの年齢と性別に必要な量（米国の食事摂取基準）と、マクロ計算機によるあなた自身の量です。一般的な情報であり、医学的な助言ではありません。',
+  'Daily amounts are what your age and sex need (the US Dietary Reference Intakes), and your own from the needs calculator. General information, not medical advice.':
+    '1日の量は、あなたの年齢と性別に必要な量（米国の食事摂取基準）と、必要量計算機によるあなた自身の量です。一般的な情報であり、医学的な助言ではありません。',
   '{amount} water':
     '水 {amount}',
   'Everything you have, from a full gym to nothing at all, and how to split the week.':
@@ -1390,8 +1408,6 @@ export const UI: Record<string, string> = {
     '脂質',
   'The kinds of fat in food. Your body can’t make ALA or linoleic acid, and makes only a little EPA and DHA, so those come from food; saturated and trans fats are best kept low.':
     '食品に含まれる脂肪の種類。体はALAとリノール酸をつくれず、EPAとDHAも少ししかつくれないので、食品からとる必要があります。飽和脂肪酸とトランス脂肪酸は控えめに。',
-  'The 9 protein building blocks your body can’t make, and the 2 it makes from them. Enough protein from varied foods covers them.':
-    '体がつくれない9種類のタンパク質の材料と、それらから体がつくる2種類。いろいろな食品から十分なタンパク質をとれば足ります。',
   'Water, caffeine & more':
     '水、カフェインなど',
   'Water, and what drinks and plants bring besides nutrients: caffeine, and oxalate and phytate, which hold on to minerals.':
@@ -1521,8 +1537,6 @@ export const UI: Record<string, string> = {
     '矢印で前の日に戻れば、記録し忘れた日も入力できます。下の内容はすべて表示中の日のものです。',
   'The day’s tally':
     'その日の合計',
-  'Calories, protein, carbs, fiber and fat eaten so far, each against what you need for your goal.':
-    'これまでに食べたカロリー、タンパク質、炭水化物、食物繊維、脂質を、目標に必要な量と比べて表示します。',
   'Calories, protein, carbs, fiber and fat eaten so far. Set your daily needs and each one gets a bar showing how far along you are.':
     'これまでに食べたカロリー、タンパク質、炭水化物、食物繊維、脂質。1日の必要量を設定すると、それぞれにどこまで来たかを示すバーが付きます。',
   'Fill in your sex, age, height, weight, how active you are and your goal, then tap Done. It works out your calories, protein, carbs and fat.':
@@ -1549,10 +1563,6 @@ export const UI: Record<string, string> = {
     'その日の食事',
   'Its line shows the day’s calories, protein and water. Open it to see what you ate and what it fed, or to add food to that day.':
     'この行にはその日のカロリー、タンパク質、水が表示されます。開くと食べたものと栄養が届いた部位が見られ、その日に食品を追加することもできます。',
-  'Keep a copy':
-    'コピーを残す',
-  'Your days stay on this phone, with no account. Save them to a file to keep a copy or to move to a new phone, then tap Read a file there to bring them back.':
-    'データはアカウントなしでこのスマホに残ります。ファイルに保存すればコピーを残したり新しいスマホに移したりでき、移した先で「ファイルを読み込む」をタップすると戻せます。',
   'Switch here, or swipe sideways, between your week of sessions and every exercise in the app, by area of the body or by name.':
     'ここで切り替えるか横にスワイプして、1週間のメニューと、アプリのすべての種目（部位別・名前別）を行き来できます。',
   'Five questions':
@@ -1707,6 +1717,155 @@ export const UI: Record<string, string> = {
   "{n} min": "{n}分",
   "{n} set by you": "{n}つを自分で設定",
   "{percent}% {direction} average": "平均を{percent}%{direction}",
+  // --- Weight goal and pace, the day’s calories and macros, other amino acids, updates
+  'kcal over':
+    'kcal オーバー',
+  'kcal left':
+    'kcal 残り',
+  '{eaten} eaten of {target} kcal':
+    '{target} kcal 中 {eaten} を摂取',
+  'kcal eaten':
+    'kcal 摂取',
+  'Fill in the needs calculator to see what your body burns and how much to eat.':
+    '必要量計算機に入力すると、体が消費する量と食べる量がわかります。',
+  'Work out your calories':
+    'カロリーを計算する',
+  'What your body burns':
+    '体が消費するもの',
+  'About {kcal} kcal today, in three parts.':
+    '今日はおよそ {kcal} kcal、3つの内訳です。',
+  'Resting burn':
+    '安静時の消費',
+  'Your metabolism: breathing, heartbeat, brain and keeping warm. What you’d burn lying still all day.':
+    '代謝：呼吸、心拍、脳、体温の維持。1日じっと横になっていても消費する分です。',
+  'Daily activity':
+    '日常の活動',
+  'Moving about, work, and the exercise your activity level counts: {level}.':
+    '動き回ること、仕事、そして活動レベルに含まれる運動：{level}。',
+  'Exercise logged today':
+    '今日記録した運動',
+  'Workout {kcal} kcal':
+    'ワークアウト {kcal} kcal',
+  'Cardio {kcal} kcal':
+    '有酸素 {kcal} kcal',
+  'Nothing logged yet. Log a workout or cardio in Train and it shows here.':
+    'まだ記録がありません。トレーニングでワークアウトや有酸素を記録するとここに表示されます。',
+  'How your calories are set':
+    'カロリーの決め方',
+  'Keeps your weight steady':
+    '体重を維持する量',
+  'Resting burn plus daily activity':
+    '安静時の消費＋日常の活動',
+  'Your own calories':
+    '自分で決めたカロリー',
+  'Lose {pace} a week':
+    '週に {pace} 減らす',
+  'Gain {pace} a week':
+    '週に {pace} 増やす',
+  'Eating less than you burn':
+    '消費より少なく食べる',
+  'Eating more than you burn':
+    '消費より多く食べる',
+  'Added, since your activity level counts no exercise':
+    '活動レベルに運動が含まれていないので加算',
+  'To eat today':
+    '今日食べる量',
+  'You’re set as mostly sitting, so the exercise you log is added to the day’s calories: you can eat that much more and stay on track.':
+    '「ほぼ座りがち」に設定されているので、記録した運動はその日のカロリーに加算されます：その分多く食べても目標どおりです。',
+  'Your activity level already counts the exercise you usually do, so what you log isn’t added on top. If you train more than it says, pick a higher level in the calculator.':
+    '活動レベルにはふだんの運動がすでに含まれているので、記録した分は上乗せされません。それより多く運動するなら、計算機でより高いレベルを選んでください。',
+  'Eaten so far':
+    'ここまでに食べた量',
+  'Eaten':
+    '摂取',
+  'Over':
+    'オーバー',
+  'Left':
+    '残り',
+  'Change your details':
+    '情報を変更する',
+  'Estimates from the Mifflin–St Jeor equation and the Compendium of Physical Activities. General information, not medical advice.':
+    'ミフリン・セントジョー式と身体活動大要による推定値です。一般的な情報であり、医学的な助言ではありません。',
+  'A day’s fiber need for your age and sex. Fill in the needs calculator to set it from your calories.':
+    '年齢と性別に応じた1日の食物繊維の必要量です。必要量計算機に入力すると、カロリーから設定されます。',
+  'Fill in the needs calculator to get your own target.':
+    '必要量計算機に入力すると、自分の目標が出ます。',
+  '14 g for every 1,000 kcal you eat, as the US Dietary Guidelines advise.':
+    '食べる1,000 kcalごとに14 g。米国の食事ガイドラインの推奨です。',
+  '{share}% of your calories, as you set it.':
+    'カロリーの {share}%（自分で設定）。',
+  '{perKg} g for each kg you weigh ({weight}), {share}% of your calories. More while losing fat or building muscle, to keep and build muscle.':
+    '体重1 kgあたり {perKg} g（{weight}）、カロリーの {share}%。脂肪を減らすときや筋肉をつけるときは、筋肉を保ち増やすために多めにします。',
+  '{share}% of your calories. Fat carries vitamins A, D, E and K and is needed to make hormones.':
+    'カロリーの {share}%。脂質はビタミンA・D・E・Kを運び、ホルモンを作るのに必要です。',
+  'The rest of your calories after protein and fat: {share}%. Your main fuel for the brain and for training.':
+    'タンパク質と脂質を除いた残りのカロリー：{share}%。脳とトレーニングの主な燃料です。',
+  'of {target} g':
+    '/ {target} g',
+  'Target reached':
+    '目標達成',
+  '{amount} g to go, {percent} of the way':
+    'あと {amount} g、{percent} 達成',
+  'That’s {kcal} kcal, {percent} of the calories you ate.':
+    '{kcal} kcal、食べたカロリーの {percent} です。',
+  'How your target is set':
+    '目標の決め方',
+  'Work out your needs':
+    '必要量を計算する',
+  'Where it came from':
+    'どこから摂ったか',
+  'Nothing logged yet.':
+    'まだ記録がありません。',
+  'See the foods richest in it':
+    '多く含む食品を見る',
+  'Calories, protein, carbs, fiber and fat eaten so far, each against what you need for your goal. Tap one to see how it adds up.':
+    'ここまでに食べたカロリー・タンパク質・炭水化物・食物繊維・脂質を、それぞれ目標に必要な量と比べます。タップすると内訳がわかります。',
+  'Shows where your calories go':
+    'カロリーの使われ方を表示',
+  'Shows where it came from':
+    'どこから摂ったかを表示',
+  'Your body makes these itself, so you don’t strictly need them from food.':
+    '体が自分で作れるので、食事から必ずしもとる必要はありません。',
+  'How fast to lose':
+    '減らすペース',
+  'How fast to gain':
+    '増やすペース',
+  'About {kcal} kcal a day less than your body uses.':
+    '体が使う量より1日およそ {kcal} kcal 少なく。',
+  'About {kcal} kcal a day more than your body uses.':
+    '体が使う量より1日およそ {kcal} kcal 多く。',
+  '{amount} a week':
+    '週 {amount}',
+  'Target weight':
+    '目標体重',
+  'That’s not under your weight now. To gain, pick Build muscle.':
+    '今の体重より軽くありません。増やすなら「筋肉をつける」を選んでください。',
+  'That’s not over your weight now. To lose, pick Lose fat.':
+    '今の体重より重くありません。減らすなら「脂肪を減らす」を選んでください。',
+  'Optional':
+    '任意',
+  '{target} in about {weeks} weeks, around {date}.':
+    '約 {weeks} 週間で {target}、{date} ごろ。',
+  'That target is under the healthy weight range for your height.':
+    'その目標体重は、身長に対する健康的な体重の範囲を下回っています。',
+  'Calories: the energy your body uses at rest (the Mifflin–St Jeor equation), times how active you are. A kilogram of body fat holds about 7,700 kcal (a pound, about 3,500), so losing 0.5 kg a week takes about 550 kcal a day less, and gaining takes more.':
+    'カロリー：安静時に体が使うエネルギー（ミフリン・セントジョー式）に活動量を掛けたもの。体脂肪1 kgはおよそ7,700 kcal（1ポンドでおよそ3,500）なので、週0.5 kg減らすには1日およそ550 kcal少なく、増やすにはその分多く必要です。',
+  'Held at {kcal} kcal, the least that’s advised without a doctor, so about {pace} a week instead of {wanted}.':
+    '医師なしで勧められる最低限の {kcal} kcal にとどめたので、週 {wanted} ではなく約 {pace} です。',
+  '{difference} kcal under the {maintenance} that keep your weight steady: about {pace} a week.':
+    '体重を維持する {maintenance} より {difference} kcal 少なく：週に約 {pace}。',
+  '{difference} kcal over the {maintenance} that keep your weight steady: about {pace} a week. Pair it with strength training.':
+    '体重を維持する {maintenance} より {difference} kcal 多く：週に約 {pace}。筋トレと組み合わせましょう。',
+  'That’s more than 1% of your weight a week. Losing faster tends to cost muscle and is harder to keep up.':
+    '週に体重の1%を超えています。速く減らすと筋肉が落ちやすく、続けるのも難しくなります。',
+  'Time to update':
+    'アップデートの時間です',
+  'This version of the app is out of date. Update it from Google Play to keep going: your journal, plan and settings stay as they are.':
+    'このバージョンのアプリは古くなっています。続けるには Google Play からアップデートしてください。記録、プラン、設定はそのまま残ります。',
+  'Update now':
+    '今すぐアップデート',
+  'The 9 protein building blocks your body can’t make, then the others, which it makes itself. Enough protein from varied foods covers them.':
+    '体が作れない9種類のタンパク質の構成要素と、体が自分で作るその他のもの。いろいろな食品から十分なタンパク質をとれば足ります。',
 };
 
 /** Counted nouns, as in "12 exercises": the form for each plural category, with {n} for the number. */

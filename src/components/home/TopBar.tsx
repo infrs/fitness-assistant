@@ -3,29 +3,22 @@ import { router } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { getLanguage, LANGUAGE_NAMES, t } from '../../i18n';
-import { useSaved } from '../../saved';
 import { usePalette } from '../../theme';
 import { useTourTarget } from '../../tour';
 import { unitLabel, useWeightUnit } from '../../weightUnits';
 import { Text } from '../ui/Text';
 
-/** The top of the home screen: the language, themes, saved and about buttons (a supporter's seal sits by the name, below). */
-export function TopBar({ onLanguage, onAbout }: { onLanguage: () => void; onAbout: () => void }) {
-  const saved = useSaved();
-  const savedCount = saved.exercises.length + saved.foods.length;
+/**
+ * The top of the home screen: the language, the themes, and last the profile (where saved
+ * items, the journal file and the about page are). A supporter's seal sits by the name, below.
+ */
+export function TopBar({ onLanguage, onProfile }: { onLanguage: () => void; onProfile: () => void }) {
   return (
     <View style={styles.bar}>
       <View style={{ flex: 1 }} />
-      <TopButton icon="person-circle-outline" label={t('Your profile')} onPress={() => router.push('/profile')} />
       <LanguageButton onPress={onLanguage} />
       <TopButton icon="color-palette-outline" label={t('Themes & badges')} onPress={() => router.push('/themes')} />
-      <TopButton
-        icon="bookmark-outline"
-        label={t('Saved, {n} items', { n: savedCount })}
-        count={savedCount}
-        onPress={() => router.push('/saved')}
-      />
-      <TopButton icon="information-circle-outline" label={t('About and credits')} onPress={onAbout} />
+      <TopButton icon="person-circle-outline" label={t('Your profile')} target="home.profile" onPress={onProfile} />
     </View>
   );
 }
@@ -60,16 +53,20 @@ function TopButton({
   icon,
   label,
   count = 0,
+  target,
   onPress,
 }: {
   icon: ComponentProps<typeof Ionicons>['name'];
   label: string;
   count?: number;
+  /** What the tutorial calls it, to point at it. */
+  target?: string;
   onPress: () => void;
 }) {
   const palette = usePalette();
   return (
     <Pressable
+      ref={useTourTarget(target)}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}

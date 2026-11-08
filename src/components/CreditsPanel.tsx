@@ -10,6 +10,7 @@ import { CONTACT_EMAIL } from '../support/config';
 import { perksOf, useSupport } from '../support/store';
 import { usePalette } from '../theme';
 import { replayTours } from '../tour';
+import { Backup } from './journal/Backup';
 import { Collapsible } from './ui/Collapsible';
 import { SidePanel } from './ui/SidePanel';
 import { BADGES } from './ui/SupporterBadge';
@@ -53,72 +54,89 @@ const CREDITS: Credit[] = [
     license: 'CC BY 4.0',
     url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/',
   },
-  {
-    name: 'three.js, Expo and React Native',
-    use: '3D rendering and the app framework.',
-    license: 'MIT',
-    url: 'https://threejs.org/',
-  },
+  { name: 'three.js, Expo and React Native', use: '3D rendering and the app framework.', license: 'MIT', url: 'https://threejs.org/' },
 ];
 
-/** About the app, the disclaimer, the sources and credits, and a way to reach us, in a panel from the side. */
-export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+/** The people who made the app possible, in the diamond badge's colours. */
+export function DiamondSupporters() {
   const palette = usePalette();
   const support = useSupport();
   // Your own name shows straight away; everyone else's arrives with app updates.
   const ownName = perksOf(support).credits ? support.creditName : null;
   const supporters = ownName && !SUPPORTERS.includes(ownName) ? [...SUPPORTERS, ownName] : SUPPORTERS;
+  return (
+    <View style={[styles.supporters, { borderColor: BADGES.diamond.color, backgroundColor: BADGES.diamond.color + '1f' }]}>
+      <View style={styles.supportersHeading}>
+        <MaterialCommunityIcons name={BADGES.diamond.icon} size={20} color={BADGES.diamond.color} />
+        <Text style={[styles.supportersTitle, { color: palette.text }]}>{t('Names of Diamond supporters')}</Text>
+      </View>
+      {supporters.length > 0 ? (
+        <Text style={[styles.body, { color: palette.text }]}>{supporters.join(' · ')}</Text>
+      ) : (
+        <Text style={[styles.body, { color: palette.textMuted }]}>
+          {t('No names yet. A Diamond badge puts yours here in the next update.')}
+        </Text>
+      )}
+    </View>
+  );
+}
+
+/** Opens an email to us, with the app's name as the subject. */
+export const emailUs = () => Linking.openURL(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Body Atlas')}`).catch(() => {});
+
+/**
+ * About the app, the disclaimer, the sources and credits, and a way to reach us, in a panel from
+ * the side. `brief` leaves out what the profile already has as buttons of its own: the supporters,
+ * the tutorial, the journal file, ad privacy and contact.
+ */
+export function CreditsPanel({ open, onClose, brief = false }: { open: boolean; onClose: () => void; brief?: boolean }) {
+  const palette = usePalette();
   const adPrivacy = useAdPrivacyOptions();
   const [contactOpen, setContactOpen] = useState(false);
 
   return (
     <SidePanel open={open} onClose={onClose} title={t('About & credits')}>
-      {/* First, before anything else: the people who made the app possible, in the diamond badge's colours. */}
-      <View style={[styles.supporters, { borderColor: BADGES.diamond.color, backgroundColor: BADGES.diamond.color + '1f' }]}>
-        <View style={styles.supportersHeading}>
-          <MaterialCommunityIcons name={BADGES.diamond.icon} size={20} color={BADGES.diamond.color} />
-          <Text style={[styles.heading, { flex: 1, color: palette.text, marginTop: 0 }]}>{t('Names of Diamond supporters')}</Text>
-        </View>
-        {supporters.length > 0 ? (
-          <Text style={[styles.body, { color: palette.text }]}>{supporters.join(' · ')}</Text>
-        ) : (
-          <Text style={[styles.body, { color: palette.textMuted }]}>
-            {t('No names yet. A Diamond badge puts yours here in the next update.')}
-          </Text>
-        )}
-      </View>
+      {!brief && (
+        <>
+          {/* First, before anything else: the people who made the app possible. */}
+          <DiamondSupporters />
 
-      {/* Shows the tutorial again from the start, on the home screen this panel closes to. */}
-      <Pressable
-        onPress={() => {
-          onClose();
-          replayTours();
-        }}
-        accessibilityRole="button"
-        style={({ pressed }) => [
-          styles.replay,
-          { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
-        ]}
-      >
-        <Ionicons name="help-circle-outline" size={20} color={palette.text} />
-        <Text style={[styles.replayLabel, { color: palette.text }]}>{t('Show the tutorial again')}</Text>
-        <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.textMuted} />
-      </Pressable>
+          {/* Shows the tutorial again from the start, on the home screen this panel closes to. */}
+          <Pressable
+            onPress={() => {
+              onClose();
+              replayTours();
+            }}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.replay,
+              { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
+            ]}
+          >
+            <Ionicons name="help-circle-outline" size={20} color={palette.text} />
+            <Text style={[styles.replayLabel, { color: palette.text }]}>{t('Show the tutorial again')}</Text>
+            <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.textMuted} />
+          </Pressable>
 
-      {/* Where the law asks for consent to ads (Google decides), a way to change that choice later. */}
-      {adPrivacy.required && (
-        <Pressable
-          onPress={adPrivacy.show}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.replay,
-            { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
-          ]}
-        >
-          <Ionicons name="shield-checkmark-outline" size={20} color={palette.text} />
-          <Text style={[styles.replayLabel, { color: palette.text }]}>{t('Ad privacy settings')}</Text>
-          <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.textMuted} />
-        </Pressable>
+          {/* The journal's backup: save it to a file, or read one back on another phone. */}
+          <Backup />
+
+          {/* Where the law asks for consent to ads (Google decides), a way to change that choice later. */}
+          {adPrivacy.required && (
+            <Pressable
+              onPress={adPrivacy.show}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.replay,
+                { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
+              ]}
+            >
+              <Ionicons name="shield-checkmark-outline" size={20} color={palette.text} />
+              <Text style={[styles.replayLabel, { color: palette.text }]}>{t('Ad privacy settings')}</Text>
+              <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.textMuted} />
+            </Pressable>
+          )}
+        </>
       )}
 
       <Text style={[styles.heading, { color: palette.text }]}>{t('Free, offline, no account')}</Text>
@@ -163,46 +181,50 @@ export function CreditsPanel({ open, onClose }: { open: boolean; onClose: () => 
         ))}
       </Collapsible>
 
-      {/* Above Contact us, which it opens: an invitation to tell us what's missing. */}
-      <Pressable
-        onPress={() => setContactOpen(true)}
-        accessibilityRole="button"
-        style={({ pressed }) => [
-          styles.suggest,
-          { backgroundColor: pressed ? palette.cardPressed : palette.foodSoft, borderColor: palette.food },
-        ]}
-      >
-        <Ionicons name="bulb-outline" size={22} color={palette.food} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={[styles.replayLabel, { color: palette.text }]}>{t('Missing something? Tell us')}</Text>
-          <Text style={[styles.small, { color: palette.textMuted }]}>
-            {t('A food or exercise you’d like to see, or an idea to make the app better. We read every message.')}
-          </Text>
-        </View>
-        <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.food} />
-      </Pressable>
+      {!brief && (
+        <>
+          {/* Above Contact us, which it opens: an invitation to tell us what's missing. */}
+          <Pressable
+            onPress={() => setContactOpen(true)}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.suggest,
+              { backgroundColor: pressed ? palette.cardPressed : palette.foodSoft, borderColor: palette.food },
+            ]}
+          >
+            <Ionicons name="bulb-outline" size={22} color={palette.food} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={[styles.replayLabel, { color: palette.text }]}>{t('Missing something? Tell us')}</Text>
+              <Text style={[styles.small, { color: palette.textMuted }]}>
+                {t('A food or exercise you’d like to see, or an idea to make the app better. We read every message.')}
+              </Text>
+            </View>
+            <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.food} />
+          </Pressable>
 
-      <Collapsible title={t('Contact us')} titleStyle={styles.heading} open={contactOpen} onOpenChange={setContactOpen}>
-        <Text style={[styles.body, { color: palette.textMuted }]}>
-          {t('Questions, ideas, or something that looks wrong in the app? Write to us: we read every email.')}
-        </Text>
-        <Pressable
-          onPress={() => Linking.openURL(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Body Atlas')}`).catch(() => {})}
-          accessibilityRole="link"
-          accessibilityLabel={`${t('Email us')}: ${CONTACT_EMAIL}`}
-          style={({ pressed }) => [
-            styles.replay,
-            { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
-          ]}
-        >
-          <Ionicons name="mail-outline" size={20} color={palette.text} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[styles.replayLabel, { color: palette.text }]}>{t('Email us')}</Text>
-            <Text style={[styles.link, { color: palette.textMuted, textAlign: 'auto' }]}>{CONTACT_EMAIL}</Text>
-          </View>
-          <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.textMuted} />
-        </Pressable>
-      </Collapsible>
+          <Collapsible title={t('Contact us')} titleStyle={styles.heading} open={contactOpen} onOpenChange={setContactOpen}>
+            <Text style={[styles.body, { color: palette.textMuted }]}>
+              {t('Questions, ideas, or something that looks wrong in the app? Write to us: we read every email.')}
+            </Text>
+            <Pressable
+              onPress={emailUs}
+              accessibilityRole="link"
+              accessibilityLabel={`${t('Email us')}: ${CONTACT_EMAIL}`}
+              style={({ pressed }) => [
+                styles.replay,
+                { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
+              ]}
+            >
+              <Ionicons name="mail-outline" size={20} color={palette.text} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={[styles.replayLabel, { color: palette.text }]}>{t('Email us')}</Text>
+                <Text style={[styles.link, { color: palette.textMuted, textAlign: 'auto' }]}>{CONTACT_EMAIL}</Text>
+              </View>
+              <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.textMuted} />
+            </Pressable>
+          </Collapsible>
+        </>
+      )}
     </SidePanel>
   );
 }
@@ -217,6 +239,7 @@ const styles = StyleSheet.create({
   link: { fontSize: 12, flexShrink: 1, textAlign: 'right' },
   supporters: { borderRadius: 10, borderWidth: 1, padding: 14, gap: 6, marginTop: 4 },
   supportersHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  supportersTitle: { flex: 1, fontFamily: DISPLAY, fontSize: 20, lineHeight: 26 },
   replay: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 10, borderWidth: 1 },
   replayLabel: { flex: 1, fontSize: 15, fontWeight: '600' },
   small: { fontSize: 13, lineHeight: 18 },

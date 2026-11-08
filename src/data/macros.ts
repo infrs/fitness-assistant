@@ -21,12 +21,33 @@ export const ACTIVITY_LEVELS = [
 export type Activity = (typeof ACTIVITY_LEVELS)[number]['value'];
 
 export const GOALS = [
-  { value: 'lose', label: 'Lose fat', calories: 0.8 },
-  { value: 'maintain', label: 'Maintain', calories: 1 },
-  { value: 'gain', label: 'Build muscle', calories: 1.1 },
+  { value: 'lose', label: 'Lose fat' },
+  { value: 'maintain', label: 'Maintain' },
+  { value: 'gain', label: 'Build muscle' },
 ] as const;
 
 export type Goal = (typeof GOALS)[number]['value'];
+
+/** Kilocalories in a kilogram of body fat: what a kilogram lost or gained a week takes, over 7 days. */
+export const KCAL_PER_KG = 7700;
+
+/**
+ * How fast to lose or gain, a week, in kilograms or pounds as the person weighs themselves, and
+ * the pace taken until one is picked. Muscle is built slowly, so gaining goes no faster than about
+ * a pound a week.
+ */
+export const PACES = {
+  lose: { kg: [0.25, 0.5, 0.75, 1], lb: [0.5, 1, 1.5, 2], startKg: 0.5 },
+  gain: { kg: [0.25, 0.5], lb: [0.5, 1], startKg: 0.25 },
+} as const;
+
+/** The kilograms a week for a goal: the one picked, held to what the goal offers, or its starting pace. */
+export function paceKgOf(goal: Goal, picked: number | undefined): number {
+  if (goal === 'maintain') return 0;
+  const paces = PACES[goal];
+  if (picked === undefined || !(picked > 0)) return paces.startKg;
+  return Math.min(picked, paces.kg[paces.kg.length - 1]);
+}
 
 /** What the calculator accepts: teenagers from 13, on their own equation, and adults. */
 export const BODY_LIMITS = {
@@ -42,6 +63,8 @@ export interface Body {
   weightKg: number;
   activity: Activity;
   goal: Goal;
+  /** Kilograms a week to lose or gain; unset takes the goal's starting pace. */
+  paceKg?: number;
 }
 
 export const MACRO_KEYS = ['protein', 'carbs', 'fat', 'fiber'] as const;
@@ -53,10 +76,19 @@ export function isMacroKey(key: string): key is MacroKey {
 }
 
 export interface MacroTargets {
+  /** Calories a day the body burns at rest (Mifflin–St Jeor), part of `maintenance`. */
+  bmr: number;
   /** Calories a day that keep the weight steady. */
   maintenance: number;
   /** Calories a day for the goal. */
   kcal: number;
+  /**
+   * Kilograms a week the calories lose (below zero) or gain, as they come out: less than picked
+   * when the least that's advised without a doctor holds them up, or while still growing.
+   */
+  paceKg: number;
+  /** The calories were held up from the pace picked: at the least advised, or because the body is growing. */
+  paceHeld: boolean;
   /** Grams a day. */
   grams: Record<MacroKey, number>;
   /** Grams of protein per kg of body weight. */
@@ -73,21 +105,24 @@ const MIN_KCAL: Record<Sex, number> = { male: 1500, female: 1200 };
 /** The brain's daily glucose needs, the recommended minimum of carbohydrates. */
 const MIN_CARBS_G = 130;
 
-export function macroTargets({ sex, age, heightCm, weightKg, activity, goal }: Body): MacroTargets {
+export function macroTargets({ sex, age, heightCm, weightKg, activity, goal, paceKg }: Body): MacroTargets {
   const level = ACTIVITY_LEVELS.find((a) => a.value === activity) ?? ACTIVITY_LEVELS[0];
-  const aim = GOALS.find((g) => g.value === goal) ?? GOALS[1];
 
   const growing = age < ADULT_AGE;
+  const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + (sex === 'male' ? 5 : -161);
   const maintenance = growing
     ? // Estimated energy requirement, ages 9 to 18 (Institute of Medicine, 2005), height in metres,
       // with 25 kcal for growth.
       sex === 'male'
       ? 88.5 - 61.9 * age + level.teen.male * (26.7 * weightKg + 903 * (heightCm / 100)) + 25
       : 135.3 - 30.8 * age + level.teen.female * (10 * weightKg + 934 * (heightCm / 100)) + 25
-    : (10 * weightKg + 6.25 * heightCm - 5 * age + (sex === 'male' ? 5 : -161)) * level.factor;
-  // A growing body isn't put on less than it needs: losing fat holds at what keeps the weight steady.
-  const aimFactor = growing ? Math.max(aim.calories, 1) : aim.calories;
-  const kcal = Math.max(maintenance * aimFactor, Math.min(MIN_KCAL[sex], maintenance));
+    : bmr * level.factor;
+  // A kilogram a week lost or gained is 7,700 kcal over the week, so 1,100 a day. A growing body
+  // isn't put on less than it needs: losing fat holds at what keeps the weight steady.
+  const wanted = (goal === 'lose' ? -1 : 1) * paceKgOf(goal, paceKg);
+  const change = growing && wanted < 0 ? 0 : (wanted * KCAL_PER_KG) / 7;
+  const kcal = Math.max(maintenance + change, Math.min(MIN_KCAL[sex], maintenance));
+  const paceOut = ((kcal - maintenance) * 7) / KCAL_PER_KG;
 
   // Losing fat or building muscle takes more protein, and so does keeping muscle after 65.
   let perKg: number = level.proteinPerKg;
@@ -105,8 +140,11 @@ export function macroTargets({ sex, age, heightCm, weightKg, activity, goal }: B
   const carbs = (kcal - protein * 4 - fatKcal) / 4;
 
   return {
+    bmr: Math.round(Math.min(bmr, maintenance) / 10) * 10,
     maintenance: Math.round(maintenance / 10) * 10,
     kcal: Math.round(kcal / 10) * 10,
+    paceKg: paceOut,
+    paceHeld: Math.abs(paceOut - wanted) > 0.01,
     grams: {
       protein: Math.round(protein),
       carbs: Math.round(carbs),

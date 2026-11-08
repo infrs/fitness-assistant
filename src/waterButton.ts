@@ -14,6 +14,22 @@ export const ADD_WATER = 'add_water';
 export const WATER_TASK = 'water_button';
 
 /**
+ * A notification's data. The app's listeners get it as `data`, but Android hands the background
+ * task the raw response, where it's a JSON string, `dataString` (it was read as nothing, so the
+ * button counted no water).
+ */
+function dataOf(content: Notifications.NotificationContent): Record<string, unknown> | undefined {
+  if (content.data) return content.data;
+  const raw = (content as { dataString?: unknown }).dataString;
+  if (typeof raw !== 'string') return undefined;
+  try {
+    return JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Counts a reminder's water once, whoever hears the tap first (the app, or the background
  * task), and takes the reminder away. True when it was the button.
  */
@@ -25,7 +41,7 @@ export async function countWaterButton(response: Notifications.NotificationRespo
   const id = `${request.identifier}@${date}`;
   if (getWater().handled !== id) {
     const saved = updateWater(() => ({ handled: id }));
-    const amount = Number(request.content.data?.ml);
+    const amount = Number(dataOf(request.content)?.ml);
     if (amount > 0) addWater(dayKey(new Date(date)), amount);
     // Written now: a background task may be stopped as soon as it's done.
     await Promise.all([saved, saveJournalNow()]);

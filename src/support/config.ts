@@ -41,10 +41,15 @@ export const TIPS: readonly { id: string; usd: number }[] = [1, 2, 3, 4, 5, 7, 1
 export const GOLD_TIPS_USD = GOLD_BADGE.usd;
 export const DIAMOND_TIPS_USD = DIAMOND_BADGE.usd;
 
-/** Where Diamond supporters send the name they want in the credits. */
-export const CREDITS_EMAIL = 'temporaldreams0@gmail.com';
-/** Where "Contact us" in About & credits sends questions and ideas: the same inbox. */
-export const CONTACT_EMAIL = CREDITS_EMAIL;
+/** Where "Contact us" in About & credits sends questions and ideas. */
+export const CONTACT_EMAIL = 'temporaldreams0@gmail.com';
+/**
+ * Where Diamond supporters send the name they want in the credits: the same Gmail inbox through a
+ * "+diamond" address, so these emails can be filtered and labelled apart (Gmail: a filter on
+ * to:temporaldreams0+diamond@gmail.com). The email carries the Google Play order numbers, which
+ * prove the payment: look them up in Play Console → Order management.
+ */
+export const CREDITS_EMAIL = 'temporaldreams0+diamond@gmail.com';
 
 /** How long someone reads a food, exercise or nutrient before the share prompt shows. */
 export const SHARE_PROMPT_DELAY_MS = 20_000;

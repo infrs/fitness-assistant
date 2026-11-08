@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { chosenIcon, iconInUse, iconOf } from '../appIcons';
 import { CardModal } from '../components/cards/CardView';
 import { CollectionStrip, CollectionSummary, openCollection } from '../components/cards/CollectionSummary';
@@ -15,15 +15,16 @@ import { Collapsible } from '../components/ui/Collapsible';
 import { THEME_FACES, ThemeMiniCard } from '../components/home/ThemeFigure';
 import { BADGES } from '../components/ui/SupporterBadge';
 import { SupporterSeal } from '../components/ui/SupporterSeal';
-import { inputFont, Text, MAX_TEXT_SCALE } from '../components/ui/Text';
+import { Text } from '../components/ui/Text';
 import { collectionProgress, useCollection } from '../collection';
 import { getCard } from '../data/cardDraw';
 import { DISPLAY } from '../fonts';
 import { count, t } from '../i18n';
 import { useRewardedVideo, type VideoStatus } from '../support/ads';
-import { CREDITS_EMAIL, DIAMOND_BADGE, DIAMOND_TIPS_USD, GOLD_BADGE, GOLD_TIPS_USD, TEST_TOOLS, TIPS } from '../support/config';
+import { DIAMOND_BADGE, DIAMOND_TIPS_USD, GOLD_BADGE, GOLD_TIPS_USD, TEST_TOOLS, TIPS } from '../support/config';
 import { usePurchases } from '../support/purchases';
-import { getSupport, perksOf, updateSupport, useSupport } from '../support/store';
+import { celebrate } from '../support/celebration';
+import { perksOf, updateSupport, useSupport } from '../support/store';
 import { nextTheme, rewardVideo, type Reveal } from '../support/videoReward';
 import {
   chosenBackground,
@@ -126,7 +127,6 @@ export default function ThemesAndBadges() {
   return (
     <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
       <ScrollView ref={scrollView} {...scroll} contentContainerStyle={styles.content}>
-        {perks.credits && !support.creditName && !support.creditsAsked && <CreditsWelcome />}
         {perks.badge && <SupporterSeal badge={perks.badge} />}
 
         <TryingBanner chosen={chosen} />
@@ -174,11 +174,10 @@ export default function ThemesAndBadges() {
             disabled={store.status !== 'ready'}
             onBuy={() => store.buy(DIAMOND_BADGE.id)}
           />
+          {TEST_TOOLS && <TestBadges />}
         </Section>
 
         <TipJar price={store.price} disabled={store.status !== 'ready'} onTip={store.buy} />
-
-        {perks.credits && <CreditsName />}
 
         {store.error && <Text style={[styles.note, { color: palette.exercise }]}>{t(store.error)}</Text>}
         {store.status === 'unavailable' ? (
@@ -668,6 +667,42 @@ function BadgeCard({
   );
 }
 
+/**
+ * For testers (development and closed-testing builds only): gives a badge as if bought, with its
+ * celebration, or takes the badges away again, to see them without paying. English only, like the
+ * other test buttons' purpose: nobody outside testing ever sees them.
+ */
+function TestBadges() {
+  const palette = usePalette();
+  const give = (badge: 'gold' | 'diamond') => {
+    updateSupport((s) => ({ gold: s.gold || badge === 'gold', diamond: s.diamond || badge === 'diamond' }));
+    celebrate(badge);
+  };
+  const buttons: { label: string; onPress: () => void }[] = [
+    { label: 'Test: give Gold', onPress: () => give('gold') },
+    { label: 'Test: give Diamond', onPress: () => give('diamond') },
+    { label: 'Test: remove badges', onPress: () => updateSupport(() => ({ gold: false, diamond: false, creditName: null, creditsAsked: false })) },
+  ];
+  return (
+    <View style={{ gap: 8 }}>
+      {buttons.map((b) => (
+        <Pressable
+          key={b.label}
+          onPress={b.onPress}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.button,
+            { borderWidth: 1, borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card },
+          ]}
+        >
+          <MaterialCommunityIcons name="flask-outline" size={18} color={palette.textMuted} />
+          <Text style={[styles.buttonLabel, { color: palette.textMuted }]}>{b.label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 function TipJar({
   price,
   disabled,
@@ -711,136 +746,6 @@ function TipJar({
         <Text style={[styles.note, { color: palette.textMuted }]}>
           {t('You’ve tipped {amount} in total. Thank you!', { amount: `$${tipsUsd}` })}
         </Text>
-      )}
-    </Section>
-  );
-}
-
-/** Opens an email to the developer with the name for the credits and the Google Play orders that earned it. */
-function emailCreditsName(name: string) {
-  const { orders } = getSupport();
-  const subject = encodeURIComponent('Name for the credits');
-  const body = encodeURIComponent(`Name: ${name}\nGoogle Play orders: ${orders.join(', ') || 'none'}`);
-  Linking.openURL(`mailto:${CREDITS_EMAIL}?subject=${subject}&body=${body}`).catch(() => {});
-}
-
-/** The address the name goes to, written out to copy or tap, for when no email opens by itself. */
-function CreditsEmail() {
-  const palette = usePalette();
-  return (
-    <View style={{ gap: 2 }}>
-      <Text style={[styles.note, { color: palette.textMuted }]}>{t('Or email it yourself to:')}</Text>
-      <Text
-        selectable
-        onPress={() => emailCreditsName('')}
-        accessibilityRole="link"
-        style={[styles.email, { color: BADGES.diamond.color }]}
-      >
-        {CREDITS_EMAIL}
-      </Text>
-    </View>
-  );
-}
-
-/** A name field and Send: keeps the name here (it shows in the credits on this phone) and opens the email. */
-function NameForm({ onSent }: { onSent?: () => void }) {
-  const palette = usePalette();
-  const { creditName } = useSupport();
-  const [name, setName] = useState(creditName ?? '');
-
-  const send = () => {
-    const trimmed = name.trim();
-    if (!trimmed) return;
-    updateSupport(() => ({ creditName: trimmed, creditsAsked: true }));
-    emailCreditsName(trimmed);
-    onSent?.();
-  };
-
-  return (
-    <View style={styles.nameRow}>
-      <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
-        value={name}
-        onChangeText={setName}
-        placeholder={t('Name or nickname')}
-        placeholderTextColor={palette.textMuted}
-        maxLength={40}
-        autoCapitalize="words"
-        returnKeyType="send"
-        onSubmitEditing={send}
-        style={[
-          styles.input,
-          { color: palette.text, backgroundColor: palette.card, borderColor: palette.border, fontFamily: inputFont('400') },
-        ]}
-      />
-      <Pressable
-        disabled={!name.trim()}
-        onPress={send}
-        accessibilityRole="button"
-        style={({ pressed }) => [
-          styles.button,
-          { backgroundColor: BADGES.diamond.color, opacity: !name.trim() ? 0.5 : pressed ? 0.85 : 1 },
-        ]}
-      >
-        <Text style={[styles.buttonLabel, { color: '#ffffff' }]}>{t('Send')}</Text>
-      </Pressable>
-    </View>
-  );
-}
-
-/**
- * Shown once, as soon as a Diamond badge (or $10 in tips) is credited: a thank-you that asks for
- * the name to put in the credits and gives the address to send it to.
- */
-function CreditsWelcome() {
-  const palette = usePalette();
-  const later = () => updateSupport(() => ({ creditsAsked: true }));
-  return (
-    <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={later}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.welcomeBackdrop}>
-        <View style={[styles.welcome, { backgroundColor: palette.background, borderColor: BADGES.diamond.color }]}>
-          <View style={styles.cardTop}>
-            <MaterialCommunityIcons name={BADGES.diamond.icon} size={28} color={BADGES.diamond.color} />
-            <Text style={[styles.cardTitle, { color: palette.text }]}>{t('Thank you!')}</Text>
-          </View>
-          <Text style={[styles.cardBody, { color: palette.text }]}>
-            {t('Your name can now go in the app’s credits. Type the name you’d like shown, then send the email that opens.')}
-          </Text>
-          <NameForm />
-          <CreditsEmail />
-          <Pressable onPress={later} hitSlop={8} accessibilityRole="button">
-            <Text style={[styles.link, { color: palette.textMuted }]}>{t('Later')}</Text>
-          </Pressable>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
-  );
-}
-
-/** Diamond supporters (and $10+ tippers) send the name they want in the credits by email. */
-function CreditsName() {
-  const palette = usePalette();
-  const { creditName } = useSupport();
-  const [editing, setEditing] = useState(!creditName);
-
-  return (
-    <Section title={t('Your name in the credits')}>
-      {editing ? (
-        <>
-          <Text style={[styles.note, { color: palette.textMuted }]}>
-            {t('Type the name you’d like shown, then send the email that opens. It’s added with the next update.')}
-          </Text>
-          <NameForm onSent={() => setEditing(false)} />
-          <CreditsEmail />
-        </>
-      ) : (
-        <View style={styles.nameRow}>
-          <Text style={[styles.note, { flex: 1, color: palette.text }]}>
-            {t('“{name}” is in the credits from the next update.', { name: creditName ?? '' })}
-          </Text>
-          <Pressable onPress={() => setEditing(true)} hitSlop={8} accessibilityRole="button">
-            <Text style={[styles.link, { color: palette.textMuted }]}>{t('Change')}</Text>
-          </Pressable>
-        </View>
       )}
     </Section>
   );

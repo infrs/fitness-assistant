@@ -8,9 +8,44 @@
 // Imported by scripts/check-translations.ts too, so this file must not import anything.
 
 export const UI: Record<string, string> = {
+  'Missing something? Tell us.': 'Fehlt dir etwas? Sag es uns.',
+  'A food or exercise you’d like to see, an idea, or something that looks wrong. We read every message.': 'Ein Lebensmittel oder eine Übung, die du dir wünschst, eine Idee oder etwas, das falsch aussieht. Wir lesen jede Nachricht.',
+  'With your purchase code:': 'Mit deinem Kaufcode:',
+  'With your purchase codes:': 'Mit deinen Kaufcodes:',
+  'You can send it later from your profile.': 'Du kannst ihn später in deinem Profil senden.',
+  'Find any exercise by its name, or open Filters to pick a muscle and your equipment.': 'Finde jede Übung über ihren Namen, oder öffne die Filter, um einen Muskel und deine Ausrüstung zu wählen.',
+  'Last time': 'Letztes Mal',
+  'Tap here to fill in your details: sex, age, height and weight. The 3D body, the calculator and the calories you burn all use them.': 'Tippe hier, um deine Angaben einzutragen: Geschlecht, Alter, Größe und Gewicht. Der 3D-Körper, der Rechner und die verbrannten Kalorien nutzen sie alle.',
+  'Fill in your details': 'Trag deine Angaben ein',
+  'Your sex, age, height and weight. The 3D body then shows your sex, and the calculator, the calories you burn and the charts use your numbers. You can change them here or in the calculator any time.': 'Dein Geschlecht, Alter, deine Größe und dein Gewicht. Der 3D-Körper zeigt dann dein Geschlecht, und der Rechner, die verbrannten Kalorien und die Diagramme nutzen deine Werte. Du kannst sie jederzeit hier oder im Rechner ändern.',
+  'Your notifications': 'Deine Benachrichtigungen',
+  'Which reminders are on. Tap one to turn it on or off.': 'Welche Erinnerungen an sind. Tippe auf eine, um sie ein- oder auszuschalten.',
+  'Help and contact': 'Hilfe und Kontakt',
+  'See the tutorial again, save your journal to a file, or write to us.': 'Sieh dir die Einführung noch einmal an, sichere dein Tagebuch in einer Datei oder schreib uns.',
+  'Filters ({n})': 'Filter ({n})',
+  'Muscle': 'Muskel',
+  'mi': 'mi',
+  'km': 'km',
+  '{m} min {s} s': '{m} min {s} s',
+  'Speed': 'Tempo',
+  'Speed in {unit}': 'Tempo in {unit}',
+  'Between {min} and {max} {unit}.': 'Zwischen {min} und {max} {unit}.',
+  's': 's',
+  '{distance} in {time}: about {kcal} kcal burned': '{distance} in {time}: etwa {kcal} kcal verbrannt',
+  'Distance': 'Strecke',
+  'Notifications': 'Benachrichtigungen',
+  'On this phone': 'Auf diesem Handy',
+  'Turned off in the phone’s settings': 'In den Handy-Einstellungen ausgeschaltet',
+  'Allowed': 'Erlaubt',
+  'Not allowed': 'Nicht erlaubt',
+  'About': 'Info',
+  'Your journal file': 'Deine Tagebuch-Datei',
+  'Save it to a file, or read one back': 'In einer Datei sichern oder eine einlesen',
+  'Goal weight': 'Zielgewicht',
+  'Goal {weight}': 'Ziel {weight}',
   '{drunk} from drinks · {food} from food':
     '{drunk} aus Getränken · {food} aus Essen',
-  'Set from the macro calculator: all the water you need a day, from drinks and food together. Change it here to set your own.':
+  'Set from the needs calculator: all the water you need a day, from drinks and food together. Change it here to set your own.':
     'Aus dem Makro-Rechner: das ganze Wasser, das du am Tag brauchst, aus Getränken und Essen zusammen. Ändere es hier, um dein eigenes Ziel festzulegen.',
   'See what’s in {food}':
     'Sieh dir an, was in {food} steckt',
@@ -20,21 +55,11 @@ export const UI: Record<string, string> = {
     'Klimmzugstange, Bank & Sonstiges',
   'Chloride':
     'Chlorid',
-  'Bicarbonate':
-    'Bicarbonat',
-  'The base your body makes from food':
-    'Die Base, die dein Körper aus Essen macht',
-  'No set amount: your kidneys and lungs keep it in balance':
-    'Keine feste Menge: Nieren und Lunge halten es im Gleichgewicht',
   'Full body on 2 days; on more, push, pull and legs, with one leg day a week':
     'Ganzkörper an 2 Tagen; bei mehr Drücken, Ziehen und Beine, mit einem Beintag pro Woche',
   'USDA doesn’t measure it, so each food’s amount is worked out from its sodium: nearly all the chloride in food comes with sodium, as salt. Foods with chloride of their own, such as tomatoes, celery and olives, may have a little more.':
     'Die USDA misst es nicht, darum wird die Menge jedes Lebensmittels aus seinem Natrium berechnet: Fast alles Chlorid im Essen kommt zusammen mit Natrium, als Salz. Lebensmittel mit eigenem Chlorid, etwa Tomaten, Sellerie und Oliven, können etwas mehr haben.',
-  'Food holds almost no bicarbonate as such, so each food’s amount is the bicarbonate your body makes from it, worked out from its protein, phosphorus, potassium, magnesium and calcium (the PRAL method of Remer and Manz, 1995). Foods that leave acid instead show none.':
-    'Essen enthält kaum Bicarbonat als solches, darum ist die Menge jedes Lebensmittels das Bicarbonat, das dein Körper daraus macht, berechnet aus Protein, Phosphor, Kalium, Magnesium und Calcium (die PRAL-Methode von Remer und Manz, 1995). Lebensmittel, die stattdessen Säure hinterlassen, zeigen keins.',
   // --- Home -------------------------------------------------------------------------
-  'Saved, {n} items': 'Gespeichert, {n} Einträge',
-  'About and credits': 'Info und Quellen',
   'Body Anatomy': 'Anatomie',
   'Explore muscles, organs and bones in 3D. Pick muscles to get exercises, or organs to see the nutrients they need.':
     'Entdecke Muskeln, Organe und Knochen in 3D. Wähle Muskeln, um Übungen zu finden, oder Organe, um zu sehen, welche Nährstoffe sie brauchen.',
@@ -167,8 +192,8 @@ export const UI: Record<string, string> = {
   '% of the standard Daily Value': '% des üblichen Tageswerts',
   Adjust: 'Anpassen',
   'Use your needs': 'Dein Bedarf',
-  '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.':
-    '% = Anteil an einem Tag: bei Eiweiß, Kohlenhydraten, Fett und Ballaststoffen an deinem eigenen Bedarf aus dem Makrorechner, bei allem anderen am Tageswert.',
+  '% = share of a day: of your own needs from the needs calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.':
+    '% = Anteil an einem Tag: bei Eiweiß, Kohlenhydraten, Fett und Ballaststoffen an deinem eigenen Bedarf aus dem Bedarfsrechner, bei allem anderen am Tageswert.',
   '% = share of the Daily Value.': '% = Anteil am Tageswert.',
   'Complete protein.': 'Vollständiges Eiweiß.',
   'Its protein has every essential amino acid in the amounts your body needs.':
@@ -179,8 +204,8 @@ export const UI: Record<string, string> = {
   'Pair it with foods rich in {amino}.': 'Kombiniere es mit Lebensmitteln, die reich an {amino} sind.',
   'Unknown nutrient.': 'Unbekannter Nährstoff.',
   'Your daily need: {amount}.': 'Dein Tagesbedarf: {amount}.',
-  'From the macro calculator; percentages below are of this amount.':
-    'Aus dem Makrorechner; die Prozentwerte unten beziehen sich auf diese Menge.',
+  'From the needs calculator; percentages below are of this amount.':
+    'Aus dem Bedarfsrechner; die Prozentwerte unten beziehen sich auf diese Menge.',
   'Daily limit: {amount}. These are the foods highest in it; percentages are of the limit.':
     'Tagesgrenze: {amount}. Diese Lebensmittel enthalten am meisten davon; die Prozentwerte beziehen sich auf die Grenze.',
   'Keep it as low as you can. These are the foods highest in it.':
@@ -368,7 +393,7 @@ export const UI: Record<string, string> = {
   'In every growing cell': 'In jeder wachsenden Zelle',
 
   // --- Macro calculator ------------------------------------------------------------------
-  'Macro calculator': 'Makrorechner',
+  'Daily needs calculator': 'Bedarfsrechner',
   'Adjust the macronutrients to your body. Fill in your details for an estimate of what you need each day.':
     'Passe die Makronährstoffe an deinen Körper an. Gib deine Daten ein, um zu schätzen, was du täglich brauchst.',
   'Your details': 'Deine Daten',
@@ -377,7 +402,7 @@ export const UI: Record<string, string> = {
   'How much?': 'Wie viel?',
   '{kcal} kcal in {amount}': '{kcal} kcal in {amount}',
   'Every amount below is for {amount}.': 'Alle Mengen unten gelten für {amount}.',
-  '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of what your age and sex need for the rest.': '% = Anteil an einem Tag: an deinem eigenen Bedarf aus dem Makrorechner für Eiweiß, Kohlenhydrate, Fett und Ballaststoffe, und an dem, was dein Alter und Geschlecht brauchen, für den Rest.',
+  '% = share of a day: of your own needs from the needs calculator for protein, carbs, fat and fiber, and of what your age and sex need for the rest.': '% = Anteil an einem Tag: an deinem eigenen Bedarf aus dem Bedarfsrechner für Eiweiß, Kohlenhydrate, Fett und Ballaststoffe, und an dem, was dein Alter und Geschlecht brauchen, für den Rest.',
   '% = share of a day: of what your age and sex need, and of the Daily Value for protein, carbs, fat and fiber.': '% = Anteil an einem Tag: an dem, was dein Alter und Geschlecht brauchen, und am Tageswert für Eiweiß, Kohlenhydrate, Fett und Ballaststoffe.',
   'Vitamins and minerals: the US Dietary Reference Intakes for your age and sex (the RDA, or the Adequate Intake where there is none). Essential amino acids: the WHO’s needs per kg of body weight.': 'Vitamine und Mineralstoffe: die US-Referenzwerte (Dietary Reference Intakes) für dein Alter und Geschlecht (die RDA, oder der Schätzwert, wo es keine gibt). Essenzielle Aminosäuren: der Bedarf der WHO pro kg Körpergewicht.',
   'ft · in': 'ft · in',
@@ -440,8 +465,6 @@ export const UI: Record<string, string> = {
   Maintain: 'Halten',
   'Build muscle': 'Muskeln aufbauen',
   'How it’s worked out': 'So wird gerechnet',
-  'Calories: the energy your body uses at rest (the Mifflin–St Jeor equation), times how active you are. Losing fat takes off 20%; building muscle adds 10%.':
-    'Kalorien: die Energie, die dein Körper in Ruhe verbraucht (Mifflin-St.-Jeor-Formel), mal deine Aktivität. Zum Fettverlieren werden 20 % abgezogen, zum Muskelaufbau 10 % dazugerechnet.',
   'Protein: 1.0–1.8 g per kg of body weight, more the more active you are, and at least 1.6 g while losing fat or building muscle. Fat: about 30% of the calories. Carbohydrates: the rest. Fiber: 14 g per 1,000 kcal.':
     'Eiweiß: 1,0–1,8 g pro kg Körpergewicht, umso mehr, je aktiver du bist, und mindestens 1,6 g beim Fettverlieren oder Muskelaufbau. Fett: etwa 30 % der Kalorien. Kohlenhydrate: der Rest. Ballaststoffe: 14 g pro 1.000 kcal.',
   'These are estimates for healthy adults. If your weight doesn’t change the way you expect over 2–3 weeks, adjust by about 200 kcal. Not medical advice: if you’re pregnant, breastfeeding or have a health condition, ask a doctor or dietitian.':
@@ -452,10 +475,6 @@ export const UI: Record<string, string> = {
   'Keeps your weight steady.': 'Hält dein Gewicht stabil.',
   'Your body needs this much just to stay the same weight, so eating less isn’t advised without a doctor.':
     'So viel braucht dein Körper schon, um sein Gewicht zu halten. Weniger zu essen ist ohne ärztliche Begleitung nicht ratsam.',
-  '{difference} kcal under the {maintenance} that keep your weight steady, for a slow, steady loss.':
-    '{difference} kcal unter den {maintenance}, die dein Gewicht halten, für eine langsame, stetige Abnahme.',
-  '{difference} kcal over the {maintenance} that keep your weight steady. Pair it with strength training.':
-    '{difference} kcal über den {maintenance}, die dein Gewicht halten. Kombiniere das mit Krafttraining.',
   'kcal a day': 'kcal am Tag',
   'Your weight is already under the healthy range for your height. Losing more isn’t advised: talk to a doctor.':
     'Dein Gewicht liegt schon unter dem gesunden Bereich für deine Größe. Weiter abzunehmen ist nicht ratsam: Sprich mit einem Arzt.',
@@ -843,8 +862,6 @@ export const UI: Record<string, string> = {
   'Switch here to find where it hurts. Pick an area, then the sore spot, to see the names of its likely causes, how each one feels, and when to see a doctor.':
     'Wechsle hier, um zu finden, wo es wehtut. Wähle einen Bereich, dann die schmerzende Stelle, um die Namen der wahrscheinlichen Ursachen zu sehen, wie sich jede anfühlt und wann du zum Arzt gehen solltest.',
   Search: 'Suchen',
-  'Find any exercise by its name, or a muscle to see all of its exercises.':
-    'Finde jede Übung über ihren Namen oder einen Muskel, um alle seine Übungen zu sehen.',
   'Start from an area': 'Bei einem Bereich anfangen',
   'Or pick an area of the body. Its best exercises come first; narrow them down to a muscle group or a single muscle, and filter them by equipment, type and level.':
     'Oder wähle einen Körperbereich. Seine besten Übungen stehen oben; grenze sie auf eine Muskelgruppe oder einen einzelnen Muskel ein und filtere sie nach Geräten, Art und Stufe.',
@@ -1248,7 +1265,7 @@ export const UI: Record<string, string> = {
   'All under the limit': 'Alles unter dem Limit',
   'of at most': 'von höchstens',
   'as little as you can': 'so wenig wie möglich',
-  'Needs are per kg of body weight (WHO), for your weight in the macro calculator or 70 kg.': 'Der Bedarf gilt pro kg Körpergewicht (WHO), für dein Gewicht aus dem Makrorechner oder 70 kg.',
+  'Needs are per kg of body weight (WHO), for your weight in the needs calculator or 70 kg.': 'Der Bedarf gilt pro kg Körpergewicht (WHO), für dein Gewicht aus dem Bedarfsrechner oder 70 kg.',
   'Sugars are all sugars in the food; the 50 g limit is for added sugar, so it’s a guide only.': 'Zucker ist der gesamte Zucker im Lebensmittel; das Limit von 50 g gilt für zugesetzten Zucker, ist also nur ein Richtwert.',
   'Edit this food': 'Lebensmittel bearbeiten',
   '{session}, not logged yet': '{session}, noch nicht eingetragen',
@@ -1378,7 +1395,7 @@ export const UI: Record<string, string> = {
     'Letzte',
   'How many':
     'Wie viele',
-  'Daily amounts are what your age and sex need (the US Dietary Reference Intakes), and your own from the macro calculator. General information, not medical advice.':
+  'Daily amounts are what your age and sex need (the US Dietary Reference Intakes), and your own from the needs calculator. General information, not medical advice.':
     'Die Tagesmengen sind, was dein Alter und Geschlecht brauchen (die US-Referenzwerte für die Nährstoffzufuhr), und deine eigenen aus dem Makro-Rechner. Allgemeine Informationen, kein ärztlicher Rat.',
   '{amount} water':
     '{amount} Wasser',
@@ -1396,8 +1413,6 @@ export const UI: Record<string, string> = {
     'Fette',
   'The kinds of fat in food. Your body can’t make ALA or linoleic acid, and makes only a little EPA and DHA, so those come from food; saturated and trans fats are best kept low.':
     'Die Fettarten im Essen. Dein Körper kann ALA und Linolsäure nicht herstellen und EPA und DHA nur wenig, also kommen sie aus dem Essen; gesättigte und Transfette hältst du am besten niedrig.',
-  'The 9 protein building blocks your body can’t make, and the 2 it makes from them. Enough protein from varied foods covers them.':
-    'Die 9 Eiweißbausteine, die dein Körper nicht herstellen kann, und die 2, die er aus ihnen macht. Genug Eiweiß aus abwechslungsreichem Essen deckt sie.',
   'Water, caffeine & more':
     'Wasser, Koffein & mehr',
   'Water, and what drinks and plants bring besides nutrients: caffeine, and oxalate and phytate, which hold on to minerals.':
@@ -1527,8 +1542,6 @@ export const UI: Record<string, string> = {
     'Geh mit den Pfeilen zurück, um einen verpassten Tag einzutragen; alles darunter gehört zum angezeigten Tag.',
   'The day’s tally':
     'Die Bilanz des Tages',
-  'Calories, protein, carbs, fiber and fat eaten so far, each against what you need for your goal.':
-    'Kalorien, Eiweiß, Kohlenhydrate, Ballaststoffe und Fett, die du bisher gegessen hast, jeweils gemessen an deinem Bedarf für dein Ziel.',
   'Calories, protein, carbs, fiber and fat eaten so far. Set your daily needs and each one gets a bar showing how far along you are.':
     'Kalorien, Eiweiß, Kohlenhydrate, Ballaststoffe und Fett, die du bisher gegessen hast. Leg deinen Tagesbedarf fest, dann zeigt ein Balken bei jedem, wie weit du bist.',
   'Fill in your sex, age, height, weight, how active you are and your goal, then tap Done. It works out your calories, protein, carbs and fat.':
@@ -1555,10 +1568,6 @@ export const UI: Record<string, string> = {
     'Das Essen des Tages',
   'Its line shows the day’s calories, protein and water. Open it to see what you ate and what it fed, or to add food to that day.':
     'Seine Zeile zeigt Kalorien, Eiweiß und Wasser des Tages. Öffne es, um zu sehen, was du gegessen und was es versorgt hat, oder um diesem Tag Essen hinzuzufügen.',
-  'Keep a copy':
-    'Eine Kopie behalten',
-  'Your days stay on this phone, with no account. Save them to a file to keep a copy or to move to a new phone, then tap Read a file there to bring them back.':
-    'Deine Tage bleiben auf diesem Handy, ohne Konto. Speichere sie in eine Datei, um eine Kopie zu behalten oder auf ein neues Handy umzuziehen, und tippe dort auf Datei einlesen, um sie zurückzuholen.',
   'Switch here, or swipe sideways, between your week of sessions and every exercise in the app, by area of the body or by name.':
     'Wechsle hier, oder wische zur Seite, zwischen deiner Trainingswoche und allen Übungen der App, nach Körperbereich oder Name.',
   'Five questions':
@@ -1713,6 +1722,155 @@ export const UI: Record<string, string> = {
   "{n} min": "{n} Min.",
   "{n} set by you": "{n} selbst festgelegt",
   "{percent}% {direction} average": "{percent} % {direction} Durchschnitt",
+  // --- Weight goal and pace, the day’s calories and macros, other amino acids, updates
+  'kcal over':
+    'kcal zu viel',
+  'kcal left':
+    'kcal übrig',
+  '{eaten} eaten of {target} kcal':
+    '{eaten} von {target} kcal gegessen',
+  'kcal eaten':
+    'kcal gegessen',
+  'Fill in the needs calculator to see what your body burns and how much to eat.':
+    'Füll den Bedarfsrechner aus, um zu sehen, was dein Körper verbrennt und wie viel du essen solltest.',
+  'Work out your calories':
+    'Kalorien berechnen',
+  'What your body burns':
+    'Was dein Körper verbrennt',
+  'About {kcal} kcal today, in three parts.':
+    'Heute etwa {kcal} kcal, in drei Teilen.',
+  'Resting burn':
+    'Ruheumsatz',
+  'Your metabolism: breathing, heartbeat, brain and keeping warm. What you’d burn lying still all day.':
+    'Dein Stoffwechsel: Atmung, Herzschlag, Gehirn und Körperwärme. Was du verbrennen würdest, wenn du den ganzen Tag still liegst.',
+  'Daily activity':
+    'Alltagsaktivität',
+  'Moving about, work, and the exercise your activity level counts: {level}.':
+    'Bewegung, Arbeit und der Sport, den dein Aktivitätslevel mitzählt: {level}.',
+  'Exercise logged today':
+    'Heute eingetragener Sport',
+  'Workout {kcal} kcal':
+    'Workout {kcal} kcal',
+  'Cardio {kcal} kcal':
+    'Cardio {kcal} kcal',
+  'Nothing logged yet. Log a workout or cardio in Train and it shows here.':
+    'Noch nichts eingetragen. Trag unter Training ein Workout oder Cardio ein, dann erscheint es hier.',
+  'How your calories are set':
+    'So werden deine Kalorien festgelegt',
+  'Keeps your weight steady':
+    'Hält dein Gewicht',
+  'Resting burn plus daily activity':
+    'Ruheumsatz plus Alltagsaktivität',
+  'Your own calories':
+    'Deine eigenen Kalorien',
+  'Lose {pace} a week':
+    '{pace} pro Woche abnehmen',
+  'Gain {pace} a week':
+    '{pace} pro Woche zunehmen',
+  'Eating less than you burn':
+    'Weniger essen, als du verbrennst',
+  'Eating more than you burn':
+    'Mehr essen, als du verbrennst',
+  'Added, since your activity level counts no exercise':
+    'Dazugerechnet, da dein Aktivitätslevel keinen Sport zählt',
+  'To eat today':
+    'Heute zu essen',
+  'You’re set as mostly sitting, so the exercise you log is added to the day’s calories: you can eat that much more and stay on track.':
+    'Du bist auf „meist sitzend“ eingestellt, daher wird der Sport, den du einträgst, zu den Kalorien des Tages addiert: Du kannst so viel mehr essen und bleibst im Plan.',
+  'Your activity level already counts the exercise you usually do, so what you log isn’t added on top. If you train more than it says, pick a higher level in the calculator.':
+    'Dein Aktivitätslevel zählt den Sport, den du üblicherweise machst, schon mit, daher wird Eingetragenes nicht obendrauf gerechnet. Trainierst du mehr, als es angibt, wähl im Rechner ein höheres Level.',
+  'Eaten so far':
+    'Bisher gegessen',
+  'Eaten':
+    'Gegessen',
+  'Over':
+    'Zu viel',
+  'Left':
+    'Übrig',
+  'Change your details':
+    'Deine Daten ändern',
+  'Estimates from the Mifflin–St Jeor equation and the Compendium of Physical Activities. General information, not medical advice.':
+    'Schätzungen nach der Mifflin–St-Jeor-Formel und dem Compendium of Physical Activities. Allgemeine Information, keine ärztliche Beratung.',
+  'A day’s fiber need for your age and sex. Fill in the needs calculator to set it from your calories.':
+    'Der tägliche Ballaststoffbedarf für dein Alter und Geschlecht. Füll den Bedarfsrechner aus, um ihn nach deinen Kalorien festzulegen.',
+  'Fill in the needs calculator to get your own target.':
+    'Füll den Bedarfsrechner aus, um dein eigenes Ziel zu bekommen.',
+  '14 g for every 1,000 kcal you eat, as the US Dietary Guidelines advise.':
+    '14 g je 1.000 kcal, die du isst, wie die US-Ernährungsrichtlinien empfehlen.',
+  '{share}% of your calories, as you set it.':
+    '{share} % deiner Kalorien, so wie du es festgelegt hast.',
+  '{perKg} g for each kg you weigh ({weight}), {share}% of your calories. More while losing fat or building muscle, to keep and build muscle.':
+    '{perKg} g pro kg Körpergewicht ({weight}), {share} % deiner Kalorien. Mehr beim Fettabbau oder Muskelaufbau, um Muskeln zu erhalten und aufzubauen.',
+  '{share}% of your calories. Fat carries vitamins A, D, E and K and is needed to make hormones.':
+    '{share} % deiner Kalorien. Fett transportiert die Vitamine A, D, E und K und wird für Hormone gebraucht.',
+  'The rest of your calories after protein and fat: {share}%. Your main fuel for the brain and for training.':
+    'Der Rest deiner Kalorien nach Eiweiß und Fett: {share} %. Dein Hauptbrennstoff für Gehirn und Training.',
+  'of {target} g':
+    'von {target} g',
+  'Target reached':
+    'Ziel erreicht',
+  '{amount} g to go, {percent} of the way':
+    'Noch {amount} g, {percent} geschafft',
+  'That’s {kcal} kcal, {percent} of the calories you ate.':
+    'Das sind {kcal} kcal, {percent} der Kalorien, die du gegessen hast.',
+  'How your target is set':
+    'So wird dein Ziel festgelegt',
+  'Work out your needs':
+    'Bedarf berechnen',
+  'Where it came from':
+    'Woher es kam',
+  'Nothing logged yet.':
+    'Noch nichts eingetragen.',
+  'See the foods richest in it':
+    'Lebensmittel mit dem meisten davon',
+  'Calories, protein, carbs, fiber and fat eaten so far, each against what you need for your goal. Tap one to see how it adds up.':
+    'Kalorien, Eiweiß, Kohlenhydrate, Ballaststoffe und Fett, die du bisher gegessen hast, jeweils verglichen mit deinem Bedarf für dein Ziel. Tippe auf eins, um zu sehen, wie es sich zusammensetzt.',
+  'Shows where your calories go':
+    'Zeigt, wohin deine Kalorien gehen',
+  'Shows where it came from':
+    'Zeigt, woher es kam',
+  'Your body makes these itself, so you don’t strictly need them from food.':
+    'Dein Körper bildet sie selbst, daher brauchst du sie nicht unbedingt aus der Nahrung.',
+  'How fast to lose':
+    'Wie schnell abnehmen',
+  'How fast to gain':
+    'Wie schnell zunehmen',
+  'About {kcal} kcal a day less than your body uses.':
+    'Etwa {kcal} kcal am Tag weniger, als dein Körper verbraucht.',
+  'About {kcal} kcal a day more than your body uses.':
+    'Etwa {kcal} kcal am Tag mehr, als dein Körper verbraucht.',
+  '{amount} a week':
+    '{amount} pro Woche',
+  'Target weight':
+    'Zielgewicht',
+  'That’s not under your weight now. To gain, pick Build muscle.':
+    'Das liegt nicht unter deinem jetzigen Gewicht. Zum Zunehmen wähl Muskeln aufbauen.',
+  'That’s not over your weight now. To lose, pick Lose fat.':
+    'Das liegt nicht über deinem jetzigen Gewicht. Zum Abnehmen wähl Fett verlieren.',
+  'Optional':
+    'Optional',
+  '{target} in about {weeks} weeks, around {date}.':
+    '{target} in etwa {weeks} Wochen, um den {date}.',
+  'That target is under the healthy weight range for your height.':
+    'Dieses Zielgewicht liegt unter dem gesunden Bereich für deine Größe.',
+  'Calories: the energy your body uses at rest (the Mifflin–St Jeor equation), times how active you are. A kilogram of body fat holds about 7,700 kcal (a pound, about 3,500), so losing 0.5 kg a week takes about 550 kcal a day less, and gaining takes more.':
+    'Kalorien: die Energie, die dein Körper in Ruhe verbraucht (die Mifflin–St-Jeor-Formel), mal deinem Aktivitätslevel. Ein Kilo Körperfett enthält etwa 7.700 kcal (ein Pfund etwa 3.500), daher braucht 0,5 kg pro Woche abzunehmen etwa 550 kcal am Tag weniger, und Zunehmen braucht mehr.',
+  'Held at {kcal} kcal, the least that’s advised without a doctor, so about {pace} a week instead of {wanted}.':
+    'Bei {kcal} kcal gehalten, dem Minimum, das ohne Arzt empfohlen wird, also etwa {pace} pro Woche statt {wanted}.',
+  '{difference} kcal under the {maintenance} that keep your weight steady: about {pace} a week.':
+    '{difference} kcal unter den {maintenance}, die dein Gewicht halten: etwa {pace} pro Woche.',
+  '{difference} kcal over the {maintenance} that keep your weight steady: about {pace} a week. Pair it with strength training.':
+    '{difference} kcal über den {maintenance}, die dein Gewicht halten: etwa {pace} pro Woche. Kombinier es mit Krafttraining.',
+  'That’s more than 1% of your weight a week. Losing faster tends to cost muscle and is harder to keep up.':
+    'Das ist mehr als 1 % deines Gewichts pro Woche. Schneller abnehmen kostet oft Muskeln und ist schwerer durchzuhalten.',
+  'Time to update':
+    'Zeit für ein Update',
+  'This version of the app is out of date. Update it from Google Play to keep going: your journal, plan and settings stay as they are.':
+    'Diese Version der App ist veraltet. Aktualisiere sie über Google Play, um weiterzumachen: Dein Tagebuch, dein Plan und deine Einstellungen bleiben, wie sie sind.',
+  'Update now':
+    'Jetzt aktualisieren',
+  'The 9 protein building blocks your body can’t make, then the others, which it makes itself. Enough protein from varied foods covers them.':
+    'Die 9 Eiweißbausteine, die dein Körper nicht bilden kann, dann die anderen, die er selbst bildet. Genug Eiweiß aus abwechslungsreichen Lebensmitteln deckt sie ab.',
 };
 
 /** Counted nouns, as in "12 exercises": the form for each plural category, with {n} for the number. */

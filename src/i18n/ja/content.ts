@@ -17,20 +17,6 @@ export const CONTENT: Record<string, string> = {
     '不足はとてもまれです。ひどい嘔吐や下痢、大量の汗のあとに起こることがあります。',
   'The adult upper limit is 3,600 mg a day. Too much comes with too much salt, so keeping sodium down keeps chloride down too.':
     '成人の上限は1日3,600 mgです。とりすぎは塩のとりすぎと一緒に起こるので、ナトリウムを控えれば塩化物も控えられます。',
-  'Keeps your blood from turning too acidic. Fruit and vegetables give your body the most.':
-    '血液が酸性に傾きすぎるのを防ぎます。体に最も多くもたらすのは果物と野菜です。',
-  'Bicarbonate is the base that holds your blood’s acidity in a narrow, healthy range. Your kidneys make most of it, but food adds to it: the potassium, magnesium and calcium in fruit and vegetables come with acids your body turns into bicarbonate, while the protein and phosphorus in meat, cheese and grains leave acid for it to neutralize.':
-    '重炭酸塩は、血液の酸性度を狭く健康的な範囲に保つアルカリです。大半は腎臓がつくりますが、食べ物も加わります。果物や野菜のカリウム・マグネシウム・カルシウムは、体が重炭酸塩に変える酸と一緒に含まれ、肉・チーズ・穀物のたんぱく質やリンは、体が中和すべき酸を残します。',
-  'Fruit, vegetables, potatoes and beans give the most. Raisins, spinach and bananas are among the richest.':
-    '果物、野菜、じゃがいも、豆が最も多くもたらします。レーズン、ほうれん草、バナナは特に豊富です。',
-  'Meat, fish, eggs, cheese and grains show none: they leave acid instead. Plenty of vegetables alongside them balances it.':
-    '肉、魚、卵、チーズ、穀物は0と表示されます。代わりに酸を残すからです。野菜をたっぷり添えるとバランスがとれます。',
-  'Baking soda is sodium bicarbonate, so food baked with it, and some mineral waters, have some of their own.':
-    '重曹は炭酸水素ナトリウムなので、重曹を使った焼き菓子や一部のミネラルウォーターには独自に含まれます。',
-  'There’s no daily need from food, so there’s no target here, only how much base each food leaves.':
-    '食べ物から毎日とる必要はないので、ここに目標はなく、各食品が残すアルカリの量だけを示します。',
-  'A day of mostly meat and grains leaves acid for your kidneys to clear; a day with plenty of plants leaves base instead.':
-    '肉と穀物中心の日は腎臓が排出すべき酸を残し、植物をたっぷりとった日は代わりにアルカリを残します。',
   'Builds and repairs muscle, skin, enzymes and hormones.':
     '筋肉、肌、酵素、ホルモンをつくり、修復します。',
   'Protein is made of amino acids, which your body uses to build and repair muscle, skin, hair and organs, and to make enzymes, hormones and antibodies. Your body can’t store extra protein the way it stores fat, so it needs some every day.':

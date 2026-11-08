@@ -31,7 +31,6 @@ export type NutrientKey =
   | 'potassium'
   | 'sodium'
   | 'chloride'
-  | 'bicarbonate'
   | 'iron'
   | 'zinc'
   | 'copper'
@@ -98,7 +97,7 @@ export const NUTRIENT_SECTIONS = [
   {
     id: 'essentialAmino',
     title: 'Essential amino acids',
-    note: 'The 9 protein building blocks your body can’t make, and the 2 it makes from them. Enough protein from varied foods covers them.',
+    note: 'The 9 protein building blocks your body can’t make, then the others, which it makes itself. Enough protein from varied foods covers them.',
   },
   {
     id: 'general',
@@ -877,30 +876,6 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     ],
   },
   {
-    key: 'bicarbonate',
-    name: 'Bicarbonate',
-    subtitle: 'The base your body makes from food',
-    category: 'mineral',
-    listed: 'mineral',
-    unit: 'mg',
-    dailyNote: 'No set amount: your kidneys and lungs keep it in balance',
-    fdcIds: [],
-    derived:
-      'Food holds almost no bicarbonate as such, so each food’s amount is the bicarbonate your body makes from it, worked out from its protein, phosphorus, potassium, magnesium and calcium (the PRAL method of Remer and Manz, 1995). Foods that leave acid instead show none.',
-    summary: 'Keeps your blood from turning too acidic. Fruit and vegetables give your body the most.',
-    about:
-      'Bicarbonate is the base that holds your blood’s acidity in a narrow, healthy range. Your kidneys make most of it, but food adds to it: the potassium, magnesium and calcium in fruit and vegetables come with acids your body turns into bicarbonate, while the protein and phosphorus in meat, cheese and grains leave acid for it to neutralize.',
-    tips: [
-      'Fruit, vegetables, potatoes and beans give the most. Raisins, spinach and bananas are among the richest.',
-      'Meat, fish, eggs, cheese and grains show none: they leave acid instead. Plenty of vegetables alongside them balances it.',
-      'Baking soda is sodium bicarbonate, so food baked with it, and some mineral waters, have some of their own.',
-    ],
-    facts: [
-      'There’s no daily need from food, so there’s no target here, only how much base each food leaves.',
-      'A day of mostly meat and grains leaves acid for your kidneys to clear; a day with plenty of plants leaves base instead.',
-    ],
-  },
-  {
     key: 'iron',
     name: 'Iron',
     category: 'mineral',
@@ -1497,7 +1472,6 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     subtitle: 'Made from methionine',
     fdcId: 1216,
     essential: false,
-    listed: true,
     summary: 'A sulfur-containing amino acid that strengthens hair, skin and nails.',
     about:
       'Cystine is made of two linked cysteines, which your body makes from methionine. Its sulfur bonds strengthen keratin in your hair, skin and nails, and it’s needed to make the antioxidant glutathione.',
@@ -1544,7 +1518,6 @@ export const NUTRIENTS: readonly NutrientDef[] = [
     subtitle: 'Made from phenylalanine',
     fdcId: 1218,
     essential: false,
-    listed: true,
     summary: 'Made from phenylalanine. Used to make thyroid hormones and dopamine.',
     about: 'Your body makes tyrosine from phenylalanine and uses it to make dopamine, adrenaline, thyroid hormones and melanin, the pigment in your skin and hair.',
   }),
@@ -1555,10 +1528,8 @@ interface AminoAcidInfo {
   name: string;
   subtitle?: string;
   fdcId: number;
-  /** Essential ones are listed in the Nutrients menu; the rest only show on food pages. */
+  /** Essential ones are listed in their section; the rest in the list of other amino acids under them. */
   essential: boolean;
-  /** Listed with the essential ones though the body makes it, from one of them (cystine, tyrosine). */
-  listed?: boolean;
   summary: string;
   about: string;
   tips?: string[];
@@ -1566,13 +1537,13 @@ interface AminoAcidInfo {
 }
 
 /** Amino acids come in grams from USDA; they are stored in mg, which reads better per serving. */
-function aminoAcid({ key, name, subtitle, fdcId, essential, listed, summary, about, tips = [], facts = [] }: AminoAcidInfo): NutrientDef {
+function aminoAcid({ key, name, subtitle, fdcId, essential, summary, about, tips = [], facts = [] }: AminoAcidInfo): NutrientDef {
   return {
     key,
     name,
     subtitle,
     category: 'aminoAcid',
-    listed: essential || listed ? 'essentialAmino' : undefined,
+    listed: essential ? 'essentialAmino' : undefined,
     unit: 'mg',
     fdcIds: [fdcId],
     factor: 1000,
@@ -1609,3 +1580,6 @@ export const NUTRIENTS_BY_KEY = Object.fromEntries(NUTRIENTS.map((n) => [n.key, 
   NutrientKey,
   NutrientDef
 >;
+
+/** The amino acids the body makes itself: listed under the essential ones, in a list of their own. */
+export const OTHER_AMINO_ACIDS: readonly NutrientDef[] = NUTRIENTS.filter((n) => n.category === 'aminoAcid' && !n.listed);

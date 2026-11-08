@@ -10,6 +10,7 @@ import { StartScreen } from '../components/StartScreen';
 import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 import { TourHost } from '../components/tour/TourHost';
 import { Celebration } from '../components/ui/Celebration';
+import { CreditsWelcome } from '../components/CreditsName';
 import { celebrate } from '../support/celebration';
 
 import { BackdropPage } from '../components/ui/Backdrop';
@@ -25,6 +26,9 @@ import { loadWater, useWaterLoaded } from '../water';
 import { loadProfile, useProfileLoaded } from '../profile';
 import { loadSaved, useSavedLoaded } from '../saved';
 import { startPurchases } from '../support/purchases';
+import { startRatingCount } from '../support/rating';
+import { startUpdateChecks } from '../support/updates';
+import { UpdateGate } from '../components/UpdateGate';
 import { loadSupport, useSupport, useSupportLoaded } from '../support/store';
 import { onShell, shellColor, shellTextIsLight, usePalette, type Section } from '../theme';
 import { loadTour, useTourLoaded } from '../tour';
@@ -104,6 +108,10 @@ export default function RootLayout() {
     loadTour();
     // Credits purchases that finished while the app was closed, and restores badges after a reinstall.
     startPurchases();
+    // Counts sessions for the one-time rating request (support/rating.ts).
+    startRatingCount();
+    // Asks Google Play for a newer version, and makes one that has to be had come first (support/updates.ts).
+    startUpdateChecks();
   }, []);
 
   // The icon in use, once the saved choice is known: on the phone's home screen and the start screen.
@@ -191,7 +199,7 @@ export default function RootLayout() {
             <Stack.Screen name="exercises/area/[area]" options={bar('exercise', '')} />
             <Stack.Screen name="exercises/list" options={bar('exercise', t('Exercises'))} />
             <Stack.Screen name="exercises/[id]" options={bar('exercise', '')} />
-            <Stack.Screen name="foods/macros" options={bar('food', t('Macro calculator'))} />
+            <Stack.Screen name="foods/macros" options={bar('food', t('Daily needs calculator'))} />
             <Stack.Screen name="foods/nutrient/[key]" options={bar('food', '')} />
             <Stack.Screen name="foods/item/[id]" options={bar('food', '')} />
             <Stack.Screen name="foods/hormone-enzyme/[key]" options={bar('food', '')} />
@@ -204,6 +212,8 @@ export default function RootLayout() {
             <Stack.Screen name="profile" options={bar('body', t('Your profile'))} />
             <Stack.Screen name="eat/add" options={bar('food', t('Add food'))} />
             <Stack.Screen name="eat/custom" options={bar('food', t('Your own food'))} />
+            <Stack.Screen name="eat/calories" options={bar('food', t('Calories'))} />
+            <Stack.Screen name="eat/macro/[key]" options={bar('food', '')} />
             <Stack.Screen name="train/session/[id]" options={bar('exercise', t('Edit session'))} />
             <Stack.Screen name="train/pick" options={bar('exercise', t('Add an exercise'))} />
           </Stack>
@@ -217,6 +227,10 @@ export default function RootLayout() {
       <ReducedMotionConfig mode={ReduceMotion.Never} />
       {/* A badge just bought, celebrated over everything. */}
       <Celebration />
+      {/* A Diamond supporter's name for the credits, asked once the celebration is over. */}
+      <CreditsWelcome />
+      {/* An update that has to be had, over everything until it's installed. */}
+      <UpdateGate />
     </View>
   );
 

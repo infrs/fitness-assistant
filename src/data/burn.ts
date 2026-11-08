@@ -5,7 +5,7 @@
 // person's own resting rate is used (Mifflin–St Jeor), as the 2024 Compendium advises. It's an
 // estimate, like a fitness watch's: the real number depends on how hard you actually worked.
 
-import { levelOf } from './cardio';
+import { cardioMet } from './cardio';
 import type { CardioDone, DayLog, Workout } from './journal';
 import type { Sex } from './macros';
 import type { ExerciseCategory } from './types';
@@ -44,7 +44,7 @@ export function restingPerMinute(person: BurnPerson, kg: number): number {
 
 /** Kilocalories a cardio session burned, at that resting rate. */
 export function cardioKcal(done: CardioDone, perMinute: number): number {
-  return levelOf(done.activity, done.level).met * perMinute * done.minutes;
+  return cardioMet(done) * perMinute * done.minutes;
 }
 
 /** Kilocalories a workout burned, at that resting rate; 0 when it has no exercises. */

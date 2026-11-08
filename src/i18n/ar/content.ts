@@ -18,20 +18,6 @@ export const CONTENT: Record<string, string> = {
     'النقص نادر جدًا. قد يحدث بعد قيء أو إسهال كثير أو تعرق شديد.',
   'The adult upper limit is 3,600 mg a day. Too much comes with too much salt, so keeping sodium down keeps chloride down too.':
     'الحد الأعلى للبالغين 3,600 ملغ يوميًا. والزيادة تأتي مع زيادة الملح، فإبقاء الصوديوم منخفضًا يبقي الكلوريد منخفضًا أيضًا.',
-  'Keeps your blood from turning too acidic. Fruit and vegetables give your body the most.':
-    'يمنع دمك من أن يصبح حمضيًا جدًا. الفاكهة والخضار تمنح جسمك أكثره.',
-  'Bicarbonate is the base that holds your blood’s acidity in a narrow, healthy range. Your kidneys make most of it, but food adds to it: the potassium, magnesium and calcium in fruit and vegetables come with acids your body turns into bicarbonate, while the protein and phosphorus in meat, cheese and grains leave acid for it to neutralize.':
-    'البيكربونات هي القاعدة التي تبقي حموضة دمك في نطاق ضيق وصحي. تصنع كليتاك معظمها، لكن الطعام يضيف إليها: فالبوتاسيوم والمغنيسيوم والكالسيوم في الفاكهة والخضار تأتي مع أحماض يحولها جسمك إلى بيكربونات، بينما يترك البروتين والفوسفور في اللحم والجبن والحبوب حمضًا عليه أن يعادله.',
-  'Fruit, vegetables, potatoes and beans give the most. Raisins, spinach and bananas are among the richest.':
-    'الفاكهة والخضار والبطاطس والبقول تعطي أكثرها. الزبيب والسبانخ والموز من أغناها.',
-  'Meat, fish, eggs, cheese and grains show none: they leave acid instead. Plenty of vegetables alongside them balances it.':
-    'اللحم والسمك والبيض والجبن والحبوب لا تظهر لها أي كمية: فهي تترك حمضًا بدلًا منها. الكثير من الخضار معها يعيد التوازن.',
-  'Baking soda is sodium bicarbonate, so food baked with it, and some mineral waters, have some of their own.':
-    'صودا الخبز هي بيكربونات الصوديوم، لذا فما يُخبز بها، وبعض المياه المعدنية، فيه شيء خاص به منها.',
-  'There’s no daily need from food, so there’s no target here, only how much base each food leaves.':
-    'لا توجد حاجة يومية منها من الطعام، لذا لا هدف هنا، فقط مقدار القاعدة التي يتركها كل طعام.',
-  'A day of mostly meat and grains leaves acid for your kidneys to clear; a day with plenty of plants leaves base instead.':
-    'يوم معظمه لحم وحبوب يترك حمضًا على كليتيك التخلص منه؛ ويوم فيه الكثير من النباتات يترك قاعدة بدلًا منه.',
   // --- Nutrients: what each one does, tips and facts
   'Builds and repairs muscle, skin, enzymes and hormones.':
     'يبني ويُصلح العضلات والجلد والإنزيمات والهرمونات.',

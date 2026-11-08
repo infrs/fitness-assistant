@@ -26,6 +26,7 @@ export type TourId =
   | 'foods'
   | 'nutrient'
   | 'journal'
+  | 'profile'
   | 'themes';
 
 export interface TourStep {

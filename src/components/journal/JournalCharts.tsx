@@ -9,7 +9,8 @@ import { dayKey, weekdayOf, type DayLog } from '../../data/journal';
 import { dayTitle, monthTitle, shortDay, weekdayName } from '../../dates';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { dirIcon, t } from '../../i18n';
-import { useBurnPerson, useMacroTargets } from '../../profile';
+import { BODY_LIMITS } from '../../data/macros';
+import { inRange, targetWeightKgOf, useBurnPerson, useMacroTargets, useProfile } from '../../profile';
 import { readableOnWhite, shellColor, usePalette } from '../../theme';
 import { shownWeight, useWeightUnit, weightText } from '../../weightUnits';
 import { foodInk } from '../eat/TodayLog';
@@ -41,6 +42,9 @@ export function JournalCharts({ journal }: { journal: Map<string, DayLog> }) {
   const unit = useWeightUnit();
   const person = useBurnPerson();
   const targets = useMacroTargets();
+  // The goal weight from the profile, drawn across the weight chart; none while it's unset or out of range.
+  const goalKg = targetWeightKgOf(useProfile());
+  const goalWeight = Number.isNaN(goalKg) || !inRange(goalKg, BODY_LIMITS.weightKg) ? undefined : goalKg;
   const [range, setRange] = useState<Range>('month');
   const [offset, setOffset] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -78,8 +82,7 @@ export function JournalCharts({ journal }: { journal: Map<string, DayLog> }) {
     [days, journal, person, todayKey],
   );
 
-  const title =
-    range === 'month' ? monthTitle(days[0]) : offset === 0 ? t('This week') : `${shortDay(days[0])} – ${shortDay(days[days.length - 1])}`;
+  const title = range === 'month' ? monthTitle(days[0]) : offset === 0 ? t('This week') : `${shortDay(days[0])} – ${shortDay(days[days.length - 1])}`;
   const shift = (by: number) => {
     setOffset((o) => Math.min(0, o + by));
     setPicked(null);
@@ -179,7 +182,7 @@ export function JournalCharts({ journal }: { journal: Map<string, DayLog> }) {
       <ChartCard
         title={t('Body weight')}
         color={weightInk}
-        summary={
+        summary={[
           weighed.length
             ? weightChange !== null
               ? t('{change} since {date}', {
@@ -187,12 +190,16 @@ export function JournalCharts({ journal }: { journal: Map<string, DayLog> }) {
                   date: shortDay(weighed[0].date),
                 })
               : weightText(weighed[0].weight!, unit)
-            : t('No weight logged in this time.')
-        }
+            : t('No weight logged in this time.'),
+          goalWeight !== undefined ? t('Goal {weight}', { weight: weightText(goalWeight, unit) }) : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       >
         <LineChart
           values={rows.map((r) => (r.weight === undefined ? undefined : shownWeight(r.weight, unit)))}
           color={weightInk}
+          goal={goalWeight === undefined ? undefined : shownWeight(goalWeight, unit)}
           label={label}
           picked={picked}
           onPick={setPicked}
@@ -202,7 +209,17 @@ export function JournalCharts({ journal }: { journal: Map<string, DayLog> }) {
   );
 }
 
-function RangeButton({ icon, label, disabled = false, onPress }: { icon: 'chevron-back' | 'chevron-forward'; label: string; disabled?: boolean; onPress: () => void }) {
+function RangeButton({
+  icon,
+  label,
+  disabled = false,
+  onPress,
+}: {
+  icon: 'chevron-back' | 'chevron-forward';
+  label: string;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
   const palette = usePalette();
   return (
     <Pressable
@@ -364,8 +381,10 @@ function BarChart({ values, color, guide, label, picked, onPick }: ChartProps & 
   );
 }
 
-function LineChart({ values, color, label, picked, onPick }: ChartProps) {
-  const known = values.filter((v): v is number => v !== undefined);
+/** Weights as a line; `goal`, the weight aimed for, as a dashed line across, kept on the scale. */
+function LineChart({ values, color, goal, label, picked, onPick }: ChartProps & { goal?: number }) {
+  const logged = values.filter((v): v is number => v !== undefined);
+  const known = goal === undefined ? logged : [...logged, goal];
   // A scale around the weights logged, at least 2 units tall, so small changes show but don't shout.
   const low = known.length ? Math.min(...known) : 0;
   const high = known.length ? Math.max(...known) : 1;
@@ -388,7 +407,15 @@ function LineChart({ values, color, label, picked, onPick }: ChartProps) {
         const points = values.flatMap((v, i) => (v === undefined ? [] : [{ x: slot * i + slot / 2, y: y(v), i }]));
         return (
           <>
-            {points.length > 1 && <Polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" />}
+            {goal !== undefined && <Line x1={0} x2={width} y1={y(goal)} y2={y(goal)} stroke={color} strokeWidth={1.5} strokeDasharray="6 4" opacity={0.8} />}
+            {goal !== undefined && (
+              <SvgText x={4} y={y(goal) > 16 ? y(goal) - 5 : y(goal) + 13} fontSize={11} fontWeight="700" fill={color}>
+                {t('Goal')}
+              </SvgText>
+            )}
+            {points.length > 1 && (
+              <Polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" />
+            )}
             {points.map((p) => (
               <Circle key={p.i} cx={p.x} cy={p.y} r={picked === p.i ? 5 : 3.5} fill={color} />
             ))}

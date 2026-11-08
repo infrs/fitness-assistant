@@ -13,17 +13,22 @@ import {
   CM_PER_INCH,
   GOALS,
   KCAL_PER_GRAM,
+  KCAL_PER_KG,
   KG_PER_POUND,
   MACRO_KEYS,
+  PACES,
+  paceKgOf,
   type Goal,
   type MacroKey,
 } from '../../data/macros';
 import { standardTargetOf, targetOf } from '../../data/dailyTargets';
 import { NUTRIENT_SECTIONS, NUTRIENTS_BY_KEY, sectionNutrients, type NutrientDef, type NutrientKey } from '../../data/nutrients';
+import { dayMonth } from '../../dates';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { dirIcon, t } from '../../i18n';
 import {
   ageOf,
+  distanceUnitOf,
   foodUnitOf,
   heightCmOf,
   heightUnitOf,
@@ -33,6 +38,7 @@ import {
   setSex,
   SPLIT_KEYS,
   splitTotalOf,
+  targetWeightKgOf,
   updateProfile,
   useMacroTargets,
   usePerson,
@@ -42,6 +48,7 @@ import {
   type MacroSplitText,
 } from '../../profile';
 import { onShell, shellColor, usePalette, type Palette } from '../../theme';
+import { weightText, type WeightUnit } from '../../weightUnits';
 
 /** Digits, plus one decimal point where allowed; a decimal comma becomes a point. */
 function numberText(text: string, decimal: boolean): string {
@@ -119,7 +126,7 @@ export function MacroCalculator({ compact = false, onDone }: { compact?: boolean
  * The person's details the calculator works from: the units, sex, age, height, weight, how active
  * they are and their goal. Saved as they're typed; shared by the calculator and the profile.
  */
-export function BodyDetails() {
+export function BodyDetails({ simple = false }: { simple?: boolean }) {
   const palette = usePalette();
   const profile = useProfile();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -130,7 +137,7 @@ export function BodyDetails() {
     <>
       <Text style={[styles.sectionTitle, { color: palette.text }]}>{t('Your details')}</Text>
 
-      <SettingsRow onPress={() => setSettingsOpen(true)} />
+      {!simple && <SettingsRow onPress={() => setSettingsOpen(true)} />}
 
       <Labeled label={t('Sex')}>
         <Segmented
@@ -145,11 +152,7 @@ export function BodyDetails() {
       </Labeled>
 
       <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
-        <NumberRow
-          label={t('Age')}
-          first
-          error={inRange(ageOf(profile), age) ? null : t('This calculator is for ages {min} to {max}.', age)}
-        >
+        <NumberRow label={t('Age')} first error={inRange(ageOf(profile), age) ? null : t('This calculator is for ages {min} to {max}.', age)}>
           <NumberInput label={t('Age')} unit={t('years')} value={profile.age} onChange={(text) => updateProfile(() => ({ age: text }))} />
         </NumberRow>
         <NumberRow
@@ -189,10 +192,7 @@ export function BodyDetails() {
             inRange(weightKgOf(profile), weightKg)
               ? null
               : us
-                ? t('Between {min} and {max} lb.', {
-                    min: Math.round(weightKg.min / KG_PER_POUND),
-                    max: Math.round(weightKg.max / KG_PER_POUND),
-                  })
+                ? t('Between {min} and {max} lb.', { min: Math.round(weightKg.min / KG_PER_POUND), max: Math.round(weightKg.max / KG_PER_POUND) })
                 : t('Between {min} and {max} kg.', weightKg)
           }
         >
@@ -204,45 +204,178 @@ export function BodyDetails() {
             onChange={(text) => updateProfile(() => ({ weight: text }))}
           />
         </NumberRow>
+        {/* On the profile, the weight aimed for sits with the rest, whatever the goal. */}
+        {simple && (
+          <NumberRow
+            label={t('Goal weight')}
+            error={
+              inRange(targetWeightKgOf(profile), weightKg)
+                ? null
+                : us
+                  ? t('Between {min} and {max} lb.', { min: Math.round(weightKg.min / KG_PER_POUND), max: Math.round(weightKg.max / KG_PER_POUND) })
+                  : t('Between {min} and {max} kg.', weightKg)
+            }
+          >
+            <NumberInput
+              label={t('Goal weight')}
+              unit={t(us ? 'lb' : 'kg')}
+              decimal
+              placeholder={t('Optional')}
+              value={profile.targetWeight ?? ''}
+              onChange={(text) => updateProfile(() => ({ targetWeight: text }))}
+            />
+          </NumberRow>
+        )}
       </View>
 
-      <Labeled label={t('How active are you?')}>
-        <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
-          {ACTIVITY_LEVELS.map((level, i) => {
-            const active = profile.activity === level.value;
-            return (
-              <Pressable
-                key={level.value}
-                onPress={() => updateProfile(() => ({ activity: level.value }))}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: active }}
-                style={({ pressed }) => [
-                  styles.option,
-                  i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border },
-                  pressed && { backgroundColor: palette.cardPressed },
-                ]}
-              >
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Text style={[styles.optionName, { color: palette.text }]}>{t(level.label)}</Text>
-                  <Text style={[styles.optionDetail, { color: palette.textMuted }]}>{t(level.detail)}</Text>
-                </View>
-                <Ionicons
-                  name={active ? 'radio-button-on' : 'radio-button-off'}
-                  size={22}
-                  color={active ? palette.food : palette.textMuted}
-                />
-              </Pressable>
-            );
-          })}
-        </View>
-      </Labeled>
+      {!simple && (
+        <>
+          <Labeled label={t('How active are you?')}>
+            <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
+              {ACTIVITY_LEVELS.map((level, i) => {
+                const active = profile.activity === level.value;
+                return (
+                  <Pressable
+                    key={level.value}
+                    onPress={() => updateProfile(() => ({ activity: level.value }))}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: active }}
+                    style={({ pressed }) => [
+                      styles.option,
+                      i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border },
+                      pressed && { backgroundColor: palette.cardPressed },
+                    ]}
+                  >
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={[styles.optionName, { color: palette.text }]}>{t(level.label)}</Text>
+                      <Text style={[styles.optionDetail, { color: palette.textMuted }]}>{t(level.detail)}</Text>
+                    </View>
+                    <Ionicons name={active ? 'radio-button-on' : 'radio-button-off'} size={22} color={active ? palette.food : palette.textMuted} />
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Labeled>
 
-      <Labeled label={t('Your goal')}>
-        <Segmented
-          options={GOALS.map((option) => ({ ...option, label: t(option.label) }))}
-          value={profile.goal} color={palette.food} onChange={(goal) => updateProfile(() => ({ goal }))} />
-      </Labeled>
+          <Labeled label={t('Your goal')}>
+            <Segmented
+              options={GOALS.map((option) => ({ ...option, label: t(option.label) }))}
+              value={profile.goal}
+              color={palette.food}
+              onChange={(goal) => updateProfile(() => ({ goal }))}
+            />
+          </Labeled>
+          {profile.goal !== 'maintain' && <PaceAndTarget />}
+        </>
+      )}
       {settingsOpen && <LanguageMenu open onClose={() => setSettingsOpen(false)} />}
+    </>
+  );
+}
+
+/**
+ * How fast to lose or gain, a week, in the person's own weight unit, and the weight they're aiming
+ * for. Shown while the goal is to lose or to gain.
+ */
+function PaceAndTarget() {
+  const palette = usePalette();
+  const profile = useProfile();
+  const goal = profile.goal === 'gain' ? 'gain' : 'lose';
+  const unit: WeightUnit = profile.units === 'us' ? 'lb' : 'kg';
+  const paces = PACES[goal];
+  // The options in the unit the person weighs in, each as kilograms; the picked one is the nearest.
+  const options = paces[unit].map((amount) => (unit === 'lb' ? amount * KG_PER_POUND : amount));
+  const paceKg = paceKgOf(goal, profile.pace);
+  const picked = options.reduce((best, kg, i) => (Math.abs(kg - paceKg) < Math.abs(options[best] - paceKg) ? i : best), 0);
+  const dailyKcal = Math.round((paceKg * KCAL_PER_KG) / 7 / 10) * 10;
+  const weightKg = weightKgOf(profile);
+  const targetKg = targetWeightKgOf(profile);
+  const wrongWay = !Number.isNaN(targetKg) && !Number.isNaN(weightKg) && (goal === 'lose' ? targetKg >= weightKg : targetKg <= weightKg);
+  const outOfRange = !Number.isNaN(targetKg) && !inRange(targetKg, BODY_LIMITS.weightKg);
+
+  return (
+    <>
+      <Labeled
+        label={t(goal === 'lose' ? 'How fast to lose' : 'How fast to gain')}
+        note={t(goal === 'lose' ? 'About {kcal} kcal a day less than your body uses.' : 'About {kcal} kcal a day more than your body uses.', {
+          kcal: formatNumber(dailyKcal),
+        })}
+      >
+        <Segmented
+          options={paces[unit].map((amount, i) => ({
+            value: String(i),
+            label: t('{amount} a week', { amount: `${formatNumber(amount)} ${t(unit)}` }),
+          }))}
+          value={String(picked)}
+          color={palette.food}
+          onChange={(i) => updateProfile(() => ({ pace: options[Number(i)] }))}
+        />
+      </Labeled>
+      <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
+        <NumberRow
+          label={t('Target weight')}
+          first
+          error={
+            outOfRange
+              ? unit === 'lb'
+                ? t('Between {min} and {max} lb.', {
+                    min: Math.round(BODY_LIMITS.weightKg.min / KG_PER_POUND),
+                    max: Math.round(BODY_LIMITS.weightKg.max / KG_PER_POUND),
+                  })
+                : t('Between {min} and {max} kg.', BODY_LIMITS.weightKg)
+              : wrongWay
+                ? t(
+                    goal === 'lose'
+                      ? 'That’s not under your weight now. To gain, pick Build muscle.'
+                      : 'That’s not over your weight now. To lose, pick Lose fat.',
+                  )
+                : null
+          }
+        >
+          <NumberInput
+            label={t('Target weight')}
+            unit={t(unit)}
+            decimal
+            placeholder={t('Optional')}
+            value={profile.targetWeight ?? ''}
+            onChange={(text) => updateProfile(() => ({ targetWeight: text }))}
+          />
+        </NumberRow>
+      </View>
+    </>
+  );
+}
+
+/**
+ * How long the goal takes at the pace the calories come to: "about 12 weeks, around 3 Feb". Null
+ * when there's no target, or it's the wrong way or already reached.
+ */
+function TimeToTarget({ paceKg }: { paceKg: number }) {
+  const palette = usePalette();
+  // Today, as the screen opened: what the weeks count from.
+  const [today] = useState(() => Date.now());
+  const profile = useProfile();
+  const unit: WeightUnit = profile.units === 'us' ? 'lb' : 'kg';
+  const weightKg = weightKgOf(profile);
+  const targetKg = targetWeightKgOf(profile);
+  if (Number.isNaN(targetKg) || !inRange(targetKg, BODY_LIMITS.weightKg) || Number.isNaN(weightKg) || paceKg === 0) return null;
+  const toGo = targetKg - weightKg;
+  if (Math.sign(toGo) !== Math.sign(paceKg)) return null;
+  const weeks = Math.max(1, Math.ceil(toGo / paceKg));
+  const when = dayMonth(new Date(today + weeks * 7 * 86400000));
+  const heightM = heightCmOf(profile) / 100;
+  const targetBmi = targetKg / (heightM * heightM);
+  return (
+    <>
+      <View style={[styles.target, { backgroundColor: palette.foodSoft }]}>
+        <Ionicons name="flag-outline" size={18} color={palette.food} />
+        <Text style={[styles.note, { flex: 1, color: palette.text }]}>
+          {t('{target} in about {weeks} weeks, around {date}.', { target: weightText(targetKg, unit), weeks: formatNumber(weeks), date: when })}
+        </Text>
+      </View>
+      {paceKg < 0 && targetBmi < 18.5 && (
+        <Text style={[styles.small, { color: palette.textMuted }]}>{t('That target is under the healthy weight range for your height.')}</Text>
+      )}
     </>
   );
 }
@@ -251,29 +384,29 @@ export function BodyDetails() {
 function HowItWorks() {
   const palette = usePalette();
   return (
-      <View style={[styles.how, { borderColor: palette.border }]}>
-        <Text style={[styles.howTitle, { color: palette.food }]}>{t('How it’s worked out')}</Text>
-        <Text style={[styles.note, { color: palette.textMuted }]}>
-          {t(
-            'Calories: the energy your body uses at rest (the Mifflin–St Jeor equation), times how active you are. Losing fat takes off 20%; building muscle adds 10%.',
-          )}
-        </Text>
-        <Text style={[styles.note, { color: palette.textMuted }]}>
-          {t(
-            'Protein: 1.0–1.8 g per kg of body weight, more the more active you are, and at least 1.6 g while losing fat or building muscle. Fat: about 30% of the calories. Carbohydrates: the rest. Fiber: 14 g per 1,000 kcal.',
-          )}
-        </Text>
-        <Text style={[styles.note, { color: palette.textMuted }]}>
-          {t(
-            'Vitamins and minerals: the US Dietary Reference Intakes for your age and sex (the RDA, or the Adequate Intake where there is none). Essential amino acids: the WHO’s needs per kg of body weight.',
-          )}
-        </Text>
-        <Text style={[styles.note, { color: palette.textMuted }]}>
-          {t(
-            'These are estimates for healthy adults. If your weight doesn’t change the way you expect over 2–3 weeks, adjust by about 200 kcal. Not medical advice: if you’re pregnant, breastfeeding or have a health condition, ask a doctor or dietitian.',
-          )}
-        </Text>
-      </View>
+    <View style={[styles.how, { borderColor: palette.border }]}>
+      <Text style={[styles.howTitle, { color: palette.food }]}>{t('How it’s worked out')}</Text>
+      <Text style={[styles.note, { color: palette.textMuted }]}>
+        {t(
+          'Calories: the energy your body uses at rest (the Mifflin–St Jeor equation), times how active you are. A kilogram of body fat holds about 7,700 kcal (a pound, about 3,500), so losing 0.5 kg a week takes about 550 kcal a day less, and gaining takes more.',
+        )}
+      </Text>
+      <Text style={[styles.note, { color: palette.textMuted }]}>
+        {t(
+          'Protein: 1.0–1.8 g per kg of body weight, more the more active you are, and at least 1.6 g while losing fat or building muscle. Fat: about 30% of the calories. Carbohydrates: the rest. Fiber: 14 g per 1,000 kcal.',
+        )}
+      </Text>
+      <Text style={[styles.note, { color: palette.textMuted }]}>
+        {t(
+          'Vitamins and minerals: the US Dietary Reference Intakes for your age and sex (the RDA, or the Adequate Intake where there is none). Essential amino acids: the WHO’s needs per kg of body weight.',
+        )}
+      </Text>
+      <Text style={[styles.note, { color: palette.textMuted }]}>
+        {t(
+          'These are estimates for healthy adults. If your weight doesn’t change the way you expect over 2–3 weeks, adjust by about 200 kcal. Not medical advice: if you’re pregnant, breastfeeding or have a health condition, ask a doctor or dietitian.',
+        )}
+      </Text>
+    </View>
   );
 }
 
@@ -285,6 +418,7 @@ function SettingsRow({ onPress }: { onPress: () => void }) {
     t(profile.units === 'us' ? 'lb' : 'kg'),
     t(heightUnitOf(profile) === 'ftin' ? 'ft · in' : 'cm'),
     t(foodUnitOf(profile) === 'oz' ? 'oz' : 'g'),
+    t(distanceUnitOf(profile) === 'mi' ? 'mi' : 'km'),
   ];
   return (
     <Pressable
@@ -419,16 +553,18 @@ function NutrientNeeds() {
       </View>
       <Text style={[styles.small, { color: palette.textMuted }]}>
         {editing
-          ? t('Type your own amount for any nutrient. The food tracker and the food pages measure against it. Leave a box empty to use the need worked out for you.')
+          ? t(
+              'Type your own amount for any nutrient. The food tracker and the food pages measure against it. Leave a box empty to use the need worked out for you.',
+            )
           : t(
-          person.sex && person.age !== null
-            ? 'What you need each day for your age and sex. The food tracker and the food pages measure against these.'
-            : person.sex
-              ? 'Fill in your age to see exactly what you need each day. Until then, these are for an adult of 31 to 50.'
-              : person.age !== null
-                ? 'Set your sex to see exactly what you need each day. Until then, each is the larger of the needs of men and women.'
-                : 'Fill in your sex and age to see what you need each day. Until then, these are the standard Daily Values.',
-        )}
+              person.sex && person.age !== null
+                ? 'What you need each day for your age and sex. The food tracker and the food pages measure against these.'
+                : person.sex
+                  ? 'Fill in your age to see exactly what you need each day. Until then, these are for an adult of 31 to 50.'
+                  : person.age !== null
+                    ? 'Set your sex to see exactly what you need each day. Until then, each is the larger of the needs of men and women.'
+                    : 'Fill in your sex and age to see what you need each day. Until then, these are the standard Daily Values.',
+            )}
       </Text>
       {editing && anyOwn && (
         <Pressable
@@ -527,7 +663,15 @@ function VsAverage({ yours, average, unit, wide = false }: { yours: number; aver
   const change = Math.round((yours / average - 1) * 100);
   const avg = t('avg {amount}', { amount: `${formatNumber(average)} ${unit}` });
   return (
-    <View style={[styles.vs, wide && styles.vsWide]} accessible accessibilityLabel={change === 0 ? t('Same as average') : t('{percent}% {direction} average', { percent: Math.abs(change), direction: change > 0 ? t('above') : t('below') })}>
+    <View
+      style={[styles.vs, wide && styles.vsWide]}
+      accessible
+      accessibilityLabel={
+        change === 0
+          ? t('Same as average')
+          : t('{percent}% {direction} average', { percent: Math.abs(change), direction: change > 0 ? t('above') : t('below') })
+      }
+    >
       {change !== 0 && <Ionicons name={change > 0 ? 'arrow-up' : 'arrow-down'} size={12} color={change > 0 ? palette.food : palette.textMuted} />}
       <Text style={[styles.vsLabel, { color: change > 0 ? palette.food : palette.textMuted }]} numberOfLines={1}>
         {change === 0 ? t('Same as average') : `${Math.abs(change)}%`}
@@ -541,6 +685,8 @@ function VsAverage({ yours, average, unit, wide = false }: { yours: number; aver
 /** The daily needs; `growing` for someone under 18, whose needs come from the teenage equation. */
 function Results({ targets, goal, growing }: { targets: DailyTargets | null; goal: Goal; growing: boolean }) {
   const palette = usePalette();
+  const profile = useProfile();
+  const unit: WeightUnit = profile.units === 'us' ? 'lb' : 'kg';
 
   if (!targets) {
     return (
@@ -570,12 +716,21 @@ function Results({ targets, goal, growing }: { targets: DailyTargets | null; goa
         ? t('You’re still growing, so these calories keep your weight steady: eating less to lose weight isn’t advised at your age without a doctor.')
         : difference === 0
           ? t('Your body needs this much just to stay the same weight, so eating less isn’t advised without a doctor.')
-          : t(
-              goal === 'lose'
-                ? '{difference} kcal under the {maintenance} that keep your weight steady, for a slow, steady loss.'
-                : '{difference} kcal over the {maintenance} that keep your weight steady. Pair it with strength training.',
-              { difference: formatNumber(difference), maintenance: formatNumber(maintenance) },
-            );
+          : targets.paceHeld && goal === 'lose'
+            ? t('Held at {kcal} kcal, the least that’s advised without a doctor, so about {pace} a week instead of {wanted}.', {
+                kcal: formatNumber(kcal),
+                pace: weightText(Math.abs(targets.paceKg), unit),
+                wanted: weightText(paceKgOf(goal, profile.pace), unit),
+              })
+            : t(
+                goal === 'lose'
+                  ? '{difference} kcal under the {maintenance} that keep your weight steady: about {pace} a week.'
+                  : '{difference} kcal over the {maintenance} that keep your weight steady: about {pace} a week. Pair it with strength training.',
+                { difference: formatNumber(difference), maintenance: formatNumber(maintenance), pace: weightText(Math.abs(targets.paceKg), unit) },
+              );
+  // Losing more than 1% of the body a week tends to cost muscle.
+  const weightKg = weightKgOf(profile);
+  const tooFast = fromCalculator && goal === 'lose' && -targets.paceKg > weightKg * 0.01;
 
   return (
     <View style={[styles.results, { backgroundColor: palette.card, borderColor: palette.border, borderWidth: 1 }]}>
@@ -587,8 +742,12 @@ function Results({ targets, goal, growing }: { targets: DailyTargets | null; goa
       <VsAverage yours={kcal} average={AVERAGE_KCAL} unit={t('kcal')} wide />
       <Text style={[styles.note, { color: palette.textMuted }]}>{aim}</Text>
       {growing && fromCalculator && (
-        <Text style={[styles.note, { color: palette.textMuted }]}>
-          {t('Worked out with the formula for teenagers, which allows for growing.')}
+        <Text style={[styles.note, { color: palette.textMuted }]}>{t('Worked out with the formula for teenagers, which allows for growing.')}</Text>
+      )}
+      {fromCalculator && goal !== 'maintain' && <TimeToTarget paceKg={targets.paceKg} />}
+      {tooFast && (
+        <Text style={[styles.small, { color: palette.textMuted }]}>
+          {t('That’s more than 1% of your weight a week. Losing faster tends to cost muscle and is harder to keep up.')}
         </Text>
       )}
       {goal === 'lose' && targets.bmi < 18.5 && (
@@ -705,14 +864,9 @@ function NumberInput({
 }) {
   const palette = usePalette();
   return (
-    <View
-      style={[
-        styles.inputBox,
-        narrow && styles.narrow,
-        { backgroundColor: palette.background, borderColor: palette.border },
-      ]}
-    >
-      <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
+    <View style={[styles.inputBox, narrow && styles.narrow, { backgroundColor: palette.background, borderColor: palette.border }]}>
+      <TextInput
+        maxFontSizeMultiplier={MAX_TEXT_SCALE}
         value={value}
         onChangeText={(text) => onChange(numberText(text, decimal))}
         keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
@@ -746,25 +900,10 @@ const styles = StyleSheet.create({
   numberRow: { paddingHorizontal: 14, paddingVertical: 10, gap: 6 },
   numberTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   error: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  inputBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    width: 120,
-  },
+  inputBox: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 6, paddingHorizontal: 10, width: 120 },
   narrow: { width: 84 },
   // No focus ring on the web; the box already shows where you're typing.
-  input: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 16,
-    paddingVertical: 8,
-    textAlign: 'right',
-    outlineWidth: 0,
-  },
+  input: { flex: 1, minWidth: 0, fontSize: 16, paddingVertical: 8, textAlign: 'right', outlineWidth: 0 },
   unit: { fontSize: 13 },
   results: { borderRadius: 10, padding: 16, gap: 10 },
   resultsLabel: CAPTION,
@@ -772,6 +911,7 @@ const styles = StyleSheet.create({
   kcal: { fontFamily: DISPLAY, fontSize: 44, lineHeight: 50 },
   kcalUnit: { fontSize: 15, fontWeight: '600' },
   warning: { flexDirection: 'row', gap: 8, borderRadius: 8, padding: 10 },
+  target: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 8, padding: 10 },
   split: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', marginTop: 4 },
   macro: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
   dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1 },
@@ -788,7 +928,16 @@ const styles = StyleSheet.create({
   vsLabel: { fontSize: 11, lineHeight: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
   needAmount: { fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] },
   needsHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  editButton: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, marginTop: 6 },
+  editButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 40,
+    borderRadius: 10,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    marginTop: 6,
+  },
   reset: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', minHeight: 40 },
   how: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 16, gap: 8 },
   howTitle: CAPTION,

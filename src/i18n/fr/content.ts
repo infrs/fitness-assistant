@@ -17,20 +17,6 @@ export const CONTENT: Record<string, string> = {
     'Une carence est très rare. Elle peut suivre beaucoup de vomissements, de diarrhée ou une forte transpiration.',
   'The adult upper limit is 3,600 mg a day. Too much comes with too much salt, so keeping sodium down keeps chloride down too.':
     'La limite supérieure pour un adulte est de 3 600 mg par jour. L’excès vient avec trop de sel : garder le sodium bas garde aussi le chlorure bas.',
-  'Keeps your blood from turning too acidic. Fruit and vegetables give your body the most.':
-    'Empêche ton sang de devenir trop acide. Les fruits et légumes en apportent le plus à ton corps.',
-  'Bicarbonate is the base that holds your blood’s acidity in a narrow, healthy range. Your kidneys make most of it, but food adds to it: the potassium, magnesium and calcium in fruit and vegetables come with acids your body turns into bicarbonate, while the protein and phosphorus in meat, cheese and grains leave acid for it to neutralize.':
-    'Le bicarbonate est la base qui maintient l’acidité de ton sang dans une plage étroite et saine. Tes reins en fabriquent la plus grande partie, mais l’alimentation y contribue : le potassium, le magnésium et le calcium des fruits et légumes viennent avec des acides que ton corps transforme en bicarbonate, tandis que les protéines et le phosphore de la viande, du fromage et des céréales laissent de l’acide à neutraliser.',
-  'Fruit, vegetables, potatoes and beans give the most. Raisins, spinach and bananas are among the richest.':
-    'Les fruits, les légumes, les pommes de terre et les haricots en apportent le plus. Les raisins secs, les épinards et les bananes sont parmi les plus riches.',
-  'Meat, fish, eggs, cheese and grains show none: they leave acid instead. Plenty of vegetables alongside them balances it.':
-    'La viande, le poisson, les œufs, le fromage et les céréales n’en montrent pas : ils laissent plutôt de l’acide. Beaucoup de légumes à côté rééquilibrent.',
-  'Baking soda is sodium bicarbonate, so food baked with it, and some mineral waters, have some of their own.':
-    'Le bicarbonate de soude est du bicarbonate de sodium : les aliments cuits avec, et certaines eaux minérales, en ont un peu à eux.',
-  'There’s no daily need from food, so there’s no target here, only how much base each food leaves.':
-    'Il n’y a pas de besoin quotidien venant des aliments, donc pas d’objectif ici, seulement la quantité de base que laisse chaque aliment.',
-  'A day of mostly meat and grains leaves acid for your kidneys to clear; a day with plenty of plants leaves base instead.':
-    'Une journée surtout faite de viande et de céréales laisse de l’acide à éliminer par les reins ; une journée riche en végétaux laisse plutôt de la base.',
   // --- Nutrients: what each one does, tips and facts, and what to avoid in the same meal
   'Builds and repairs muscle, skin, enzymes and hormones.':
     'Construit et répare les muscles, la peau, les enzymes et les hormones.',

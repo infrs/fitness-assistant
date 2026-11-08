@@ -34,7 +34,10 @@ export interface Workout {
 export interface CardioDone {
   activity: CardioActivity;
   level: number;
+  /** May have a part of a minute: seconds are kept as sixtieths. */
   minutes: number;
+  /** The exact speed in km/h, for walking, running and cycling logged by pace. */
+  kmh?: number;
 }
 
 export interface DayLog {

@@ -2,7 +2,6 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { Backup } from "../../components/journal/Backup";
 import { DayList } from "../../components/journal/DayList";
 import { MonthView } from "../../components/journal/MonthView";
 import { Segmented } from "../../components/ui/Segmented";
@@ -27,7 +26,6 @@ export default function Journal() {
     view: scrollView,
     scroll,
   } = useTourScroll("journal");
-  const backupTarget = useTourTarget("journal.backup");
   return (
     <View style={{ flex: 1 }}>
       {/* The switch stays on top, as on Train and Eat, and each page scrolls under it. */}
@@ -73,9 +71,6 @@ export default function Journal() {
                 ]}
               >
                 <MonthView journal={journal} active={view === "month"} />
-                <View ref={backupTarget} collapsable={false}>
-                  <Backup />
-                </View>
               </ScrollView>
             </View>
           ),
@@ -87,7 +82,6 @@ export default function Journal() {
               ]}
             >
               <DayList journal={journal} />
-              <Backup />
             </ScrollView>
           ),
         }}

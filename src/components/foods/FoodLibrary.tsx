@@ -11,7 +11,7 @@ import { FOODS, servingText, type Food } from '../../data/foods';
 import { FOOD_GROUP_LABELS, formatAmount, formatNumber } from '../../data/format';
 import type { HormoneEnzyme } from '../../data/hormonesEnzymes';
 import { isMacroKey } from '../../data/macros';
-import { NUTRIENT_SECTIONS, sectionNutrients, type NutrientDef } from '../../data/nutrients';
+import { NUTRIENT_SECTIONS, OTHER_AMINO_ACIDS, sectionNutrients, type NutrientDef } from '../../data/nutrients';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { count, dirIcon, t } from '../../i18n';
 import { dailyTargetOf, useFoodUnit, useMacroTargets, usePerson } from '../../profile';
@@ -89,13 +89,27 @@ export function FoodLibrary({ active = true }: { active?: boolean }) {
                       key={section.id}
                       title={section.title}
                       note={section.note}
-                      howMany={count(nutrients.length, 'nutrient')}
+                      howMany={count(nutrients.length + (section.id === 'essentialAmino' ? OTHER_AMINO_ACIDS.length : 0), 'nutrient')}
                       // Protein, carbs, fiber and fat are what most people come for, so they show straight away.
                       startOpen={section.id === 'macro'}
                     >
                       {nutrients.map((nutrient) => (
                         <NutrientRow key={nutrient.key} nutrient={nutrient} first={false} />
                       ))}
+                      {/* The ones the body makes itself, in a list of their own under the essential ones. */}
+                      {section.id === 'essentialAmino' && (
+                        <>
+                          <View style={[styles.subHead, { borderColor: palette.border, backgroundColor: palette.cardPressed }]}>
+                            <Text style={[styles.subTitle, { color: palette.text }]}>{t('Other amino acids')}</Text>
+                            <Text style={[styles.rowNote, { color: palette.textMuted }]}>
+                              {t('Your body makes these itself, so you don’t strictly need them from food.')}
+                            </Text>
+                          </View>
+                          {OTHER_AMINO_ACIDS.map((nutrient) => (
+                            <NutrientRow key={nutrient.key} nutrient={nutrient} first={false} />
+                          ))}
+                        </>
+                      )}
                     </Section>
                   );
                 })}
@@ -103,7 +117,7 @@ export function FoodLibrary({ active = true }: { active?: boolean }) {
               <Text style={[styles.footer, { color: palette.textMuted }]}>
                 {t(
                   isPersonal(person)
-                    ? 'Daily amounts are what your age and sex need (the US Dietary Reference Intakes), and your own from the macro calculator. General information, not medical advice.'
+                    ? 'Daily amounts are what your age and sex need (the US Dietary Reference Intakes), and your own from the needs calculator. General information, not medical advice.'
                     : 'Daily amounts are the FDA Daily Values for adults. General information, not medical advice.',
                 )}
               </Text>
@@ -313,7 +327,7 @@ function NutrientRow({ nutrient, first }: { nutrient: NutrientDef; first: boolea
   const palette = usePalette();
   const targets = useMacroTargets();
   const person = usePerson();
-  // The same day's need the tracker uses: the macro calculator's, else for the person's age and
+  // The same day's need the tracker uses: the needs calculator's, else for the person's age and
   // sex, else the Daily Value. Short, at the end of the row; a long note goes under the name.
   const target = dailyTargetOf(nutrient, targets, person);
   const own = (targets && isMacroKey(nutrient.key)) || (isPersonal(person) && target !== null && !target.limit);
@@ -366,6 +380,8 @@ const styles = StyleSheet.create({
   daily: { fontSize: 13, fontWeight: '600' },
   dailyEnd: { flexShrink: 1, maxWidth: '45%', textAlign: 'right' },
   rowNote: { fontSize: 12, lineHeight: 17 },
+  subHead: { gap: 2, paddingHorizontal: 14, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  subTitle: { fontFamily: DISPLAY, fontSize: 18, lineHeight: 23 },
   macroCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 10, borderWidth: 1 },
   macroIcon: {
     width: 40,

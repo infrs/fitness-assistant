@@ -17,20 +17,6 @@ export const CONTENT: Record<string, string> = {
     'La carencia es muy rara. Puede aparecer tras muchos vómitos, diarrea o sudor intenso.',
   'The adult upper limit is 3,600 mg a day. Too much comes with too much salt, so keeping sodium down keeps chloride down too.':
     'El límite superior para adultos es de 3.600 mg al día. El exceso llega con demasiada sal, así que mantener bajo el sodio mantiene bajo también el cloruro.',
-  'Keeps your blood from turning too acidic. Fruit and vegetables give your body the most.':
-    'Evita que tu sangre se vuelva demasiado ácida. La fruta y la verdura le dan a tu cuerpo la mayor parte.',
-  'Bicarbonate is the base that holds your blood’s acidity in a narrow, healthy range. Your kidneys make most of it, but food adds to it: the potassium, magnesium and calcium in fruit and vegetables come with acids your body turns into bicarbonate, while the protein and phosphorus in meat, cheese and grains leave acid for it to neutralize.':
-    'El bicarbonato es la base que mantiene la acidez de tu sangre en un margen estrecho y sano. Tus riñones forman la mayor parte, pero la comida suma: el potasio, el magnesio y el calcio de la fruta y la verdura vienen con ácidos que tu cuerpo convierte en bicarbonato, mientras que la proteína y el fósforo de la carne, el queso y los cereales dejan ácido que hay que neutralizar.',
-  'Fruit, vegetables, potatoes and beans give the most. Raisins, spinach and bananas are among the richest.':
-    'La fruta, la verdura, las patatas y las legumbres dan la mayor parte. Las pasas, las espinacas y los plátanos están entre los más ricos.',
-  'Meat, fish, eggs, cheese and grains show none: they leave acid instead. Plenty of vegetables alongside them balances it.':
-    'La carne, el pescado, los huevos, el queso y los cereales no muestran nada: dejan ácido en su lugar. Mucha verdura al lado lo equilibra.',
-  'Baking soda is sodium bicarbonate, so food baked with it, and some mineral waters, have some of their own.':
-    'El bicarbonato de sodio es el de hornear, así que lo horneado con él, y algunas aguas minerales, tienen algo propio.',
-  'There’s no daily need from food, so there’s no target here, only how much base each food leaves.':
-    'No hay una necesidad diaria desde la comida, así que aquí no hay objetivo, solo cuánta base deja cada alimento.',
-  'A day of mostly meat and grains leaves acid for your kidneys to clear; a day with plenty of plants leaves base instead.':
-    'Un día sobre todo de carne y cereales deja ácido que tus riñones deben eliminar; un día con muchas plantas deja base en su lugar.',
   // --- Nutrients: what each one does, tips and facts, and what to avoid in the same meal
   "Builds and repairs muscle, skin, enzymes and hormones.":
     "Forma y repara músculos, piel, enzimas y hormonas.",

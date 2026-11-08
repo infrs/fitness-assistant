@@ -9,6 +9,7 @@ import {
   CM_PER_INCH,
   isMacroKey,
   KCAL_PER_GRAM,
+  KCAL_PER_KG,
   KG_PER_POUND,
   macroTargets,
   type Activity,
@@ -25,6 +26,8 @@ import { createStore } from './storage';
 export type Units = 'metric' | 'us';
 export type HeightUnit = 'cm' | 'ftin';
 export type FoodUnit = 'g' | 'oz';
+/** Distances and speeds: kilometres (km/h) or miles (mph). */
+export type DistanceUnit = 'km' | 'mi';
 
 export interface ProfileState {
   units: Units;
@@ -32,6 +35,8 @@ export interface ProfileState {
   heightUnit?: HeightUnit;
   /** Unset in details saved before it had its own setting: then it follows `units`. */
   foodUnit?: FoodUnit;
+  /** Unset in details saved before it had its own setting: then it follows `units`. */
+  distanceUnit?: DistanceUnit;
   sex: Sex | null;
   /** Numbers as typed, so a half-typed one stays as it is. */
   age: string;
@@ -42,6 +47,10 @@ export interface ProfileState {
   weight: string;
   activity: Activity | null;
   goal: Goal;
+  /** Kilograms a week to lose or gain, as picked; unset takes the goal's starting pace. */
+  pace?: number;
+  /** The weight aimed for, as typed, in kg or lb by `units`; empty when none. */
+  targetWeight?: string;
   /** The user's own calories a day, as typed; empty follows the calculator. */
   customKcal?: string;
   /** The user's own split of the calories in percent, as typed; unset follows the calculator. */
@@ -73,6 +82,7 @@ const store = createStore<ProfileState>('profile-v1', {
 });
 
 export const loadProfile = store.load;
+export const getProfile = store.get;
 export const updateProfile = store.update;
 
 export function useProfile(): ProfileState {
@@ -93,6 +103,16 @@ export function useProfileLoaded(): boolean {
 
 export const heightUnitOf = (profile: ProfileState): HeightUnit => profile.heightUnit ?? (profile.units === 'us' ? 'ftin' : 'cm');
 export const foodUnitOf = (profile: ProfileState): FoodUnit => profile.foodUnit ?? (profile.units === 'us' ? 'oz' : 'g');
+export const distanceUnitOf = (profile: ProfileState): DistanceUnit => profile.distanceUnit ?? (profile.units === 'us' ? 'mi' : 'km');
+
+/** Kilometres or miles, for cardio's distances and speeds. */
+export function useDistanceUnit(): DistanceUnit {
+  return distanceUnitOf(useProfile());
+}
+
+export function setDistanceUnit(distanceUnit: DistanceUnit) {
+  updateProfile(() => ({ distanceUnit }));
+}
 
 /** Grams or ounces, for food amounts. */
 export function useFoodUnit(): FoodUnit {
@@ -112,6 +132,12 @@ export function heightCmOf(profile: ProfileState): number {
 
 export function weightKgOf(profile: ProfileState): number {
   const weight = parse(profile.weight);
+  return profile.units === 'metric' ? weight : weight * KG_PER_POUND;
+}
+
+/** The weight aimed for, in kg; NaN when none is typed. */
+export function targetWeightKgOf(profile: ProfileState): number {
+  const weight = parse(profile.targetWeight ?? '');
   return profile.units === 'metric' ? weight : weight * KG_PER_POUND;
 }
 
@@ -144,7 +170,7 @@ export function bodyOf(profile: ProfileState): Body | null {
   if (!inRange(age, BODY_LIMITS.age) || !inRange(heightCm, BODY_LIMITS.heightCm) || !inRange(weightKg, BODY_LIMITS.weightKg)) {
     return null;
   }
-  return { sex: profile.sex, age, heightCm, weightKg, activity: profile.activity, goal: profile.goal };
+  return { sex: profile.sex, age, heightCm, weightKg, activity: profile.activity, goal: profile.goal, paceKg: profile.pace };
 }
 
 /** The daily targets, with what the user set by hand in place of the calculator's. */
@@ -225,7 +251,11 @@ export function dailyTargetsOf(profile: ProfileState): DailyTargets | null {
     ownSplit: ownSplit !== null,
     split,
     kcal: Math.round(kcal),
+    bmr: calculated?.bmr ?? NaN,
     maintenance: calculated?.maintenance ?? Math.round(kcal),
+    // With calories of their own, the pace is what they come to against the calculator's steady weight.
+    paceKg: ownKcal !== null && calculated ? ((kcal - calculated.maintenance) * 7) / KCAL_PER_KG : (calculated?.paceKg ?? 0),
+    paceHeld: ownKcal === null && !!calculated?.paceHeld,
     grams,
     proteinPerKg: weightKg ? Math.round((grams.protein / weightKg) * 10) / 10 : NaN,
     bmi: calculated?.bmi ?? NaN,
@@ -277,9 +307,11 @@ export function setUnits(units: Units) {
   updateProfile((current) => {
     if (current.units === units) return {};
     // Height and food amounts keep what they followed until now.
-    const keep = { heightUnit: heightUnitOf(current), foodUnit: foodUnitOf(current) };
+    const keep = { heightUnit: heightUnitOf(current), foodUnit: foodUnitOf(current), distanceUnit: distanceUnitOf(current) };
     const weightKg = weightKgOf(current);
-    return { ...keep, units, weight: units === 'us' ? text(weightKg / KG_PER_POUND) : text(weightKg, 1) };
+    const targetKg = targetWeightKgOf(current);
+    const shown = (kg: number) => (units === 'us' ? text(kg / KG_PER_POUND) : text(kg, 1));
+    return { ...keep, units, weight: shown(weightKg), targetWeight: shown(targetKg) };
   });
 }
 

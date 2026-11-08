@@ -13,6 +13,7 @@ import { CAPTION, DISPLAY, DISPLAY_BOLD } from '../../fonts';
 import { dirIcon, listSeparator, t, tn } from '../../i18n';
 import { updateDay, useJournalDay } from '../../journal';
 import { saveMeal } from '../../meals';
+import { useDayEnergy } from '../../dayEnergy';
 import { useFoodUnit, useMacroTargets, usePerson } from '../../profile';
 import { isPersonal, targetOf } from '../../data/dailyTargets';
 import { dangerColor, onShell, readableOnWhite, shellColor, usePalette, type Palette } from '../../theme';
@@ -128,7 +129,7 @@ export function TodayLog({ date: startDate, showFed = false, active = true }: { 
         section: 'food',
         title: t('The day’s tally'),
         text: targets
-          ? t('Calories, protein, carbs, fiber and fat eaten so far, each against what you need for your goal.')
+          ? t('Calories, protein, carbs, fiber and fat eaten so far, each against what you need for your goal. Tap one to see how it adds up.')
           : t('Calories, protein, carbs, fiber and fat eaten so far. Set your daily needs and each one gets a bar showing how far along you are.'),
       },
       ...(calculating
@@ -198,7 +199,7 @@ export function TodayLog({ date: startDate, showFed = false, active = true }: { 
         </View>
 
         <View ref={totalsTarget} collapsable={false}>
-          <Totals entries={entries} calculating={calculating} onCalculate={() => setCalculating(true)} />
+          <Totals date={key} entries={entries} calculating={calculating} onCalculate={() => setCalculating(true)} />
         </View>
         {/* Close under the macros, as part of the same tally. */}
         <View ref={waterTarget} collapsable={false} style={{ marginTop: -14 }}>
@@ -209,7 +210,7 @@ export function TodayLog({ date: startDate, showFed = false, active = true }: { 
           <View ref={calculatorTarget} collapsable={false}>
             <PlateFrame section="food">
               <View style={styles.calculator}>
-                <Text style={[styles.mealTitle, { color: palette.text }]}>{t('Macro calculator')}</Text>
+                <Text style={[styles.mealTitle, { color: palette.text }]}>{t('Daily needs calculator')}</Text>
                 <MacroCalculator compact onDone={() => setCalculating(false)} />
               </View>
             </PlateFrame>
@@ -390,30 +391,39 @@ function MealSection({ date, meal, label, foods }: { date: string; meal: Meal; l
   );
 }
 
-/** Calories and the three macros, each against the day's target once the macro calculator is filled in. */
-function Totals({ entries, calculating, onCalculate }: { entries: LoggedFood[]; calculating: boolean; onCalculate: () => void }) {
+/**
+ * Calories and the macros, each against the day's target once the macro calculator is filled in.
+ * The calories' target counts the exercise logged when the activity level doesn't (see
+ * data/energy.ts). Each opens a page of its own: where the calories go, or where a macro came from.
+ */
+function Totals({ date, entries, calculating, onCalculate }: { date: string; entries: LoggedFood[]; calculating: boolean; onCalculate: () => void }) {
   const palette = usePalette();
   const targets = useMacroTargets();
   const person = usePerson();
+  const energy = useDayEnergy(date, entries);
   const totals = totalsOf(entries);
+  const macro = (key: 'protein' | 'carbs' | 'fiber' | 'fat') => () => router.push({ pathname: '/eat/macro/[key]', params: { key, date } });
   const rows = [
     {
       label: t('Calories'),
       value: totals.kcal,
-      target: targets?.kcal,
+      target: energy.target ?? undefined,
       unit: t('kcal'),
+      open: () => router.push({ pathname: '/eat/calories', params: { date } }),
     },
     {
       label: t('Protein'),
       value: totals.protein,
       target: targets?.grams.protein,
       unit: t('g'),
+      open: macro('protein'),
     },
     {
       label: t('Carbs'),
       value: totals.carbs,
       target: targets?.grams.carbs,
       unit: t('g'),
+      open: macro('carbs'),
     },
     // Fiber's need follows the calories (14 g a 1,000 kcal); until they're set, your own or the Daily Value's 28 g.
     {
@@ -421,27 +431,36 @@ function Totals({ entries, calculating, onCalculate }: { entries: LoggedFood[]; 
       value: totals.fiber,
       target: targets?.grams.fiber ?? targetOf(NUTRIENTS_BY_KEY.fiber, person)?.amount ?? 28,
       unit: t('g'),
+      open: macro('fiber'),
     },
     {
       label: t('Fat'),
       value: totals.fat,
       target: targets?.grams.fat,
       unit: t('g'),
+      open: macro('fat'),
     },
   ];
   return (
     <View style={styles.group}>
       <View style={[styles.list, styles.totals, { borderColor: palette.border, backgroundColor: palette.card }]}>
         {rows.map((row, i) => (
-          <View key={row.label} style={[styles.total, i === 0 && styles.totalFirst]}>
+          <Pressable
+            key={row.label}
+            accessibilityRole="button"
+            accessibilityHint={t(i === 0 ? 'Shows where your calories go' : 'Shows where it came from')}
+            onPress={row.open}
+            style={({ pressed }) => [styles.total, i === 0 && styles.totalFirst, pressed && { opacity: 0.6 }]}
+          >
             <View style={styles.totalHead}>
               <Text style={[i === 0 ? styles.totalNameLarge : styles.totalName, { color: palette.text }]}>{row.label}</Text>
-              <Text style={[i === 0 ? styles.totalValueLarge : styles.totalValue, { color: palette.text }]}>
+              <Text style={[i === 0 ? styles.totalValueLarge : styles.totalValue, styles.totalValueEnd, { color: palette.text }]}>
                 {formatNumber(Math.round(row.value))}
                 <Text style={[styles.totalOf, { color: palette.textMuted }]}>
                   {row.target ? ` / ${formatNumber(Math.round(row.target))} ${row.unit}` : ` ${row.unit}`}
                 </Text>
               </Text>
+              <Ionicons name={dirIcon('chevron-forward')} size={i === 0 ? 18 : 14} color={palette.textMuted} />
             </View>
             {row.target !== undefined && (
               <View style={[styles.track, { backgroundColor: palette.cardPressed }]}>
@@ -456,7 +475,7 @@ function Totals({ entries, calculating, onCalculate }: { entries: LoggedFood[]; 
                 />
               </View>
             )}
-          </View>
+          </Pressable>
         ))}
       </View>
       {!targets && !calculating && (
@@ -610,7 +629,7 @@ function Micronutrients({ entries, drunk }: { entries: LoggedFood[]; drunk: numb
       </View>
       {panel === 'essentialAmino' && (
         <Text style={[styles.panelNote, { color: palette.textMuted }]}>
-          {t('Needs are per kg of body weight (WHO), for your weight in the macro calculator or 70 kg.')}
+          {t('Needs are per kg of body weight (WHO), for your weight in the needs calculator or 70 kg.')}
         </Text>
       )}
       {panel === 'keepLow' && (
@@ -903,6 +922,8 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   totalOf: { fontSize: 13, fontWeight: '500' },
+  // The number sits at the end, by the chevron, however long the name.
+  totalValueEnd: { marginStart: 'auto' },
   track: { height: 6, borderRadius: 3, overflow: 'hidden' },
   fill: { height: 6, borderRadius: 3 },
   mealHead: {

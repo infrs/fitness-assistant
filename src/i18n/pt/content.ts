@@ -17,20 +17,6 @@ export const CONTENT: Record<string, string> = {
     'A falta é muito rara. Pode vir depois de muito vômito, diarreia ou suor intenso.',
   'The adult upper limit is 3,600 mg a day. Too much comes with too much salt, so keeping sodium down keeps chloride down too.':
     'O limite superior para adultos é de 3.600 mg por dia. O excesso vem com sal demais, então manter o sódio baixo mantém o cloreto baixo também.',
-  'Keeps your blood from turning too acidic. Fruit and vegetables give your body the most.':
-    'Impede que seu sangue fique ácido demais. Frutas e verduras dão ao seu corpo a maior parte.',
-  'Bicarbonate is the base that holds your blood’s acidity in a narrow, healthy range. Your kidneys make most of it, but food adds to it: the potassium, magnesium and calcium in fruit and vegetables come with acids your body turns into bicarbonate, while the protein and phosphorus in meat, cheese and grains leave acid for it to neutralize.':
-    'O bicarbonato é a base que mantém a acidez do seu sangue numa faixa estreita e saudável. Seus rins produzem a maior parte, mas a comida ajuda: o potássio, o magnésio e o cálcio das frutas e verduras vêm com ácidos que seu corpo transforma em bicarbonato, enquanto a proteína e o fósforo da carne, do queijo e dos grãos deixam ácido para ser neutralizado.',
-  'Fruit, vegetables, potatoes and beans give the most. Raisins, spinach and bananas are among the richest.':
-    'Frutas, verduras, batatas e feijões dão a maior parte. Passas, espinafre e banana estão entre os mais ricos.',
-  'Meat, fish, eggs, cheese and grains show none: they leave acid instead. Plenty of vegetables alongside them balances it.':
-    'Carne, peixe, ovos, queijo e grãos não mostram nenhum: deixam ácido no lugar. Muitas verduras junto equilibram.',
-  'Baking soda is sodium bicarbonate, so food baked with it, and some mineral waters, have some of their own.':
-    'O bicarbonato de sódio é o de cozinha, então o que é assado com ele, e algumas águas minerais, têm um pouco próprio.',
-  'There’s no daily need from food, so there’s no target here, only how much base each food leaves.':
-    'Não há necessidade diária vinda da comida, então não há meta aqui, só quanta base cada alimento deixa.',
-  'A day of mostly meat and grains leaves acid for your kidneys to clear; a day with plenty of plants leaves base instead.':
-    'Um dia com mais carne e grãos deixa ácido para os rins eliminarem; um dia com muitas plantas deixa base no lugar.',
   // --- Nutrients: what each one does, tips and facts
   'Builds and repairs muscle, skin, enzymes and hormones.':
     'Constrói e repara músculos, pele, enzimas e hormônios.',

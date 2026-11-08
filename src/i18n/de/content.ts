@@ -17,20 +17,6 @@ export const CONTENT: Record<string, string> = {
     'Ein Mangel ist sehr selten. Er kann nach starkem Erbrechen, Durchfall oder heftigem Schwitzen auftreten.',
   'The adult upper limit is 3,600 mg a day. Too much comes with too much salt, so keeping sodium down keeps chloride down too.':
     'Die Obergrenze für Erwachsene liegt bei 3.600 mg am Tag. Zu viel kommt mit zu viel Salz, wer also Natrium niedrig hält, hält auch Chlorid niedrig.',
-  'Keeps your blood from turning too acidic. Fruit and vegetables give your body the most.':
-    'Verhindert, dass dein Blut zu sauer wird. Obst und Gemüse liefern deinem Körper am meisten.',
-  'Bicarbonate is the base that holds your blood’s acidity in a narrow, healthy range. Your kidneys make most of it, but food adds to it: the potassium, magnesium and calcium in fruit and vegetables come with acids your body turns into bicarbonate, while the protein and phosphorus in meat, cheese and grains leave acid for it to neutralize.':
-    'Bicarbonat ist die Base, die den Säuregrad deines Blutes in einem engen, gesunden Bereich hält. Deine Nieren bilden das meiste, aber Essen trägt dazu bei: Kalium, Magnesium und Calcium in Obst und Gemüse kommen mit Säuren, die dein Körper in Bicarbonat umwandelt, während Protein und Phosphor in Fleisch, Käse und Getreide Säure hinterlassen, die es neutralisieren muss.',
-  'Fruit, vegetables, potatoes and beans give the most. Raisins, spinach and bananas are among the richest.':
-    'Obst, Gemüse, Kartoffeln und Bohnen liefern am meisten. Rosinen, Spinat und Bananen gehören zu den reichsten.',
-  'Meat, fish, eggs, cheese and grains show none: they leave acid instead. Plenty of vegetables alongside them balances it.':
-    'Fleisch, Fisch, Eier, Käse und Getreide zeigen keins: Sie hinterlassen stattdessen Säure. Viel Gemüse dazu gleicht das aus.',
-  'Baking soda is sodium bicarbonate, so food baked with it, and some mineral waters, have some of their own.':
-    'Natron ist Natriumbicarbonat, darum haben damit Gebackenes und manche Mineralwässer etwas eigenes.',
-  'There’s no daily need from food, so there’s no target here, only how much base each food leaves.':
-    'Es gibt keinen täglichen Bedarf aus Essen, darum hier kein Ziel, nur wie viel Base jedes Lebensmittel hinterlässt.',
-  'A day of mostly meat and grains leaves acid for your kidneys to clear; a day with plenty of plants leaves base instead.':
-    'Ein Tag mit vor allem Fleisch und Getreide hinterlässt Säure, die deine Nieren ausscheiden müssen; ein Tag mit viel Pflanzlichem hinterlässt stattdessen Base.',
   // --- Nutrients -----------------------------------------------------------------------
   'Builds and repairs muscle, skin, enzymes and hormones.':
     'Baut Muskeln, Haut, Enzyme und Hormone auf und repariert sie.',

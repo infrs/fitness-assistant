@@ -5,9 +5,44 @@
 // Imported by scripts/check-translations.ts too, so this file must not import anything.
 
 export const UI: Record<string, string> = {
+  'Missing something? Tell us.': 'ينقصك شيء؟ أخبرنا.',
+  'A food or exercise you’d like to see, an idea, or something that looks wrong. We read every message.': 'طعام أو تمرين تود رؤيته، أو فكرة، أو شيء يبدو خاطئًا. نقرأ كل رسالة.',
+  'With your purchase code:': 'مع رمز الشراء:',
+  'With your purchase codes:': 'مع رموز الشراء:',
+  'You can send it later from your profile.': 'يمكنك إرساله لاحقًا من ملفك الشخصي.',
+  'Find any exercise by its name, or open Filters to pick a muscle and your equipment.': 'ابحث عن أي تمرين باسمه، أو افتح الفلاتر لاختيار عضلة ومعداتك.',
+  'Last time': 'آخر مرة',
+  'mi': 'mi',
+  'km': 'km',
+  'Tap here to fill in your details: sex, age, height and weight. The 3D body, the calculator and the calories you burn all use them.': 'اضغط هنا لإدخال بياناتك: الجنس والعمر والطول والوزن. يستخدمها الجسم ثلاثي الأبعاد والحاسبة والسعرات التي تحرقها.',
+  'Fill in your details': 'أدخل بياناتك',
+  'Your sex, age, height and weight. The 3D body then shows your sex, and the calculator, the calories you burn and the charts use your numbers. You can change them here or in the calculator any time.': 'جنسك وعمرك وطولك ووزنك. يظهر الجسم ثلاثي الأبعاد بجنسك، وتستخدم الحاسبة والسعرات التي تحرقها والرسوم البيانية أرقامك. يمكنك تغييرها هنا أو في الحاسبة في أي وقت.',
+  'Your notifications': 'إشعاراتك',
+  'Which reminders are on. Tap one to turn it on or off.': 'التذكيرات المفعّلة. اضغط على أحدها لتشغيله أو إيقافه.',
+  'Help and contact': 'المساعدة والتواصل',
+  'See the tutorial again, save your journal to a file, or write to us.': 'شاهد الدليل مرة أخرى، أو احفظ سجلك في ملف، أو راسلنا.',
+  'Filters ({n})': 'الفلاتر ({n})',
+  'Muscle': 'العضلة',
+  '{m} min {s} s': '{m} د {s} ث',
+  'Speed': 'السرعة',
+  'Speed in {unit}': 'السرعة بـ{unit}',
+  'Between {min} and {max} {unit}.': 'بين {min} و{max} {unit}.',
+  's': 'ث',
+  '{distance} in {time}: about {kcal} kcal burned': '{distance} في {time}: حرق نحو {kcal} سعرة',
+  'Distance': 'المسافة',
+  'Notifications': 'الإشعارات',
+  'On this phone': 'على هذا الهاتف',
+  'Turned off in the phone’s settings': 'مُوقفة من إعدادات الهاتف',
+  'Allowed': 'مسموح',
+  'Not allowed': 'غير مسموح',
+  'About': 'حول التطبيق',
+  'Your journal file': 'ملف سجلك',
+  'Save it to a file, or read one back': 'احفظه في ملف أو اقرأ ملفًا',
+  'Goal weight': 'الوزن المستهدف',
+  'Goal {weight}': 'الهدف {weight}',
   '{drunk} from drinks · {food} from food':
     '{drunk} من المشروبات · {food} من الطعام',
-  'Set from the macro calculator: all the water you need a day, from drinks and food together. Change it here to set your own.':
+  'Set from the needs calculator: all the water you need a day, from drinks and food together. Change it here to set your own.':
     'محسوب من حاسبة المغذيات: كل الماء الذي تحتاجه يوميًا، من المشروبات والطعام معًا. غيّره هنا لتحدد هدفك الخاص.',
   'See what’s in {food}':
     'اعرض ما في {food}',
@@ -17,21 +52,11 @@ export const UI: Record<string, string> = {
     'عقلة ومقعد وغيرها',
   'Chloride':
     'الكلوريد',
-  'Bicarbonate':
-    'البيكربونات',
-  'The base your body makes from food':
-    'القاعدة التي يصنعها جسمك من الطعام',
-  'No set amount: your kidneys and lungs keep it in balance':
-    'لا كمية محددة: كليتاك ورئتاك تحافظان على توازنه',
   'Full body on 2 days; on more, push, pull and legs, with one leg day a week':
     'الجسم كله في يومين؛ وفي أكثر من ذلك، دفع وسحب وأرجل، مع يوم واحد للأرجل في الأسبوع',
   'USDA doesn’t measure it, so each food’s amount is worked out from its sodium: nearly all the chloride in food comes with sodium, as salt. Foods with chloride of their own, such as tomatoes, celery and olives, may have a little more.':
     'لا تقيسه وزارة الزراعة الأمريكية، لذا تُحسب كمية كل طعام من الصوديوم فيه: فكل الكلوريد تقريبًا في الطعام يأتي مع الصوديوم، على شكل ملح. الأطعمة التي فيها كلوريد خاص بها، مثل الطماطم والكرفس والزيتون، قد يكون فيها أكثر قليلًا.',
-  'Food holds almost no bicarbonate as such, so each food’s amount is the bicarbonate your body makes from it, worked out from its protein, phosphorus, potassium, magnesium and calcium (the PRAL method of Remer and Manz, 1995). Foods that leave acid instead show none.':
-    'لا يحتوي الطعام تقريبًا على بيكربونات بحد ذاتها، لذا فكمية كل طعام هي البيكربونات التي يصنعها جسمك منه، محسوبة من البروتين والفوسفور والبوتاسيوم والمغنيسيوم والكالسيوم فيه (طريقة PRAL لريمر ومانز، 1995). الأطعمة التي تترك حمضًا بدلًا منها لا تظهر لها أي كمية.',
   // --- Home -------------------------------------------------------------------------
-  'Saved, {n} items': 'المحفوظات، {n} عنصر',
-  'About and credits': 'حول التطبيق والمصادر',
   'Body Anatomy': 'تشريح الجسم',
   'Explore muscles, organs and bones in 3D. Pick muscles to get exercises, or organs to see the nutrients they need.':
     'استكشف العضلات والأعضاء والعظام بشكل ثلاثي الأبعاد. اختر العضلات لتحصل على تمارينها، أو الأعضاء لترى العناصر الغذائية التي تحتاجها.',
@@ -163,7 +188,7 @@ export const UI: Record<string, string> = {
   '% of the standard Daily Value': 'النسبة من القيمة اليومية القياسية',
   Adjust: 'تعديل',
   'Use your needs': 'استخدم احتياجك',
-  '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.':
+  '% = share of a day: of your own needs from the needs calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.':
     'النسبة = الحصة من يوم كامل: من احتياجك الذي حسبته حاسبة المغذيات للبروتين والكربوهيدرات والدهون والألياف، ومن القيمة اليومية لبقية العناصر.',
   '% = share of the Daily Value.': 'النسبة = الحصة من القيمة اليومية.',
   'Complete protein.': 'بروتين كامل.',
@@ -175,7 +200,7 @@ export const UI: Record<string, string> = {
   'Pair it with foods rich in {amino}.': 'تناوله مع أطعمة غنية بـ{amino}.',
   'Unknown nutrient.': 'عنصر غذائي غير معروف.',
   'Your daily need: {amount}.': 'احتياجك اليومي: {amount}.',
-  'From the macro calculator; percentages below are of this amount.': 'من حاسبة المغذيات؛ النسب أدناه من هذه الكمية.',
+  'From the needs calculator; percentages below are of this amount.': 'من حاسبة المغذيات؛ النسب أدناه من هذه الكمية.',
   'Daily limit: {amount}. These are the foods highest in it; percentages are of the limit.':
     'الحد اليومي: {amount}. هذه أعلى الأطعمة فيه؛ والنسب من هذا الحد.',
   'Keep it as low as you can. These are the foods highest in it.': 'قلّل منه قدر الإمكان. هذه أعلى الأطعمة فيه.',
@@ -361,7 +386,7 @@ export const UI: Record<string, string> = {
   'In every growing cell': 'في كل خلية تنمو',
 
   // --- Macro calculator ------------------------------------------------------------------
-  'Macro calculator': 'حاسبة المغذيات',
+  'Daily needs calculator': 'حاسبة المغذيات',
   'Adjust the macronutrients to your body. Fill in your details for an estimate of what you need each day.':
     'اضبط المغذيات الكبرى على جسمك. أدخل بياناتك لتحصل على تقدير لما تحتاجه كل يوم.',
   'Your details': 'بياناتك',
@@ -370,7 +395,7 @@ export const UI: Record<string, string> = {
   'How much?': 'كم؟',
   '{kcal} kcal in {amount}': '{kcal} سعرة في {amount}',
   'Every amount below is for {amount}.': 'كل الكميات أدناه لـ {amount}.',
-  '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of what your age and sex need for the rest.': '% = نسبة من اليوم: من احتياجاتك الخاصة من حاسبة المغذيات الكبرى للبروتين والكربوهيدرات والدهون والألياف، ومما يحتاجه عمرك وجنسك للباقي.',
+  '% = share of a day: of your own needs from the needs calculator for protein, carbs, fat and fiber, and of what your age and sex need for the rest.': '% = نسبة من اليوم: من احتياجاتك الخاصة من حاسبة المغذيات الكبرى للبروتين والكربوهيدرات والدهون والألياف، ومما يحتاجه عمرك وجنسك للباقي.',
   '% = share of a day: of what your age and sex need, and of the Daily Value for protein, carbs, fat and fiber.': '% = نسبة من اليوم: مما يحتاجه عمرك وجنسك، ومن القيمة اليومية للبروتين والكربوهيدرات والدهون والألياف.',
   'Vitamins and minerals: the US Dietary Reference Intakes for your age and sex (the RDA, or the Adequate Intake where there is none). Essential amino acids: the WHO’s needs per kg of body weight.': 'الفيتامينات والمعادن: المدخولات الغذائية المرجعية الأمريكية لعمرك وجنسك (الكمية الموصى بها، أو الكمية الكافية حيث لا توجد). الأحماض الأمينية الأساسية: احتياجات منظمة الصحة العالمية لكل كغ من وزن الجسم.',
   'ft · in': 'قدم · بوصة',
@@ -433,8 +458,6 @@ export const UI: Record<string, string> = {
   Maintain: 'الحفاظ على الوزن',
   'Build muscle': 'بناء العضلات',
   'How it’s worked out': 'طريقة الحساب',
-  'Calories: the energy your body uses at rest (the Mifflin–St Jeor equation), times how active you are. Losing fat takes off 20%; building muscle adds 10%.':
-    'السعرات: الطاقة التي يستهلكها جسمك وهو في راحة (معادلة ميفلين–سانت جيور)، مضروبة في مستوى نشاطك. خسارة الدهون تنقص 20%، وبناء العضلات يضيف 10%.',
   'Protein: 1.0–1.8 g per kg of body weight, more the more active you are, and at least 1.6 g while losing fat or building muscle. Fat: about 30% of the calories. Carbohydrates: the rest. Fiber: 14 g per 1,000 kcal.':
     'البروتين: 1.0–1.8 غ لكل كغ من وزن الجسم، ويزيد كلما زاد نشاطك، و1.6 غ على الأقل عند خسارة الدهون أو بناء العضلات. الدهون: نحو 30% من السعرات. الكربوهيدرات: الباقي. الألياف: 14 غ لكل 1,000 سعرة.',
   'These are estimates for healthy adults. If your weight doesn’t change the way you expect over 2–3 weeks, adjust by about 200 kcal. Not medical advice: if you’re pregnant, breastfeeding or have a health condition, ask a doctor or dietitian.':
@@ -445,10 +468,6 @@ export const UI: Record<string, string> = {
   'Keeps your weight steady.': 'يحافظ على ثبات وزنك.',
   'Your body needs this much just to stay the same weight, so eating less isn’t advised without a doctor.':
     'يحتاج جسمك هذه الكمية فقط ليحافظ على وزنه، لذا لا يُنصح بتناول أقل منها دون استشارة طبيب.',
-  '{difference} kcal under the {maintenance} that keep your weight steady, for a slow, steady loss.':
-    'أقل بـ{difference} سعرة من {maintenance} سعرة تحافظ على وزنك، لخسارة بطيئة وثابتة.',
-  '{difference} kcal over the {maintenance} that keep your weight steady. Pair it with strength training.':
-    'أكثر بـ{difference} سعرة من {maintenance} سعرة تحافظ على وزنك. أرفقها بتمارين القوة.',
   'kcal a day': 'سعرة في اليوم',
   'Your weight is already under the healthy range for your height. Losing more isn’t advised: talk to a doctor.':
     'وزنك أقل بالفعل من النطاق الصحي لطولك. لا يُنصح بخسارة المزيد: تحدّث مع طبيب.',
@@ -836,8 +855,6 @@ export const UI: Record<string, string> = {
   'Switch here to find where it hurts. Pick an area, then the sore spot, to see the names of its likely causes, how each one feels, and when to see a doctor.':
     'بدّل من هنا لتجد موضع الألم. اختر منطقة، ثم النقطة المؤلمة، لترى أسماء أسبابها المحتملة، وكيف يكون الإحساس بكل منها، ومتى تراجع الطبيب.',
   Search: 'بحث',
-  'Find any exercise by its name, or a muscle to see all of its exercises.':
-    'ابحث عن أي تمرين باسمه، أو عن عضلة لترى كل تمارينها.',
   'Start from an area': 'ابدأ من منطقة',
   'Or pick an area of the body. Its best exercises come first; narrow them down to a muscle group or a single muscle, and filter them by equipment, type and level.':
     'أو اختر منطقة من الجسم. تظهر أفضل تمارينها أولًا؛ ضيّق الاختيار إلى مجموعة عضلية أو عضلة واحدة، وصفِّها حسب المعدات والنوع والمستوى.',
@@ -1241,7 +1258,7 @@ export const UI: Record<string, string> = {
   'All under the limit': 'الكل تحت الحد',
   'of at most': 'من حد أقصى',
   'as little as you can': 'أقل ما يمكن',
-  'Needs are per kg of body weight (WHO), for your weight in the macro calculator or 70 kg.': 'الاحتياج لكل كغ من وزن الجسم (منظمة الصحة العالمية)، بوزنك في حاسبة المغذيات أو 70 كغ.',
+  'Needs are per kg of body weight (WHO), for your weight in the needs calculator or 70 kg.': 'الاحتياج لكل كغ من وزن الجسم (منظمة الصحة العالمية)، بوزنك في حاسبة المغذيات أو 70 كغ.',
   'Sugars are all sugars in the food; the 50 g limit is for added sugar, so it’s a guide only.': 'السكريات هي كل السكريات في الطعام؛ وحد 50 غ للسكر المضاف، لذا هو إرشادي فقط.',
   'Edit this food': 'عدّل هذا الطعام',
   '{session}, not logged yet': '{session}، لم تُسجَّل بعد',
@@ -1371,7 +1388,7 @@ export const UI: Record<string, string> = {
     'الأخير',
   'How many':
     'كم مرة',
-  'Daily amounts are what your age and sex need (the US Dietary Reference Intakes), and your own from the macro calculator. General information, not medical advice.':
+  'Daily amounts are what your age and sex need (the US Dietary Reference Intakes), and your own from the needs calculator. General information, not medical advice.':
     'الكميات اليومية هي ما يحتاجه عمرك وجنسك (المدخول الغذائي المرجعي الأمريكي)، وكمياتك أنت من حاسبة المغذيات الكبرى. معلومات عامة، وليست نصيحة طبية.',
   '{amount} water':
     '{amount} ماء',
@@ -1389,8 +1406,6 @@ export const UI: Record<string, string> = {
     'الدهون',
   'The kinds of fat in food. Your body can’t make ALA or linoleic acid, and makes only a little EPA and DHA, so those come from food; saturated and trans fats are best kept low.':
     'أنواع الدهون في الطعام. لا يستطيع جسمك صنع حمض ALA ولا حمض اللينوليك، ويصنع القليل فقط من EPA وDHA، لذا تأتي من الطعام؛ والأفضل الإقلال من الدهون المشبعة والمتحوّلة.',
-  'The 9 protein building blocks your body can’t make, and the 2 it makes from them. Enough protein from varied foods covers them.':
-    'لبنات البروتين التسع التي لا يستطيع جسمك صنعها، والاثنتان اللتان يصنعهما منها. يكفيها بروتين كافٍ من أطعمة متنوعة.',
   'Water, caffeine & more':
     'الماء والكافيين وغيرها',
   'Water, and what drinks and plants bring besides nutrients: caffeine, and oxalate and phytate, which hold on to minerals.':
@@ -1520,8 +1535,6 @@ export const UI: Record<string, string> = {
     'ارجع بالأسهم لتسجّل يومًا فاتك؛ وكل ما في الأسفل يتبع اليوم المعروض.',
   'The day’s tally':
     'حصيلة اليوم',
-  'Calories, protein, carbs, fiber and fat eaten so far, each against what you need for your goal.':
-    'السعرات والبروتين والكربوهيدرات والألياف والدهون التي أكلتها حتى الآن، كلٌّ مقارنةً بما تحتاجه لهدفك.',
   'Calories, protein, carbs, fiber and fat eaten so far. Set your daily needs and each one gets a bar showing how far along you are.':
     'السعرات والبروتين والكربوهيدرات والألياف والدهون التي أكلتها حتى الآن. حدّد احتياجاتك اليومية فيحصل كلٌّ منها على شريط يُظهر كم قطعت.',
   'Fill in your sex, age, height, weight, how active you are and your goal, then tap Done. It works out your calories, protein, carbs and fat.':
@@ -1548,10 +1561,6 @@ export const UI: Record<string, string> = {
     'طعام اليوم',
   'Its line shows the day’s calories, protein and water. Open it to see what you ate and what it fed, or to add food to that day.':
     'يُظهر سطره سعرات اليوم وبروتينه وماءه. افتحه لترى ما أكلته وما غذّاه، أو لتضيف طعامًا إلى ذلك اليوم.',
-  'Keep a copy':
-    'احتفظ بنسخة',
-  'Your days stay on this phone, with no account. Save them to a file to keep a copy or to move to a new phone, then tap Read a file there to bring them back.':
-    'تبقى أيامك على هذا الهاتف، بلا حساب. احفظها في ملف لتحتفظ بنسخة أو لتنقلها إلى هاتف جديد، ثم اضغط افتح ملفًا هناك لتستعيدها.',
   'Switch here, or swipe sideways, between your week of sessions and every exercise in the app, by area of the body or by name.':
     'بدّل من هنا، أو اسحب جانبًا، بين أسبوع حصصك وكل التمارين في التطبيق، بحسب منطقة الجسم أو بالاسم.',
   'Five questions':
@@ -1706,6 +1715,155 @@ export const UI: Record<string, string> = {
   "{n} min": "{n} د",
   "{n} set by you": "{n} حددتها بنفسك",
   "{percent}% {direction} average": "{percent}% {direction} المتوسط",
+  // --- Weight goal and pace, the day’s calories and macros, other amino acids, updates
+  'kcal over':
+    'سعرة زائدة',
+  'kcal left':
+    'سعرة متبقية',
+  '{eaten} eaten of {target} kcal':
+    'تناولت {eaten} من {target} سعرة',
+  'kcal eaten':
+    'سعرة تناولتها',
+  'Fill in the needs calculator to see what your body burns and how much to eat.':
+    'املأ حاسبة المغذيات لترى ما يحرقه جسمك وكم تأكل.',
+  'Work out your calories':
+    'احسب سعراتك',
+  'What your body burns':
+    'ما يحرقه جسمك',
+  'About {kcal} kcal today, in three parts.':
+    'نحو {kcal} سعرة اليوم، في ثلاثة أجزاء.',
+  'Resting burn':
+    'الحرق في الراحة',
+  'Your metabolism: breathing, heartbeat, brain and keeping warm. What you’d burn lying still all day.':
+    'استقلابك: التنفس ونبض القلب والدماغ والحفاظ على دفء الجسم. ما ستحرقه لو بقيت مستلقيًا طوال اليوم.',
+  'Daily activity':
+    'النشاط اليومي',
+  'Moving about, work, and the exercise your activity level counts: {level}.':
+    'الحركة والعمل والتمارين التي يحسبها مستوى نشاطك: {level}.',
+  'Exercise logged today':
+    'التمارين المسجّلة اليوم',
+  'Workout {kcal} kcal':
+    'تمرين {kcal} سعرة',
+  'Cardio {kcal} kcal':
+    'كارديو {kcal} سعرة',
+  'Nothing logged yet. Log a workout or cardio in Train and it shows here.':
+    'لم يُسجَّل شيء بعد. سجّل تمرينًا أو كارديو في التمرين وسيظهر هنا.',
+  'How your calories are set':
+    'كيف تُحدَّد سعراتك',
+  'Keeps your weight steady':
+    'تحافظ على ثبات وزنك',
+  'Resting burn plus daily activity':
+    'الحرق في الراحة مع النشاط اليومي',
+  'Your own calories':
+    'سعراتك الخاصة',
+  'Lose {pace} a week':
+    'خسارة {pace} في الأسبوع',
+  'Gain {pace} a week':
+    'زيادة {pace} في الأسبوع',
+  'Eating less than you burn':
+    'أكل أقل مما تحرق',
+  'Eating more than you burn':
+    'أكل أكثر مما تحرق',
+  'Added, since your activity level counts no exercise':
+    'مضافة، لأن مستوى نشاطك لا يحسب أي تمارين',
+  'To eat today':
+    'لتأكله اليوم',
+  'You’re set as mostly sitting, so the exercise you log is added to the day’s calories: you can eat that much more and stay on track.':
+    'اخترت «جلوس معظم الوقت»، لذا تُضاف التمارين التي تسجّلها إلى سعرات اليوم: يمكنك أن تأكل هذا القدر زيادة وتبقى على المسار.',
+  'Your activity level already counts the exercise you usually do, so what you log isn’t added on top. If you train more than it says, pick a higher level in the calculator.':
+    'مستوى نشاطك يحسب أصلًا التمارين التي تمارسها عادة، لذا لا يُضاف ما تسجّله فوقها. إن كنت تتمرن أكثر مما يقول، فاختر مستوى أعلى في الحاسبة.',
+  'Eaten so far':
+    'ما أكلته حتى الآن',
+  'Eaten':
+    'المأكول',
+  'Over':
+    'زيادة',
+  'Left':
+    'المتبقي',
+  'Change your details':
+    'غيّر بياناتك',
+  'Estimates from the Mifflin–St Jeor equation and the Compendium of Physical Activities. General information, not medical advice.':
+    'تقديرات بمعادلة ميفلين-سانت جيور وموسوعة الأنشطة البدنية. معلومات عامة، وليست نصيحة طبية.',
+  'A day’s fiber need for your age and sex. Fill in the needs calculator to set it from your calories.':
+    'حاجتك اليومية من الألياف لعمرك وجنسك. املأ حاسبة المغذيات لتحديدها من سعراتك.',
+  'Fill in the needs calculator to get your own target.':
+    'املأ حاسبة المغذيات لتحصل على هدفك الخاص.',
+  '14 g for every 1,000 kcal you eat, as the US Dietary Guidelines advise.':
+    '14 غ لكل 1000 سعرة تأكلها، كما توصي الإرشادات الغذائية الأمريكية.',
+  '{share}% of your calories, as you set it.':
+    '{share}% من سعراتك، كما حددتها.',
+  '{perKg} g for each kg you weigh ({weight}), {share}% of your calories. More while losing fat or building muscle, to keep and build muscle.':
+    '{perKg} غ لكل كغ من وزنك ({weight})، {share}% من سعراتك. أكثر أثناء خسارة الدهون أو بناء العضلات، للحفاظ على العضلات وبنائها.',
+  '{share}% of your calories. Fat carries vitamins A, D, E and K and is needed to make hormones.':
+    '{share}% من سعراتك. تحمل الدهون فيتامينات A وD وE وK ويحتاجها الجسم لصنع الهرمونات.',
+  'The rest of your calories after protein and fat: {share}%. Your main fuel for the brain and for training.':
+    'باقي سعراتك بعد البروتين والدهون: {share}%. وقودك الرئيسي للدماغ وللتمرين.',
+  'of {target} g':
+    'من {target} غ',
+  'Target reached':
+    'تحقق الهدف',
+  '{amount} g to go, {percent} of the way':
+    'بقي {amount} غ، أنجزت {percent}',
+  'That’s {kcal} kcal, {percent} of the calories you ate.':
+    'أي {kcal} سعرة، {percent} من السعرات التي أكلتها.',
+  'How your target is set':
+    'كيف يُحدَّد هدفك',
+  'Work out your needs':
+    'احسب احتياجاتك',
+  'Where it came from':
+    'من أين جاء',
+  'Nothing logged yet.':
+    'لم يُسجَّل شيء بعد.',
+  'See the foods richest in it':
+    'اعرض أغنى الأطعمة به',
+  'Calories, protein, carbs, fiber and fat eaten so far, each against what you need for your goal. Tap one to see how it adds up.':
+    'السعرات والبروتين والكربوهيدرات والألياف والدهون التي أكلتها حتى الآن، كلٌّ مقابل ما تحتاجه لهدفك. اضغط على أيٍّ منها لترى كيف يُحسب.',
+  'Shows where your calories go':
+    'يعرض أين تذهب سعراتك',
+  'Shows where it came from':
+    'يعرض من أين جاء',
+  'Your body makes these itself, so you don’t strictly need them from food.':
+    'يصنعها جسمك بنفسه، لذا لا تحتاجها من الطعام بالضرورة.',
+  'How fast to lose':
+    'سرعة الخسارة',
+  'How fast to gain':
+    'سرعة الزيادة',
+  'About {kcal} kcal a day less than your body uses.':
+    'نحو {kcal} سعرة يوميًا أقل مما يستخدمه جسمك.',
+  'About {kcal} kcal a day more than your body uses.':
+    'نحو {kcal} سعرة يوميًا أكثر مما يستخدمه جسمك.',
+  '{amount} a week':
+    '{amount} في الأسبوع',
+  'Target weight':
+    'الوزن المستهدف',
+  'That’s not under your weight now. To gain, pick Build muscle.':
+    'هذا ليس أقل من وزنك الحالي. للزيادة، اختر بناء العضلات.',
+  'That’s not over your weight now. To lose, pick Lose fat.':
+    'هذا ليس أكثر من وزنك الحالي. للخسارة، اختر خسارة الدهون.',
+  'Optional':
+    'اختياري',
+  '{target} in about {weeks} weeks, around {date}.':
+    '{target} خلال نحو {weeks} أسبوعًا، قرابة {date}.',
+  'That target is under the healthy weight range for your height.':
+    'هذا الوزن المستهدف أقل من نطاق الوزن الصحي لطولك.',
+  'Calories: the energy your body uses at rest (the Mifflin–St Jeor equation), times how active you are. A kilogram of body fat holds about 7,700 kcal (a pound, about 3,500), so losing 0.5 kg a week takes about 550 kcal a day less, and gaining takes more.':
+    'السعرات: الطاقة التي يستخدمها جسمك في الراحة (معادلة ميفلين-سانت جيور)، مضروبة في مستوى نشاطك. يحوي كيلوغرام دهون الجسم نحو 7700 سعرة (والرطل نحو 3500)، لذا تتطلب خسارة 0.5 كغ أسبوعيًا نحو 550 سعرة أقل يوميًا، والزيادة تتطلب أكثر.',
+  'Held at {kcal} kcal, the least that’s advised without a doctor, so about {pace} a week instead of {wanted}.':
+    'ثُبّتت عند {kcal} سعرة، وهو أقل ما يُنصح به دون طبيب، أي نحو {pace} في الأسبوع بدل {wanted}.',
+  '{difference} kcal under the {maintenance} that keep your weight steady: about {pace} a week.':
+    '{difference} سعرة أقل من الـ{maintenance} التي تحافظ على ثبات وزنك: نحو {pace} في الأسبوع.',
+  '{difference} kcal over the {maintenance} that keep your weight steady: about {pace} a week. Pair it with strength training.':
+    '{difference} سعرة أكثر من الـ{maintenance} التي تحافظ على ثبات وزنك: نحو {pace} في الأسبوع. اقرنها بتمارين القوة.',
+  'That’s more than 1% of your weight a week. Losing faster tends to cost muscle and is harder to keep up.':
+    'هذا أكثر من 1% من وزنك في الأسبوع. الخسارة الأسرع تُفقدك العضلات غالبًا ويصعب الاستمرار عليها.',
+  'Time to update':
+    'حان وقت التحديث',
+  'This version of the app is out of date. Update it from Google Play to keep going: your journal, plan and settings stay as they are.':
+    'هذا الإصدار من التطبيق قديم. حدّثه من Google Play لتتابع: يبقى سجلك وخطتك وإعداداتك كما هي.',
+  'Update now':
+    'حدّث الآن',
+  'The 9 protein building blocks your body can’t make, then the others, which it makes itself. Enough protein from varied foods covers them.':
+    'لبنات البروتين التسع التي لا يستطيع جسمك صنعها، ثم الأخرى التي يصنعها بنفسه. يكفيك ما يكفي من البروتين من أطعمة متنوعة.',
 };
 
 /**

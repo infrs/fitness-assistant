@@ -8,6 +8,7 @@ import { Segmented } from '../../components/ui/Segmented';
 import { Text } from '../../components/ui/Text';
 import {
   AUDIENCE_OPTIONS,
+  audienceOf,
   AVOID_OPTIONS,
   ALL_KIT,
   DAY_OPTIONS,
@@ -26,6 +27,7 @@ import {
 } from '../../data/planner';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { t } from '../../i18n';
+import { useProfile } from '../../profile';
 import { useTour, useTourScroll, useTourTarget } from '../../tour';
 import { onShell, readableOnWhite, shellColor, usePalette } from '../../theme';
 
@@ -36,6 +38,8 @@ export default function PlanSetup() {
   // plan's other screens (the week, the plan check) draw it once the tapping stops, so a tap
   // doesn't wait for all of them.
   const [settings, setSettings] = useState(getPlanner);
+  // Men's or women's plan starts from the sex in the profile, and can still be picked here.
+  const sex = useProfile().sex;
   const answer = (change: (current: PlanSettings) => Partial<PlanSettings>) => {
     updatePlanner(change, { soon: true });
     setSettings(getPlanner());
@@ -166,7 +170,7 @@ export default function PlanSetup() {
           >
             <Segmented
               options={AUDIENCE_OPTIONS.map((a) => ({ value: a.value, label: t(a.label) }))}
-              value={settings.audience ?? 'general'}
+              value={audienceOf(settings, sex)}
               color={color}
               onChange={(audience) => answer(() => ({ audience }))}
             />

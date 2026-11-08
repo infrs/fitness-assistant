@@ -15,12 +15,15 @@ import {
   type Language,
 } from '../i18n';
 import {
+  distanceUnitOf,
   foodUnitOf,
   heightUnitOf,
+  setDistanceUnit,
   setFoodUnit,
   setHeightUnit,
   setUnits,
   useProfile,
+  type DistanceUnit,
   type FoodUnit,
   type HeightUnit,
   type Units,
@@ -172,6 +175,10 @@ const FOOD_OPTIONS = [
   { value: 'g', label: 'g' },
   { value: 'oz', label: 'oz' },
 ] as const satisfies readonly { value: FoodUnit; label: string }[];
+const DISTANCE_OPTIONS = [
+  { value: 'km', label: 'km' },
+  { value: 'mi', label: 'mi' },
+] as const satisfies readonly { value: DistanceUnit; label: string }[];
 
 /** The units, used by the calculator, the tracker, the food pages and the journal. */
 function UnitsPicker({ guide }: { guide: boolean }) {
@@ -192,6 +199,9 @@ function UnitsPicker({ guide }: { guide: boolean }) {
         </UnitRow>
         <UnitRow label={t('Food')}>
           <Segmented options={translated(FOOD_OPTIONS)} value={foodUnitOf(profile)} color={palette.exercise} onChange={setFoodUnit} />
+        </UnitRow>
+        <UnitRow label={t('Distance')}>
+          <Segmented options={translated(DISTANCE_OPTIONS)} value={distanceUnitOf(profile)} color={palette.exercise} onChange={setDistanceUnit} />
         </UnitRow>
       </View>
 

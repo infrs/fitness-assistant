@@ -6,7 +6,7 @@ import { getExercise } from '../../data/exercises';
 import { formatNumber } from '../../data/format';
 import { progressSince, weekdayOf, type DayLog, type LoggedSet } from '../../data/journal';
 import { isBodyweight, isTimed, repsStart, sessionNumeral, sessionOn, usePlan, type PlannedExercise } from '../../data/planner';
-import { dateOf } from '../../dates';
+import { dateOf, shortDay } from '../../dates';
 import { DISPLAY, DISPLAY_BOLD, DISPLAY_ITALIC } from '../../fonts';
 import { t, tn } from '../../i18n';
 import { getDay, updateDay, type StoredDay } from '../../journal';
@@ -109,10 +109,13 @@ export function WorkoutEditor({ date, journal }: { date: string; journal: Map<st
 
   /** Each exercise's last sets logged before this day, found once when the journal changes. */
   const lastSets = useMemo(() => {
-    const last = new Map<string, LoggedSet[]>();
+    const last = new Map<string, { date: string; sets: LoggedSet[]; seconds: boolean }>();
     for (const day of journal.values()) {
       if (day.date >= date || !day.workout) continue;
-      for (const e of day.workout.exercises) if (e.sets.length) last.set(e.exercise.id, e.sets);
+      for (const e of day.workout.exercises) {
+        const kept = last.get(e.exercise.id);
+        if (e.sets.length && (!kept || kept.date < day.date)) last.set(e.exercise.id, { date: day.date, sets: e.sets, seconds: !!e.seconds });
+      }
     }
     return last;
   }, [journal, date]);
@@ -229,7 +232,9 @@ export function WorkoutEditor({ date, journal }: { date: string; journal: Map<st
           key={draft.id}
           draft={draft}
           index={e}
-          last={lastSets.get(draft.id)}
+          last={lastSets.get(draft.id)?.sets}
+          lastDate={lastSets.get(draft.id)?.date}
+          lastSeconds={lastSets.get(draft.id)?.seconds}
           unit={unit}
           onChange={onChange}
           onRemove={onRemove}
@@ -267,6 +272,8 @@ const ExerciseCard = memo(function ExerciseCard({
   draft,
   index: e,
   last,
+  lastDate,
+  lastSeconds,
   unit,
   onChange,
   onRemove,
@@ -275,6 +282,10 @@ const ExerciseCard = memo(function ExerciseCard({
   index: number;
   /** The sets logged the last time before this day. */
   last: LoggedSet[] | undefined;
+  /** The day those sets were logged. */
+  lastDate: string | undefined;
+  /** Whether those sets were seconds held. */
+  lastSeconds: boolean | undefined;
   unit: WeightUnit;
   onChange: ChangeExercise;
   onRemove: (index: number) => void;
@@ -299,20 +310,11 @@ const ExerciseCard = memo(function ExerciseCard({
         </Pressable>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={[styles.name, { color: palette.text }]}>{tn(exercise.name)}</Text>
-          <Text style={[styles.last, { color: palette.textMuted }]}>
-            {last
-              ? t('Last time: {sets}', {
-                  sets: last
-                    .map((s) => {
-                      const reps = draft.seconds ? t('{n} s', { n: s.reps }) : String(s.reps);
-                      return s.kg === null ? reps : `${formatNumber(shownWeight(s.kg, unit))} × ${reps}`;
-                    })
-                    .join(', '),
-                })
-              : draft.bodyweight
-                ? t('First time')
-                : t('First time: pick a weight you can lift with good form.')}
-          </Text>
+          {!last && (
+            <Text style={[styles.last, { color: palette.textMuted }]}>
+              {draft.bodyweight ? t('First time') : t('First time: pick a weight you can lift with good form.')}
+            </Text>
+          )}
         </View>
         {progress && !progress.first && delta !== 0 && (
           <View style={styles.change}>
@@ -344,6 +346,17 @@ const ExerciseCard = memo(function ExerciseCard({
       </View>
       <View style={styles.setHead}>
         <Text style={[styles.setHeadLabel, styles.setNo, { color: palette.textMuted }]}>{t('Set')}</Text>
+        {/* Beside each set number, that set from the last log of this exercise, to beat or match. */}
+        {last && lastDate && (
+          <View style={styles.lastColumn}>
+            <Text style={[styles.lastDate, { color: palette.textMuted }]} numberOfLines={1}>
+              {shortDay(dateOf(lastDate))}
+            </Text>
+            <Text style={[styles.setHeadLabel, { color: palette.textMuted }]} numberOfLines={1}>
+              {t('Last time')}
+            </Text>
+          </View>
+        )}
         {!draft.bodyweight && <Text style={[styles.setHeadLabel, styles.box, { color: palette.textMuted }]}>{unitLabel(unit)}</Text>}
         <Text style={[styles.setHeadLabel, styles.box, { color: palette.textMuted }]}>{t(draft.seconds ? 'Seconds' : 'Reps')}</Text>
         <View style={styles.check} />
@@ -360,6 +373,17 @@ const ExerciseCard = memo(function ExerciseCard({
         return (
           <View key={s} style={[styles.setRow, set.done && { backgroundColor: palette.exerciseSoft }]}>
             <Text style={[styles.setNumber, styles.setNo, { color: palette.text }]}>{s + 1}</Text>
+            {last && lastDate && (
+              <Text style={[styles.lastColumn, styles.lastCell, { color: last[s] ? palette.text : palette.textMuted }]} numberOfLines={1} adjustsFontSizeToFit>
+                {last[s]
+                  ? last[s].kg === null
+                    ? lastSeconds
+                      ? t('{n} s', { n: last[s].reps })
+                      : String(last[s].reps)
+                    : `${formatNumber(shownWeight(last[s].kg!, unit))} × ${lastSeconds ? t('{n} s', { n: last[s].reps }) : last[s].reps}`
+                  : '–'}
+              </Text>
+            )}
             {!draft.bodyweight && (
             <TextInput maxFontSizeMultiplier={MAX_TEXT_SCALE}
               value={set.kg}
@@ -512,6 +536,9 @@ const styles = StyleSheet.create({
   exerciseHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingBottom: 6 },
   name: { fontFamily: DISPLAY, fontSize: 17, lineHeight: 22 },
   last: { fontSize: 13, lineHeight: 18, fontVariant: ['tabular-nums'] },
+  lastColumn: { width: 76, alignItems: 'center' },
+  lastDate: { fontSize: 11, lineHeight: 14, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  lastCell: { fontSize: 13, fontWeight: '600', textAlign: 'center', fontVariant: ['tabular-nums'] },
   change: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   changeLabel: { fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
   modes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 12, paddingBottom: 6 },

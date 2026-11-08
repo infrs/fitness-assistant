@@ -209,7 +209,7 @@ export default function NutrientFoods() {
             <Text style={{ fontWeight: '700' }}>
               {t('Your daily need: {amount}.', { amount: formatAmount(daily, nutrient.unit) })}{' '}
             </Text>
-            {t('From the macro calculator; percentages below are of this amount.')}
+            {t('From the needs calculator; percentages below are of this amount.')}
           </Text>
           <Text style={[styles.yoursLink, { color: palette.food }]}>{t('Adjust')}</Text>
         </Pressable>

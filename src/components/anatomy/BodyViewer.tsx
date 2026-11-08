@@ -30,6 +30,10 @@ const IN_EXPO_GO = isRunningInExpoGo();
  * never showed, so they're written here directly, as Expo makes them: the props that are
  * functions by name, the rest as they are. Should the page's code still have run first, it's
  * loaded again, twice at most.
+ *
+ * Since SDK 58 the page has a script of its own that sets both again from
+ * `injectedObjectJson()`, which in Expo Go hands over nothing, so they were wiped out and the body
+ * never showed. So they're kept: setting them to nothing leaves them as they are.
  */
 function expoGoStartScript(props: AnatomyViewerProps): string {
   const names: string[] = [];
@@ -44,8 +48,16 @@ function expoGoStartScript(props: AnatomyViewerProps): string {
     JSON.stringify(value).replace(new RegExp('[' + String.fromCharCode(0x2028, 0x2029) + ']', 'g'), (c) => '\\u' + c.charCodeAt(0).toString(16));
   return `(function () {
   var missed = typeof window.$$EXPO_DOM_HOST_OS === 'undefined' && typeof window.__r === 'function';
-  window.$$EXPO_DOM_HOST_OS = ${json(Platform.OS)};
-  window.$$EXPO_INITIAL_PROPS = ${json({ names, props: values })};
+  function keep(name, value) {
+    var kept = value;
+    Object.defineProperty(window, name, {
+      configurable: true,
+      get: function () { return kept; },
+      set: function (next) { if (next !== undefined && next !== null) kept = next; },
+    });
+  }
+  keep('$$EXPO_DOM_HOST_OS', ${json(Platform.OS)});
+  keep('$$EXPO_INITIAL_PROPS', ${json({ names, props: values })});
   if (missed) {
     var tries = Number(sessionStorage.getItem('body-start-retries') || 0);
     if (tries < 2) {

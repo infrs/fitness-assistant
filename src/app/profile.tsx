@@ -1,173 +1,366 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, type Href } from 'expo-router';
-import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import * as Notifications from 'expo-notifications';
+import { router, useFocusEffect, type Href } from 'expo-router';
+import { useCallback, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { AppState, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CreditsName } from '../components/CreditsName';
+import { CreditsPanel, DiamondSupporters, emailUs } from '../components/CreditsPanel';
 import { BodyDetails } from '../components/foods/MacroCalculator';
-import { LanguageMenu } from '../components/LanguageMenu';
+import { Backup } from '../components/journal/Backup';
 import { Text } from '../components/ui/Text';
 import { formatNumber } from '../data/format';
-import { GOAL_OPTIONS, LEVEL_OPTIONS, STYLE_OPTIONS, usePlanner } from '../data/planner';
-import { NUTRIENTS_BY_KEY } from '../data/nutrients';
+import { usePlanner } from '../data/planner';
 import { dateOf, shortDay, timeText } from '../dates';
 import { useCustomFoods } from '../customFoods';
 import { CAPTION, DISPLAY } from '../fonts';
-import { dirIcon, getLanguage, LANGUAGE_NAMES, t } from '../i18n';
+import { dirIcon, t } from '../i18n';
 import { useJournal } from '../journal';
 import { useMeals } from '../meals';
-import { useMacroTargets, useProfile } from '../profile';
 import { useSaved } from '../saved';
+import { useAdPrivacyOptions } from '../support/ads';
+import { CONTACT_EMAIL } from '../support/config';
 import { usePalette } from '../theme';
-import { reminderTimes, usesFlOz, useWaterGoal, useWaterSettings, waterText } from '../water';
+import { replayTours, useTour, useTourScroll, useTourTarget } from '../tour';
+import { reminderTimes, useWaterSettings } from '../water';
 import { useWeightUnit, weightText } from '../weightUnits';
 
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
 /**
- * Everything the person has told the app, in one place: their body details (to change right
- * here), the language and units, the daily targets worked out from them, their training plan,
- * their water goal and what's in their journal. It all stays on the phone.
+ * The person's own page, kept short: what's saved, their body and goal weight, what's in their
+ * journal, which notifications are on, and the app's about, tutorial, journal file and contact,
+ * each a button of its own. The plan, water and daily needs live on their own tabs.
  */
 export default function ProfileScreen() {
   const palette = usePalette();
-  const profile = useProfile();
-  const targets = useMacroTargets();
   const plan = usePlanner();
   const water = useWaterSettings();
-  const waterGoal = useWaterGoal();
   const journal = useJournal();
   const meals = useMeals();
   const ownFoods = useCustomFoods();
   const saved = useSaved();
   const unit = useWeightUnit();
-  const us = usesFlOz(profile);
-  const [languageOpen, setLanguageOpen] = useState(false);
+  const allowed = useNotificationsAllowed();
+  const adPrivacy = useAdPrivacyOptions();
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [fileOpen, setFileOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
 
   const days = [...journal.values()];
   const logged = days.filter((d) => d.workout || d.cardio?.length || d.foods.length).length;
   const trainedDays = days.filter((d) => d.workout || d.cardio?.length).length;
   const lastWeighed = [...days].reverse().find((d) => d.bodyWeight !== undefined);
-  const ownNeeds = Object.values(profile.customNeeds ?? {}).filter(Boolean).length;
+  const savedCount = saved.exercises.length + saved.foods.length;
   const times = reminderTimes(water.reminders);
-  const style = STYLE_OPTIONS.find((o) => o.value === plan.style);
-  const goal = GOAL_OPTIONS.find((o) => o.value === plan.goal);
-  const level = LEVEL_OPTIONS.find((o) => o.value === plan.level);
+  const workoutOn = !!(plan.made && plan.reminders?.on);
+
+  // The first time, from the home tour: the details to fill in, then the reminders, then help and contact.
+  useTour('profile', [
+    {
+      key: 'details',
+      target: 'profile.details',
+      section: 'body',
+      free: true,
+      title: t('Fill in your details'),
+      text: t(
+        'Your sex, age, height and weight. The 3D body then shows your sex, and the calculator, the calories you burn and the charts use your numbers. You can change them here or in the calculator any time.',
+      ),
+    },
+    {
+      key: 'notifications',
+      target: 'profile.notifications',
+      section: 'body',
+      title: t('Your notifications'),
+      text: t('Which reminders are on. Tap one to turn it on or off.'),
+    },
+    {
+      key: 'about',
+      target: 'profile.about',
+      section: 'body',
+      title: t('Help and contact'),
+      text: t('See the tutorial again, save your journal to a file, or write to us.'),
+    },
+  ]);
+  const { frame: scrollFrame, view: scrollView, scroll } = useTourScroll('profile');
+  const detailsTarget = useTourTarget('profile.details');
+  const notificationsTarget = useTourTarget('profile.notifications');
+  const aboutTarget = useTourTarget('profile.about');
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-        <Text style={[styles.intro, { color: palette.textMuted }]}>
-          {t('Everything you’ve told the app, in one place. It stays on this phone, with no account.')}
-        </Text>
+      <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
+        <ScrollView
+          ref={scrollView}
+          {...scroll}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
+          <Text style={[styles.intro, { color: palette.textMuted }]}>
+            {t('Everything you’ve told the app, in one place. It stays on this phone, with no account.')}
+          </Text>
 
-        <BodyDetails />
+          {/* Near the top, where the home screen's bookmark button points too. */}
+          <List>
+            <ActionRow icon="bookmark-outline" label={t('Saved')} value={formatNumber(savedCount)} onPress={() => router.navigate('/saved')} first />
+          </List>
 
-        <Group title={t('Language')}>
-          <Row label={t('Language')} value={LANGUAGE_NAMES[getLanguage()]} onPress={() => setLanguageOpen(true)} first />
-        </Group>
+          <View ref={detailsTarget} collapsable={false} style={{ gap: 18 }}>
+            <BodyDetails simple />
+          </View>
 
-        <Group title={t('Your daily needs')}>
-          {targets ? (
-            <>
-              <Row label={t('Calories')} value={t('{kcal} kcal', { kcal: formatNumber(targets.kcal) })} first />
-              {(['protein', 'carbs', 'fat', 'fiber'] as const).map((key) => (
-                <Row key={key} label={t(NUTRIENTS_BY_KEY[key].name)} value={`${formatNumber(targets.grams[key])} ${t('g')}`} />
-              ))}
-            </>
-          ) : (
-            <Row label={t('Calories')} value={t('Fill in your details above')} first />
-          )}
-          <Row label={t('Water')} value={`${waterText(waterGoal, us)}${water.goal === null ? '' : ` · ${t('Your own')}`}`} />
-          <Row
-            label={t('Nutrients')}
-            value={ownNeeds ? (ownNeeds === 1 ? t('1 set by you') : t('{n} set by you', { n: ownNeeds })) : t('Worked out for you')}
-            href="/foods/macros"
-          />
-        </Group>
+          <Group title={t('Your journal')}>
+            <Row label={t('Days logged')} value={formatNumber(logged)} first href="/journal" />
+            <Row label={t('Days trained')} value={formatNumber(trainedDays)} />
+            <Row
+              label={t('Last weighed')}
+              value={lastWeighed ? `${weightText(lastWeighed.bodyWeight!, unit)} · ${shortDay(dateOf(lastWeighed.date))}` : t('Not yet')}
+            />
+            <Row label={t('Your own foods')} value={formatNumber(ownFoods.length)} />
+            <Row label={t('Saved meals')} value={formatNumber(meals.length)} />
+          </Group>
 
-        <Group title={t('Your plan')}>
-          {plan.made ? (
-            <>
-              {style && <Row label={t('Training style')} value={t(style.label)} first />}
-              {goal && <Row label={t('Goal')} value={t(goal.label)} />}
-              {level && <Row label={t('Level')} value={t(level.label)} />}
-              <Row
-                label={t('Training days')}
-                value={[t('{n} a week', { n: plan.sessions.length || plan.days }), t('{n} min', { n: plan.minutes })].join(' · ')}
+          <Group title={t('Notifications')} target={notificationsTarget}>
+            <StatusRow
+              icon="notifications-outline"
+              label={t('On this phone')}
+              detail={allowed === false ? t('Turned off in the phone’s settings') : undefined}
+              on={allowed}
+              onText={t('Allowed')}
+              offText={t('Not allowed')}
+              onPress={() => Linking.openSettings().catch(() => {})}
+              first
+            />
+            <StatusRow
+              icon="barbell-outline"
+              label={t('Workout reminders')}
+              detail={workoutOn ? timeText(plan.reminders!.hour, plan.reminders!.minute) : undefined}
+              on={workoutOn}
+              onPress={() => router.navigate('/train/setup')}
+            />
+            <StatusRow
+              icon="water-outline"
+              label={t('Water reminders')}
+              detail={
+                water.reminders.on && times.length
+                  ? t('{n} a day, {from} to {to}', {
+                      n: times.length,
+                      from: timeText(times[0].hour, times[0].minute),
+                      to: timeText(times[times.length - 1].hour, times[times.length - 1].minute),
+                    })
+                  : undefined
+              }
+              on={water.reminders.on}
+              onPress={() => router.navigate('/eat')}
+            />
+          </Group>
+
+          <View ref={aboutTarget} collapsable={false} style={{ gap: 8 }}>
+            <Text style={[styles.groupTitle, { color: palette.text }]}>{t('About')}</Text>
+            {/* The supporters lead the section: in plain sight, with the app's credits where they belong. */}
+            {/* A Diamond supporter's own name to send, right above where the names show. */}
+            <CreditsName />
+            <DiamondSupporters />
+            <List>
+              <ActionRow
+                icon="help-circle-outline"
+                label={t('Show the tutorial again')}
+                onPress={() => {
+                  replayTours();
+                  router.navigate('/');
+                }}
+                first
               />
-              <Row
-                label={t('Reminders')}
-                value={plan.reminders?.on ? timeText(plan.reminders.hour, plan.reminders.minute) : t('Off')}
-                href="/train/setup"
+              <ActionRow
+                icon="document-text-outline"
+                label={t('Your journal file')}
+                detail={t('Save it to a file, or read one back')}
+                open={fileOpen}
+                onPress={() => setFileOpen((o) => !o)}
               />
-            </>
-          ) : (
-            <Row label={t('Your plan')} value={t('Not made yet')} href="/train/setup" first />
-          )}
-        </Group>
-
-        <Group title={t('Water')}>
-          <Row label={t('Daily goal')} value={waterText(waterGoal, us)} first />
-          <Row
-            label={t('Reminders')}
-            value={
-              water.reminders.on
-                ? t('{n} a day, {from} to {to}', {
-                    n: times.length,
-                    from: timeText(times[0].hour, times[0].minute),
-                    to: timeText(times[times.length - 1].hour, times[times.length - 1].minute),
-                  })
-                : t('Off')
-            }
-            href="/eat"
-          />
-        </Group>
-
-        <Group title={t('Your journal')}>
-          <Row label={t('Days logged')} value={formatNumber(logged)} first href="/journal" />
-          <Row label={t('Days trained')} value={formatNumber(trainedDays)} />
-          <Row
-            label={t('Last weighed')}
-            value={lastWeighed ? `${weightText(lastWeighed.bodyWeight!, unit)} · ${shortDay(dateOf(lastWeighed.date))}` : t('Not yet')}
-          />
-          <Row label={t('Your own foods')} value={formatNumber(ownFoods.length)} />
-          <Row label={t('Saved meals')} value={formatNumber(meals.length)} />
-          <Row label={t('Saved')} value={formatNumber(saved.exercises.length + saved.foods.length)} href="/saved" />
-        </Group>
-      </ScrollView>
-      {languageOpen && <LanguageMenu open onClose={() => setLanguageOpen(false)} />}
+              {fileOpen && (
+                <View style={styles.inset}>
+                  <Backup />
+                </View>
+              )}
+              <ActionRow
+                icon="mail-outline"
+                label={t('Contact us')}
+                detail={t('Missing something? Tell us.')}
+                open={contactOpen}
+                onPress={() => setContactOpen((o) => !o)}
+              />
+              {contactOpen && (
+                <View style={[styles.inset, { gap: 8 }]}>
+                  <Text style={[styles.detail, { color: palette.textMuted }]}>
+                    {t('A food or exercise you’d like to see, an idea, or something that looks wrong. We read every message.')}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel={`${t('Email us')}: ${CONTACT_EMAIL}`}
+                    onPress={emailUs}
+                    style={({ pressed }) => [styles.emailButton, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.background }]}
+                  >
+                    <Ionicons name="mail-outline" size={18} color={palette.text} />
+                    <View style={{ flex: 1, gap: 2 }}>
+                      <Text style={[styles.actionLabel, { color: palette.text }]}>{t('Email us')}</Text>
+                      <Text selectable style={[styles.detail, { color: palette.textMuted }]}>
+                        {CONTACT_EMAIL}
+                      </Text>
+                    </View>
+                    <Ionicons name="open-outline" size={16} color={palette.textMuted} />
+                  </Pressable>
+                </View>
+              )}
+              {adPrivacy.required && <ActionRow icon="shield-checkmark-outline" label={t('Ad privacy settings')} onPress={adPrivacy.show} />}
+              <ActionRow icon="information-circle-outline" label={t('About & credits')} onPress={() => setAboutOpen(true)} />
+            </List>
+          </View>
+        </ScrollView>
+      </View>
+      <CreditsPanel brief open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </SafeAreaView>
   );
 }
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+/** Whether the phone lets the app send notifications; null until it's known. Checked again on coming back to the app or the screen. */
+function useNotificationsAllowed(): boolean | null {
+  const [allowed, setAllowed] = useState<boolean | null>(null);
+  const check = useCallback(() => {
+    Notifications.getPermissionsAsync()
+      .then((p) => setAllowed(p.granted))
+      .catch(() => setAllowed(null));
+  }, []);
+  useFocusEffect(check);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && check());
+    return () => sub.remove();
+  }, [check]);
+  return allowed;
+}
+
+function Group({ title, target, children }: { title: string; target?: ReturnType<typeof useTourTarget>; children: ReactNode }) {
   const palette = usePalette();
   return (
-    <View style={{ gap: 8 }}>
+    <View ref={target} collapsable={false} style={{ gap: 8 }}>
       <Text style={[styles.groupTitle, { color: palette.text }]}>{title}</Text>
-      <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>{children}</View>
+      <List>{children}</List>
     </View>
   );
 }
 
-/** A detail and its value; with `href` or `onPress`, a tap opens where it's changed. */
-function Row({ label, value, first = false, href, onPress }: { label: string; value: string; first?: boolean; href?: Href; onPress?: () => void }) {
+function List({ children }: { children: ReactNode }) {
   const palette = usePalette();
-  const press = onPress ?? (href ? () => router.navigate(href) : undefined);
+  return <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>{children}</View>;
+}
+
+const divider = (first: boolean, color: string) => !first && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: color };
+
+/** A detail and its value; with `href`, a tap opens where it's changed. */
+function Row({ label, value, first = false, href }: { label: string; value: string; first?: boolean; href?: Href }) {
+  const palette = usePalette();
   const content = (
     <>
       <Text style={[styles.label, { color: palette.text }]}>{label}</Text>
       <Text style={[styles.value, { color: palette.textMuted }]} numberOfLines={2}>
         {value}
       </Text>
-      {press && <Ionicons name={dirIcon('chevron-forward')} size={16} color={palette.textMuted} />}
+      {href && <Ionicons name={dirIcon('chevron-forward')} size={16} color={palette.textMuted} />}
     </>
   );
-  const style = [styles.row, !first && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border }];
-  return press ? (
-    <Pressable accessibilityRole="button" onPress={press} style={({ pressed }) => [...style, pressed && { backgroundColor: palette.cardPressed }]}>
+  const style = [styles.row, divider(first, palette.border)];
+  return href ? (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.navigate(href)}
+      style={({ pressed }) => [...style, pressed && { backgroundColor: palette.cardPressed }]}
+    >
       {content}
     </Pressable>
   ) : (
     <View style={style}>{content}</View>
+  );
+}
+
+/** A button of its own in a list: an icon, what it does, and a chevron (or an arrow that turns, when it opens in place). */
+function ActionRow({
+  icon,
+  label,
+  detail,
+  value,
+  open,
+  first = false,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  detail?: string;
+  value?: string;
+  /** Set for a row that opens below itself. */
+  open?: boolean;
+  first?: boolean;
+  onPress: () => void;
+}) {
+  const palette = usePalette();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={open === undefined ? undefined : { expanded: open }}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, divider(first, palette.border), pressed && { backgroundColor: palette.cardPressed }]}
+    >
+      <Ionicons name={icon} size={20} color={palette.text} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[styles.actionLabel, { color: palette.text }]}>{label}</Text>
+        {detail && <Text style={[styles.detail, { color: palette.textMuted }]}>{detail}</Text>}
+      </View>
+      {value !== undefined && <Text style={[styles.value, { color: palette.textMuted }]}>{value}</Text>}
+      <Ionicons name={open === undefined ? dirIcon('chevron-forward') : open ? 'chevron-up' : 'chevron-down'} size={16} color={palette.textMuted} />
+    </Pressable>
+  );
+}
+
+/** A notification and whether it's on, as a pill; a tap opens where it's turned on or off. */
+function StatusRow({
+  icon,
+  label,
+  detail,
+  on,
+  onText = t('On'),
+  offText = t('Off'),
+  first = false,
+  onPress,
+}: {
+  icon: IconName;
+  label: string;
+  detail?: string;
+  on: boolean | null;
+  onText?: string;
+  offText?: string;
+  first?: boolean;
+  onPress: () => void;
+}) {
+  const palette = usePalette();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={on === null ? label : `${label}: ${on ? onText : offText}`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, divider(first, palette.border), pressed && { backgroundColor: palette.cardPressed }]}
+    >
+      <Ionicons name={icon} size={20} color={palette.text} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[styles.actionLabel, { color: palette.text }]}>{label}</Text>
+        {detail && <Text style={[styles.detail, { color: palette.textMuted }]}>{detail}</Text>}
+      </View>
+      {on !== null && (
+        <View style={[styles.pill, on ? { backgroundColor: palette.text } : { borderColor: palette.border, borderWidth: 1 }]}>
+          <Text style={[styles.pillLabel, { color: on ? palette.background : palette.textMuted }]}>{on ? onText : offText}</Text>
+        </View>
+      )}
+      <Ionicons name={dirIcon('chevron-forward')} size={16} color={palette.textMuted} />
+    </Pressable>
   );
 }
 
@@ -176,7 +369,13 @@ const styles = StyleSheet.create({
   intro: { ...CAPTION, fontSize: 15, lineHeight: 21 },
   groupTitle: { fontFamily: DISPLAY, fontSize: 20, lineHeight: 26 },
   list: { borderWidth: 1, borderRadius: 10, overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, paddingVertical: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 14, paddingVertical: 10 },
   label: { flex: 1, fontSize: 15, fontWeight: '600' },
+  actionLabel: { fontSize: 15, fontWeight: '600' },
+  detail: { fontSize: 13, lineHeight: 18 },
   value: { flexShrink: 1, maxWidth: '60%', fontSize: 14, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  pill: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
+  pillLabel: { fontSize: 12, fontWeight: '700' },
+  emailButton: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 8, borderWidth: 1 },
+  inset: { paddingHorizontal: 12, paddingBottom: 12, marginTop: -8 },
 });

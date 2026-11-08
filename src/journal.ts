@@ -13,6 +13,7 @@ import { getPlanner, updatePlanner, type PlanSettings } from './data/planner';
 import { deleteDays, readDays, writeDays } from './journalDb';
 import { getMeals, mergeMeals, type SavedMeal } from './meals';
 import { getCustomFoods, mergeCustomFoods, type CustomFood } from './customFoods';
+import { askForRatingSoon } from './support/rating';
 
 /** A day as it's kept: ids and numbers only, so years of it stay small. */
 export interface StoredDay {
@@ -44,6 +45,8 @@ export interface StoredCardio {
   id: string;
   level: number;
   minutes: number;
+  /** The exact speed in km/h, when logged by pace. */
+  kmh?: number;
 }
 
 let days = new Map<string, StoredDay>();
@@ -136,6 +139,7 @@ export function updateDay(date: string, change: (day: StoredDay) => Partial<Stor
   if (soon) emitSoon();
   else emit();
   scheduleWrite(date);
+  askForRatingSoon();
 }
 
 export function getDay(date: string): StoredDay | undefined {
@@ -220,7 +224,7 @@ function resolve(stored: Map<string, StoredDay>): Map<string, DayLog> {
       cardio: day.cardio?.length
         ? day.cardio.flatMap((c) => {
             const activity = getCardio(c.id);
-            return activity && c.minutes > 0 ? [{ activity, level: c.level, minutes: c.minutes }] : [];
+            return activity && c.minutes > 0 ? [{ activity, level: c.level, minutes: c.minutes, kmh: typeof c.kmh === 'number' && c.kmh > 0 ? c.kmh : undefined }] : [];
           })
         : undefined,
       foods: day.foods.flatMap((f, position) => {
@@ -245,7 +249,7 @@ export function storedOf(log: DayLog, updated = Date.now()): StoredDay {
       minutes: log.workout.minutes,
       exercises: log.workout.exercises.map((e) => ({ id: e.exercise.id, sets: e.sets, seconds: e.seconds })),
     },
-    cardio: log.cardio?.map((c) => ({ id: c.activity.id, level: c.level, minutes: c.minutes })),
+    cardio: log.cardio?.map((c) => ({ id: c.activity.id, level: c.level, minutes: c.minutes, kmh: c.kmh })),
     foods: log.foods.map((f) => ({ id: f.food.id, meal: f.meal, servings: f.servings, unit: f.unit })),
     bodyWeight: log.bodyWeight,
     water: log.water,

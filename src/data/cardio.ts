@@ -279,6 +279,52 @@ export function levelOf(activity: CardioActivity, level: number): CardioLevel {
   return activity.levels[Math.max(0, Math.min(activity.levels.length - 1, Math.round(level)))];
 }
 
+/** The speeds an activity can be logged at, in km/h, for the ones logged by pace. */
+export const SPEED_LIMITS: Partial<Record<CardioId, { min: number; max: number }>> = {
+  walking: { min: 1, max: 10 },
+  running: { min: 4, max: 30 },
+  cycling: { min: 5, max: 60 },
+};
+
+/** Whether an activity is logged by its exact speed rather than how hard it felt. */
+export const bySpeed = (activity: CardioActivity) => SPEED_LIMITS[activity.id] !== undefined;
+
+/** A level's speed in km/h: the middle of a range. */
+const levelKmh = (level: CardioLevel) => (Array.isArray(level.kmh) ? (level.kmh[0] + level.kmh[1]) / 2 : level.kmh);
+
+/**
+ * The MET at an exact speed, read off the Compendium's paces for the activity: between two of its
+ * paces, in proportion; past the first or last, along the slope of the nearest two, never under 2.
+ */
+export function metAtSpeed(activity: CardioActivity, kmh: number): number {
+  const points = activity.levels
+    .flatMap((l) => (l.kmh === undefined ? [] : [{ kmh: levelKmh(l)!, met: l.met }]))
+    .sort((a, b) => a.kmh - b.kmh);
+  if (points.length < 2) return levelOf(activity, activity.start).met;
+  let i = points.findIndex((p) => p.kmh >= kmh);
+  if (i <= 0) i = i === 0 ? 1 : points.length - 1;
+  const a = points[i - 1];
+  const b = points[i];
+  const met = a.met + ((kmh - a.kmh) / (b.kmh - a.kmh)) * (b.met - a.met);
+  return Math.max(2, met);
+}
+
+/** The level nearest a speed, for what still goes by level (and older versions of the app). */
+export function levelAtSpeed(activity: CardioActivity, kmh: number): number {
+  let best = 0;
+  activity.levels.forEach((l, i) => {
+    const at = levelKmh(l);
+    const bestAt = levelKmh(activity.levels[best]);
+    if (at !== undefined && (bestAt === undefined || Math.abs(at - kmh) < Math.abs(bestAt - kmh))) best = i;
+  });
+  return best;
+}
+
+/** A session's MET: at its exact speed when it has one, else its level's. */
+export function cardioMet(done: { activity: CardioActivity; level: number; kmh?: number }): number {
+  return done.kmh !== undefined && bySpeed(done.activity) ? metAtSpeed(done.activity, done.kmh) : levelOf(done.activity, done.level).met;
+}
+
 /** The minutes a session can be logged as. */
 export const CARDIO_MINUTES = { min: 1, max: 600 } as const;
 

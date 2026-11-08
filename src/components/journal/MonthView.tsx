@@ -150,16 +150,6 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
         title: t('The day’s food'),
         text: t('Its line shows the day’s calories, protein and water. Open it to see what you ate and what it fed, or to add food to that day.'),
       },
-      {
-        key: 'backup',
-        target: 'journal.backup',
-        section: 'anatomy',
-        enter: () => setOpen(null),
-        title: t('Keep a copy'),
-        text: t(
-          'Your days stay on this phone, with no account. Save them to a file to keep a copy or to move to a new phone, then tap Read a file there to bring them back.',
-        ),
-      },
     ],
     { enabled: active },
   );

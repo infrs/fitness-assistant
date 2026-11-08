@@ -1,29 +1,42 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useDeferredValue, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, View, type ListRenderItemInfo } from 'react-native';
+import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
+import { FlatList, Pressable, ScrollView, StyleSheet, View, type ListRenderItemInfo } from 'react-native';
 import { AreaCard } from '../../components/exercises/AreaCard';
 import { ExerciseRow } from '../../components/exercises/ExerciseResults';
 import { REGION_IMAGES } from '../../components/exercises/groupImages.generated';
+import { Chip } from '../../components/ui/Chip';
 import { SearchBar } from '../../components/ui/SearchBar';
 import { Text } from '../../components/ui/Text';
-import { searchExercises, searchMuscles, type MuscleMatch } from '../../data/exerciseSearch';
-import { countExercises, EXERCISES, type ExerciseMatch } from '../../data/exercises';
-import { subMusclesOf } from '../../data/muscles';
+import { searchExercises } from '../../data/exerciseSearch';
+import { countExercises, EQUIPMENT_FILTERS, EXERCISES, type EquipmentFilter, type Exercise, type ExerciseMatch } from '../../data/exercises';
+import { MUSCLE_GROUP_BY_ID, MUSCLE_GROUP_INFO, subMusclesOf, type MuscleGroupId } from '../../data/muscles';
 import { REGIONS } from '../../data/regions';
 import { CAPTION, DISPLAY } from '../../fonts';
-import { count, dirIcon, t, tn } from '../../i18n';
+import { count, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
 import { useTour, useTourTarget } from '../../tour';
 
+/** Every exercise A–Z by its English name, for the filters with nothing typed. Plain comparison: localeCompare is slow on Android. */
+const BY_NAME = [...EXERCISES].sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1));
+
+function toggled<T>(list: T[], value: T): T[] {
+  return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+}
+
 /**
  * The training areas as cards; each opens its best exercises, then its groups and muscles.
- * The search at the top finds any exercise (and muscle) by name.
+ * The search at the top finds any exercise (and muscle) by name, and its filters narrow every
+ * exercise down by the muscle it works and the equipment it needs.
  */
 export function ExerciseLibrary({ active = true }: { active?: boolean }) {
   const palette = usePalette();
   const [query, setQuery] = useState('');
-  const searching = query.trim().length > 0;
+  const [groups, setGroups] = useState<MuscleGroupId[]>([]);
+  const [equipment, setEquipment] = useState<EquipmentFilter[]>([]);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterCount = groups.length + equipment.length;
+  const searching = query.trim().length > 0 || filterCount > 0;
   const firstArea = useTourTarget('exercises.area');
   useTour('exercises', [
     {
@@ -31,7 +44,7 @@ export function ExerciseLibrary({ active = true }: { active?: boolean }) {
       target: 'exercises.search',
       section: 'exercise',
       title: t('Search'),
-      text: t('Find any exercise by its name, or a muscle to see all of its exercises.'),
+      text: t('Find any exercise by its name, or open Filters to pick a muscle and your equipment.'),
     },
     {
       key: 'area',
@@ -60,8 +73,67 @@ export function ExerciseLibrary({ active = true }: { active?: boolean }) {
         accessibilityLabel={t('Search exercises')}
         fieldRef={useTourTarget('exercises.search')}
       />
+      <View style={styles.filterBar}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: filtersOpen }}
+          onPress={() => setFiltersOpen((o) => !o)}
+          style={({ pressed }) => [
+            styles.filterButton,
+            { borderColor: filterCount ? palette.exercise : palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card },
+          ]}
+        >
+          <Ionicons name="options-outline" size={18} color={filterCount ? palette.exercise : palette.text} />
+          <Text style={[styles.filterButtonLabel, { color: filterCount ? palette.exercise : palette.text }]}>
+            {filterCount ? t('Filters ({n})', { n: filterCount }) : t('Filters')}
+          </Text>
+          <Ionicons name={filtersOpen ? 'chevron-up' : 'chevron-down'} size={16} color={palette.textMuted} />
+        </Pressable>
+        {filterCount > 0 && (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setGroups([]);
+              setEquipment([]);
+            }}
+            hitSlop={8}
+            style={styles.reset}
+          >
+            <Text style={[styles.resetLabel, { color: palette.exercise }]}>{t('Reset filters')}</Text>
+          </Pressable>
+        )}
+      </View>
+      {filtersOpen && (
+        <View style={styles.filters}>
+          <FilterRow label={t('Muscle')}>
+            {MUSCLE_GROUP_INFO.map((g) => (
+              <Chip
+                key={g.id}
+                label={tn(g.label)}
+                color={palette.exercise}
+                selected={groups.includes(g.id)}
+                toggles
+                onPress={() => setGroups((list) => toggled(list, g.id))}
+              />
+            ))}
+          </FilterRow>
+          <FilterRow label={t('Equipment')}>
+            {EQUIPMENT_FILTERS.map((f) => (
+              <Chip
+                key={f.value}
+                label={t(f.label)}
+                icon={f.icon as never}
+                color={palette.exercise}
+                selected={equipment.includes(f.value)}
+                toggles
+                onPress={() => setEquipment((list) => toggled(list, f.value))}
+              />
+            ))}
+          </FilterRow>
+        </View>
+      )}
       {searching ? (
-        <SearchResults query={query} />
+        <SearchResults query={query} groups={groups} equipment={equipment} />
       ) : (
         <FlatList
           data={REGIONS}
@@ -110,21 +182,45 @@ const exerciseKey = (match: ExerciseMatch) => match.exercise.id;
 const renderExercise = ({ item }: ListRenderItemInfo<ExerciseMatch>) => <ExerciseRow match={item} />;
 const RowGap = () => <View style={styles.gap} />;
 
-/** Muscles named like the search, then every exercise that matches it. */
-function SearchResults({ query }: { query: string }) {
+/** A filter's name over its chips, which scroll sideways. */
+function FilterRow({ label, children }: { label: string; children: ReactNode }) {
   const palette = usePalette();
-  // Letters show in the field straight away; the list catches up right after.
-  const shown = useDeferredValue(query);
-  const exercises = useMemo(
-    () => searchExercises(shown).map((exercise): ExerciseMatch => ({ exercise, focus: [], topPick: false })),
-    [shown],
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={[styles.filterLabel, { color: palette.textMuted }]}>{label}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.chipRow}>
+        {children}
+      </ScrollView>
+    </View>
   );
-  const muscles = useMemo(() => searchMuscles(shown), [shown]);
+}
 
-  if (!exercises.length && !muscles.length) {
+/** Whether an exercise works one of the muscle groups and needs one of the kinds of equipment; nothing picked lets all through. */
+function passes(exercise: Exercise, groups: MuscleGroupId[], equipment: EquipmentFilter[]): boolean {
+  if (equipment.length && !equipment.includes(exercise.equipment)) return false;
+  if (groups.length && !groups.some((g) => exercise.primary.includes(MUSCLE_GROUP_BY_ID[g].muscle))) return false;
+  return true;
+}
+
+/** Every exercise that matches the search and the filters (the muscle filter, not a list of muscles, narrows by muscle). */
+function SearchResults({ query, groups, equipment }: { query: string; groups: MuscleGroupId[]; equipment: EquipmentFilter[] }) {
+  const palette = usePalette();
+  // Letters and chips show straight away; the list catches up right after.
+  const shown = useDeferredValue(useMemo(() => ({ query, groups, equipment }), [query, groups, equipment]));
+  const typed = shown.query.trim().length > 0;
+  const exercises = useMemo(
+    () =>
+      (typed ? searchExercises(shown.query) : BY_NAME)
+        .filter((exercise) => passes(exercise, shown.groups, shown.equipment))
+        .map((exercise): ExerciseMatch => ({ exercise, focus: [], topPick: false })),
+    [shown, typed],
+  );
+  if (!exercises.length) {
     return (
       <Text style={[styles.empty, { color: palette.textMuted }]}>
-        {t('No exercises match “{query}”. Try a simpler word, like “curl” or “squat”.', { query: shown.trim() })}
+        {typed
+          ? t('No exercises match “{query}”. Try a simpler word, like “curl” or “squat”.', { query: shown.query.trim() })
+          : t('No exercises match these filters. Try removing one.')}
       </Text>
     );
   }
@@ -143,16 +239,6 @@ function SearchResults({ query }: { query: string }) {
       keyboardDismissMode="on-drag"
       ListHeaderComponent={
         <View style={styles.header}>
-          {muscles.length > 0 && (
-            <View style={styles.section}>
-              <Text style={[styles.sectionTitle, { color: palette.text }]}>{t('Muscles')}</Text>
-              <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
-                {muscles.map((muscle, i) => (
-                  <MuscleRow key={muscle.key} muscle={muscle} first={i === 0} />
-                ))}
-              </View>
-            </View>
-          )}
           {exercises.length > 0 && (
             <Text style={[styles.sectionTitle, { color: palette.text }]}>
               {count(exercises.length, 'exercise')}
@@ -161,28 +247,6 @@ function SearchResults({ query }: { query: string }) {
         </View>
       }
     />
-  );
-}
-
-/** A muscle group or muscle; opens its exercises, best first. */
-function MuscleRow({ muscle, first }: { muscle: MuscleMatch; first: boolean }) {
-  const palette = usePalette();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => router.push({ pathname: '/exercises/list', params: { muscles: muscle.muscles.join(',') } })}
-      style={({ pressed }) => [
-        styles.row,
-        !first && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border },
-        pressed && { backgroundColor: palette.cardPressed },
-      ]}
-    >
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[styles.name, { color: palette.text }]}>{tn(muscle.label)}</Text>
-        <Text style={[styles.detail, { color: palette.textMuted }]}>{muscle.group ? tn(muscle.group) : t('Muscle group')}</Text>
-      </View>
-      <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.exercise} />
-    </Pressable>
   );
 }
 
@@ -197,5 +261,13 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 12 },
   name: { fontFamily: DISPLAY, fontSize: 18, lineHeight: 23 },
   detail: { fontSize: 13 },
+  filterBar: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingBottom: 8 },
+  filterButton: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1 },
+  filterButtonLabel: { fontSize: 14, fontWeight: '600' },
+  reset: { minHeight: 40, justifyContent: 'center' },
+  resetLabel: { fontSize: 14, fontWeight: '600' },
+  filters: { gap: 10, paddingBottom: 8 },
+  filterLabel: { ...CAPTION, paddingHorizontal: 16 },
+  chipRow: { gap: 8, paddingHorizontal: 16 },
   empty: { fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 24, paddingHorizontal: 16 },
 });

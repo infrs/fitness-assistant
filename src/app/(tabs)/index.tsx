@@ -4,7 +4,6 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { collectionProgress, freeCardReady, useCollection } from '../../collection';
-import { CreditsPanel } from '../../components/CreditsPanel';
 import { AnatomyFigure } from '../../components/home/AnatomyFigure';
 import { EquipmentFigure } from '../../components/home/EquipmentFigure';
 import { FoodFigure } from '../../components/home/FoodFigure';
@@ -27,7 +26,7 @@ import { count, isRTL, t } from '../../i18n';
 import { useJournalCounts } from '../../journal';
 import { perksOf, useSupport } from '../../support/store';
 import { isThemeUnlocked, onShell, readableOnWhite, shellColor, THEMES, usePalette, type Palette, type Section } from '../../theme';
-import { useTour, useTourScroll, useTourTarget, type TourStep } from '../../tour';
+import { endTour, useTour, useTourScroll, useTourTarget, type TourStep } from '../../tour';
 
 /** The app's name, a brand word, so it isn't translated. */
 const NAME = 'Body Atlas';
@@ -62,7 +61,6 @@ export default function Home() {
   const collection = useCollection();
   const screen = useWindowDimensions();
   const logged = useJournalCounts();
-  const [creditsOpen, setCreditsOpen] = useState(false);
   // The room there is: the screen under the safe area, and what the top bar and name take of it.
   const [frameHeight, setFrameHeight] = useState(0);
   const [headHeight, setHeadHeight] = useState(0);
@@ -219,8 +217,17 @@ export default function Home() {
         title: t('The tabs'),
         text: t('These tabs take you to each part of the app from anywhere, and Home brings you back here.'),
       },
+      // Last, the profile: tapping it ends this tour, and the profile's own asks for the details.
+      {
+        key: 'profile',
+        target: 'home.profile',
+        tap: true,
+        optional: true,
+        section: 'body',
+        title: t('Your profile'),
+        text: t('Tap here to fill in your details: sex, age, height and weight. The 3D body, the calculator and the calories you burn all use them.'),
+      },
     ],
-    { enabled: !creditsOpen },
   );
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1 }}>
@@ -242,7 +249,13 @@ export default function Home() {
           }}
         >
           <View onLayout={(event) => setHeadHeight(event.nativeEvent.layout.height)}>
-            <TopBar onLanguage={() => setLanguageOpen(true)} onAbout={() => setCreditsOpen(true)} />
+            <TopBar
+              onLanguage={() => setLanguageOpen(true)}
+              onProfile={() => {
+                if (tour.step?.key === 'profile') endTour('home');
+                router.push('/profile');
+              }}
+            />
             <View style={styles.masthead}>
               {/* A Latin name sets itself left; in Arabic it goes to the start side with the rules under it.
                   A supporter's seal stands beside it, where it has the room it needs. */}
@@ -271,7 +284,6 @@ export default function Home() {
           </View>
         </ScrollView>
       </View>
-      <CreditsPanel open={creditsOpen} onClose={() => setCreditsOpen(false)} />
       {languageOpen && <LanguageMenu open guide={tour.running} onClose={() => setLanguageOpen(false)} />}
     </SafeAreaView>
   );

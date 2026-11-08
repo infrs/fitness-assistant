@@ -2,7 +2,9 @@
 // make (a first draft from fixed session templates of real exercises, adjusted for the answers),
 // and from then on the person's own sessions, which they can change in every way. Kept on the device.
 
+import { getProfile } from '../profile';
 import { createStore } from '../storage';
+import { askForRatingSoon } from '../support/rating';
 import { TOP_PICKS_BY_GROUP, TOP_PICKS_BY_MUSCLE } from './exerciseRanking';
 import { EXERCISES, getExercise, KIT_OPTIONS, type Exercise } from './exercises';
 import type { Equipment, Level, Muscle } from './types';
@@ -120,12 +122,23 @@ export const sessionNumeral = (index: number) => ROMAN[index] ?? String(index + 
 
 const newId = () => `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
+/**
+ * Who the plan is for: the one picked in the setup, else from the sex set in the profile (a
+ * women's plan for a woman), else the usual plan.
+ */
+export function audienceOf(settings: Pick<PlanSettings, 'audience'>, sex: 'male' | 'female' | null): PlanAudience {
+  return settings.audience ?? (sex === 'female' ? 'women' : 'general');
+}
+
+/** The answers, with who it's for filled in from the profile when it wasn't picked. */
+const withAudience = (s: PlanSettings): PlanSettings => ({ ...s, audience: audienceOf(s, getProfile().sex) });
+
 /** Makes the plan again from the answers, replacing the sessions the person had. */
 export function makePlanFromAnswers() {
   store.update((s) => ({
     made: true,
     emptied: false,
-    sessions: makePlan(s).map((session) => ({
+    sessions: makePlan(withAudience(s)).map((session) => ({
       id: newId(),
       name: session.name,
       trains: session.trains,
@@ -133,6 +146,7 @@ export function makePlanFromAnswers() {
       exercises: session.exercises.map(({ exercise, ...dose }) => ({ id: exercise.id, ...dose })),
     })),
   }));
+  askForRatingSoon();
 }
 
 /** The plan's sessions with their exercises looked up, in the order they were made. */
@@ -171,6 +185,7 @@ export function updateSession(id: string, change: (session: StoredSession) => Pa
       ),
     };
   });
+  askForRatingSoon();
 }
 
 /** A new, empty session, on a day if one is given; returns its id. */
@@ -183,6 +198,7 @@ export function addSession(weekday: number | null): string {
       { id, name: `Session ${sessionNumeral(sessions.length)}`, weekday, exercises: [] },
     ],
   }));
+  askForRatingSoon();
   return id;
 }
 
@@ -231,7 +247,7 @@ function adjusted(dose: { sets: number; reps: string; rest: number }, settings: 
 
 /** The dose a newly added exercise starts with, from the person's goal (and body weight when it needs no equipment). */
 export function startingDose(exercise?: Exercise): Dose {
-  const dose = doseFor(exercise, store.get());
+  const dose = doseFor(exercise, withAudience(store.get()));
   return exercise && isBodyweight(exercise) ? { ...dose, bodyweight: true } : dose;
 }
 

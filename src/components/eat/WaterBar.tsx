@@ -178,7 +178,7 @@ function WaterSettingsPanel({ us, goal }: { us: boolean; goal: number }) {
       {/* The goal follows the calculator's results until it's changed here. */}
       {ownGoal === null ? (
         <Text style={[styles.note, { color: palette.textMuted }]}>
-          {t('Set from the macro calculator: all the water you need a day, from drinks and food together. Change it here to set your own.')}
+          {t('Set from the needs calculator: all the water you need a day, from drinks and food together. Change it here to set your own.')}
         </Text>
       ) : (
         <Pressable

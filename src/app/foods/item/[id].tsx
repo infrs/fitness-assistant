@@ -12,7 +12,7 @@ import { Text } from '../../../components/ui/Text';
 import { popularNutrientsOf, priceOf, PRICE_LABELS } from '../../../data/foodTags';
 import { getFood, servingText, type Food } from '../../../data/foods';
 import { DIET_LABELS, FOOD_GROUP_LABELS, formatAmount, formatNumber, formatPercent, splitName } from '../../../data/format';
-import { NUTRIENT_SECTIONS, NUTRIENTS, NUTRIENTS_BY_KEY, sectionNutrients, type NutrientDef, type NutrientKey, type NutrientSectionId } from '../../../data/nutrients';
+import { NUTRIENT_SECTIONS, NUTRIENTS_BY_KEY, OTHER_AMINO_ACIDS, sectionNutrients, type NutrientDef, type NutrientKey, type NutrientSectionId } from '../../../data/nutrients';
 import { proteinQuality } from '../../../data/proteinQuality';
 import { CAPTION, DISPLAY } from '../../../fonts';
 import { dirIcon, getLanguage, listSeparator, t } from '../../../i18n';
@@ -36,8 +36,8 @@ const SECTIONS: { id: Section; title: string }[] = NUTRIENT_SECTIONS.flatMap((se
       ]
     : [{ id: section.id, title: section.title }],
 );
-const OTHER_AMINO = NUTRIENTS.filter((n) => n.category === 'aminoAcid' && !n.listed);
-const nutrientsOf = (section: Section): readonly NutrientDef[] => (section === 'otherAmino' ? OTHER_AMINO : sectionNutrients(section));
+
+const nutrientsOf = (section: Section): readonly NutrientDef[] => (section === 'otherAmino' ? OTHER_AMINO_ACIDS : sectionNutrients(section));
 
 /** Shown indented under fiber in the carbohydrates, since they are part of it. */
 const PART_OF_FIBER = new Set<NutrientKey>(['solubleFiber', 'insolubleFiber']);
@@ -124,8 +124,8 @@ export default function FoodDetail() {
           {t(
             targets
               ? isPersonal(person)
-                ? '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of what your age and sex need for the rest.'
-                : '% = share of a day: of your own needs from the macro calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.'
+                ? '% = share of a day: of your own needs from the needs calculator for protein, carbs, fat and fiber, and of what your age and sex need for the rest.'
+                : '% = share of a day: of your own needs from the needs calculator for protein, carbs, fat and fiber, and of the Daily Value for the rest.'
               : isPersonal(person)
                 ? '% = share of a day: of what your age and sex need, and of the Daily Value for protein, carbs, fat and fiber.'
                 : '% = share of the Daily Value.',
@@ -150,13 +150,12 @@ const NutrientTables = memo(function NutrientTables({ food, grams }: { food: Foo
   const targets = useMacroTargets();
   const person = usePerson();
   const scale = grams / 100;
-  // Every nutrient, in the same order on every food: those it has none of show 0, and those USDA
-  // didn't measure in it say so.
+  // Every nutrient, in the same order on every food. One USDA didn't measure in it shows 0 like one
+  // it has none of (the owner's choice: "no data" read as the app lacking it).
   const rowsFor = (section: Section): Row[] =>
     nutrientsOf(section).map((def) => {
-      const per100g = food.per100g[def.key];
-      const known = per100g !== undefined;
-      const amount = (per100g ?? 0) * scale;
+      const known = true;
+      const amount = (food.per100g[def.key] ?? 0) * scale;
       const daily = dailyTargetOf(def, targets, person);
       // Limits on supplements count a food of the person's own (a multivitamin), not USDA's foods.
       const ulAmount = ulAmountOf(def, amount, (key) => (food.per100g[key] ?? 0) * scale, food.id < 0 ? amount : 0);
