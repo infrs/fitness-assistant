@@ -28,13 +28,21 @@ interface AnatomyFigureProps {
 /**
  * The body's layers in turn, like peeling them on the 3D body: a line sweeps from head to hips,
  * and the next layer shows behind it. After the bones come the muscles again, so it goes round.
+ *
+ * Only what can be seen is drawn: the layer showing and, while it sweeps in, the next one. The
+ * layers under them are hidden (a view with no opacity isn't drawn at all), as drawing four whole
+ * pictures over one another on every frame of a change made older phones stutter.
  */
 export function AnatomyFigure({ clock, width, height, paper, ink, muted, dots }: AnatomyFigureProps) {
   const size = { width, height };
+  // The first picture, until the first sweep has covered it.
+  const base = useAnimatedStyle(() => ({ opacity: Math.floor(clock.get()) === 0 ? 1 : 0 }));
   return (
     // Clipped: each sweep's window waits above the figure until its turn.
     <View style={[size, { overflow: 'hidden' }]}>
-      <Image source={LAYERS[0].image} style={size} resizeMode="contain" />
+      <Animated.View style={base}>
+        <Image source={LAYERS[0].image} style={size} resizeMode="contain" resizeMethod="resize" />
+      </Animated.View>
       {/* The organs, the bones and the muscles once more, each swept in over the one before. */}
       {[1, 2, 0].map((layer, i) => (
         <Sweep key={i} step={i} clock={clock} image={LAYERS[layer].image} width={width} height={height} paper={paper} ink={ink} />
@@ -66,11 +74,15 @@ function Sweep({
 }) {
   const reveal = useAnimatedStyle(() => {
     const now = clock.get();
+    const whole = Math.floor(now);
     const { change } = phase(now, LAYERS.length);
-    const done = Math.floor(now) > step;
-    const showing = done ? 1 : Math.floor(now) === step ? change : 0;
+    const done = whole > step;
+    const showing = done ? 1 : whole === step ? change : 0;
+    // Drawn only while it's the layer on top (the last one swept in) or the one sweeping in now;
+    // the ones it covers, and the ones still to come, aren't drawn at all.
+    const visible = whole === step + 1 || (whole === step && change > 0);
     // Moved rather than resized, so the sweep never lays the plate out again as it goes.
-    return { transform: [{ translateY: (showing - 1) * height }] };
+    return { opacity: visible ? 1 : 0, transform: [{ translateY: (showing - 1) * height }] };
   });
   // The layer stays put while its window slides down over it.
   const hold = useAnimatedStyle(() => {
@@ -90,7 +102,8 @@ function Sweep({
     // On paper, so it covers the layer before it rather than showing through to it.
     <Animated.View style={[styles.sweep, { width, height, backgroundColor: paper }, reveal]}>
       <Animated.View style={hold}>
-        <Image source={image} style={{ width, height }} resizeMode="contain" />
+        {/* Decoded at the plate's size rather than the picture's, so each frame moves less. */}
+        <Image source={image} style={{ width, height }} resizeMode="contain" resizeMethod="resize" />
       </Animated.View>
       <Animated.View style={[styles.edge, { backgroundColor: paper }, line]}>
         <View style={[styles.line, { backgroundColor: ink }]} />

@@ -4554,4 +4554,132 @@ export const MORE_POSES: Record<string, ExercisePoses> = {
     end: GERMAN_HANG,
     props: [{ kind: 'bar', at: [0, 2.1, 0.08], length: 1.3 }],
   },
+
+  'Toes-Assisted_Pull-Up': {
+    camera: { azimuth: -55, elevation: 2 },
+    // A pull-up with the toes kept on a box under the bar, the knees bent low at the start and pushing the body up.
+    start: {
+      root: { pitch: -8, offset: [0, 0.29, -0.04] },
+      ground: false,
+      leg: { ik: [0.12, 0.85, 0.12], pole: [0, 0, 1], foot: -55 },
+      arm: { ik: [0.3, 2.26, 0.08], pole: [0.8, -1, 0.5] },
+      hand: OVERHAND,
+    },
+    end: {
+      root: { pitch: -10, offset: [0, 0.75, 0.02] },
+      spine: { neck: -20 },
+      ground: false,
+      leg: { ik: [0.12, 0.85, 0.12], pole: [0, 0, 1], foot: -55 },
+      arm: { ik: [0.3, 2.26, 0.08], pole: [0.8, -1, 0.5] },
+      hand: OVERHAND,
+    },
+    props: [
+      { kind: 'bar', at: [0, 2.26, 0.08], length: 1.3 },
+      { kind: 'box', min: [-0.25, 0, -0.05], max: [0.25, 0.66, 0.35], look: 'step' },
+    ],
+  },
+
+  Half_Dip: {
+    camera: { azimuth: -60, elevation: 6 },
+    // Between parallel bars on straight arms, lowered only about halfway, the elbows bent to about 45 degrees.
+    start: { root: { offset: [0, 0.45, 0.02] }, ground: false, leg: { flex: 20, bend: 70, foot: -30 }, arm: { ik: [0.25, 1.27, 0.04], pole: [0, 0.3, -1] }, hand: NEUTRAL },
+    end: {
+      root: { pitch: 8, offset: [0, 0.36, -0.02] },
+      ground: false,
+      leg: { flex: 15, bend: 75, foot: -30 },
+      arm: { ik: [0.25, 1.27, 0.04], pole: [0.2, 0.3, -1] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'bars', top: 1.25, apart: 0.5, from: -0.35, to: 0.45 }],
+  },
+
+  'Three-Quarter_Dip': {
+    camera: { azimuth: -60, elevation: 6 },
+    // As the half dip, lowered further, just short of the upper arms reaching level.
+    start: { root: { offset: [0, 0.45, 0.02] }, ground: false, leg: { flex: 20, bend: 70, foot: -30 }, arm: { ik: [0.25, 1.27, 0.04], pole: [0, 0.3, -1] }, hand: NEUTRAL },
+    end: {
+      root: { pitch: 15, offset: [0, 0.28, -0.05] },
+      ground: false,
+      leg: { flex: 12, bend: 78, foot: -30 },
+      arm: { ik: [0.25, 1.27, 0.04], pole: [0.3, 0.3, -1] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'bars', top: 1.25, apart: 0.5, from: -0.35, to: 0.45 }],
+  },
+
+  'Deficit_Push-Up': {
+    camera: { azimuth: -70, elevation: 9 },
+    // As the push-up, the hands on two blocks, so the chest sinks below the hands at the bottom.
+    start: { plank: { shoulders: 'straight', raise: 0.15, width: 0.05 }, arm: { pole: [0.7, 0.2, -0.7] }, hand: FLAT },
+    end: { plank: { shoulders: 0.1, raise: 0.15, width: 0.05 }, arm: { pole: [0.7, 0.2, -0.7] }, hand: FLAT },
+    props: [
+      { kind: 'box', min: [0.21, 0, 0.25], max: [0.39, 0.15, 0.55], look: 'step' },
+      { kind: 'box', min: [-0.39, 0, 0.25], max: [-0.21, 0.15, 0.55], look: 'step' },
+    ],
+  },
+
+  Underhand_Dumbbell_Row: {
+    camera: { azimuth: -66, elevation: 8 },
+    // As the bent-over two-dumbbell row, the palms facing forward and the elbows kept close.
+    start: {
+      root: { pitch: 70, offset: [0, -0.07, -0.29] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { flex: 70, abduct: 4 },
+      hand: { curl: 1, pronate: 0 },
+    },
+    end: {
+      root: { pitch: 70, offset: [0, -0.07, -0.29] },
+      spine: { neck: -30, head: -15 },
+      leg: { ik: 'stand', pole: [0.25, 0, 1] },
+      arm: { ik: [0.3, 0.88, -0.04], pole: [0.3, 1, -0.6] },
+      hand: { curl: 1, pronate: 0 },
+    },
+    props: [{ kind: 'dumbbells' }],
+  },
+
+  Dip_Bar_Knee_Raise: {
+    camera: { azimuth: -62, elevation: 6 },
+    // Held up between parallel bars on straight arms, the knees raised to the chest from hanging straight.
+    start: { root: { offset: [0, 0.45, 0.02] }, ground: false, leg: { flex: 3, foot: -30 }, arm: { ik: [0.25, 1.27, 0.04], pole: [0, 0.3, -1] }, hand: NEUTRAL },
+    end: {
+      root: { pitch: -12, offset: [0, 0.45, 0.02] },
+      ground: false,
+      spine: { lumbar: 10 },
+      leg: { flex: 100, bend: 100, foot: -30 },
+      arm: { ik: [0.25, 1.27, 0.04], pole: [0, 0.3, -1] },
+      hand: NEUTRAL,
+    },
+    props: [{ kind: 'bars', top: 1.25, apart: 0.5, from: -0.35, to: 0.45 }],
+  },
+
+  Hand_Gripper_Squeeze: {
+    camera: { azimuth: -35, elevation: 8 },
+    // A hand gripper held in front, the hand open on its handles, then squeezed shut.
+    start: { arm: { flex: 40, bend: 50 }, hand: { curl: 0.45, pronate: 90 }, armR: HANG, handR: SOFT },
+    end: { arm: { flex: 40, bend: 50 }, hand: { curl: 1, pronate: 90 }, armR: HANG, handR: SOFT },
+    props: [{ kind: 'ball', side: 'L', radius: 0.03, look: 'plate' }],
+  },
+
+  Grip_Ball_Squeeze: {
+    camera: { azimuth: -35, elevation: 8 },
+    // A soft ball held in front in one hand, then squeezed hard.
+    start: { arm: { flex: 40, bend: 50 }, hand: { curl: 0.5, pronate: 90 }, armR: HANG, handR: SOFT },
+    end: { arm: { flex: 40, bend: 50 }, hand: { curl: 0.85, pronate: 90 }, armR: HANG, handR: SOFT },
+    props: [{ kind: 'ball', side: 'L', radius: 0.04, look: 'pad' }],
+  },
+
+  Thumb_Fist: {
+    camera: { azimuth: -35, elevation: 8 },
+    // The hand held out in front, open, then closed tight over the tucked thumb.
+    start: { arm: { flex: 70, bend: 20 }, hand: { curl: 0, pronate: 90 }, armR: HANG, handR: SOFT },
+    end: { arm: { flex: 70, bend: 20 }, hand: { curl: 1, pronate: 90 }, armR: HANG, handR: SOFT },
+  },
+
+  'Wrist_Push-Up': {
+    camera: { azimuth: -70, elevation: 9 },
+    // On all fours, the hands flat, then the shoulders rocked forward past the hands, bending the wrists back.
+    start: ALL_FOURS,
+    end: { ...ALL_FOURS, root: { pitch: 70, offset: [0, -0.4, 0.2] }, leg: { flex: 70, bend: 100, foot: -80 }, arm: { ik: [0.19, 0.004, 0.52], pole: [0.2, 0, -1] } },
+  },
 };

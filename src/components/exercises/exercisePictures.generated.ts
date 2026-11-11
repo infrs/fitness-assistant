@@ -5832,6 +5832,56 @@ export const EXERCISE_PICTURES: Record<string, ExercisePictures> = {
     end: require('../../../assets/exercise-pictures/Skin_the_Cat-end.webp'),
     aspect: 0.849,
   },
+  'Toes-Assisted_Pull-Up': {
+    start: require('../../../assets/exercise-pictures/Toes-Assisted_Pull-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Toes-Assisted_Pull-Up-end.webp'),
+    aspect: 0.851,
+  },
+  'Half_Dip': {
+    start: require('../../../assets/exercise-pictures/Half_Dip-start.webp'),
+    end: require('../../../assets/exercise-pictures/Half_Dip-end.webp'),
+    aspect: 0.849,
+  },
+  'Three-Quarter_Dip': {
+    start: require('../../../assets/exercise-pictures/Three-Quarter_Dip-start.webp'),
+    end: require('../../../assets/exercise-pictures/Three-Quarter_Dip-end.webp'),
+    aspect: 0.851,
+  },
+  'Deficit_Push-Up': {
+    start: require('../../../assets/exercise-pictures/Deficit_Push-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Deficit_Push-Up-end.webp'),
+    aspect: 1.505,
+  },
+  'Underhand_Dumbbell_Row': {
+    start: require('../../../assets/exercise-pictures/Underhand_Dumbbell_Row-start.webp'),
+    end: require('../../../assets/exercise-pictures/Underhand_Dumbbell_Row-end.webp'),
+    aspect: 0.849,
+  },
+  'Dip_Bar_Knee_Raise': {
+    start: require('../../../assets/exercise-pictures/Dip_Bar_Knee_Raise-start.webp'),
+    end: require('../../../assets/exercise-pictures/Dip_Bar_Knee_Raise-end.webp'),
+    aspect: 0.850,
+  },
+  'Hand_Gripper_Squeeze': {
+    start: require('../../../assets/exercise-pictures/Hand_Gripper_Squeeze-start.webp'),
+    end: require('../../../assets/exercise-pictures/Hand_Gripper_Squeeze-end.webp'),
+    aspect: 0.851,
+  },
+  'Grip_Ball_Squeeze': {
+    start: require('../../../assets/exercise-pictures/Grip_Ball_Squeeze-start.webp'),
+    end: require('../../../assets/exercise-pictures/Grip_Ball_Squeeze-end.webp'),
+    aspect: 0.851,
+  },
+  'Thumb_Fist': {
+    start: require('../../../assets/exercise-pictures/Thumb_Fist-start.webp'),
+    end: require('../../../assets/exercise-pictures/Thumb_Fist-end.webp'),
+    aspect: 0.849,
+  },
+  'Wrist_Push-Up': {
+    start: require('../../../assets/exercise-pictures/Wrist_Push-Up-start.webp'),
+    end: require('../../../assets/exercise-pictures/Wrist_Push-Up-end.webp'),
+    aspect: 1.626,
+  },
   'Car_Drivers': {
     start: require('../../../assets/exercise-pictures/Car_Drivers-start.webp'),
     end: require('../../../assets/exercise-pictures/Car_Drivers-end.webp'),

@@ -8,9 +8,9 @@ import { trainInkOf } from '../../../components/plan/ink';
 import { Chip } from '../../../components/ui/Chip';
 import { inputFont, Text, MAX_TEXT_SCALE } from '../../../components/ui/Text';
 import { getExercise } from '../../../data/exercises';
-import { isTimed, removeSession, updateSession, usePlanner, type StoredSession } from '../../../data/planner';
+import { isTimed, planLength, removeSession, updateSession, usePlanner, type StoredSession } from '../../../data/planner';
 import { kgOf, shownWeight, unitLabel, useWeightUnit } from '../../../weightUnits';
-import { weekdayName } from '../../../dates';
+import { planDayName } from '../../../dates';
 import { CAPTION, DISPLAY } from '../../../fonts';
 import { t, tn } from '../../../i18n';
 import { usePalette } from '../../../theme';
@@ -22,7 +22,8 @@ import { usePalette } from '../../../theme';
 export default function EditSession() {
   const palette = usePalette();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const session = usePlanner().sessions.find((s) => s.id === id);
+  const planner = usePlanner();
+  const session = planner.sessions.find((s) => s.id === id);
   const [deleting, setDeleting] = useState(false);
   const unit = useWeightUnit();
   if (!session) return null;
@@ -58,8 +59,8 @@ export default function EditSession() {
         <View style={styles.group}>
           <Text style={[styles.caption, { color: palette.textMuted }]}>{t('Day')}</Text>
           <View style={styles.chips}>
-            {Array.from({ length: 7 }, (_, d) => (
-              <Chip key={d} label={weekdayName(d, 'short')} color={palette.exercise} selected={session.weekday === d} onPress={() => change(() => ({ weekday: d }))} />
+            {Array.from({ length: planLength(planner) }, (_, d) => (
+              <Chip key={d} label={planner.cycle ? t('Day {n}', { n: d + 1 }) : planDayName(d, undefined, 'short')} color={palette.exercise} selected={session.weekday === d} onPress={() => change(() => ({ weekday: d }))} />
             ))}
             <Chip label={t('No day')} color={palette.exercise} selected={session.weekday === null} onPress={() => change(() => ({ weekday: null }))} />
           </View>

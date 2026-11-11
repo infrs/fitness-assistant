@@ -5,11 +5,10 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SearchBar } from '../../components/ui/SearchBar';
 import { Text } from '../../components/ui/Text';
-import { searchFoods, searchHormonesEnzymes, searchNutrients } from '../../data/foodSearch';
+import { searchFoods, searchNutrients } from '../../data/foodSearch';
 import { priceOf, PRICE_LABELS } from '../../data/foodTags';
 import { FOODS, servingText, type Food } from '../../data/foods';
 import { FOOD_GROUP_LABELS, formatAmount, formatNumber } from '../../data/format';
-import type { HormoneEnzyme } from '../../data/hormonesEnzymes';
 import { isMacroKey } from '../../data/macros';
 import { NUTRIENT_SECTIONS, OTHER_AMINO_ACIDS, sectionNutrients, type NutrientDef } from '../../data/nutrients';
 import { CAPTION, DISPLAY } from '../../fonts';
@@ -133,7 +132,7 @@ export function FoodLibrary({ active = true }: { active?: boolean }) {
 const SLIDE = { duration: 280, easing: Easing.out(Easing.cubic) };
 
 /**
- * One section of the menu, shut unless `startOpen`: tapping its name slides its rows open or shut
+ * One section of the menu, shut unless `startOpen`: tapping its name slides its rows (and its note) open or shut
  * below it. The rows are always laid out, out of sight when shut, so the slide knows how far to
  * open. `title` and `note` are in English; `howMany` ("13 nutrients") is already in the app's
  * language.
@@ -176,7 +175,8 @@ function Section({
             <Text style={[styles.sectionTitle, { color: palette.text }]}>{t(title)}</Text>
             {howMany && <Text style={[styles.daily, { color: palette.textMuted }]}>{howMany}</Text>}
           </View>
-          <Text style={[styles.note, { color: palette.textMuted }]}>{t(note)}</Text>
+          {/* What the section is about, once it's open: shut, it's only its name and count. */}
+          {open && <Text style={[styles.note, { color: palette.textMuted }]}>{t(note)}</Text>}
         </View>
         <Animated.View style={chevronStyle}>
           <Ionicons name="chevron-down" size={20} color={palette.food} />
@@ -195,9 +195,9 @@ function SearchResults({ query }: { query: string }) {
   const palette = usePalette();
   const foods = useMemo(() => searchFoods(query), [query]);
   const nutrients = useMemo(() => searchNutrients(query), [query]);
-  const hormonesEnzymes = useMemo(() => searchHormonesEnzymes(query), [query]);
 
-  if (!foods.length && !nutrients.length && !hormonesEnzymes.length) {
+  // Foods and nutrients only: hormones and enzymes are found from the body, not from what you eat.
+  if (!foods.length && !nutrients.length) {
     return (
       <Text style={[styles.empty, { color: palette.textMuted }]}>
         {t('No foods match “{query}”. Try a simpler word, like “bean” or “cheese”.', { query: query.trim() })}
@@ -213,16 +213,6 @@ function SearchResults({ query }: { query: string }) {
           <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
             {nutrients.map((nutrient, i) => (
               <NutrientRow key={nutrient.key} nutrient={nutrient} first={i === 0} />
-            ))}
-          </View>
-        </View>
-      )}
-      {hormonesEnzymes.length > 0 && (
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: palette.text }]}>{t('Hormones & enzymes')}</Text>
-          <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
-            {hormonesEnzymes.map((item, i) => (
-              <HormoneEnzymeRow key={item.key} item={item} first={i === 0} />
             ))}
           </View>
         </View>
@@ -261,27 +251,6 @@ function FoodRow({ food, first }: { food: Food; first: boolean }) {
         <Text style={[styles.subtitle, { color: palette.textMuted }]}>
           {t(FOOD_GROUP_LABELS[food.group])} · {servingText(food, foodUnit)} · {t(PRICE_LABELS[priceOf(food)])}
         </Text>
-      </View>
-      <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.food} />
-    </Pressable>
-  );
-}
-
-function HormoneEnzymeRow({ item, first }: { item: HormoneEnzyme; first: boolean }) {
-  const palette = usePalette();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => router.push({ pathname: '/foods/hormone-enzyme/[key]', params: { key: item.key } })}
-      style={({ pressed }) => [
-        styles.row,
-        !first && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border },
-        pressed && { backgroundColor: palette.cardPressed },
-      ]}
-    >
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[styles.name, { color: palette.text }]}>{t(item.name)}</Text>
-        <Text style={[styles.subtitle, { color: palette.textMuted }]}>{t(item.subtitle)}</Text>
       </View>
       <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.food} />
     </Pressable>

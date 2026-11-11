@@ -1,7 +1,7 @@
 // Dates in the app's language, for the plan and the journal. The formatters are made once per
 // language and kind, since making one is slow on Android.
 
-import { getLanguage } from './i18n';
+import { getLanguage, t } from './i18n';
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 
@@ -20,6 +20,12 @@ function format(date: Date, options: Intl.DateTimeFormatOptions): string {
 /** A weekday's name, Monday being 0 (5 January 2026 was a Monday). */
 export function weekdayName(weekday: number, width: 'narrow' | 'short' | 'long'): string {
   return format(new Date(2026, 0, 5 + weekday), { weekday: width });
+}
+
+/** A day of the plan: a weekday's name, or "Day 3" in a plan that repeats every few days. */
+export function planDayName(day: number, cycle: number | undefined, width: 'narrow' | 'short' | 'long'): string {
+  if (!cycle) return weekdayName(day, width);
+  return width === 'long' ? t('Day {n}', { n: day + 1 }) : String(day + 1);
 }
 
 /** "November 2026". */

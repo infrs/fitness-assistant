@@ -48,6 +48,12 @@ export interface PlanSettings {
   emptied?: boolean;
   /** A notification on each training day, at this time of day, when the person asked for one. */
   reminders?: { on: boolean; hour: number; minute: number };
+  /**
+   * When set, the plan repeats every this many days instead of every week, counted from
+   * `cycleStart` (its day 1); each session's `weekday` is then its day in the cycle.
+   */
+  cycle?: number;
+  cycleStart?: string;
 }
 
 /**
@@ -84,7 +90,7 @@ export interface StoredSession {
   id: string;
   name: string;
   trains?: string;
-  /** 0 is Monday; null when it's not on a day of the week yet. */
+  /** 0 is Monday (or, in a plan by days, its first day); null when it's not on a day yet. */
   weekday: number | null;
   exercises: ({ id: string } & Dose)[];
 }
@@ -164,9 +170,56 @@ export function usePlan(): Session[] {
   }));
 }
 
-/** The session on a day of the week, if there is one. */
+/** The session on a day of the plan (a weekday, or a day of the cycle), if there is one. */
 export function sessionOn(plan: Session[], weekday: number): Session | undefined {
   return plan.find((s) => s.weekday === weekday);
+}
+
+/** The shortest and longest plan by days. */
+export const CYCLE_MIN = 2;
+export const CYCLE_MAX = 14;
+
+const dayNumber = (date: Date) => Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000);
+const dateOfKey = (key: string) => {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+const keyOf = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+/** How many days the plan's pattern lasts before it repeats: 7, or the cycle's length. */
+export const planLength = (settings: Pick<PlanSettings, 'cycle'>) => settings.cycle ?? 7;
+
+/** The day of the plan a date falls on: its weekday (Monday 0), or its day in the cycle (day 1 is 0). */
+export function planDayOf(date: Date, settings: Pick<PlanSettings, 'cycle' | 'cycleStart'> = store.get()): number {
+  if (!settings.cycle) return (date.getDay() + 6) % 7;
+  const n = settings.cycle;
+  const start = settings.cycleStart ? dateOfKey(settings.cycleStart) : date;
+  return (((dayNumber(date) - dayNumber(start)) % n) + n) % n;
+}
+
+/** The first date of the cycle (or week) a date is in. */
+export function planPeriodStart(date: Date, settings: Pick<PlanSettings, 'cycle' | 'cycleStart'> = store.get()): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() - planDayOf(date, settings));
+}
+
+/** The session planned for a date, if there is one. */
+export function sessionOnDate(plan: Session[], date: Date): Session | undefined {
+  return sessionOn(plan, planDayOf(date));
+}
+
+/**
+ * Makes the plan repeat every `days` days, or every week again (null). Switching from weeks, the
+ * cycle starts on this week's Monday, so this week's sessions stay where they are; changing its
+ * length keeps its start. Sessions keep their day number; those past the new end come off their day.
+ */
+export function setPlanCycle(days: number | null) {
+  store.update(({ sessions, cycle, cycleStart }) => {
+    const length = days ?? 7;
+    const fit = (s: StoredSession) => (s.weekday !== null && s.weekday >= length ? { ...s, weekday: null } : s);
+    if (days === null) return { cycle: undefined, cycleStart: undefined, sessions: sessions.map(fit) };
+    const start = cycle && cycleStart ? cycleStart : keyOf(planPeriodStart(new Date(), {}));
+    return { cycle: days, cycleStart: start, sessions: sessions.map(fit) };
+  });
 }
 
 export function getSession(id: string): StoredSession | undefined {

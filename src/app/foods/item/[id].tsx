@@ -78,7 +78,13 @@ export default function FoodDetail() {
 
   const grams = shownAmount.servings * food.serving.grams;
   const scale = grams / 100;
-  const amountLabel = amountText(shownAmount, food, servingText(food, foodUnit), foodUnit);
+  // The picker says once what a serving is; below it, an amount in servings is just '1 serving'.
+  const amountLabel =
+    shownAmount.unit === 'serving'
+      ? shownAmount.servings === 1
+        ? t('1 serving')
+        : t('{n} servings', { n: formatNumber(shownAmount.servings) })
+      : amountText(shownAmount, food, servingText(food, foodUnit), foodUnit);
 
   return (
     <View style={{ flex: 1 }}>

@@ -2,9 +2,23 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { dayKey, weekdayOf } from '../../data/journal';
-import { addSession, GOAL_OPTIONS, sessionNumeral, sessionOn, usePlan, usePlanner, type Session } from '../../data/planner';
-import { dayTitle, weekdayName } from '../../dates';
+import { dayKey } from '../../data/journal';
+import {
+  addSession,
+  CYCLE_MAX,
+  CYCLE_MIN,
+  GOAL_OPTIONS,
+  planDayOf,
+  planLength,
+  planPeriodStart,
+  sessionNumeral,
+  sessionOn,
+  setPlanCycle,
+  usePlan,
+  usePlanner,
+  type Session,
+} from '../../data/planner';
+import { dayTitle, planDayName } from '../../dates';
 import { CAPTION, DISPLAY, DISPLAY_BOLD, DISPLAY_ITALIC } from '../../fonts';
 import { dirIcon, t, tn } from '../../i18n';
 import { useJournalDay } from '../../journal';
@@ -17,6 +31,7 @@ import { Reminders } from './Reminders';
 import { useTabScreenBottomInset } from '../ui/TabBar';
 import { Text } from '../ui/Text';
 import { useWeightUnit, weightText } from '../../weightUnits';
+import { sessionText, shareText } from '../../shareText';
 import { REMINDERS_SUPPORTED } from '../../reminders';
 import { useTour, useTourScroll, useTourTarget, type TourStep } from '../../tour';
 
@@ -175,17 +190,24 @@ function Week({ active }: { active: boolean }) {
   const plan = usePlan();
   const bottom = useTabScreenBottomInset();
   const today = new Date();
-  const [day, setDay] = useState(weekdayOf(today));
+  const length = planLength(settings);
+  const todayIndex = planDayOf(today, settings);
+  const [chosenDay, setDay] = useState(todayIndex);
+  // A day past the end of a cycle that was just shortened shows today instead.
+  const day = chosenDay < length ? chosenDay : todayIndex;
   const session = sessionOn(plan, day);
   const goal = GOAL_OPTIONS.find((g) => g.value === settings.goal);
-  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - weekdayOf(today));
-  const dateOn = (weekday: number) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + weekday);
+  // The first day of this week, or of the cycle today is in.
+  const first = planPeriodStart(today, settings);
+  const dateOn = (index: number) => new Date(first.getFullYear(), first.getMonth(), first.getDate() + index);
   const ink = trainInkOf(palette);
   const perWeek = plan.filter((s) => s.weekday !== null).length;
+  // The days in even rows of up to seven (ten days: two rows of five).
+  const perRow = Math.ceil(length / Math.ceil(length / 7));
+  const rows = Array.from({ length: Math.ceil(length / perRow) }, (_, r) => Array.from({ length: perRow }, (_, c) => r * perRow + c));
 
   // The day the tour shows: today if it has a session, else the last one before it this week
   // (which can be logged), else the first one ahead.
-  const todayIndex = weekdayOf(today);
   const planned = plan.flatMap((s) => (s.weekday === null ? [] : [s.weekday])).sort((a, b) => a - b);
   const tourDay = planned.includes(todayIndex) ? todayIndex : ([...planned].reverse().find((d) => d < todayIndex) ?? planned[0] ?? todayIndex);
   const canLog = planned.length > 0 && tourDay <= todayIndex;
@@ -279,15 +301,31 @@ function Week({ active }: { active: boolean }) {
     <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
       <ScrollView ref={scrollView} {...scroll} contentContainerStyle={[styles.content, { paddingBottom: 32 + bottom }]}>
         <Text style={[styles.summaryLine, { color: palette.text }]}>
-          {[perWeek === 1 ? t('1 session a week') : t('{n} sessions a week', { n: perWeek }), goal && t(goal.label)].filter(Boolean).join(' · ')}
+          {[
+            settings.cycle
+              ? perWeek === 1
+                ? t('1 session every {d} days', { d: settings.cycle })
+                : t('{n} sessions every {d} days', { n: perWeek, d: settings.cycle })
+              : perWeek === 1
+                ? t('1 session a week')
+                : t('{n} sessions a week', { n: perWeek }),
+            goal && t(goal.label),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
         </Text>
 
+        <Repeats cycle={settings.cycle} />
+
         {/* The week, a day to a column: the session's numeral on its day, today ringed. */}
-        <View ref={weekTarget} collapsable={false} style={[styles.week, { borderColor: palette.border, backgroundColor: palette.card }]}>
-          {Array.from({ length: 7 }, (_, weekday) => {
+        <View ref={weekTarget} collapsable={false} style={[styles.weekFrame, { borderColor: palette.border, backgroundColor: palette.card }]}>
+          {rows.map((row) => (
+            <View key={row[0]} style={styles.week}>
+              {row.map((weekday) => {
+            if (weekday >= length) return <View key={weekday} style={styles.weekday} />;
             const planned = plan.findIndex((s) => s.weekday === weekday);
             const chosen = weekday === day;
-            const isToday = weekday === weekdayOf(today);
+            const isToday = weekday === todayIndex;
             return (
               <Pressable
                 key={weekday}
@@ -303,22 +341,24 @@ function Week({ active }: { active: boolean }) {
                   chosen && { borderColor: ink },
                 ]}
               >
-                <Text style={[styles.weekdayName, { color: chosen ? ink : palette.textMuted }]}>{weekdayName(weekday, 'short')}</Text>
+                <Text style={[styles.weekdayName, { color: chosen ? ink : palette.textMuted }]}>{settings.cycle ? t('Day {n}', { n: weekday + 1 }) : planDayName(weekday, undefined, 'short')}</Text>
                 <View style={[styles.dateRing, isToday && { borderColor: palette.text }]}>
                   <Text style={[styles.date, { color: palette.text }]}>{dateOn(weekday).getDate()}</Text>
                 </View>
                 {planned >= 0 ? <SessionMark index={planned} size={20} /> : <View style={[styles.restMark, { backgroundColor: palette.border }]} />}
               </Pressable>
             );
-          })}
+              })}
+            </View>
+          ))}
         </View>
 
         <View ref={sessionTarget} collapsable={false}>
-          {session ? <SessionPlate session={session} index={plan.indexOf(session)} date={dateOn(day)} /> : <RestDay weekday={day} />}
+          {session ? <SessionPlate session={session} index={plan.indexOf(session)} date={dateOn(day)} /> : <RestDay weekday={day} cycle={settings.cycle} />}
         </View>
 
         <View ref={sessionsTarget} collapsable={false}>
-          <AllSessions plan={plan} />
+          <AllSessions plan={plan} cycle={settings.cycle} />
         </View>
 
         {plan.length > 0 && (
@@ -358,6 +398,21 @@ function SessionPlate({ session, index, date }: { session: Session; index: numbe
           <View style={styles.plateTitleRow}>
             <SessionMark index={index} />
             <Text style={[styles.plateTitle, { color: palette.text }]}>{t(session.name)}</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('Share {session}', { session: t(session.name) })}
+              onPress={() => shareText(sessionText(session, unit, dayTitle(date)), t(session.name))}
+              style={({ pressed }) => [
+                styles.edit,
+                styles.iconButton,
+                {
+                  borderColor: palette.border,
+                  backgroundColor: pressed ? palette.cardPressed : palette.card,
+                },
+              ]}
+            >
+              <Ionicons name="share-social-outline" size={17} color={palette.text} />
+            </Pressable>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('Change {session}', {
@@ -451,7 +506,7 @@ function SessionPlate({ session, index, date }: { session: Session; index: numbe
   );
 }
 
-function RestDay({ weekday }: { weekday: number }) {
+function RestDay({ weekday, cycle }: { weekday: number; cycle?: number }) {
   const palette = usePalette();
   return (
     <PlateFrame section="exercise">
@@ -470,14 +525,14 @@ function RestDay({ weekday }: { weekday: number }) {
         style={({ pressed }) => [styles.rowAction, { borderColor: palette.border }, pressed && { backgroundColor: palette.cardPressed }]}
       >
         <Ionicons name="add" size={18} color={trainInkOf(palette)} />
-        <Text style={[styles.rowActionLabel, { color: trainInkOf(palette) }]}>{t('Add a session on {day}', { day: weekdayName(weekday, 'long') })}</Text>
+        <Text style={[styles.rowActionLabel, { color: trainInkOf(palette) }]}>{cycle ? t('Add a session on day {n}', { n: weekday + 1 }) : t('Add a session on {day}', { day: planDayName(weekday, undefined, 'long') })}</Text>
       </Pressable>
     </PlateFrame>
   );
 }
 
 /** Every session in the plan, on a day or not, to open and change. */
-function AllSessions({ plan }: { plan: Session[] }) {
+function AllSessions({ plan, cycle }: { plan: Session[]; cycle?: number }) {
   const palette = usePalette();
   return (
     <View style={{ gap: 8 }}>
@@ -506,7 +561,7 @@ function AllSessions({ plan }: { plan: Session[] }) {
             <View style={{ flex: 1, gap: 1 }}>
               <Text style={[styles.name, { color: palette.text }]}>{t(s.name)}</Text>
               <Text style={[styles.detail, { color: palette.textMuted }]}>
-                {(s.weekday === null ? t('Not on a day') : weekdayName(s.weekday, 'long')) +
+                {(s.weekday === null ? t('Not on a day') : planDayName(s.weekday, cycle, 'long')) +
                   ' · ' +
                   (s.exercises.length === 1 ? t('1 exercise') : t('{n} exercises', { n: s.exercises.length }))}
               </Text>
@@ -533,6 +588,56 @@ function AllSessions({ plan }: { plan: Session[] }) {
           <Text style={[styles.rowActionLabel, { color: trainInkOf(palette) }]}>{t('New session')}</Text>
         </Pressable>
       </View>
+    </View>
+  );
+}
+
+/** How the plan repeats: every week, or every few days, with the number of days. */
+function Repeats({ cycle }: { cycle?: number }) {
+  const palette = usePalette();
+  const ink = trainInkOf(palette);
+  const option = (label: string, on: boolean, onPress: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.repeatOption,
+        { borderColor: on ? ink : palette.border, backgroundColor: on ? palette.exerciseSoft : pressed ? palette.cardPressed : palette.card },
+      ]}
+    >
+      <Text style={[styles.repeatLabel, { color: on ? ink : palette.text }]}>{label}</Text>
+    </Pressable>
+  );
+  const step = (icon: IconName, label: string, to: number) => {
+    const off = to < CYCLE_MIN || to > CYCLE_MAX;
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ disabled: off }}
+        disabled={off}
+        onPress={() => setPlanCycle(to)}
+        style={({ pressed }) => [styles.stepButton, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card, opacity: off ? 0.4 : 1 }]}
+      >
+        <Ionicons name={icon} size={18} color={palette.text} />
+      </Pressable>
+    );
+  };
+  return (
+    <View style={{ gap: 8 }}>
+      <Text style={[styles.caption, { color: palette.textMuted }]}>{t('Repeats')}</Text>
+      <View style={styles.repeatRow}>
+        {option(t('Every week'), !cycle, () => setPlanCycle(null))}
+        {option(t('Every few days'), !!cycle, () => !cycle && setPlanCycle(7))}
+      </View>
+      {cycle ? (
+        <View style={styles.repeatRow}>
+          {step('remove', t('Fewer days'), cycle - 1)}
+          <Text style={[styles.cycleDays, { color: palette.text }]}>{t('Every {d} days', { d: cycle })}</Text>
+          {step('add', t('More days'), cycle + 1)}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -618,13 +723,13 @@ const styles = StyleSheet.create({
   secondary: { borderWidth: 1 },
   primaryLabel: { fontSize: 15, fontWeight: '600' },
   summaryLine: { fontFamily: DISPLAY, fontSize: 20, lineHeight: 26 },
-  week: {
-    flexDirection: 'row',
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 3,
-    gap: 3,
-  },
+  weekFrame: { borderWidth: 1, borderRadius: 10, padding: 3, gap: 3 },
+  week: { flexDirection: 'row', gap: 3 },
+  repeatRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  repeatOption: { flex: 1, minHeight: 44, borderWidth: 1, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
+  repeatLabel: { fontSize: 14, fontWeight: '600' },
+  stepButton: { width: 44, height: 44, borderWidth: 1, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  cycleDays: { flex: 1, textAlign: 'center', fontFamily: DISPLAY, fontSize: 18, lineHeight: 24 },
   weekday: {
     flex: 1,
     alignItems: 'center',
@@ -677,6 +782,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   editLabel: { fontSize: 14, fontWeight: '600' },
+  iconButton: { width: 40, paddingHorizontal: 0, justifyContent: 'center' },
   trains: { fontFamily: DISPLAY_ITALIC, fontSize: 15, lineHeight: 20 },
   meta: {
     fontSize: 13,

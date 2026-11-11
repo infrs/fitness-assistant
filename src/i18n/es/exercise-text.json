@@ -10476,5 +10476,91 @@
    "Aprieta fuerte el bíceps un segundo en la contracción y gira las muñecas para que las palmas vuelvan a quedar hacia abajo.",
    "Repite las repeticiones indicadas."
   ]
+ },
+ "Toes-Assisted_Pull-Up": {
+  "s": [
+   "Pon una silla o una caja bajo una barra de dominadas. Agarra la barra en pronación, un poco más abierta que los hombros, con las puntas de los pies sobre la caja y las rodillas dobladas.",
+   "Lleva el pecho hacia la barra, empujando con los pies solo lo necesario para pasar la barbilla por encima.",
+   "Baja despacio hasta que los brazos queden rectos de nuevo.",
+   "Usa menos las piernas a medida que te hagas más fuerte, hasta que puedas hacer la dominada sin ellas."
+  ]
+ },
+ "Half_Dip": {
+  "s": [
+   "Sostente entre barras paralelas con los brazos rectos y los hombros bajos, lejos de las orejas.",
+   "Dobla los codos y baja más o menos la mitad, hasta que los codos estén doblados unos 45°.",
+   "Vuelve a subir hasta que los brazos queden rectos.",
+   "Baja un poco más cada semana hasta que puedas hacer el fondo de tres cuartos y el completo."
+  ]
+ },
+ "Three-Quarter_Dip": {
+  "s": [
+   "Sostente entre barras paralelas con los brazos rectos y los hombros bajos, lejos de las orejas.",
+   "Inclínate un poco hacia delante y baja hasta que los codos estén doblados unos 70°, justo antes de un fondo completo.",
+   "Vuelve a subir hasta que los brazos queden rectos."
+  ]
+ },
+ "Deficit_Push-Up": {
+  "s": [
+   "Pon en el suelo dos bloques, libros o agarres de flexiones a la anchura de los hombros y apoya las manos en ellos en posición de flexión.",
+   "Mantén el cuerpo recto de la cabeza a los talones y el abdomen firme.",
+   "Baja el pecho por debajo de la altura de las manos, dejando que se estire, con los codos a unos 45° del cuerpo.",
+   "Vuelve a subir hasta que los brazos queden rectos."
+  ]
+ },
+ "Underhand_Dumbbell_Row": {
+  "s": [
+   "Toma una mancuerna en cada mano con las palmas hacia delante. Dobla un poco las rodillas e inclínate desde la cadera hasta que la espalda quede casi horizontal.",
+   "Deja que las mancuernas cuelguen bajo los hombros con la espalda recta.",
+   "Rema las mancuernas hasta las costillas inferiores, con los codos pegados al cuerpo, y junta los omóplatos.",
+   "Bájalas despacio hasta que los brazos queden rectos."
+  ]
+ },
+ "Dip_Bar_Knee_Raise": {
+  "s": [
+   "Sostente entre barras paralelas con los brazos rectos, los hombros bajos y las piernas colgando rectas.",
+   "Dobla las rodillas y súbelas hacia el pecho, redondeando un poco la zona lumbar arriba.",
+   "Baja las piernas despacio hasta que vuelvan a colgar rectas, sin balancearte.",
+   "Para hacerlo más difícil, mantén las piernas rectas al subirlas."
+  ]
+ },
+ "Hand_Gripper_Squeeze": {
+  "s": [
+   "Sujeta un handgrip en una mano, con los mangos cruzando la palma y los dedos, el brazo relajado al costado o doblado delante de ti.",
+   "Apriétalo todo lo que puedas, hasta que los mangos se toquen si lo consigues.",
+   "Abre la mano despacio contra el muelle.",
+   "Haz todas las repeticiones y luego cambia de mano."
+  ],
+  "t": [
+   "Los cierres a medias o parciales cuentan mientras avanzas hacia un handgrip más duro."
+  ]
+ },
+ "Grip_Ball_Squeeze": {
+  "s": [
+   "Sujeta una pelota antiestrés blanda o una pelota de agarre en una mano.",
+   "Apriétala todo lo que puedas con todos los dedos y mantén un segundo.",
+   "Suelta despacio y repite. Cambia de mano después de la serie."
+  ]
+ },
+ "Thumb_Fist": {
+  "s": [
+   "Extiende la mano abierta delante de ti y mete el pulgar cruzando la palma.",
+   "Cierra los dedos sobre el pulgar formando un puño firme.",
+   "Aprieta fuerte y mantén, luego abre la mano del todo y estira los dedos."
+  ],
+  "t": [
+   "Trabaja los pequeños músculos del pulgar y los dedos, que son los primeros en cansarse en los colgados y las dominadas."
+  ]
+ },
+ "Wrist_Push-Up": {
+  "s": [
+   "Ponte a cuatro patas con las manos planas bajo los hombros y los dedos hacia delante.",
+   "Con los brazos rectos, lleva los hombros hacia delante más allá de las manos para que las muñecas se doblen hacia atrás.",
+   "Vuelve hacia atrás hasta que los hombros queden otra vez sobre las manos.",
+   "Cuando te resulte fácil, hazlo con los dedos girados hacia atrás o sobre el dorso de las manos."
+  ],
+  "t": [
+   "Prepara las muñecas para las flexiones, el pino y los fondos."
+  ]
  }
 }

@@ -51,6 +51,8 @@ export interface DayLog {
   bodyWeight?: number;
   /** Millilitres of water drunk. */
   water?: number;
+  /** The person's own words about the day. */
+  note?: string;
 }
 
 /** The phone's date, as the journal keys it. */

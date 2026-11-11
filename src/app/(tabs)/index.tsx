@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, type Href } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { router, useFocusEffect, type Href } from 'expo-router';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { collectionProgress, freeCardReady, useCollection } from '../../collection';
@@ -41,6 +41,8 @@ const CAPTION_HEIGHT = 76;
 const PLATE_TEXT_SCALE = 1.25;
 /** A plate's coloured edge and its hairline frame, top and bottom. */
 const PLATE_CHROME = 4 + 2;
+/** Room left under the page rather than given back to the figures, in pixels (see the page's onContentSizeChange). */
+const SPARE_LEFT = 4;
 
 /** A section's colour for text and marks on the page's paper. */
 function inkOf(palette: Palette, section: Section): string {
@@ -63,6 +65,7 @@ export default function Home() {
   const logged = useJournalCounts();
   // The room there is: the screen under the safe area, and what the top bar and name take of it.
   const [frameHeight, setFrameHeight] = useState(0);
+  const measureFrame = useFrameHeight(setFrameHeight, `${screen.width}x${screen.height}`);
   const [headHeight, setHeadHeight] = useState(0);
   const [languageOpen, setLanguageOpen] = useState(false);
   // How much taller than the screen the page came out, should the sums below fall short (an
@@ -93,7 +96,7 @@ export default function Home() {
   const wideHeight = Math.round(Math.max(wideMin, Math.min(132 * textScale, gridHeight * 0.2)));
   const rowHeight = (gridHeight - wideHeight - 2 - GAP * 2) / 2;
   const extra = shrink.frame === frameHeight ? shrink.by : 0;
-  const figureHeight = Math.round(Math.min(300, plateWidth * 1.06, Math.max(56, rowHeight - captionHeight - PLATE_CHROME - extra / 2)));
+  const figureHeight = Math.round(Math.min(300, plateWidth * 1.06, Math.max(56, rowHeight - captionHeight - PLATE_CHROME - Math.ceil(extra / 2))));
   const square = Math.min(plateWidth, figureHeight);
 
   const clocks = [usePlateClock(3, 0), usePlateClock(4, WAVE_MS), usePlateClock(8, WAVE_MS * 2), usePlateClock(5, WAVE_MS * 3), usePlateClock(THEME_FACES.length, WAVE_MS * 4)];
@@ -231,7 +234,7 @@ export default function Home() {
   );
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1 }}>
-      <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }} onLayout={(event) => setFrameHeight(event.nativeEvent.layout.height)}>
+      <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }} onLayout={(event) => measureFrame(event.nativeEvent.layout.height)}>
         <ScrollView
           ref={scrollView}
           {...scroll}
@@ -239,8 +242,12 @@ export default function Home() {
           onContentSizeChange={(_, contentHeight) => {
             // Settles on the fit: shrinks by what spills over, and gives back what's spare, so a
             // late or repeated measurement (coming back to the screen) never shrinks it further.
+            // A few pixels spare are left be: the two rows of figures give up whole pixels each, so
+            // they can't hit an odd spill exactly, and giving the odd pixel back made the page a
+            // pixel too tall again, round and round, which showed as the plates trembling.
             if (frameHeight <= 0) return;
             const over = contentHeight - frameHeight;
+            if (over < 0 && over >= -SPARE_LEFT) return;
             setShrink((s) => {
               const by = s.frame === frameHeight ? s.by : 0;
               const next = Math.min(240, Math.max(0, by + over));
@@ -287,6 +294,32 @@ export default function Home() {
       {languageOpen && <LanguageMenu open guide={tour.running} onClose={() => setLanguageOpen(false)} />}
     </SafeAreaView>
   );
+}
+
+/**
+ * Takes the page's height for the plates, but only while the home screen is the one in view. The
+ * 3D body lets the tab bar float over it, which makes every tab's page, this one too, taller while
+ * it's open: taking that height sized the plates for a taller page, and coming back they shrank
+ * again before your eyes. A real change of the window's size (turning a tablet, split screen) is
+ * still taken, in view or not, as is the first height there is.
+ */
+function useFrameHeight(set: (height: number) => void, window: string) {
+  const focused = useRef(true);
+  const taken = useRef<{ height: number; window: string } | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      focused.current = true;
+      return () => {
+        focused.current = false;
+      };
+    }, []),
+  );
+  return (height: number) => {
+    const last = taken.current;
+    if (last && !focused.current && last.window === window) return;
+    taken.current = { height, window };
+    set(height);
+  };
 }
 
 interface ChapterProps {

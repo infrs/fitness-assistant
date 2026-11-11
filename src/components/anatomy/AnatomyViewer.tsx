@@ -32,7 +32,7 @@ import {
   type PainLook,
   type ViewerMode,
 } from './parts';
-import { createTissueMaterial, setFibreDetail, tissueUniforms, type FibreDetail } from './tissueShader';
+import { createFibreMap, createTissueMaterial, dropFibres, setFibreDetail, tissueUniforms, type FibreDetail, type TissueKind } from './tissueShader';
 
 export interface ViewerColors {
   background: string;
@@ -303,7 +303,7 @@ const SLOW_FRAME_MS = 22;
 /** The fewest frames of a move worth judging it by. */
 const MIN_JUDGED_FRAMES = 20;
 /** Where the most fibre layers this device keeps up with while the body moves is kept. */
-const DETAIL_CAP_KEY = 'anatomy-fibre-cap';
+const DETAIL_CAP_KEY = 'anatomy-fibre-cap-2';
 /** How long after the last touch the body waits before indexing a part for taps (see indexNext). */
 const INDEX_AFTER_TOUCH_MS = 1500;
 
@@ -330,7 +330,9 @@ function store(key: string, value: number) {
  */
 const FRAME_BUDGET_MS = 22;
 /** Where the fibre detail this device managed is kept, to start from next time. */
-const DETAIL_KEY = 'anatomy-fibre-detail';
+// (The "-2" keys start again from full detail: the fibres are far cheaper to draw than when the
+// first ones were kept, and those were also turned down by slow frames on the organs.)
+const DETAIL_KEY = 'anatomy-fibre-detail-2';
 
 interface Look {
   mode: ViewerMode;
@@ -435,6 +437,21 @@ function createScene(
   controls.update();
 
   const meshes = new Map<ModelNodeName, THREE.Mesh>();
+  /** The muscles' fibre pattern, shared by all of them. */
+  const fibreMap = createFibreMap();
+  // Should a phone's graphics chip refuse to build a shader, the muscles go without their fibres
+  // (the only part of the shaders that isn't three.js's own) rather than not being drawn at all.
+  let fibresDropped = false;
+  renderer.debug.onShaderError = (gl, program) => {
+    console.warn('The 3D body: a shader was not built.', gl.getProgramInfoLog(program));
+    if (fibresDropped) return;
+    fibresDropped = true;
+    for (const mesh of meshes.values()) dropFibres(mesh.material as THREE.Material);
+    for (const material of warmed) dropFibres(material);
+    wake();
+  };
+  /** What each part is drawn as. */
+  const kinds = new Map<THREE.Mesh, TissueKind>();
   /** How far in each solid part lies, to draw from the outside in: the muscle layers 0 to 2, then the bones, then the rest. */
   const depthRanks = new Map<THREE.Object3D, number>();
   // Draws the solid parts from the outside in, and within each layer the nearest first, so the
@@ -459,6 +476,8 @@ function createScene(
     depthTest: false,
     depthWrite: false,
     side: THREE.DoubleSide,
+    // Both sides in one draw (see createTissueMaterial).
+    forceSinglePass: true,
   });
 
   let look: Look | null = null;
@@ -507,6 +526,12 @@ function createScene(
   const motionGaps: number[] = [];
   /** The last frame drew the body. */
   let drewLast = false;
+  /**
+   * The muscles are on show. Only then do slow frames say anything about their fibres: the organs
+   * are slower to draw for reasons of their own, and judging by them took the fibres off the
+   * muscles for good on phones that draw the muscles well.
+   */
+  let musclesShown = false;
   /** Fibre layers the muscles are drawn with now; set by chooseFibreDetail. */
   let fibreDetail: FibreDetail = 3;
   const applyFibreDetail = (detail: FibreDetail) => {
@@ -545,7 +570,7 @@ function createScene(
     lastTick = now;
     // How far apart the frames come while the body moves (after a frame drawn, so a pause in the
     // frames doesn't count).
-    if (gap && drewLast && (flight || activePointers > 0 || settling)) {
+    if (gap && drewLast && musclesShown && (flight || activePointers > 0 || settling)) {
       motionGaps.push(gap);
       if (motionGaps.length > 240) motionGaps.shift();
     }
@@ -793,6 +818,10 @@ function createScene(
   const applyLook = () => {
     if (!look) return;
     const { mode, colors, glow, isolated } = look;
+    if (musclesShown !== (mode === 'muscles' || glow === 'muscles')) {
+      musclesShown = !musclesShown;
+      motionGaps.length = 0;
+    }
     const selected = new Set(look.selected);
     const hidden = new Set(look.hidden);
     const group = look.isolatedGroup ? new Set(look.isolatedGroup) : null;
@@ -920,6 +949,9 @@ function createScene(
         tissue.tendonColor.value.copy(tendonColor);
         // A picked muscle is the accent colour from end to end, tendons and all.
         tissue.tendonMix.value = painted ? 0 : 1;
+        // ...with only a hint of its fibres, so it stays a solid block of that colour; and a
+        // faded muscle's are fainter, so the ones left bright stand out.
+        tissue.fibreStrength.value = painted ? 0.25 : dimmed ? 0.6 : 1;
       }
       material.opacity = opacity;
       material.depthWrite = opacity >= 0.9;
@@ -1173,8 +1205,30 @@ function createScene(
   // rest, the parts on show first; until then a part is tested triangle by triangle.
   const unindexed: THREE.Mesh[] = [];
   let indexTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // A part's shader depends on what it is, whether it's see-through and whether both its sides
+  // show, and three.js builds each the first time something is drawn with it. Opening the organs
+  // for the first time needed half a dozen new ones at once, and picking a part its highlight's:
+  // a long hitch on a phone each time. So they're built ahead, one at a time while the body is at
+  // rest, where the phone can build them in the background.
+  const unwarmed: { geometry: THREE.BufferGeometry; kind: TissueKind | 'xray'; transparent: boolean; side: THREE.Side }[] = [];
+  /** The materials the shaders were built with, kept so three.js keeps the shaders. */
+  const warmed: THREE.Material[] = [];
+  const warmNext = () => {
+    const { geometry, kind, transparent, side } = unwarmed.shift()!;
+    let material: THREE.Material = xrayMaterial;
+    if (kind !== 'xray') {
+      material = createTissueMaterial(kind, geometry, fibreMap);
+      material.transparent = transparent;
+      material.side = side;
+      setFibreDetail(material, fibreDetail);
+      warmed.push(material);
+    }
+    renderer.compile(new THREE.Mesh(geometry, material), camera, scene);
+  };
+
   const indexSoon = (delay = 16) => {
-    if (indexTimer === null && unindexed.length) indexTimer = setTimeout(indexNext, delay);
+    if (indexTimer === null && (unwarmed.length || unindexed.length)) indexTimer = setTimeout(indexNext, delay);
   };
   const indexNext = () => {
     indexTimer = null;
@@ -1188,8 +1242,20 @@ function createScene(
       document.visibilityState !== 'visible'
     )
       return indexSoon(150);
-    const shown = unindexed.findIndex(drawn);
-    const [mesh] = unindexed.splice(Math.max(0, shown), 1);
+    if (unwarmed.length) {
+      warmNext();
+      return indexSoon(50);
+    }
+    // The biggest part on show first. A ray that misses a small part skips it by its bounds
+    // alone, but the vessels and nerves reach all over the body, so every tap and every turn tests
+    // them triangle by triangle until they're indexed, and they used to be last in line.
+    let next = 0;
+    let most = -1;
+    unindexed.forEach((mesh, i) => {
+      const size = (mesh.geometry.index?.count ?? 0) + (drawn(mesh) ? 1e9 : 0);
+      if (size > most) [next, most] = [i, size];
+    });
+    const [mesh] = unindexed.splice(next, 1);
     mesh.geometry.boundsTree = new MeshBVH(mesh.geometry);
     indexSoon();
   };
@@ -1283,7 +1349,9 @@ function createScene(
         const node = mesh.name as ModelNodeName;
         const layer = muscleLayer(node);
         const bone = organPart(node)?.kind === 'bone';
-        const material = createTissueMaterial(layer !== null ? 'muscle' : bone ? 'bone' : 'plain', mesh.geometry);
+        const kind: TissueKind = layer !== null ? 'muscle' : bone ? 'bone' : 'plain';
+        const material = createTissueMaterial(kind, mesh.geometry, fibreMap);
+        kinds.set(mesh, kind);
         // Where layers touch, the outer one wins the tie, so touching surfaces don't flicker.
         const behind = layer !== null ? layer - 1 : bone ? 3 : 0;
         if (behind > 0) {
@@ -1329,6 +1397,26 @@ function createScene(
         xray.raycast = () => {};
         mesh.add(xray);
         xrays.set(node, xray);
+      }
+      // The shaders to build ahead (see warmNext): for one part of each kind, each way it can be
+      // drawn. Muscles are never see-through; of the rest only the skin is see-through on one side.
+      const ways: Record<TissueKind, [transparent: boolean, side: THREE.Side][]> = {
+        muscle: [[false, THREE.FrontSide], [false, THREE.DoubleSide]],
+        bone: [[false, THREE.FrontSide], [false, THREE.DoubleSide], [true, THREE.DoubleSide]],
+        plain: [[false, THREE.FrontSide], [false, THREE.DoubleSide], [true, THREE.DoubleSide], [true, THREE.FrontSide]],
+      };
+      const lined = new Set<string>();
+      for (const mesh of loaded) {
+        const kind = kinds.get(mesh)!;
+        const { geometry } = mesh;
+        const sort = `${kind} ${geometry.hasAttribute('_fibre')} ${geometry.hasAttribute('_shade')}`;
+        if (lined.has(sort)) continue;
+        if (lined.size === 0) unwarmed.push({ geometry, kind: 'xray', transparent: true, side: THREE.DoubleSide });
+        lined.add(sort);
+        // The organs' first: they're what the next tap is most likely to open.
+        const entries = ways[kind].map(([transparent, side]) => ({ geometry, kind, transparent, side }));
+        if (kind === 'muscle') unwarmed.push(...entries);
+        else unwarmed.unshift(...entries);
       }
       // The floor shadow just under the feet, a little wider than the stance.
       const size = body.getSize(new THREE.Vector3());
@@ -1390,6 +1478,8 @@ function createScene(
       observer.disconnect();
       controls.dispose();
       environment.dispose();
+      fibreMap.dispose();
+      for (const material of warmed) material.dispose();
       xrayMaterial.dispose();
       placeMarks(null, new THREE.Color());
       dotGeometry.dispose();

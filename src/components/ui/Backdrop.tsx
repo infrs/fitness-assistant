@@ -6,9 +6,11 @@ import { usePalette } from '../../theme';
 
 /**
  * A theme's backdrop (gradient, glows and texture), filling its parent behind what's in it; with
- * its texture at `scale` for a miniature of a screen.
+ * its texture at `scale` for a miniature of a screen. With `afterLayout`, nothing is drawn until
+ * its size is known, so it's drawn once rather than twice: for the many small ones on the themes
+ * screen, where drawing each twice made the screen stutter as it opened.
  */
-export function Backdrop({ backdrop, scale = 1 }: { backdrop: BackdropLook; scale?: number }) {
+export function Backdrop({ backdrop, scale = 1, afterLayout = false }: { backdrop: BackdropLook; scale?: number; afterLayout?: boolean }) {
   // Sized from its own layout: on Android an SVG sized "100%" keeps the size it first had, so a
   // backdrop whose box then grew (the home's themes plate, as its words came in) stopped short.
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
@@ -20,7 +22,7 @@ export function Backdrop({ backdrop, scale = 1 }: { backdrop: BackdropLook; scal
         setSize((s) => (s && s.width === width && s.height === height ? s : { width, height }));
       }}
     >
-      <SvgXml key={size ? `${size.width}x${size.height}` : 'fill'} xml={backdropSvg(backdrop, scale)} width={size?.width ?? '100%'} height={size?.height ?? '100%'} />
+      {afterLayout && !size ? null : <SvgXml key={size ? `${size.width}x${size.height}` : 'fill'} xml={backdropSvg(backdrop, scale)} width={size?.width ?? '100%'} height={size?.height ?? '100%'} />}
     </View>
   );
 }

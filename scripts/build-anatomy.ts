@@ -8,8 +8,9 @@
 // load it without touching the file system or network.
 //
 // The source has no textures, so the build bakes what the viewer needs to make the muscles
-// look like muscle into each vertex: the direction the fibres run, how much like tendon the
-// surface is, and how much light reaches it (ambient occlusion).
+// look like muscle into each vertex: the direction the fibres run and where the vertex is around
+// the muscle (so the fibres can be laid along it), how much like tendon the surface is, and how
+// much light reaches it (ambient occlusion).
 
 import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
@@ -20,7 +21,7 @@ import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import * as THREE from 'three';
 import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { baseNode, DETAIL_NODES, OTHER_MUSCLE_LAYERS, type DetailNode, type ModelNodeName } from '../src/components/anatomy/parts.ts';
+import { baseNode, DETAIL_NODES, MAX_GIRTH, OTHER_MUSCLE_LAYERS, type DetailNode, type ModelNodeName } from '../src/components/anatomy/parts.ts';
 import { SUB_MUSCLE_BY_ID, SUB_MUSCLE_IDS, type SubMuscleId } from '../src/data/muscles.ts';
 import { ORGAN_PART_BY_ID, ORGAN_PART_IDS, SEXED_PARTS, type OrganPartId } from '../src/data/organs.ts';
 import {
@@ -44,10 +45,11 @@ import {
   type Rule,
   type Target,
 } from './anatomy-rules.ts';
-import { femaleBladder, femaleCrotchSkin, FEMALE_FIRMNESS, femaleOrgans } from './lib/femaleOrgans.ts';
+import { fallopianTube, femaleBladder, femaleCrotchSkin, FEMALE_FIRMNESS, femaleOrgans, makeRoom, ovary, placeOvary } from './lib/femaleOrgans.ts';
+import { aroundMuscle } from './lib/fibres.ts';
 import { blobs, centreline, lymphatics, lymphNode, seeded, tonsil, type Geometry, type LymphNodePoint } from './lib/lymphatics.ts';
 import { adjacency, vertexNormals } from './lib/mesh.ts';
-import { holesIn, indexSolid, pushOut, separate, type Solid } from './lib/overlaps.ts';
+import { holesIn, indexSolid, pushOut, separate, type Indexed, type Solid } from './lib/overlaps.ts';
 import { ANATOMY_MODEL_OUT, Z_ANATOMY } from './lib/paths.ts';
 import { fillHoles, joinPieces, outerWall, smoothSurface, wrapOnto } from './lib/repairs.ts';
 
@@ -97,6 +99,10 @@ interface Piece {
   normals: Float32Array;
   /** Muscles only: the direction the fibres run at each vertex (one direction per source mesh). */
   fibres?: Float32Array;
+  /** Muscles only: where each vertex is around the muscle, as a point on a circle (see scripts/lib/fibres.ts). */
+  ring?: Float32Array;
+  /** Muscles only: how far it is around the muscle the vertex belongs to, in centimeters (one value per source mesh). */
+  girth?: Float32Array;
   /** Muscles only: how much like tendon the surface is at each vertex, from 0 to 1. */
   tendon?: Float32Array;
   /** Cut out of a larger mesh, so its border must stay put when simplifying. */
@@ -266,6 +272,9 @@ function extract(mesh: THREE.Mesh, muscle?: { allTendon: boolean }): Piece {
     const axis = principalAxis(positions);
     piece.fibres = new Float32Array(positions.length);
     for (let i = 0; i < positions.length; i += 3) piece.fibres.set([axis.x, axis.y, axis.z], i);
+    const around = aroundMuscle(positions, indices, axis);
+    piece.ring = around.ring;
+    piece.girth = new Float32Array(positions.length / 3).fill(around.girth);
     piece.tendon = muscle.allTendon
       ? new Float32Array(positions.length / 3).fill(1)
       : tendonByThickness(positions, normals, indices);
@@ -317,6 +326,8 @@ function compact(piece: Piece): Piece {
     positions: pick(piece.positions, 3),
     normals: pick(piece.normals, 3),
     fibres: piece.fibres && pick(piece.fibres, 3),
+    ring: piece.ring && pick(piece.ring, 2),
+    girth: piece.girth && pick(piece.girth, 1),
     tendon: piece.tendon && pick(piece.tendon, 1),
   };
 }
@@ -399,6 +410,8 @@ function concat(pieces: Piece[], source: string): Piece {
     positions: join(pieces.map((p) => p.positions))!,
     normals: join(pieces.map((p) => p.normals))!,
     fibres: join(pieces.map((p) => p.fibres)),
+    ring: join(pieces.map((p) => p.ring)),
+    girth: join(pieces.map((p) => p.girth)),
     tendon: join(pieces.map((p) => p.tendon)),
   };
 }
@@ -877,11 +890,11 @@ function buildWomansBody() {
   const hisBladder = buckets.get('organ-urinary_bladder')!;
   const bladderBox = new THREE.Box3();
   for (const piece of hisBladder) bladderBox.union(new THREE.Box3().setFromArray(piece.positions));
-  for (const [node, geometries] of Object.entries(femaleOrgans(bladderBox, opening))) {
-    buckets.set(node as ModelNodeName, geometries.map((geometry) => generatedPiece('female organs', geometry)));
-  }
+  const { uterus, vagina, adnexa } = femaleOrgans(bladderBox, opening);
+  buckets.set('organ-uterus', [generatedPiece('female organs', uterus)]);
+  buckets.set('organ-vagina', [generatedPiece('female organs', vagina)]);
 
-  // Her copies, and the female organs themselves, which may give way to the vessels.
+  // Her copies of the parts around the uterus and vagina, which make way for them.
   const herBladder = hisBladder.map((piece) => {
     const positions = femaleBladder(piece.positions, bladderBox);
     return { ...piece, positions, normals: vertexNormals(positions, piece.indices) };
@@ -894,11 +907,34 @@ function buildWomansBody() {
     return { node, pieces, before: positions.slice(), solid: indexSolid({ name: node, positions, indices, normals, firmness: FEMALE_FIRMNESS[node]!, extraEnds }) };
   });
   console.log('Pushing the organs around the female ones aside…');
-  // Only where a female organ meets another: the rest already met in the man's body.
-  const report = separate(
-    solids.map((s) => s.solid),
-    { gap: 0.1, reach: 4, rounds: 8, meets: (a, b) => female(a.name as ModelNodeName) !== female(b.name as ModelNodeName) },
-  );
+  // The bones of the pelvis, which the bowel is kept out of as it moves; they stay as they are.
+  const pelvis = (['organ-hip_bone', 'organ-sacrum_coccyx'] as const).map((node) => {
+    const { positions, indices, normals } = concat(buckets.get(node)!, node);
+    return indexSolid({ name: node, positions, indices, normals, firmness: 10 });
+  });
+  // First the bowel out of the places the ovaries belong (see makeRoom).
+  const shifted = new Set<Solid>();
+  const bowel = solids.filter((s) => !female(s.node) && s.solid.firmness <= 1).map((s) => s.solid);
+  const rest = [...solids.map((s) => s.solid).filter((solid) => !bowel.includes(solid)), ...pelvis];
+  for (const { side, ovary: home } of adnexa) {
+    const made = makeRoom(bowel, home, side, rest);
+    if (made === null) continue;
+    for (const solid of made.moved) shifted.add(solid);
+    console.log(`  ${made.report}`);
+  }
+  // Then the usual pressing apart, where a female organ meets another part (the rest already met in
+  // the man's body), and where the bowel that moved meets anything, the bones too.
+  const report = separate([...solids.map((s) => s.solid), ...pelvis], {
+    gap: 0.1,
+    reach: 4,
+    rounds: 8,
+    meets: (a, b) => {
+      // Parts that run into each other, like one stretch of the bowel into the next, stay joined.
+      if (joinedPairs.has([a.name, b.name].sort().join(' '))) return false;
+      if (pelvis.includes(a as Indexed) || pelvis.includes(b as Indexed)) return shifted.has(a) || shifted.has(b);
+      return shifted.has(a) || shifted.has(b) || female(a.name as ModelNodeName) !== female(b.name as ModelNodeName);
+    },
+  });
   console.log(report.join('\n'));
   for (const { node, pieces, before, solid } of solids) {
     let offset = 0;
@@ -916,11 +952,80 @@ function buildWomansBody() {
       most = Math.max(most, Math.hypot(before[i] - solid.positions[i], before[i + 1] - solid.positions[i + 1], before[i + 2] - solid.positions[i + 2]));
     }
     // Her bladder is her own shape even where nothing presses on it.
-    if (node !== 'organ-urinary_bladder' && most < 0.02) continue;
+    if (node !== 'organ-urinary_bladder' && most < 0.1) continue;
     buckets.set(`${node}--male` as ModelNodeName, buckets.get(node)!);
     buckets.set(`${node}--female` as ModelNodeName, moved);
     buckets.delete(node);
     console.log(`  ${node}: her own copy, moved up to ${(most * 10).toFixed(1)} mm`);
+  }
+
+  // The ovaries and tubes, fitted into her pelvis as it now is. Everything of hers near them is in
+  // their way: the organs, bones and large vessels are solid to an ovary, which is put clear of
+  // them; the nerves and small vessels it misses if it can.
+  const region = new THREE.Box3();
+  for (const { ovary: home, corner } of adnexa) region.expandByPoint(home).expandByPoint(corner);
+  region.expandByScalar(6);
+  const inTheWay: { solid: Indexed; fine: boolean }[] = [];
+  for (const [node, pieces] of buckets) {
+    const name = baseNode(node);
+    if (name.startsWith('muscle-') || name === 'skin' || node.endsWith('--male')) continue;
+    const part = name.startsWith('organ-') ? ORGAN_PART_BY_ID[name.slice('organ-'.length) as OrganPartId] : null;
+    if (part && SEXED_PARTS[part.id] === 'male') continue;
+    const near = pieces.filter((piece) => region.intersectsBox(new THREE.Box3().setFromArray(piece.positions)));
+    if (near.length === 0) continue;
+    const { positions, indices, normals } = concat(near, node);
+    // Firmer than the tubes, which are the ones to give way.
+    const firmness = FEMALE_FIRMNESS[name] ?? 5;
+    const fine = !(part?.kind === 'organ' || part?.kind === 'bone' || name in FEMALE_FIRMNESS);
+    inTheWay.push({ solid: indexSolid({ name: node, positions, indices, normals, firmness }), fine });
+  }
+  const firm = inTheWay.filter((p) => !p.fine).map((p) => p.solid);
+  const thin = inTheWay.filter((p) => p.fine).map((p) => p.solid);
+  const placed = adnexa.map(({ side, ovary: home, corner }) => {
+    const { center, meets } = placeOvary(home, side, firm, thin);
+    const moved = `${(center.distanceTo(home) * 10).toFixed(0)} mm from its place`;
+    console.log(
+      `  ${side > 0 ? 'left' : 'right'} ovary: ${meets === null ? 'no clear spot found, left in its place' : `${moved}, meeting ${meets} of the nerves and small vessels`}`,
+    );
+    return { side, center, corner };
+  });
+  const ovaries = concat(
+    placed.map(({ side, center }) => generatedPiece('female organs', ovary(center, side))),
+    'organ-ovaries',
+  );
+  const tubePieces = placed.map(({ side, center, corner }) => generatedPiece('female organs', fallopianTube(corner, center, side)));
+  const tubes = concat(tubePieces, 'organ-fallopian_tubes');
+  // The tubes are soft, and bend around whatever they meet, the ovaries too; where they leave the
+  // uterus they stay in it.
+  const tubeSolid = indexSolid({
+    name: 'organ-fallopian_tubes',
+    positions: tubes.positions,
+    indices: tubes.indices,
+    normals: tubes.normals,
+    firmness: 0.5,
+    extraEnds: placed.map(({ corner }) => ({ center: corner, radius: 0.5 })),
+  });
+  const ovarySolid = indexSolid({ name: 'organ-ovaries', positions: ovaries.positions, indices: ovaries.indices, normals: ovaries.normals, firmness: 3 });
+  const tubeReport = separate([tubeSolid, ovarySolid, ...firm, ...thin], {
+    gap: 0.1,
+    reach: 4,
+    rounds: 10,
+    meets: (a, b) => a === tubeSolid || b === tubeSolid,
+  });
+  console.log(tubeReport.join('\n'));
+  buckets.set('organ-ovaries', [{ ...ovaries, generated: true }]);
+  buckets.set('organ-fallopian_tubes', [{ ...tubes, positions: tubeSolid.positions, normals: tubeSolid.normals, generated: true }]);
+  // What still cuts into them, triangle against triangle, for the record.
+  const same = new THREE.Matrix4();
+  for (const [organ, piece] of [
+    ['ovaries', ovaries],
+    ['fallopian tubes', { ...tubes, positions: tubeSolid.positions }],
+  ] as const) {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(piece.positions, 3));
+    geometry.setIndex(new THREE.BufferAttribute(piece.indices, 1));
+    const cutting = inTheWay.filter(({ solid }) => solid.bvh.intersectsGeometry(geometry, same)).map(({ solid }) => solid.name);
+    console.log(`  the ${organ} still cut into: ${cutting.join(', ') || 'nothing'}`);
   }
 }
 
@@ -1031,7 +1136,11 @@ for (const { name, piece, occlusion } of built) {
     normals[i + 1] /= length;
     normals[i + 2] /= length;
   }
-  const accessor = (type: 'VEC3' | 'VEC4', array: Float32Array<ArrayBuffer> | Int8Array<ArrayBuffer> | Uint8Array<ArrayBuffer>, normalized = false) =>
+  const accessor = (
+    type: 'VEC2' | 'VEC3' | 'VEC4',
+    array: Float32Array<ArrayBuffer> | Int8Array<ArrayBuffer> | Uint8Array<ArrayBuffer> | Int16Array<ArrayBuffer>,
+    normalized = false,
+  ) =>
     doc.createAccessor().setType(type).setArray(array).setNormalized(normalized).setBuffer(buffer);
   const primitive = doc
     .createPrimitive()
@@ -1039,13 +1148,19 @@ for (const { name, piece, occlusion } of built) {
     .setAttribute('NORMAL', accessor('VEC3', normals))
     .setIndices(doc.createAccessor().setType('SCALAR').setArray(indexArray).setBuffer(buffer));
   // Muscles: which way the fibres run. Read in the viewer as `_fibre`.
-  const { fibres, tendon } = piece;
+  const { fibres, ring, girth, tendon } = piece;
   if (fibres) {
     primitive.setAttribute('_FIBRE', accessor('VEC4', toBytes(vertexCount, (i) => [fibres[i * 3], fibres[i * 3 + 1], fibres[i * 3 + 2], 0], true), true));
   }
-  // Muscles and bones: light reaching the surface, and (muscles) how much like tendon it is. Read as `_shade`.
+  // Muscles: where each vertex is around its muscle, finer than a byte so the thinnest fibres stay straight. Read as `_ring`.
+  if (ring) {
+    primitive.setAttribute('_RING', accessor('VEC2', Int16Array.from(ring, (v) => Math.round(THREE.MathUtils.clamp(v, -1, 1) * 32767)), true));
+  }
+  // Muscles and bones: light reaching the surface, and (muscles) how much like tendon it is and
+  // the girth of its muscle (in meters, see MAX_GIRTH). Read as `_shade`.
   if (occlusion) {
-    primitive.setAttribute('_SHADE', accessor('VEC4', toBytes(vertexCount, (i) => [occlusion[i], tendon?.[i] ?? 0, 0, 0], false), true));
+    const girthShare = (i: number) => (girth ? Math.sqrt((girth[i] * 0.01) / MAX_GIRTH) : 0);
+    primitive.setAttribute('_SHADE', accessor('VEC4', toBytes(vertexCount, (i) => [occlusion[i], tendon?.[i] ?? 0, girthShare(i), 0], false), true));
   }
   scene.addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(primitive)));
 

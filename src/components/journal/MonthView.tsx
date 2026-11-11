@@ -15,7 +15,7 @@ import { EXERCISE_PICTURES } from '../exercises/exercisePictures.generated';
 import { RAIL_FROM, RAIL_WIDTH } from '../ui/TabBar';
 import { Text } from '../ui/Text';
 import { useTour, useTourTarget } from '../../tour';
-import { DayPage, trainInk, type DayPart } from './DayPage';
+import { DayPage, noteInk, trainInk, type DayPart } from './DayPage';
 
 const GAP = 4;
 const MAX_WIDTH = 680;
@@ -90,6 +90,7 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
   };
   const train = trainInk(palette);
   const food = foodInk(palette);
+  const note = noteInk(palette);
   const chosenInk = palette.dark ? shellColor(palette, 'anatomy') : readableOnWhite(palette.anatomy);
   const chosenPast = chosen <= dayKey(today);
 
@@ -150,6 +151,14 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
         title: t('The day’s food'),
         text: t('Its line shows the day’s calories, protein and water. Open it to see what you ate and what it fed, or to add food to that day.'),
       },
+      {
+        key: 'note',
+        target: 'journal.note',
+        section: 'anatomy',
+        enter: () => setOpen(null),
+        title: t('The day’s notes'),
+        text: t('Open Notes to write anything about the day: how you slept, how you felt, what to change next time. A day with a note shows a small leaf on the calendar.'),
+      },
     ],
     { enabled: active },
   );
@@ -189,7 +198,7 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
                       key={d}
                       accessibilityRole="button"
                       accessibilityState={{ selected: isChosen }}
-                      accessibilityLabel={[dayTitle(date), log?.workout ? t(log.workout.name) : null, log?.cardio?.length ? t('Cardio') : null, log?.foods.length ? t('Food logged') : null]
+                      accessibilityLabel={[dayTitle(date), log?.workout ? t(log.workout.name) : null, log?.cardio?.length ? t('Cardio') : null, log?.foods.length ? t('Food logged') : null, log?.note ? t('Note') : null]
                         .filter(Boolean)
                         .join('. ')}
                       onPress={() => setChosen(key)}
@@ -246,6 +255,12 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
                         </Text>
                       )}
                       {log?.foods.length ? <View style={[styles.foodRule, { backgroundColor: food }]} /> : null}
+                      {/* A day with a note has a small leaf in its top corner. */}
+                      {log?.note ? (
+                        <View style={[styles.noteMark, picture && { backgroundColor: `${palette.card}e6` }]}>
+                          <Ionicons name="document-text" size={11} color={note} />
+                        </View>
+                      ) : null}
                     </Pressable>
                   );
                 })}
@@ -263,6 +278,10 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
             <View style={styles.legendItem}>
               <View style={[styles.legendFood, { backgroundColor: food }]} />
               <Text style={[styles.legendLabel, { color: palette.textMuted }]}>{t('Food logged')}</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <Ionicons name="document-text" size={13} color={note} />
+              <Text style={[styles.legendLabel, { color: palette.textMuted }]}>{t('Note')}</Text>
             </View>
             <View style={styles.legendItem}>
               <View style={[styles.legendToday, { borderColor: palette.text }]} />
@@ -381,6 +400,16 @@ const styles = StyleSheet.create({
     bottom: 4,
     height: 3,
     borderRadius: 1.5,
+  },
+  noteMark: {
+    position: 'absolute',
+    top: 3,
+    end: 3,
+    width: 15,
+    height: 15,
+    borderRadius: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   legend: {
     flexDirection: 'row',

@@ -37,7 +37,9 @@ const jointsOnly = process.argv.includes('--joints');
 const onlyAt = process.argv.indexOf('--only');
 const only = onlyAt > 0 ? new Set(process.argv[onlyAt + 1].split(',')) : null;
 
-const base64 = readFileSync(ANATOMY_MODEL_OUT, 'utf8').match(/'([A-Za-z0-9+/=]+)'/)?.[1];
+// --model <file> renders from another copy of the model, e.g. the committed one while the working copy is mid-change.
+const modelAt = process.argv.indexOf('--model');
+const base64 = readFileSync(modelAt > 0 ? process.argv[modelAt + 1] : ANATOMY_MODEL_OUT, 'utf8').match(/'([A-Za-z0-9+/=]+)'/)?.[1];
 if (!base64) throw new Error(`No model found in ${ANATOMY_MODEL_OUT}; run npm run data:anatomy first.`);
 const glb = Buffer.from(base64, 'base64');
 
@@ -204,7 +206,9 @@ async function finish() {
       await sharp(extended)
         .extract({ left: left + 400, top: top + 400, width, height })
         .resize(OUT_WIDTH)
-        .webp({ quality: 82, alphaQuality: 90 })
+        // The body at full quality; the transparency (background and floor shadow) needs far less,
+        // and 50 keeps the shadow's soft edge while making the files about 30% smaller.
+        .webp({ quality: 82, alphaQuality: 50, effort: 6 })
         .toBuffer()
         .then((webp) => writeRetrying(join(ASSETS, `${id}-${which}.webp`), webp));
     }

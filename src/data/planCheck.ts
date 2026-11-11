@@ -44,9 +44,13 @@ const MAJOR = new Set(['chest', 'back', 'shoulders', 'quads', 'hamstrings', 'glu
 const zoneOf = (sets: number): MuscleLoad['zone'] =>
   sets === 0 ? 'none' : sets < 4 ? 'low' : sets < 10 ? 'keeps' : sets <= 20 ? 'grows' : 'high';
 
-/** How much each muscle is trained in a week, most first. */
-export function muscleLoads(plan: Session[]): MuscleLoad[] {
+/**
+ * How much each muscle is trained in a week, most first. A plan that repeats every `cycle` days is
+ * counted as the share of it that falls in a week.
+ */
+export function muscleLoads(plan: Session[], cycle?: number): MuscleLoad[] {
   const week = plan.filter((s) => s.weekday !== null);
+  const perWeek = cycle ? 7 / cycle : 1;
   return GROUPS.map((group) => {
     let sets = 0;
     let times = 0;
@@ -59,7 +63,8 @@ export function muscleLoads(plan: Session[]): MuscleLoad[] {
       sets += here;
       if (here >= 2) times++;
     }
-    sets = Math.round(sets * 2) / 2;
+    sets = Math.round(sets * perWeek * 2) / 2;
+    times = Math.floor(times * perWeek + 0.01);
     return { id: group.id, label: group.label, sets, times, zone: zoneOf(sets) };
   }).sort((a, b) => b.sets - a.sets);
 }
@@ -78,21 +83,24 @@ export function minutesOf(session: Session): number {
 }
 
 /** The plan's checks, the ones to look at first. */
-export function checkPlan(plan: Session[], options: { goal: PlanGoal | null; style: TrainingStyle; minutes: number }): Finding[] {
+export function checkPlan(plan: Session[], options: { goal: PlanGoal | null; style: TrainingStyle; minutes: number; cycle?: number }): Finding[] {
   const findings: Finding[] = [];
   const week = plan.filter((s) => s.weekday !== null);
   const strength = options.style === 'weights' || options.style === 'calisthenics' || options.style === 'powerlifting';
-  const loads = muscleLoads(plan);
+  const loads = muscleLoads(plan, options.cycle);
   const load = (id: string) => loads.find((l) => l.id === id)!;
+  const length = options.cycle ?? 7;
 
   // Rest days.
   const days = new Set(week.map((s) => s.weekday)).size;
   findings.push(
     days === 0
       ? { ok: false, title: 'No sessions on a day', text: 'Put at least one session on a day of the week to start.' }
-      : days >= 7
+      : days >= length
         ? { ok: false, title: 'No rest day', text: 'Every day has a session. Muscles are rebuilt on rest days; keep at least one.' }
-        : { ok: true, title: 'Rest days', text: '{n} rest days a week give your muscles time to rebuild.', vars: { n: 7 - days } },
+        : options.cycle
+          ? { ok: true, title: 'Rest days', text: '{n} rest days every {d} days give your muscles time to rebuild.', vars: { n: length - days, d: length } }
+          : { ok: true, title: 'Rest days', text: '{n} rest days a week give your muscles time to rebuild.', vars: { n: 7 - days } },
   );
 
   // Session length against the time the person has.
@@ -149,7 +157,7 @@ export function checkPlan(plan: Session[], options: { goal: PlanGoal | null; sty
     // The same muscles on back-to-back days.
     const clashes: string[] = [];
     for (const a of week) {
-      const b = week.find((s) => s.weekday === ((a.weekday! + 1) % 7));
+      const b = week.find((s) => s.weekday === ((a.weekday! + 1) % length));
       if (!b) continue;
       const hard = (s: Session) => {
         const sets = new Map<string, number>();

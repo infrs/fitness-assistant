@@ -391,6 +391,10 @@ export const ISOLATION = new Set([
   'Cable_Wrist_Curl',
   'Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl',
   'Finger_Curls',
+  // Forearms: closing the hand is the finger flexors alone.
+  'Hand_Gripper_Squeeze',
+  'Grip_Ball_Squeeze',
+  'Thumb_Fist',
   'Standing_Palms-Up_Barbell_Behind_The_Back_Wrist_Curl',
   // Neck: bending the head forward is the neck's own front muscles.
   'Lying_Face_Up_Plate_Neck_Resistance',

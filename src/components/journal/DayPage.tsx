@@ -4,15 +4,16 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { dayReport, kcalOf, MEALS, totalsOf } from '../../data/foodBenefits';
 import { formatNumber } from '../../data/format';
-import { sessionOn, usePlan } from '../../data/planner';
-import { dayKey, progressOf, weekdayOf, type DayLog, type LoggedExercise, type LoggedSet } from '../../data/journal';
+import { sessionOnDate, usePlan } from '../../data/planner';
+import { dayKey, progressOf, type DayLog, type LoggedExercise, type LoggedSet } from '../../data/journal';
 import { dateOf, dayTitle } from '../../dates';
 import { CAPTION, DISPLAY, DISPLAY_BOLD, DISPLAY_ITALIC } from '../../fonts';
 import { dirIcon, listSeparator, t, tn } from '../../i18n';
 import { readableOnWhite, shellColor, usePalette, type Palette } from '../../theme';
 import { foodInk, NO_FOODS } from '../eat/TodayLog';
 import { WaterBar } from '../eat/WaterBar';
-import { useBurnPerson, useProfile } from '../../profile';
+import { useBurnPerson, useFoodUnit, useProfile } from '../../profile';
+import { dayText, shareText } from '../../shareText';
 import { usesFlOz, waterText } from '../../water';
 import { ExerciseThumb } from '../exercises/ExerciseThumb';
 import { PlateFrame } from '../ui/PlateFrame';
@@ -26,7 +27,10 @@ import { CardioLog, minutesText } from './CardioLog';
 
 export const trainInk = (palette: Palette) => (palette.dark ? shellColor(palette, 'exercise') : readableOnWhite(palette.exercise));
 
-export type DayPart = 'training' | 'food';
+/** The journal's own sepia, for a day's note and its mark on the calendar. */
+export const noteInk = (palette: Palette) => (palette.dark ? shellColor(palette, 'anatomy') : readableOnWhite(palette.anatomy));
+
+export type DayPart = 'training' | 'food' | 'note';
 
 /**
  * A day of the journal as a page: its date and body weight, then the training and the food in two
@@ -58,15 +62,17 @@ export function DayPage({
   const past = date <= dayKey(new Date());
   const plan = usePlan();
   const stored = getDay(date)?.workout;
-  const planned = stored?.session ? plan.find((s) => s.id === stored.session) : sessionOn(plan, weekdayOf(dateOf(date)));
+  const planned = stored?.session ? plan.find((s) => s.id === stored.session) : sessionOnDate(plan, dateOf(date));
   const workout = log?.workout;
   const foods = log?.foods ?? NO_FOODS;
   const count = (n: number) => (n === 1 ? t('1 exercise') : t('{n} exercises', { n }));
   const profile = useProfile();
   const us = usesFlOz(profile);
+  const foodUnit = useFoodUnit();
   const weightTarget = useTourTarget(tour ? 'journal.weight' : undefined);
   const trainingTarget = useTourTarget(tour ? 'journal.training' : undefined);
   const foodTarget = useTourTarget(tour ? 'journal.food' : undefined);
+  const noteTarget = useTourTarget(tour ? 'journal.note' : undefined);
 
   // About what the workout burned, at the weight logged by then (see data/burn.ts).
   const burnPerson = useBurnPerson();
@@ -108,6 +114,14 @@ export function DayPage({
             <WeightInput key={`${date}-${unit}`} date={date} kg={log?.bodyWeight} />
           </View>
         ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('Share this day')}
+          onPress={() => shareText(dayText(date, log, { unit, foodUnit, flOz: us }), dayTitle(dateOf(date)))}
+          style={({ pressed }) => [styles.shareButton, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card }]}
+        >
+          <Ionicons name="share-social-outline" size={18} color={palette.text} />
+        </Pressable>
       </View>
       <PlateFrame section="exercise">
         <View ref={trainingTarget} collapsable={false}>
@@ -130,9 +144,48 @@ export function DayPage({
         </View>
         {open === 'food' && <Food date={date} log={log} />}
       </PlateFrame>
+      <PlateFrame section="anatomy">
+        <View ref={noteTarget} collapsable={false}>
+          <PartHead
+            title={t('Notes')}
+            line={log?.note ? log.note.trim().split('\n')[0] : t('No notes for this day.')}
+            color={log?.note ? palette.text : palette.textMuted}
+            open={open === 'note'}
+            onPress={() => toggle('note')}
+          />
+        </View>
+        {open === 'note' && <NoteInput key={date} date={date} note={log?.note} />}
+      </PlateFrame>
     </View>
   );
 }
+
+/** The day's note, written in place: how it went, how you slept, anything to remember. */
+function NoteInput({ date, note }: { date: string; note: string | undefined }) {
+  const palette = usePalette();
+  const [text, setText] = useState(note ?? '');
+  return (
+    <View style={styles.noteBox}>
+      <TextInput
+        maxFontSizeMultiplier={MAX_TEXT_SCALE}
+        value={text}
+        onChangeText={(value) => {
+          const clean = value.slice(0, NOTE_MAX);
+          setText(clean);
+          updateDay(date, () => ({ note: clean.trim() ? clean : undefined }), { soon: true });
+        }}
+        multiline
+        textAlignVertical="top"
+        placeholder={t('How did the day go? How you slept, how you felt, anything to remember.')}
+        placeholderTextColor={palette.textMuted}
+        accessibilityLabel={t('Note for the day')}
+        style={[styles.noteInput, { color: palette.text, borderColor: palette.border, backgroundColor: palette.background, fontFamily: inputFont('400') }]}
+      />
+    </View>
+  );
+}
+
+const NOTE_MAX = 2000;
 
 /** A block's one line: its name and what's in it, and a chevron to open or shut it. */
 function PartHead({ title, line, color, open, onPress }: { title: string; line: string; color: string; open: boolean; onPress: () => void }) {
@@ -200,7 +253,7 @@ function Training({ date, log, journal }: { date: string; log: DayLog | undefine
   const workout = log?.workout;
   const ink = trainInk(palette);
   // A day to come shows the plan's session for it.
-  const planned = sessionOn(usePlan(), weekdayOf(dateOf(date)));
+  const planned = sessionOnDate(usePlan(), dateOf(date));
   void unit;
   return (
     <>
@@ -371,6 +424,18 @@ function BlockAction({ icon, label, color, onPress }: { icon: 'add' | 'create-ou
 
 const styles = StyleSheet.create({
   page: { gap: 14 },
+  noteBox: { paddingHorizontal: 14, paddingBottom: 14 },
+  noteInput: {
+    minHeight: 110,
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 10,
+    fontSize: 16,
+    lineHeight: 22,
+    outlineWidth: 0,
+  },
   water: { paddingHorizontal: 14, paddingBottom: 12 },
   partHead: {
     flexDirection: 'row',
@@ -407,6 +472,7 @@ const styles = StyleSheet.create({
     lineHeight: 32,
   },
   weight: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  shareButton: { flexShrink: 0, width: 40, height: 40, borderWidth: 1, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   weightBox: {
     flexShrink: 0,
     height: 40,

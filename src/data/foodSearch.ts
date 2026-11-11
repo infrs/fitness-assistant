@@ -2,7 +2,6 @@ import { searchWordsOf, t } from '../i18n';
 import { FOOD_GROUP_LABELS } from './format';
 import { asFood, getCustomFoods } from '../customFoods';
 import { FOODS, type Food } from './foods';
-import { HORMONES_ENZYMES, type HormoneEnzyme } from './hormonesEnzymes';
 import { NUTRIENTS, type NutrientDef } from './nutrients';
 import { compareNames, nameRank, normalize, perLanguage, wordsOf } from './textSearch';
 
@@ -54,23 +53,4 @@ export function searchNutrients(query: string): NutrientDef[] {
   return nutrientIndex()
     .filter(({ text }) => words.every((w) => text.includes(w)))
     .map(({ nutrient }) => nutrient);
-}
-
-const hormoneEnzymeIndex = perLanguage(() =>
-  HORMONES_ENZYMES.map((item) => ({
-    item,
-    // In English and the app's language. The summary too, so "periods" finds estrogen.
-    text: normalize(
-      [item.name, item.subtitle, item.summary, t(item.name), t(item.subtitle), t(item.summary)].join(' '),
-    ),
-  })),
-);
-
-/** Hormones and enzymes whose name, subtitle or summary has every typed word. */
-export function searchHormonesEnzymes(query: string): HormoneEnzyme[] {
-  const words = wordsOf(query);
-  if (!words.length) return [];
-  return hormoneEnzymeIndex()
-    .filter(({ text }) => words.every((w) => text.includes(w)))
-    .map(({ item }) => item);
 }

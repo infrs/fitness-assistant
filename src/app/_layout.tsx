@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider, usePathname } from 'expo-router';
+import { DarkTheme, DefaultTheme, LocaleProvider, router, Stack, ThemeProvider, usePathname, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -66,6 +66,43 @@ function AppStatusBar() {
   const palette = usePalette();
   const home = usePathname() === '/';
   return <StatusBar style={(home ? palette.dark : shellTextIsLight(palette)) ? 'light' : 'dark'} />;
+}
+
+/** The screens opened from the main menu and its top bar, drawn ahead of time (see ScreensAhead). */
+const AHEAD: Href[] = ['/themes', '/collection', '/saved', '/profile', '/foods/macros', '/journal/chart'];
+/** The tabs' own paths: a screen is only drawn ahead while one of them is on top. */
+const TABS = new Set(['/', '/body', '/train', '/eat', '/journal']);
+/** How long after a tab comes on top the first screen is drawn ahead, and the gap to each one after, in milliseconds. */
+const AHEAD_AFTER_MS = 2200;
+const AHEAD_GAP_MS = 350;
+/**
+ * Themes & badges is drawn ahead sooner than the rest: just after the screen it was opened from
+ * has come back (the closing slide takes 450 ms), so going back to it straight away never waits.
+ */
+const THEMES_AFTER_MS = 600;
+
+/**
+ * Draws the screens the main menu opens before they're asked for, out of sight, so each opens
+ * the moment it's tapped: Themes & badges took a good while to draw its first time, and the tap
+ * waited on it. One at a time, a moment after the tabs have settled, so it never holds up what's
+ * on screen. A screen that was opened and closed is drawn ahead again, as closing it lets it go.
+ */
+function ScreensAhead() {
+  const onTabs = TABS.has(usePathname());
+  useEffect(() => {
+    if (!onTabs) return;
+    const timers = AHEAD.map((href, i) =>
+      setTimeout(() => {
+        try {
+          router.prefetch(href);
+        } catch {
+          // Not drawn ahead: it opens as it always did.
+        }
+      }, href === '/themes' ? THEMES_AFTER_MS : AHEAD_AFTER_MS + i * AHEAD_GAP_MS),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [onTabs]);
+  return null;
 }
 
 export default function RootLayout() {
@@ -191,6 +228,7 @@ export default function RootLayout() {
       <LocaleProvider direction={dir}>
         <ThemeProvider value={navigationTheme}>
           <AppStatusBar />
+          {!starting && <ScreensAhead />}
           {/* Every screen on the theme's backdrop, the tabs too (their scenes are see-through). */}
           <Stack screenLayout={backdropLayout} screenOptions={screenOptions}>
             {/* The main menu and the four parts of the app, as tabs; their bars are set in (tabs)/_layout.tsx. */}
@@ -205,7 +243,8 @@ export default function RootLayout() {
             <Stack.Screen name="foods/hormone-enzyme/[key]" options={bar('food', '')} />
             <Stack.Screen name="collection" options={bar('anatomy', t('Collection'))} />
             <Stack.Screen name="saved" options={bar('body', t('Saved'))} />
-            <Stack.Screen name="themes" options={bar('body', t('Themes & badges'))} />
+            {/* Fades in, quicker than the other screens' slide (150 ms against 450 on Android): it's drawn ahead (see ScreensAhead), so there's nothing to wait for. */}
+            <Stack.Screen name="themes" options={{ ...bar('body', t('Themes & badges')), animation: 'fade' }} />
             <Stack.Screen name="train/setup" options={bar('exercise', t('Tailor your plan'))} />
             <Stack.Screen name="journal/[date]" options={bar('anatomy', '')} />
             <Stack.Screen name="journal/chart" options={bar('anatomy', t('Charts'))} />

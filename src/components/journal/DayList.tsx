@@ -10,7 +10,7 @@ import { dirIcon, listSeparator, t } from '../../i18n';
 import { usePalette } from '../../theme';
 import { foodInk } from '../eat/TodayLog';
 import { Text } from '../ui/Text';
-import { trainInk } from './DayPage';
+import { noteInk, trainInk } from './DayPage';
 import { minutesText } from './CardioLog';
 import { leadPicture } from './MonthView';
 
@@ -33,7 +33,7 @@ export function DayList({ journal }: { journal: Map<string, DayLog> }) {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const todayKey = dayKey(today);
-  const logged = (log: DayLog | undefined): log is DayLog => !!log && (!!log.workout || !!log.cardio?.length || log.foods.length > 0);
+  const logged = (log: DayLog | undefined): log is DayLog => !!log && (!!log.workout || !!log.cardio?.length || log.foods.length > 0 || !!log.note);
   const days = [...journal.values()].filter(logged);
 
   // Every week from this one back to the one with the first day logged, Monday to Sunday.
@@ -170,6 +170,14 @@ function DayRow({ day, first, isToday }: { day: DayLog; first: boolean; isToday:
         ) : (
           <Text style={[styles.line, { color: palette.textMuted }]}>{t('No food logged')}</Text>
         )}
+        {day.note ? (
+          <View style={styles.food}>
+            <Ionicons name="document-text-outline" size={12} color={noteInk(palette)} />
+            <Text style={[styles.note, { color: palette.textMuted }]} numberOfLines={1}>
+              {day.note.trim().split('\n')[0]}
+            </Text>
+          </View>
+        ) : null}
       </View>
       {picture ? (
         <View style={[styles.thumb, { borderColor: palette.border, backgroundColor: palette.exerciseSoft }]}>
@@ -197,6 +205,7 @@ const styles = StyleSheet.create({
   line: { fontSize: 13, lineHeight: 18, fontWeight: '600', fontVariant: ['tabular-nums'] },
   food: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   foodRule: { width: 10, height: 3, borderRadius: 1.5 },
+  note: { flex: 1, fontFamily: DISPLAY_ITALIC, fontSize: 14, lineHeight: 19 },
   thumb: { width: 52, height: 60, borderRadius: 8, borderWidth: 1, overflow: 'hidden', marginVertical: 8 },
   picture: { width: '100%', height: '100%' },
 });

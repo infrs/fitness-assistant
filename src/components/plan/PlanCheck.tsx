@@ -22,8 +22,8 @@ export function PlanCheck() {
   const settings = usePlanner();
   const plan = usePlan();
   const [all, setAll] = useState(false);
-  const findings = checkPlan(plan, { goal: settings.goal, style: settings.style ?? 'weights', minutes: settings.minutes });
-  const loads = muscleLoads(plan);
+  const findings = checkPlan(plan, { goal: settings.goal, style: settings.style ?? 'weights', minutes: settings.minutes, cycle: settings.cycle });
+  const loads = muscleLoads(plan, settings.cycle);
   const good = findings.filter((f) => f.ok).length;
   const ink = trainInkOf(palette);
   const strength = settings.style !== 'mobility' && settings.style !== 'conditioning';

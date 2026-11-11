@@ -37,6 +37,8 @@ export interface StoredDay {
   bodyWeight?: number;
   /** Millilitres of water drunk. */
   water?: number;
+  /** The person's own words about the day. */
+  note?: string;
   /** When the day last changed, in ms: on import, the newer copy of a day wins. */
   updated: number;
 }
@@ -122,7 +124,7 @@ export function saveJournalNow(): Promise<unknown> {
   return flush();
 }
 
-const isEmpty = (day: StoredDay) => !day.workout && !day.cardio?.length && !day.foods.length && day.bodyWeight === undefined && !day.water;
+const isEmpty = (day: StoredDay) => !day.workout && !day.cardio?.length && !day.foods.length && day.bodyWeight === undefined && !day.water && !day.note?.trim();
 
 /**
  * Changes one day; an empty day is dropped. `soon` is for a screen that already shows the change
@@ -233,6 +235,7 @@ function resolve(stored: Map<string, StoredDay>): Map<string, DayLog> {
       }),
       bodyWeight: day.bodyWeight,
       water: day.water,
+      note: typeof day.note === 'string' && day.note.trim() ? day.note : undefined,
     });
     resolvedDays.set(day, out.get(day.date)!);
   }
@@ -253,6 +256,7 @@ export function storedOf(log: DayLog, updated = Date.now()): StoredDay {
     foods: log.foods.map((f) => ({ id: f.food.id, meal: f.meal, servings: f.servings, unit: f.unit })),
     bodyWeight: log.bodyWeight,
     water: log.water,
+    note: log.note,
     updated,
   };
 }

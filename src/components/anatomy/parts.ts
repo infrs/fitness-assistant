@@ -129,5 +129,12 @@ export const OTHER_MUSCLE_LAYERS: Record<'muscle-sheets' | `muscle-other-${Muscl
   'muscle-other-3': 3,
 };
 
+/**
+ * The longest way around a muscle the model can say, in meters. The build writes each muscle's
+ * girth as a share of this (its square root, to keep small muscles' exact), for the viewer to
+ * space the fibres by (see scripts/lib/fibres.ts).
+ */
+export const MAX_GIRTH = 1.6;
+
 /** Which layer of the body is shown and can be tapped. */
 export type ViewerMode = 'muscles' | 'organs' | 'bones';

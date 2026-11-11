@@ -9,7 +9,7 @@ import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { dayKey } from './data/journal';
-import { usePlan, usePlanner, type Session } from './data/planner';
+import { planDayOf, usePlan, usePlanner, type PlanSettings, type Session } from './data/planner';
 import { t } from './i18n';
 import { useProfile } from './profile';
 import { goalOf, reminderAmount, reminderTimes, usesFlOz, useWaterLoaded, useWaterSettings, waterText } from './water';
@@ -72,18 +72,40 @@ export async function allowReminders(channel: string = CHANNEL): Promise<boolean
 
 export const allowWaterReminders = () => allowReminders(WATER_CHANNEL);
 
-/** Puts a weekly reminder on every training day of the plan, replacing the ones there were. */
-async function schedule(plan: Session[], at: { hour: number; minute: number } | null) {
+/** How far ahead a plan by days has its reminders set; they're set again each time the app opens. */
+const CYCLE_AHEAD_DAYS = 35;
+
+/**
+ * Puts a reminder on every training day of the plan, replacing the ones there were: weekly for a
+ * plan by weeks; for a plan that repeats every few days, one on each training date over the next weeks.
+ */
+async function schedule(plan: Session[], at: { hour: number; minute: number } | null, cycle: Pick<PlanSettings, 'cycle' | 'cycleStart'>) {
   await cancelScheduled(false);
   if (!at || !(await Notifications.getPermissionsAsync()).granted) return;
+  const content = (session: Session) => ({
+    title: t('Time to train: {session}', { session: t(session.name) }),
+    body: t('{n} exercises today. Your sets are ready in your Journal.', { n: session.exercises.length }),
+  });
+  if (cycle.cycle) {
+    const now = new Date();
+    for (let ahead = 0; ahead < CYCLE_AHEAD_DAYS; ahead++) {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead, at.hour, at.minute);
+      if (date <= now) continue;
+      const session = plan.find((s) => s.weekday === planDayOf(date, cycle));
+      if (!session || !session.exercises.length) continue;
+      await Notifications.scheduleNotificationAsync({
+        identifier: `workout-${dayKey(date)}`,
+        content: content(session),
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId: CHANNEL },
+      });
+    }
+    return;
+  }
   for (const [i, session] of plan.entries()) {
     if (session.weekday === null || !session.exercises.length) continue;
     await Notifications.scheduleNotificationAsync({
       identifier: `workout-${i}`,
-      content: {
-        title: t('Time to train: {session}', { session: t(session.name) }),
-        body: t('{n} exercises today. Your sets are ready in your Journal.', { n: session.exercises.length }),
-      },
+      content: content(session),
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
         // The plan counts Monday as 0; notifications count Sunday as 1.
@@ -102,11 +124,11 @@ async function schedule(plan: Session[], at: { hour: number; minute: number } | 
  */
 export function useWorkoutReminders() {
   const plan = usePlan();
-  const { reminders } = usePlanner();
+  const { reminders, cycle, cycleStart } = usePlanner();
   const at = reminders?.on ? { hour: reminders.hour, minute: reminders.minute } : null;
-  const key = JSON.stringify([at, plan.map((s) => [s.weekday, s.name, s.exercises.length])]);
+  const key = JSON.stringify([at, cycle, cycleStart, plan.map((s) => [s.weekday, s.name, s.exercises.length])]);
   useEffect(() => {
-    schedule(plan, at).catch(() => {});
+    schedule(plan, at, { cycle, cycleStart }).catch(() => {});
     // `key` holds everything the reminders depend on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);

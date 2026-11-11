@@ -10476,5 +10476,91 @@
    "Serre fort les biceps une seconde en position contractée et tourne les poignets pour que les paumes soient à nouveau vers le bas.",
    "Répète pour le nombre de répétitions recommandé."
   ]
+ },
+ "Toes-Assisted_Pull-Up": {
+  "s": [
+   "Place une chaise ou une caisse sous une barre de traction. Saisis la barre en pronation, un peu plus large que les épaules, les orteils sur la caisse et les genoux fléchis.",
+   "Tire ta poitrine vers la barre en poussant sur les orteils juste ce qu’il faut pour passer le menton au-dessus.",
+   "Redescends lentement jusqu’à ce que tes bras soient de nouveau tendus.",
+   "Aide-toi de moins en moins des jambes en devenant plus fort, jusqu’à faire la traction sans elles."
+  ]
+ },
+ "Half_Dip": {
+  "s": [
+   "Tiens-toi entre des barres parallèles sur les bras tendus, les épaules basses, loin des oreilles.",
+   "Fléchis les coudes et descends environ à mi-chemin, jusqu’à ce que les coudes soient pliés à environ 45°.",
+   "Remonte jusqu’à ce que tes bras soient tendus.",
+   "Descends un peu plus bas chaque semaine jusqu’à faire le dip aux trois quarts puis le dip complet."
+  ]
+ },
+ "Three-Quarter_Dip": {
+  "s": [
+   "Tiens-toi entre des barres parallèles sur les bras tendus, les épaules basses, loin des oreilles.",
+   "Penche-toi un peu en avant et descends jusqu’à ce que les coudes soient pliés à environ 70°, juste avant un dip complet.",
+   "Remonte jusqu’à ce que tes bras soient tendus."
+  ]
+ },
+ "Deficit_Push-Up": {
+  "s": [
+   "Pose au sol deux blocs, livres ou poignées de pompes à largeur d’épaules et place les mains dessus en position de pompe.",
+   "Garde le corps droit de la tête aux talons et le gainage serré.",
+   "Descends la poitrine sous le niveau des mains en la laissant s’étirer, les coudes à environ 45° du corps.",
+   "Remonte jusqu’à ce que tes bras soient tendus."
+  ]
+ },
+ "Underhand_Dumbbell_Row": {
+  "s": [
+   "Prends un haltère dans chaque main, les paumes vers l’avant. Fléchis un peu les genoux et penche-toi depuis les hanches jusqu’à ce que ton dos soit presque horizontal.",
+   "Laisse pendre les haltères sous tes épaules, le dos plat.",
+   "Tire les haltères vers le bas des côtes, les coudes près du corps, et serre les omoplates.",
+   "Redescends-les lentement jusqu’à ce que tes bras soient tendus."
+  ]
+ },
+ "Dip_Bar_Knee_Raise": {
+  "s": [
+   "Tiens-toi entre des barres parallèles sur les bras tendus, les épaules basses et les jambes pendantes et droites.",
+   "Plie les genoux et monte-les vers la poitrine, en arrondissant un peu le bas du dos en haut.",
+   "Redescends lentement les jambes jusqu’à ce qu’elles pendent droites, sans te balancer.",
+   "Pour corser l’exercice, garde les jambes tendues en les montant."
+  ]
+ },
+ "Hand_Gripper_Squeeze": {
+  "s": [
+   "Tiens un hand grip dans une main, les poignées en travers de la paume et des doigts, le bras détendu le long du corps ou plié devant toi.",
+   "Serre-le autant que tu peux, jusqu’à ce que les poignées se touchent si tu y arrives.",
+   "Rouvre lentement la main contre le ressort.",
+   "Fais toutes les répétitions, puis change de main."
+  ],
+  "t": [
+   "Les fermetures à moitié ou partielles comptent pendant que tu progresses vers un hand grip plus dur."
+  ]
+ },
+ "Grip_Ball_Squeeze": {
+  "s": [
+   "Tiens une balle antistress souple ou une balle de préhension dans une main.",
+   "Serre-la aussi fort que tu peux avec tous les doigts et tiens une seconde.",
+   "Relâche lentement et recommence. Change de main après la série."
+  ]
+ },
+ "Thumb_Fist": {
+  "s": [
+   "Tends la main ouverte devant toi et replie le pouce en travers de la paume.",
+   "Referme les doigts sur le pouce pour former un poing serré.",
+   "Serre fort et tiens, puis ouvre complètement la main et étire les doigts."
+  ],
+  "t": [
+   "Il travaille les petits muscles du pouce et des doigts, les premiers à se fatiguer en suspension et en traction."
+  ]
+ },
+ "Wrist_Push-Up": {
+  "s": [
+   "Mets-toi à quatre pattes, les mains à plat sous les épaules, les doigts vers l’avant.",
+   "Bras tendus, avance les épaules au-delà des mains pour que les poignets se plient vers l’arrière.",
+   "Reviens en arrière jusqu’à ce que les épaules soient de nouveau au-dessus des mains.",
+   "Quand c’est facile, fais-le les doigts tournés vers l’arrière ou sur le dos des mains."
+  ],
+  "t": [
+   "Il prépare les poignets aux pompes, à l’équilibre sur les mains et aux dips."
+  ]
  }
 }

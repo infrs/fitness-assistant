@@ -6,7 +6,9 @@
 // They're drawn, not scanned: typical adult sizes, placed from the bladder. As in a real pelvis the
 // vagina runs up behind the bladder, in front of the rectum, to the cervix; the uterus leans forward
 // from there over the top of the bladder; the tubes reach out from its top corners to the ovaries on
-// the side walls. A woman's bladder is flatter from front to back than a man's, which leaves the
+// the side walls. The pelvis they go into is a man's, with the bowel lying where the ovaries would
+// be, so each ovary is put in the nearest clear spot to its place (the build looks for one), and
+// the tubes, which are soft, bend around whatever they meet on the way. A woman's bladder is flatter from front to back than a man's, which leaves the
 // vagina room, so the build makes her one from his (femaleBladder), and the organs around the female
 // ones are pushed aside in her body's copies of them, the way organs press into each other (see
 // FEMALE_FIRMNESS and scripts/lib/overlaps.ts), so nothing cuts through anything.
@@ -17,6 +19,8 @@ import * as THREE from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import type { ModelNodeName } from '../../src/components/anatomy/parts.ts';
 import { bean, tube, type Geometry } from './lymphatics.ts';
+import { vertexNormals } from './mesh.ts';
+import { depthIn, type Indexed } from './overlaps.ts';
 
 /**
  * The skin of her crotch. The source's skin is made of regions, each a closed shell, and the male
@@ -148,16 +152,14 @@ export function femaleBladder(positions: Float32Array, bladder: THREE.Box3): Flo
 }
 
 /**
- * How firmly each part holds its shape in the woman's body, where the female organs meet the ones
- * around them: of two that overlap, the softer gives way (scripts/lib/overlaps.ts). The uterus and
- * vagina are muscular and push the bowel and bladder aside, the bladder resting on the vagina as it
- * does; the ovaries and tubes are soft and give way to the vessels on the pelvic wall.
+ * How firmly each part holds its shape in the woman's body, where the uterus and vagina meet the
+ * parts around them: of two that overlap, the softer gives way (scripts/lib/overlaps.ts). The uterus
+ * and vagina are muscular and push the bowel and bladder aside, the bladder resting on the vagina as
+ * it does. The ovaries and tubes come after, fitted around all of these (see the top of this file).
  */
 export const FEMALE_FIRMNESS: Partial<Record<ModelNodeName, number>> = {
   'organ-uterus': 6,
   'organ-vagina': 6,
-  'organ-ovaries': 2.5,
-  'organ-fallopian_tubes': 2.5,
   'organ-iliac_arteries': 4,
   'organ-iliac_veins': 3,
   'organ-ureters': 2,
@@ -245,7 +247,7 @@ function vagina(opening: Vec, vault: Vec): Geometry {
 }
 
 /** An ovary: an almond about 3 cm long, upright and flat from side to side, its top leaning out. */
-function ovary(center: Vec, side: 1 | -1): Geometry {
+export function ovary(center: Vec, side: 1 | -1): Geometry {
   // The bean's long axis to up, its middle one to forward, its short one across the body.
   const upright = new THREE.Quaternion().setFromRotationMatrix(
     new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)),
@@ -258,21 +260,170 @@ function ovary(center: Vec, side: 1 | -1): Geometry {
  * A fallopian tube, about 10 cm, from the top corner of the uterus out over the ovary and down
  * behind it, widening from its narrow isthmus to the funnel whose fringes take up the egg.
  */
-function fallopianTube(corner: Vec, ovaryCenter: Vec, side: 1 | -1): Geometry {
+export function fallopianTube(corner: Vec, ovaryCenter: Vec, side: 1 | -1): Geometry {
   const at = (x: number, y: number, z: number) => new THREE.Vector3(ovaryCenter.x + x * side, ovaryCenter.y + y, ovaryCenter.z + z);
   const points = [corner, at(-1.6, 0.9, 1.6), at(-0.2, 1.7, 1.1), at(1.3, 1.5, 0.2), at(1.6, 0.3, -0.6), at(1.0, -0.6, -0.9)];
   const radius = (u: number) => 0.2 + 0.18 * smoothstep(0.15, 0.6, u) + 0.3 * smoothstep(0.8, 1, u);
   return tube(points, radius, 12, 0.25)!;
 }
 
+/** How far from its place an ovary may be put to find it room, in centimeters, and the steps it's tried in. */
+const OVARY_REACH = 3;
+const OVARY_STEP = 0.5;
+/** The room an ovary is given: it's tried a little larger than it is. */
+const OVARY_ROOM = 1.12;
+
 /**
- * The uterus, vagina, ovaries and fallopian tubes, placed from his bladder's bounds and the
- * opening of the vagina on her skin.
+ * The nearest clear spot to where an ovary belongs. Clear of `solid` parts (the bowel, the bladder,
+ * the bones, the large vessels) it has to be: not cutting into one, nor swallowed whole by one, which
+ * is how it was found inside the colon. Of the spots that are, the nearest that also misses the
+ * `fine` parts (the nerves and small vessels that thread the pelvis) is taken, or failing that the
+ * one that meets the fewest. Returns its middle, and how many fine parts it still meets (or null if
+ * nowhere was clear of the solid ones, and it stays where it belongs).
  */
-export function femaleOrgans(
-  bladder: THREE.Box3,
-  opening: Vec,
-): Record<'organ-uterus' | 'organ-vagina' | 'organ-ovaries' | 'organ-fallopian_tubes', Geometry[]> {
+export function placeOvary(home: Vec, side: 1 | -1, solid: Indexed[], fine: Indexed[]): { center: Vec; meets: number | null } {
+  const shape = ovary(new THREE.Vector3(), side);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(shape.positions.map((v) => v * OVARY_ROOM), 3));
+  geometry.setIndex(new THREE.BufferAttribute(shape.indices, 1));
+  geometry.boundsTree = new MeshBVH(geometry);
+  geometry.computeBoundingBox();
+  const steps = Math.round(OVARY_REACH / OVARY_STEP);
+  const offsets: Vec[] = [];
+  for (let x = -steps; x <= steps; x++) {
+    for (let y = -steps; y <= steps; y++) {
+      for (let z = -steps; z <= steps; z++) offsets.push(new THREE.Vector3(x, y, z).multiplyScalar(OVARY_STEP));
+    }
+  }
+  offsets.sort((a, b) => a.lengthSq() - b.lengthSq());
+  const there = new THREE.Matrix4();
+  const box = new THREE.Box3();
+  const meeting = (part: Indexed) => box.intersectsBox(part.box) && part.bvh.intersectsGeometry(geometry, there);
+  let best: { center: Vec; meets: number } | null = null;
+  for (const offset of offsets) {
+    const center = home.clone().add(offset);
+    there.makeTranslation(center.x, center.y, center.z);
+    box.copy(geometry.boundingBox!).translate(center);
+    // Inside a part altogether, it would cut into nothing and still be hidden in it.
+    if (solid.some((part) => meeting(part) || (!part.hollow && part.box.containsPoint(center) && (depthIn(part, center, 12) ?? 0) > 0))) continue;
+    const meets = fine.filter(meeting).length;
+    if (meets === 0) return { center, meets };
+    if (!best || meets < best.meets) best = { center, meets };
+  }
+  return best ?? { center: home.clone(), meets: null };
+}
+
+/** Whether an ovary at `center` (made `room` times its size) cuts into a part, or lies inside it. */
+function ovaryMeets(part: Indexed, center: Vec, side: 1 | -1, room: number): boolean {
+  const shape = ovary(center, side);
+  const geometry = new THREE.BufferGeometry();
+  const positions = shape.positions.map((v, i) => center.getComponent(i % 3) + (v - center.getComponent(i % 3)) * room);
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setIndex(new THREE.BufferAttribute(shape.indices, 1));
+  return part.bvh.intersectsGeometry(geometry, new THREE.Matrix4()) || (!part.hollow && (depthIn(part, center, 12) ?? 0) > 0);
+}
+
+/** How far around an ovary's place the bowel that's moved out of it is moved with it, in centimeters: all of it within the first, none past the second. */
+const MOVED_WHOLE = 3;
+const MOVED_NONE = 11;
+
+/**
+ * Moves the bowel out of the place an ovary belongs, if it's in it. A man's colon loops through
+ * just where a woman's left ovary lies; in her it lies clear of it. All the `bowel` around the place
+ * slides over together, less and less the farther from the place, so it bends out of the way
+ * rather than being cut, and its stretches stay joined end to end. It's tried in each direction, a
+ * little farther each time, and the move that clears the place while pushing the least of the
+ * bowel into the `others` around it is kept; the usual pressing apart (scripts/lib/overlaps.ts)
+ * tidies what's left. Returns the parts that moved and what was done, or null if nothing was in
+ * the way.
+ */
+export function makeRoom(bowel: Indexed[], home: Vec, side: 1 | -1, others: Indexed[]): { moved: Indexed[]; report: string } | null {
+  const ROOM = 1.35;
+  const inPlace = () => bowel.some((part) => ovaryMeets(part, home, side, ROOM));
+  if (!inPlace()) return null;
+  // The vertices near the place, and how much of the move each takes.
+  const near = bowel.map((part) => {
+    const p = part.positions;
+    const list: [vertex: number, share: number][] = [];
+    for (let v = 0; v < p.length / 3; v++) {
+      const r = Math.hypot(p[v * 3] - home.x, p[v * 3 + 1] - home.y, p[v * 3 + 2] - home.z);
+      const t = Math.min(1, Math.max(0, (r - MOVED_WHOLE) / (MOVED_NONE - MOVED_WHOLE)));
+      if (t < 1) list.push([v, 1 - t * t * (3 - 2 * t)]);
+    }
+    return { part, list, before: p.slice() };
+  });
+  const move = (way: Vec, far: number) => {
+    for (const { part, list, before } of near) {
+      if (list.length === 0) continue;
+      const p = part.positions;
+      p.set(before);
+      for (const [v, share] of list) {
+        p[v * 3] += way.x * far * share;
+        p[v * 3 + 1] += way.y * far * share;
+        p[v * 3 + 2] += way.z * far * share;
+      }
+      part.bvh.refit();
+      part.box.setFromArray(p);
+    }
+  };
+  // Up, back, out to the side, in toward the middle, and between them.
+  const ways = [
+    [0, 1, 0],
+    [0, 0, -1],
+    [0, 1, -1],
+    [side, 1, 0],
+    [side, 0, -1],
+    [side, 1, -1],
+    [-side, 0, -1],
+    [-side, 1, -1],
+    [-side, 1, 0],
+    [0, -1, -1],
+  ].map(([x, y, z]) => new THREE.Vector3(x, y, z).normalize());
+  const point = new THREE.Vector3();
+  let best: { way: Vec; far: number; pushed: number; cost: number } | null = null;
+  for (const way of ways) {
+    for (let far = 1; far <= 6; far += 0.5) {
+      move(way, far);
+      if (inPlace()) continue;
+      // How much of it that pushes into the parts around.
+      let pushed = 0;
+      for (const { part, list } of near) {
+        for (const [v] of list) {
+          point.fromArray(part.positions, v * 3);
+          if (others.some((other) => !other.hollow && other.box.containsPoint(point) && (depthIn(other, point, 1.5) ?? 0) > 0.2)) pushed++;
+        }
+      }
+      const cost = far + pushed * 0.02;
+      if (!best || cost < best.cost) best = { way, far, pushed, cost };
+      break;
+    }
+  }
+  move(best?.way ?? ways[0], best?.far ?? 0);
+  const which = side > 0 ? 'left' : 'right';
+  if (!best) return { moved: [], report: `the bowel is in the ${which} ovary's place and no move clears it` };
+  const moved = near.filter(({ list }) => list.length > 0).map(({ part }) => part);
+  for (const part of moved) part.normals.set(vertexNormals(part.positions, part.indices));
+  const way = best.way.toArray().map((n) => n.toFixed(1)).join(', ');
+  return {
+    moved,
+    report: `the bowel moved ${(best.far * 10).toFixed(0)} mm (${way}) out of the ${which} ovary's place (${moved.map((part) => part.name).join(', ')}), ${best.pushed} of its vertices into its neighbours`,
+  };
+}
+
+/** One side's ovary and tube: where the ovary belongs, and the corner of the uterus its tube leaves from. */
+export interface Adnexa {
+  /** 1 for the body's left, -1 for its right. */
+  side: 1 | -1;
+  ovary: Vec;
+  corner: Vec;
+}
+
+/**
+ * The uterus and vagina, placed from his bladder's bounds and the opening of the vagina on her
+ * skin, and where the ovaries and tubes go from there (made with `ovary` and `fallopianTube`, once
+ * the build has found each ovary a clear spot).
+ */
+export function femaleOrgans(bladder: THREE.Box3, opening: Vec): { uterus: Geometry; vagina: Geometry; adnexa: Adnexa[] } {
   // Her bladder's back (see femaleBladder); the cervix sits just behind its upper part.
   const back = bladder.max.z - (bladder.max.z - bladder.min.z) * BLADDER_DEPTH;
   const cervix = new THREE.Vector3(0, bladder.max.y - 1.5, back - 0.5);
@@ -280,13 +431,14 @@ export function femaleOrgans(
   const fundus = cervix.clone().add(new THREE.Vector3(0, 0.7, 0.72).normalize().multiplyScalar(7));
   // The vault of the vagina wraps the bottom of the cervix.
   const vault = cervix.clone().add(cervix.clone().sub(opening).normalize().multiplyScalar(0.7));
-  const ovaries = ([1, -1] as const).map((side) => ({ side, center: new THREE.Vector3(4.5 * side, bladder.max.y + 2.4, cervix.z + 2) }));
-  // Where each tube leaves the uterus: the top corners, below the dome of the fundus.
-  const corner = (side: 1 | -1) => cervix.clone().lerp(fundus, 0.8).add(new THREE.Vector3(1.9 * side, 0, 0));
   return {
-    'organ-uterus': [uterus(cervix, fundus)],
-    'organ-vagina': [vagina(opening, vault)],
-    'organ-ovaries': ovaries.map(({ side, center }) => ovary(center, side)),
-    'organ-fallopian_tubes': ovaries.map(({ side, center }) => fallopianTube(corner(side), center, side)),
+    uterus: uterus(cervix, fundus),
+    vagina: vagina(opening, vault),
+    adnexa: ([1, -1] as const).map((side) => ({
+      side,
+      ovary: new THREE.Vector3(4.5 * side, bladder.max.y + 2.4, cervix.z + 2),
+      // Where the tube leaves the uterus: a top corner, below the dome of the fundus.
+      corner: cervix.clone().lerp(fundus, 0.8).add(new THREE.Vector3(1.9 * side, 0, 0)),
+    })),
   };
 }

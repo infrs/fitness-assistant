@@ -4,8 +4,8 @@ import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'r
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { getExercise } from '../../data/exercises';
 import { formatNumber } from '../../data/format';
-import { progressSince, weekdayOf, type DayLog, type LoggedSet } from '../../data/journal';
-import { isBodyweight, isTimed, repsStart, sessionNumeral, sessionOn, usePlan, type PlannedExercise } from '../../data/planner';
+import { progressSince, type DayLog, type LoggedSet } from '../../data/journal';
+import { isBodyweight, isTimed, repsStart, sessionNumeral, sessionOnDate, usePlan, type PlannedExercise } from '../../data/planner';
 import { dateOf, shortDay } from '../../dates';
 import { DISPLAY, DISPLAY_BOLD, DISPLAY_ITALIC } from '../../fonts';
 import { t, tn } from '../../i18n';
@@ -55,7 +55,7 @@ export function WorkoutEditor({ date, journal }: { date: string; journal: Map<st
   const stored = getDay(date)?.workout;
   // The session picked for the day, else the one on its weekday.
   const picked = stored?.session ? plan.find((s) => s.id === stored.session) : undefined;
-  const planned = picked ?? sessionOn(plan, weekdayOf(dateOf(date)));
+  const planned = picked ?? sessionOnDate(plan, dateOf(date));
   const [choosing, setChoosing] = useState(false);
   const name = stored?.name ?? planned?.name ?? 'Workout';
   const trains = stored?.trains ?? planned?.trains ?? '';

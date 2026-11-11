@@ -214,9 +214,9 @@ function ThemeName({
 export function ThemeMiniCard({ face, height }: { face: Face; height: number }) {
   const width = Math.round(height * 0.62);
   return (
-    <View style={[styles.card, styles.face, { position: 'relative', width, height, borderRadius: 6, borderColor: face.border }]}>
+    <View style={[styles.card, styles.face, { position: 'relative', width, height, borderRadius: 6, borderColor: face.border, backgroundColor: face.backdrop.gradient[0] }]}>
       <View style={StyleSheet.absoluteFill}>
-        <Backdrop backdrop={face.backdrop} scale={TEXTURE_SCALE} />
+        <Backdrop backdrop={face.backdrop} scale={TEXTURE_SCALE} afterLayout />
       </View>
       <View style={[styles.title, { backgroundColor: face.ink }]} />
       <View style={[styles.rule, { backgroundColor: face.ink }]} />

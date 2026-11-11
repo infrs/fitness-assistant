@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { chosenIcon, iconInUse, iconOf } from '../appIcons';
 import { CardModal } from '../components/cards/CardView';
 import { CollectionStrip, CollectionSummary, openCollection } from '../components/cards/CollectionSummary';
@@ -135,11 +135,7 @@ export default function ThemesAndBadges() {
           <Text style={[styles.note, { color: palette.textMuted }]}>
             {`${t('Tap a theme to use its colors and background, or mix themes with the buttons beside it: colors, background or app icon. The app icon only changes when you pick one.')} ${t('Tap a locked theme to try its colors here.')}`}
           </Text>
-          <View style={styles.list}>
-            {THEMES.map((theme) => (
-              <ThemeCard key={theme.id} theme={theme} />
-            ))}
-          </View>
+          <ThemeList />
         </Section>
 
         <Section
@@ -180,14 +176,10 @@ export default function ThemesAndBadges() {
         <TipJar price={store.price} disabled={store.status !== 'ready'} onTip={store.buy} />
 
         {store.error && <Text style={[styles.note, { color: palette.exercise }]}>{t(store.error)}</Text>}
-        {store.status === 'unavailable' ? (
+        {store.status === 'unavailable' && (
           <Text style={[styles.note, { color: palette.textMuted }]}>
             {t('Badges and tips work in the app from Google Play.')}
           </Text>
-        ) : (
-          <Pressable onPress={store.restore} disabled={store.status !== 'ready'} hitSlop={8} accessibilityRole="button">
-            <Text style={[styles.link, { color: palette.textMuted }]}>{t('Restore purchases')}</Text>
-          </Pressable>
         )}
 
         {/* Shown once the player is back from the video. */}
@@ -249,10 +241,30 @@ function Section({
   );
 }
 
+/** Cards added to the open list each frame: a few at a time, so opening it never stalls. */
+const LIST_BATCH = 4;
+
+/** Every theme as a card, the first few straight away and the rest over the next frames. */
+function ThemeList() {
+  const [shown, setShown] = useState(LIST_BATCH);
+  useEffect(() => {
+    if (shown >= THEMES.length) return;
+    const frame = requestAnimationFrame(() => setShown((n) => n + LIST_BATCH));
+    return () => cancelAnimationFrame(frame);
+  }, [shown]);
+  return (
+    <View style={styles.list}>
+      {THEMES.slice(0, shown).map((theme) => (
+        <ThemeCard key={theme.id} theme={theme} />
+      ))}
+    </View>
+  );
+}
+
 /**
  * The themes as little home screens in a row, while the list is folded away: each in its own
  * colours, named under it, with a lock until it's unlocked and a tick on the one in use. Tapping
- * one uses it, or tries it here when it's locked.
+ * one uses it, or tries it here when it's locked. Only those near the screen are drawn.
  */
 function ThemeStrip() {
   const palette = usePalette();
@@ -260,8 +272,16 @@ function ThemeStrip() {
   const tried = useTried();
   const chosen = chosenTheme(support);
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
-      {THEME_FACES.map((face) => {
+    <FlatList
+      horizontal
+      data={THEME_FACES}
+      keyExtractor={(face) => face.id}
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.strip}
+      initialNumToRender={5}
+      maxToRenderPerBatch={3}
+      windowSize={3}
+      renderItem={({ item: face }) => {
         const theme = THEMES.find((th) => th.id === face.id);
         if (!theme) return null;
         const unlocked = isThemeUnlocked(theme, support);
@@ -297,8 +317,8 @@ function ThemeStrip() {
             </Text>
           </Pressable>
         );
-      })}
-    </ScrollView>
+      }}
+    />
   );
 }
 
@@ -404,8 +424,8 @@ function ThemeCard({ theme }: { theme: ThemeDef }) {
     <View style={[styles.themeCard, inUse.colors ? { borderWidth: 2, borderColor: palette.exercise } : { borderColor: palette.border }]}>
       <View style={[StyleSheet.absoluteFill, styles.papers]}>
         {papers.map((paper, i) => (
-          <View key={paper.backdrop.id} style={i === 0 ? styles.paperStart : styles.paperEnd}>
-            <Backdrop backdrop={paper.backdrop} />
+          <View key={paper.backdrop.id} style={[i === 0 ? styles.paperStart : styles.paperEnd, { backgroundColor: paper.backdrop.gradient[0] }]}>
+            <Backdrop backdrop={paper.backdrop} afterLayout />
           </View>
         ))}
       </View>
