@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ExerciseThumb } from '../../../components/exercises/ExerciseThumb';
 import { trainInkOf } from '../../../components/plan/ink';
+import { PlanCheck } from '../../../components/plan/PlanCheck';
 import { Chip } from '../../../components/ui/Chip';
 import { inputFont, Text, MAX_TEXT_SCALE } from '../../../components/ui/Text';
 import { getExercise } from '../../../data/exercises';
@@ -76,10 +77,18 @@ export default function EditSession() {
               return (
                 <View key={`${e.id}-${i}`} style={[styles.exercise, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: palette.border }]}>
                   <View style={styles.exerciseHead}>
-                    <ExerciseThumb id={e.id} size={48} />
-                    <Text style={[styles.name, { color: palette.text }]} numberOfLines={2}>
-                      {tn(exercise.name)}
-                    </Text>
+                    {/* Its picture and name open the exercise's page, to see how it's done. */}
+                    <Pressable
+                      accessibilityRole="link"
+                      accessibilityLabel={`${t('How to do it')}: ${tn(exercise.name)}`}
+                      onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: e.id } })}
+                      style={({ pressed }) => [styles.exerciseLink, pressed && { backgroundColor: palette.cardPressed }]}
+                    >
+                      <ExerciseThumb id={e.id} size={48} />
+                      <Text style={[styles.name, { color: palette.text }]} numberOfLines={2}>
+                        {tn(exercise.name)}
+                      </Text>
+                    </Pressable>
                     <IconButton icon="chevron-up" label={t('Move up')} disabled={i === 0} onPress={() => move(i, -1)} />
                     <IconButton icon="chevron-down" label={t('Move down')} disabled={i === session.exercises.length - 1} onPress={() => move(i, 1)} />
                     <IconButton icon="trash-outline" label={t('Remove')} onPress={() => change((s) => ({ exercises: s.exercises.filter((_, j) => j !== i) }))} />
@@ -159,6 +168,9 @@ export default function EditSession() {
             </Pressable>
           </View>
         </View>
+
+        {/* The whole plan checked, and each muscle's week, following every change made here. */}
+        <PlanCheck />
 
         <Pressable
           accessibilityRole="button"
@@ -265,6 +277,7 @@ const styles = StyleSheet.create({
   list: { borderWidth: 1, borderRadius: 10, overflow: 'hidden' },
   exercise: { padding: 12, gap: 10 },
   exerciseHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  exerciseLink: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 8, marginStart: -4, padding: 4 },
   name: { flex: 1, fontFamily: DISPLAY, fontSize: 17, lineHeight: 22 },
   iconButton: { width: 36, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   // Three equal columns, their heads and boxes in line.

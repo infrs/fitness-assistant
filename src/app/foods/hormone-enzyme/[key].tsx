@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { ShareButton } from '../../../components/ShareButton';
@@ -16,6 +16,22 @@ import { usePalette } from '../../../theme';
  * One hormone or enzyme: what it does, the nutrients it relies on (each leading to the foods
  * richest in it), what it means for training where that matters, then tips and facts.
  */
+/**
+ * Its share button in the header bar, set by the stack itself (see app/_layout.tsx) so the header
+ * is whole before the page slides in. Shares it as a teaser: what it is and does, then an
+ * invitation to the app.
+ */
+export function HormoneEnzymeHeader({ itemKey }: { itemKey: string | undefined }) {
+  const item: HormoneEnzyme | undefined = HORMONE_ENZYME_BY_KEY[itemKey as HormoneEnzymeKey];
+  if (!item) return null;
+  const share = () =>
+    shareLines(
+      [`${t(item.name)}: ${t(item.subtitle)}`, t(item.summary)],
+      t('See what it needs and the foods richest in it in {name}. It’s free on Google Play:', { name: APP_NAME }),
+    );
+  return <ShareButton onPress={share} />;
+}
+
 export default function HormoneEnzymePage() {
   const palette = usePalette();
   const { key } = useLocalSearchParams<{ key: string }>();
@@ -29,16 +45,8 @@ export default function HormoneEnzymePage() {
     );
   }
 
-  /** Shares the hormone or enzyme as a teaser: what it is and does, then an invitation to the app. */
-  const share = () =>
-    shareLines(
-      [`${t(item.name)}: ${t(item.subtitle)}`, t(item.summary)],
-      t('See what it needs and the foods richest in it in {name}. It’s free on Google Play:', { name: APP_NAME }),
-    );
-
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ headerRight: () => <ShareButton onPress={share} /> }} />
       <View style={styles.header}>
         <Text style={[styles.title, { color: palette.text }]}>{t(item.name)}</Text>
         <Text style={[styles.subtitle, { color: palette.textMuted }]}>{t(item.subtitle)}</Text>

@@ -113,7 +113,7 @@ function CardBack() {
   return (
     <View style={[StyleSheet.absoluteFill, styles.back, { backgroundColor: shellColor(palette, 'anatomy') }]}>
       <View style={[styles.backFrame, { borderColor: ink }]} />
-      <Image source={require('../../../assets/icons/chapter-themes.png')} style={[styles.backEmblem, { tintColor: ink }]} />
+      <Image fadeDuration={0} source={require('../../../assets/icons/chapter-themes.png')} style={[styles.backEmblem, { tintColor: ink }]} />
       <Text style={[styles.backName, { color: ink }]}>{APP_NAME}</Text>
     </View>
   );

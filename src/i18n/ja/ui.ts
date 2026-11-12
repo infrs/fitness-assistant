@@ -1549,8 +1549,8 @@ export const UI: Record<string, string> = {
     '性別、年齢、身長、体重、活動量、目標を入力して「完了」をタップ。カロリー、タンパク質、炭水化物、脂質を計算します。',
   'Tap a glass size to count what you drink. Long press your own amount to change it, and tap the gear for a daily goal and reminders to drink.':
     'コップの大きさをタップして飲んだ量を数えます。自分の量は長押しで変更でき、歯車アイコンで1日の目標と水を飲むリマインダーを設定できます。',
-  'Tap Add food under a meal, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.':
-    '食事の下の「食品を追加」をタップし、食品や自分で作った食品を探して、量を人分、グラム、オンスで選びます。記録した食品をタップするとその栄養がわかり、2つ以上あれば「献立として保存」でワンタップで再記録できます。',
+  'Tap Add food beside a meal’s name, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.':
+    '食事名の横の「食品を追加」をタップし、食品や自分で作った食品を探して、量を人分、グラム、オンスで選びます。記録した食品をタップするとその栄養がわかり、2つ以上あれば「献立として保存」でワンタップで再記録できます。',
   'See your days as a calendar, a month at a time, or as a list of the days you logged. Tap here or swipe sideways.':
     '日々を1か月ずつのカレンダーで、または記録した日のリストで見られます。ここをタップするか横にスワイプします。',
   'Your month':

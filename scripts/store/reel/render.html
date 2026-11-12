@@ -1,0 +1,160 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Reel renderer</title></head>
+<body style="margin:0;background:#222">
+<canvas id="c" width="1080" height="1920" style="width:270px;height:480px"></canvas>
+<script type="module">
+import { MAIN, SHORT, COVER, HOOKS, W, H, FPS } from './timeline.js';
+import { drawFrame, sourcesAt } from './draw.js';
+import { Muxer, ArrayBufferTarget } from '/modules/mp4-muxer/build/mp4-muxer.mjs';
+
+// The page is driven by reel.mjs, which serves /reel (this folder), /media (the recordings and voices),
+// /brand (the app icon) and /modules (node_modules: the muxer and the app's fonts).
+const FONTS = '/modules/@expo-google-fonts';
+const faces = [
+  ['Source Serif', 'source-serif-4/600SemiBold/SourceSerif4_600SemiBold.ttf', { weight: '600' }],
+  ['Source Serif', 'source-serif-4/400Regular_Italic/SourceSerif4_400Regular_Italic.ttf', { weight: '400', style: 'italic' }],
+  ['Jost', 'jost/500Medium/Jost_500Medium.ttf', { weight: '500' }],
+  ['Jost', 'jost/600SemiBold/Jost_600SemiBold.ttf', { weight: '600' }],
+];
+for (const [family, file, desc] of faces) {
+  const f = new FontFace(family, `url(${FONTS}/${file})`, desc);
+  await f.load();
+  document.fonts.add(f);
+}
+const icon = new Image();
+icon.src = '/brand/app-icon-512.png';
+await icon.decode();
+
+const videos = {};
+for (const rec of ['rec1', 'rec2']) {
+  const v = document.createElement('video');
+  v.muted = true; v.preload = 'auto'; v.playsInline = true; v.src = `/media/${rec}.mp4`;
+  v.style.cssText = 'position:fixed;left:0;top:0;width:54px;height:120px;opacity:0.01';
+  document.body.append(v);
+  await new Promise((r) => (v.readyState >= 2 ? r() : (v.onloadeddata = r)));
+  videos[rec] = v;
+}
+const probe = document.createElement('canvas');
+probe.width = probe.height = 16;
+const pg = probe.getContext('2d', { willReadFrequently: true });
+async function seek(v, s) {
+  s = Math.min(Math.max(s, 0), v.duration - 0.02);
+  for (let attempt = 0; attempt < 12; attempt++) {
+    if (Math.abs(v.currentTime - s) > 1e-4 || attempt > 0) {
+      await new Promise((r) => { v.onseeked = r; v.currentTime = s + (attempt > 0 ? 1e-4 * attempt : 0); });
+    }
+    pg.drawImage(v, 0, 0, 16, 16);
+    const d = pg.getImageData(0, 0, 16, 16).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+    if (sum > 0) return;
+    await new Promise((r) => setTimeout(r, 40));
+  }
+  throw new Error(`blank frame at ${s}`);
+}
+
+const cuts = { MAIN, SHORT, COVER };
+const canvas = document.getElementById('c');
+const g = canvas.getContext('2d');
+
+async function frame(cut, t, opts) {
+  for (const { rec, s } of sourcesAt(cut, t)) await seek(videos[rec], s);
+  drawFrame(g, cut, t, videos, icon, opts);
+}
+
+/** The main cut with another opening: its words, and its own picture when it has one. */
+function hookCut(name) {
+  const h = HOOKS[name];
+  return {
+    ...MAIN, name: `${MAIN.name}-hook-${name}`,
+    plates: [h, ...MAIN.plates.slice(1)],
+    scenes: h.scene ? [h.scene, ...MAIN.scenes.slice(1)] : MAIN.scenes,
+    audio: h.audio,
+  };
+}
+
+window.stills = async (name, times, opts = {}) => {
+  let cut = cuts[name];
+  if (opts.hook) cut = hookCut(opts.hook);
+  const out = [];
+  for (const t of times) {
+    await frame(cut, t, opts);
+    out.push(canvas.toDataURL(opts.png ? 'image/png' : 'image/jpeg', 0.9));
+  }
+  return out;
+};
+
+async function voiceBuffer(cut) {
+  const rate = 48000;
+  const files = {};
+  for (const name of new Set(cut.audio.map((a) => a.file ?? 'voice'))) {
+    const buf = await fetch(`/media/${name}.mp3`).then((r) => r.arrayBuffer());
+    files[name] = await new OfflineAudioContext(1, rate, rate).decodeAudioData(buf);
+  }
+  const len = Math.round(cut.duration * rate);
+  const ctx = new OfflineAudioContext(1, len, rate);
+  for (const a of cut.audio) {
+    const src = ctx.createBufferSource();
+    src.buffer = files[a.file ?? 'voice'];
+    // 15 ms fades at each piece's edges so lifted phrases don't click.
+    const gain = ctx.createGain();
+    const dur = a.to - a.from;
+    gain.gain.setValueAtTime(0, a.at);
+    gain.gain.linearRampToValueAtTime(1, a.at + 0.015);
+    gain.gain.setValueAtTime(1, a.at + dur - 0.015);
+    gain.gain.linearRampToValueAtTime(0, a.at + dur);
+    src.connect(gain).connect(ctx.destination);
+    src.start(a.at, a.from, dur);
+  }
+  return ctx.startRendering();
+}
+
+window.exportCut = async (name, opts = {}) => {
+  let cut = cuts[name];
+  if (opts.hook) cut = hookCut(opts.hook);
+  const audio = await voiceBuffer(cut);
+  let audioCodec = 'mp4a.40.2', muxAudio = 'aac';
+  if (!(await AudioEncoder.isConfigSupported({ codec: audioCodec, sampleRate: 48000, numberOfChannels: 1, bitrate: 160000 })).supported) {
+    audioCodec = 'opus'; muxAudio = 'opus';
+  }
+  const muxer = new Muxer({
+    target: new ArrayBufferTarget(),
+    video: { codec: 'avc', width: W, height: H, frameRate: FPS },
+    audio: { codec: muxAudio, numberOfChannels: 1, sampleRate: 48000 },
+    fastStart: 'in-memory',
+    firstTimestampBehavior: 'offset',
+  });
+  let failed;
+  const venc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => (failed = e) });
+  venc.configure({ codec: 'avc1.640028', width: W, height: H, bitrate: opts.bitrate ?? 12_000_000, framerate: FPS, avc: { format: 'avc' } });
+  const aenc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: (e) => (failed = e) });
+  aenc.configure({ codec: audioCodec, sampleRate: 48000, numberOfChannels: 1, bitrate: 160000 });
+  const pcm = audio.getChannelData(0);
+  const step = 4800;
+  for (let i = 0; i < pcm.length; i += step) {
+    const chunk = pcm.slice(i, Math.min(i + step, pcm.length));
+    aenc.encode(new AudioData({ format: 'f32-planar', sampleRate: 48000, numberOfFrames: chunk.length, numberOfChannels: 1, timestamp: Math.round((i / 48000) * 1e6), data: chunk }));
+  }
+  const frames = Math.round(cut.duration * FPS);
+  for (let i = 0; i < frames; i++) {
+    if (failed) throw failed;
+    await frame(cut, i / FPS);
+    const vf = new VideoFrame(canvas, { timestamp: Math.round((i * 1e6) / FPS), duration: Math.round(1e6 / FPS) });
+    venc.encode(vf, { keyFrame: i % 60 === 0 });
+    vf.close();
+    while (venc.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 5));
+    if (i % 60 === 0) console.log(`frame ${i}/${frames}`);
+  }
+  await venc.flush();
+  await aenc.flush();
+  if (failed) throw failed;
+  muxer.finalize();
+  const bytes = muxer.target.buffer;
+  await fetch(`/upload/${opts.dir ?? 'export'}/${cut.name}${opts.suffix ?? ''}.mp4`, { method: 'POST', body: bytes });
+  return { frames, bytes: bytes.byteLength, audioCodec };
+};
+window.ready = true;
+</script>
+</body>
+</html>

@@ -9,7 +9,7 @@ import { Text } from './Text';
 const SPACE = 3;
 
 // As long as a page takes to slide in under it (SwipeSwitch's PAGE_SLIDE), so they arrive together.
-const SLIDE = { duration: 360, easing: Easing.out(Easing.cubic) };
+const SLIDE = { duration: 200, easing: Easing.out(Easing.cubic) };
 
 /**
  * How long after a tap the screen starts updating for it: the slide plays first, and tapping

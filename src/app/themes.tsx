@@ -47,6 +47,24 @@ import { useTour, useTourScroll, useTourTarget } from '../tour';
  * at once with a supporter badge; the badges; and the tip jar.
  */
 export default function ThemesAndBadges() {
+  const { frame: scrollFrame, view: scrollView, scroll } = useTourScroll('themes');
+  // A theme or background being tried lasts only while this screen shows.
+  useFocusEffect(useCallback(() => () => stopTrying(), []));
+  return (
+    <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
+      <ScrollView ref={scrollView} {...scroll} contentContainerStyle={styles.content}>
+        <ThemesBody active />
+      </ScrollView>
+    </View>
+  );
+}
+
+/**
+ * What Themes & badges holds, for its own screen and for the home screen's second page, under the
+ * plates. `active` while it's the page in view: its tutorial waits for that, and a theme being
+ * tried goes back to the chosen one when it's left.
+ */
+export function ThemesBody({ active }: { active: boolean }) {
   const palette = usePalette();
   const support = useSupport();
   const perks = perksOf(support);
@@ -73,8 +91,10 @@ export default function ThemesAndBadges() {
     icon && icon.id !== 'light' && t('Icon: {theme}', { theme: t(icon.name) }),
     t('{n} of {total} themes unlocked', { n: unlockedCount, total: themeCount }),
   ];
-  // A theme or background being tried lasts only while this screen shows.
-  useFocusEffect(useCallback(() => () => stopTrying(), []));
+  // A theme or background being tried lasts only while this page shows.
+  useEffect(() => {
+    if (!active) stopTrying();
+  }, [active]);
   // The first time: the themes, the videos that unlock them, the cards, and the badges.
   useTour('themes', [
     {
@@ -109,8 +129,7 @@ export default function ThemesAndBadges() {
       title: t('Supporter badges'),
       text: t('Or get a badge to unlock every theme at once and stop the pop-ups asking to share or watch an ad.'),
     },
-  ]);
-  const { frame: scrollFrame, view: scrollView, scroll } = useTourScroll('themes');
+  ], { enabled: active });
   const videoCard = (next || cardsLeft > 0) && (
     <VideoCard
       next={next}
@@ -125,8 +144,7 @@ export default function ThemesAndBadges() {
   );
 
   return (
-    <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
-      <ScrollView ref={scrollView} {...scroll} contentContainerStyle={styles.content}>
+    <>
         {perks.badge && <SupporterSeal badge={perks.badge} />}
 
         <TryingBanner chosen={chosen} />
@@ -194,8 +212,7 @@ export default function ThemesAndBadges() {
           />
         )}
         {howOpen && <HowCardsWork onClose={() => setHowOpen(false)} />}
-      </ScrollView>
-    </View>
+    </>
   );
 }
 

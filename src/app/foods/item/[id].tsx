@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { memo, useDeferredValue, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AmountPicker, amountText, type Amount } from '../../../components/eat/Amount';
@@ -9,6 +9,7 @@ import { PagePrompts } from '../../../components/PagePrompts';
 import { Chip } from '../../../components/ui/Chip';
 import { barReading, NutrientBar, ulAmountOf } from '../../../components/ui/NutrientBar';
 import { Text } from '../../../components/ui/Text';
+import { useOpened } from '../../../components/ui/useOpened';
 import { popularNutrientsOf, priceOf, PRICE_LABELS } from '../../../data/foodTags';
 import { getFood, servingText, type Food } from '../../../data/foods';
 import { DIET_LABELS, FOOD_GROUP_LABELS, formatAmount, formatNumber, formatPercent, splitName } from '../../../data/format';
@@ -60,13 +61,14 @@ export default function FoodDetail() {
   const palette = usePalette();
   const { id } = useLocalSearchParams<{ id: string }>();
   const food = getFood(Number(id));
-  const saved = useSaved();
   const targets = useMacroTargets();
   const person = usePerson();
   const foodUnit = useFoodUnit();
   const [amount, setAmount] = useState<Amount>({ servings: 1, unit: 'serving' });
   // The picker answers straight away; the tables catch up right after, without holding it up.
   const shownAmount = useDeferredValue(amount);
+  // The tables under the first are drawn once the page has slid in.
+  const opened = useOpened();
 
   if (!food) {
     return (
@@ -89,17 +91,6 @@ export default function FoodDetail() {
   return (
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Stack.Screen
-          options={{
-            title: '',
-            headerRight: () => (
-              <HeaderActions>
-                <ShareButton onPress={() => shareFood(food)} />
-                <SaveButton saved={saved.foods.includes(food.id)} onToggle={() => toggleSavedFood(food.id)} />
-              </HeaderActions>
-            ),
-          }}
-        />
         <Text style={[styles.title, { color: palette.text }]}>{t(food.name)}</Text>
         <Text style={[styles.meta, { color: palette.textMuted }]}>
           {t(FOOD_GROUP_LABELS[food.group])} · {t(DIET_LABELS[food.diet])} · {t(PRICE_LABELS[priceOf(food)])}
@@ -124,7 +115,7 @@ export default function FoodDetail() {
 
         <Text style={[styles.basisText, { color: palette.textMuted }]}>{t('Every amount below is for {amount}.', { amount: amountLabel })}</Text>
 
-        <NutrientTables food={food} grams={grams} />
+        <NutrientTables food={food} grams={grams} all={opened} />
 
         <Text style={[styles.footer, { color: palette.textMuted }]}>
           {t(
@@ -151,7 +142,7 @@ export default function FoodDetail() {
  * Every nutrient in the amount picked, by section. Memoized: it's most of the page, so a tap on
  * the amount picker draws the picker first and these right after.
  */
-const NutrientTables = memo(function NutrientTables({ food, grams }: { food: Food; grams: number }) {
+const NutrientTables = memo(function NutrientTables({ food, grams, all }: { food: Food; grams: number; all: boolean }) {
   const palette = usePalette();
   const targets = useMacroTargets();
   const person = usePerson();
@@ -168,7 +159,8 @@ const NutrientTables = memo(function NutrientTables({ food, grams }: { food: Foo
       return { def, amount, known, dvFraction: known && daily ? amount / daily.amount : undefined, limit: daily?.limit ?? !!def.limit, daily, ulAmount };
     });
 
-  return SECTIONS.map(({ id, title }) => {
+  // While the page slides in, only the first table (the one on its first screen).
+  return (all ? SECTIONS : SECTIONS.slice(0, 1)).map(({ id, title }) => {
     const rows = rowsFor(id);
     return (
       <View key={id} style={{ gap: 8 }}>
@@ -302,6 +294,22 @@ function popularFor(food: Food): NutrientKey[] {
   return popularNutrientsOf(food)
     .sort((a, b) => share(b) - share(a))
     .slice(0, POPULAR_SHOWN);
+}
+
+/**
+ * The food's buttons in its header bar: share and save. Set by the stack itself (see
+ * app/_layout.tsx), so the header is whole before the page slides in.
+ */
+export function FoodHeader({ id }: { id: string | undefined }) {
+  const saved = useSaved();
+  const food = id ? getFood(Number(id)) : undefined;
+  if (!food) return null;
+  return (
+    <HeaderActions>
+      <ShareButton onPress={() => shareFood(food)} />
+      <SaveButton saved={saved.foods.includes(food.id)} onToggle={() => toggleSavedFood(food.id)} />
+    </HeaderActions>
+  );
 }
 
 /**

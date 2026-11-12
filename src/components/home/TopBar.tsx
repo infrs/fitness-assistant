@@ -1,5 +1,4 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { getLanguage, LANGUAGE_NAMES, t } from '../../i18n';
@@ -12,12 +11,12 @@ import { Text } from '../ui/Text';
  * The top of the home screen: the language, the themes, and last the profile (where saved
  * items, the journal file and the about page are). A supporter's seal sits by the name, below.
  */
-export function TopBar({ onLanguage, onProfile }: { onLanguage: () => void; onProfile: () => void }) {
+export function TopBar({ onLanguage, onThemes, onProfile }: { onLanguage: () => void; onThemes: () => void; onProfile: () => void }) {
   return (
     <View style={styles.bar}>
       <View style={{ flex: 1 }} />
       <LanguageButton onPress={onLanguage} />
-      <TopButton icon="color-palette-outline" label={t('Themes & badges')} onPress={() => router.push('/themes')} />
+      <TopButton icon="color-palette-outline" label={t('Themes & badges')} onPress={onThemes} />
       <TopButton icon="person-circle-outline" label={t('Your profile')} target="home.profile" onPress={onProfile} />
     </View>
   );

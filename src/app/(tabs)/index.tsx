@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, type Href } from 'expo-router';
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { collectionProgress, freeCardReady, useCollection } from '../../collection';
@@ -27,6 +27,8 @@ import { useJournalCounts } from '../../journal';
 import { perksOf, useSupport } from '../../support/store';
 import { isThemeUnlocked, onShell, readableOnWhite, shellColor, THEMES, usePalette, type Palette, type Section } from '../../theme';
 import { endTour, useTour, useTourScroll, useTourTarget, type TourStep } from '../../tour';
+import { whenIdle } from '../../idleQueue';
+import { ThemesSheet } from '../../components/home/ThemesSheet';
 
 /** The app's name, a brand word, so it isn't translated. */
 const NAME = 'Body Atlas';
@@ -73,6 +75,17 @@ export default function Home() {
   const [shrink, setShrink] = useState({ frame: 0, by: 0 });
 
   const { frame: scrollFrame, view: scrollView, scroll } = useTourScroll('home');
+  /** Whether Themes & badges is up, over the plates. It only comes up from its button or its plate. */
+  const [themesOpen, setThemesOpen] = useState(false);
+  // Themes & badges is drawn out of sight once the app is idle (after the Train and Eat tabs, see
+  // idleQueue.ts), so it's ready the moment it's wanted without holding up the app as it opens.
+  const [themesDrawn, setThemesDrawn] = useState(false);
+  useEffect(() => whenIdle('home:themes', () => setThemesDrawn(true), 2.5), []);
+  const openThemes = useCallback(() => {
+    setThemesDrawn(true);
+    setThemesOpen(true);
+  }, []);
+  const closeThemes = useCallback(() => setThemesOpen(false), []);
 
   const cards = collectionProgress(collection);
   const freeCardWaiting = cards.found < cards.total && freeCardReady(collection, new Date());
@@ -233,6 +246,7 @@ export default function Home() {
     ],
   );
   return (
+    <View style={{ flex: 1 }}>
     <SafeAreaView edges={['top']} style={{ flex: 1 }}>
       <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }} onLayout={(event) => measureFrame(event.nativeEvent.layout.height)}>
         <ScrollView
@@ -258,6 +272,7 @@ export default function Home() {
           <View onLayout={(event) => setHeadHeight(event.nativeEvent.layout.height)}>
             <TopBar
               onLanguage={() => setLanguageOpen(true)}
+              onThemes={openThemes}
               onProfile={() => {
                 if (tour.step?.key === 'profile') endTour('home');
                 router.push('/profile');
@@ -287,12 +302,15 @@ export default function Home() {
                 ))}
               </View>
             ))}
-            <ThemesPlate {...chapters[4]} clock={clocks[4]} width={pageWidth - 2} height={wideHeight} />
+            <ThemesPlate {...chapters[4]} onOpen={openThemes} clock={clocks[4]} width={pageWidth - 2} height={wideHeight} />
           </View>
         </ScrollView>
       </View>
       {languageOpen && <LanguageMenu open guide={tour.running} onClose={() => setLanguageOpen(false)} />}
     </SafeAreaView>
+    {/* Themes & badges, sliding up over the plates from their button or their plate. */}
+    <ThemesSheet open={themesOpen} drawn={themesDrawn} onClose={closeThemes} />
+    </View>
   );
 }
 
@@ -396,23 +414,24 @@ function Plate({
 /** The themes plate across the foot: the block painted in each theme in turn (see ThemeBlock). */
 function ThemesPlate({
   numeral,
-  href,
   target,
   title,
   description,
   facts,
   flag,
+  onOpen,
   clock,
   width,
   height,
-}: ChapterProps & { clock: ReturnType<typeof usePlateClock>; width: number; height: number }) {
+}: ChapterProps & { onOpen: () => void; clock: ReturnType<typeof usePlateClock>; width: number; height: number }) {
   const palette = usePalette();
   return (
     <Pressable
       ref={useTourTarget(target)}
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${description} ${facts.join(', ')}.${flag ? ` ${flag}.` : ''}`}
-      onPress={() => router.navigate(href)}
+      // Slides the themes page up from under the plates, rather than opening a screen over them.
+      onPress={onOpen}
       style={({ pressed }) => [styles.widePlate, { borderColor: palette.border, opacity: pressed ? 0.9 : 1 }]}
     >
       <ThemeBlock clock={clock} width={width} height={height} numeral={numeral} title={title} facts={facts} flag={flag} />

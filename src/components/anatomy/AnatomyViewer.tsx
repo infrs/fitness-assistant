@@ -532,6 +532,25 @@ function createScene(
    * muscles for good on phones that draw the muscles well.
    */
   let musclesShown = false;
+  /** The whole body's bounds: a camera inside them may see what's hidden from outside. */
+  const bodyBounds = new THREE.Box3();
+  /** Whether the camera is inside the body's bounds (see trimHidden). */
+  let cameraInside = false;
+  /** Whether the organ layer is on show as a whole, with nothing picked, hidden, faded or glowing. */
+  let wholeOrgans = false;
+  /**
+   * Leaves out the faces of the organ layer that never show, while it's on show as a whole and the
+   * camera is outside the body: the build put those faces at the end of each part and told it how
+   * many come before them (`outer`; see scripts/lib/hiddenFaces.ts). Parts on their own, faded
+   * see-through, or with their neighbours hidden show all of themselves, as does a camera inside.
+   */
+  const trimHidden = () => {
+    const trim = wholeOrgans && !cameraInside;
+    for (const mesh of meshes.values()) {
+      const outer = mesh.userData.outer as number | undefined;
+      if (outer !== undefined) mesh.geometry.setDrawRange(0, trim ? outer : Infinity);
+    }
+  };
   /** Fibre layers the muscles are drawn with now; set by chooseFibreDetail. */
   let fibreDetail: FibreDetail = 3;
   const applyFibreDetail = (detail: FibreDetail) => {
@@ -597,6 +616,13 @@ function createScene(
     }
     const turning = controls.update();
     if (turning) dirty = true;
+    // In and out of the body: what was hidden from outside is drawn again inside.
+    const inside = bodyBounds.containsPoint(camera.position);
+    if (inside !== cameraInside) {
+      cameraInside = inside;
+      trimHidden();
+      dirty = true;
+    }
     stillFrames = flight || turning || activePointers > 0 ? 0 : stillFrames + 1;
     // At rest once nothing has moved the camera for a few frames. The damping after a drag
     // still creeps by fractions of a millimeter, which could count as a step of its own later,
@@ -974,6 +1000,9 @@ function createScene(
       const xray = xrays.get(node);
       if (xray) xray.visible = painted && visible;
     }
+    wholeOrgans =
+      mode === 'organs' && glow === null && selected.size === 0 && hidden.size === 0 && group === null && isolated === null && bright === null;
+    trimHidden();
     placeMarks(look.mode === 'bones' ? look.pain : null, accent);
     // Capture mode's backdrop is for compositing clips: no floor there.
     shadow.visible = shadowPlaced && !look.backdrop;
@@ -1389,6 +1418,7 @@ function createScene(
           });
         }
         body.union(all);
+        bodyBounds.union(all);
 
         if (!muscleId(node) && !organPart(node)) continue;
         const xray = new THREE.Mesh(mesh.geometry, xrayMaterial);

@@ -367,11 +367,10 @@ function Week({ active }: { active: boolean }) {
           </View>
         )}
 
-        {plan.length > 0 && (
-          <View ref={checkTarget} collapsable={false}>
-            <PlanCheck />
-          </View>
-        )}
+        {/* Always, even before the plan has a session: it says what to add. */}
+        <View ref={checkTarget} collapsable={false}>
+          <PlanCheck />
+        </View>
 
         <View ref={againTarget} collapsable={false}>
           <SecondaryButton label={t('Answer the questions again')} icon="options-outline" onPress={() => router.push('/train/setup')} />

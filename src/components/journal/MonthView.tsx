@@ -223,7 +223,7 @@ export function MonthView({ journal, active = true }: { journal: Map<string, Day
                     >
                       {picture && (
                         <View style={[styles.pictureBox, dayBurn !== undefined && styles.pictureAboveBurn]}>
-                          <Image source={picture.start} resizeMode="contain" style={styles.picture} accessibilityIgnoresInvertColors />
+                          <Image fadeDuration={0} source={picture.start} resizeMode="contain" style={styles.picture} accessibilityIgnoresInvertColors />
                         </View>
                       )}
                       {/* On a picture the date sits on a paper backing, like a plate label. */}

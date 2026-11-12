@@ -55,6 +55,12 @@ function setBarHeight(height: number) {
   barListeners.forEach((listener) => listener());
 }
 
+/**
+ * How long a tab's page takes to slide in, and the mark to reach it. Eased out, so two thirds of
+ * the way is covered in the first 50 ms: it answers the tap at once, and still reads as a slide.
+ */
+export const SLIDE_MS = 160;
+
 /** The open tab's mark: the matte tile behind its icon. */
 const MARK_WIDTH = 56;
 const MARK_HEIGHT = 32;
@@ -103,34 +109,43 @@ export function TabBar({
   const [height, setHeight] = useState(0);
   const slide = useAnimatedStyle(() => ({ transform: [{ translateY: floats ? tabBarAway.get() * height : 0 }] }));
 
-  // The open tab's mark slides to the tab tapped, stretching as it goes: its leading edge gets
-  // there first and its trailing edge catches up, and its tint turns into the new tab's colour.
+  // The open tab's mark slides to the tab tapped, and its tint turns into the new tab's colour.
+  // It only moves (a transform), so nothing is laid out again on any frame of the slide: moving
+  // its edges, as it did, laid the bar out afresh 60 times a second while the page was drawing.
   const [spots, setSpots] = useState<Record<number, { x: number; y: number; width: number; height: number }>>({});
   const start = useSharedValue(-1);
-  const end = useSharedValue(-1);
   const tintAt = useSharedValue(state.index);
   const placed = useRef(false);
+  /** The tab the mark was last sent to, straight from the touch, before the app has drawn anything. */
+  const aimed = useRef(-1);
+  /** A finger came down on a tab, which went there already: its lift does nothing more. */
+  const touched = useRef(false);
   const spot = spots[state.index];
-  const along = rail ? 'y' : 'x';
-  const size = rail ? MARK_HEIGHT : MARK_WIDTH;
+  /** Sends the mark to a tab, on the UI thread. */
+  const aim = (index: number, at = spots[index]) => {
+    if (!at) return;
+    aimed.current = index;
+    const to = rail ? at.y + MARK_TOP.rail : at.x + (at.width - MARK_WIDTH) / 2;
+    const ease = { duration: SLIDE_MS, easing: Easing.out(Easing.cubic) };
+    start.set(withTiming(to, ease));
+    tintAt.set(withTiming(index, ease));
+  };
   useEffect(() => {
     if (!spot) return;
-    const from = rail ? spot.y + MARK_TOP.rail : spot.x + (spot.width - MARK_WIDTH) / 2;
-    const to = from + size;
     if (!placed.current) {
       placed.current = true;
+      const from = rail ? spot.y + MARK_TOP.rail : spot.x + (spot.width - MARK_WIDTH) / 2;
       start.set(from);
-      end.set(to);
       tintAt.set(state.index);
       return;
     }
-    const forward = from > start.get();
-    const quick = { duration: 210, easing: Easing.out(Easing.cubic) };
-    const slow = { duration: 360, easing: Easing.out(Easing.cubic) };
-    start.set(withTiming(from, forward ? slow : quick));
-    end.set(withTiming(to, forward ? quick : slow));
-    tintAt.set(withTiming(state.index, { duration: 300 }));
-  }, [spot, state.index, rail, size, along, start, end, tintAt]);
+    // Already on its way since the touch: left to arrive. Otherwise (a tab opened another way,
+    // like the back button), sent now.
+    if (aimed.current === state.index) return;
+    aim(state.index, spot);
+    // aim reads only what's listed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spot, state.index, rail, start, tintAt]);
   const tints = state.routes.map((route) => {
     const item = items[route.name];
     if (!item) return 'transparent';
@@ -140,11 +155,8 @@ export function TabBar({
   const markTop = rail ? 0 : MARK_TOP.bar;
   const mark = useAnimatedStyle(() => {
     const a = start.get();
-    const b = end.get();
     const color = tints.length > 1 ? interpolateColor(tintAt.get(), tints.map((_, i) => i), tints) : tints[0];
-    return rail
-      ? { opacity: a < 0 ? 0 : 1, top: a, height: Math.max(0, b - a), backgroundColor: color }
-      : { opacity: a < 0 ? 0 : 1, left: a, width: Math.max(0, b - a), top: markTop, backgroundColor: color };
+    return { opacity: a < 0 ? 0 : 1, backgroundColor: color, transform: rail ? [{ translateY: Math.max(0, a) }] : [{ translateX: Math.max(0, a) }] };
   });
 
   if (style?.display === 'none') return null;
@@ -163,21 +175,37 @@ export function TabBar({
         { backgroundColor: rail ? palette.background : palette.backdrop.gradient[palette.backdrop.gradient.length - 1], borderColor: palette.border },
       ]}
     >
-      <Animated.View pointerEvents="none" style={[styles.slider, rail ? { left: (RAIL_WIDTH - MARK_WIDTH) / 2, width: MARK_WIDTH } : { height: MARK_HEIGHT }, mark]} />
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.slider, rail ? { left: (RAIL_WIDTH - MARK_WIDTH) / 2, top: 0 } : { left: 0, top: markTop }, mark]}
+      />
       {state.routes.map((route, index) => {
         const item = items[route.name];
         if (!item) return null;
         const open = state.index === index;
         // The ink section reads as the page's text; the others as their colour, dark enough on paper.
         const color = item.section === 'body' ? palette.text : palette.dark ? shellColor(palette, item.section) : readableOnWhite(palette[item.section]);
-        const onPress = () => {
+        // Goes the moment a finger touches the tab, not when it lifts: the mark sets off on the UI
+        // thread straight away, and the page follows as soon as it's drawn.
+        const go = () => {
+          if (open) return;
           const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-          if (!open && !event.defaultPrevented) navigateToTab(route.key);
+          if (event.defaultPrevented) return;
+          aim(index);
+          navigateToTab(route.key);
         };
         return (
           <Pressable
             key={route.key}
-            onPress={onPress}
+            onPressIn={() => {
+              touched.current = true;
+              go();
+            }}
+            // A screen reader activates a tab without touching it down; a touch has already gone.
+            onPress={() => {
+              if (!touched.current) go();
+              touched.current = false;
+            }}
             onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
             accessibilityRole="tab"
             aria-selected={open}
@@ -220,6 +248,6 @@ const styles = StyleSheet.create({
   // Behind the open tab's icon: matte, with the 8px corners of the app's controls, never a pill.
   mark: { width: MARK_WIDTH, height: MARK_HEIGHT, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   // The open tab's mark, sliding behind the icons from tab to tab.
-  slider: { position: 'absolute', borderRadius: 8 },
+  slider: { position: 'absolute', width: MARK_WIDTH, height: MARK_HEIGHT, borderRadius: 8 },
   label: { fontSize: 12, lineHeight: 15, paddingHorizontal: 2 },
 });

@@ -107,13 +107,10 @@ export function DayPage({
 
   return (
     <View style={styles.page}>
+      {/* The day's name has the row to itself, with Share at its end, so it never breaks mid-word;
+          the body weight goes on the line under it. */}
       <View style={styles.head}>
         <Text style={[styles.date, { color: palette.text }]}>{dayTitle(dateOf(date))}</Text>
-        {past ? (
-          <View ref={weightTarget} collapsable={false}>
-            <WeightInput key={`${date}-${unit}`} date={date} kg={log?.bodyWeight} />
-          </View>
-        ) : null}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('Share this day')}
@@ -123,6 +120,11 @@ export function DayPage({
           <Ionicons name="share-social-outline" size={18} color={palette.text} />
         </Pressable>
       </View>
+      {past ? (
+        <View ref={weightTarget} collapsable={false} style={styles.weightRow}>
+          <WeightInput key={`${date}-${unit}`} date={date} kg={log?.bodyWeight} />
+        </View>
+      ) : null}
       <PlateFrame section="exercise">
         <View ref={trainingTarget} collapsable={false}>
           <PartHead title={t('Training')} line={trainingLine} color={trainInk(palette)} open={open === 'training'} onPress={() => toggle('training')} />
@@ -464,6 +466,8 @@ const styles = StyleSheet.create({
   actionLabel: { fontSize: 14, fontWeight: '600' },
   // The weight box keeps its place at the end, however long the day's name is: the name wraps instead.
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  // Just under the day's name, closer to it than the blocks below are.
+  weightRow: { alignSelf: 'flex-start', marginTop: -6 },
   date: {
     flex: 1,
     minWidth: 0,

@@ -26,7 +26,6 @@ export function PlanCheck() {
   const loads = muscleLoads(plan, settings.cycle);
   const good = findings.filter((f) => f.ok).length;
   const ink = trainInkOf(palette);
-  const strength = settings.style !== 'mobility' && settings.style !== 'conditioning';
   const shown = all ? findings : findings.slice(0, 4);
 
   return (
@@ -60,7 +59,8 @@ export function PlanCheck() {
         </View>
       </View>
 
-      {strength && (
+      {/* Every kind of plan shows it: how often each muscle is worked is worth seeing whatever the training. */}
+      {(
         <View style={{ gap: 8 }}>
           <Text style={[styles.caption, { color: palette.textMuted }]}>{t('Each muscle, in a week')}</Text>
           <View style={[styles.list, styles.loads, { borderColor: palette.border, backgroundColor: palette.card }]}>

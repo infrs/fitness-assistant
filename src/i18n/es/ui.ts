@@ -1549,8 +1549,8 @@ export const UI: Record<string, string> = {
     'Indica tu sexo, edad, altura, peso, lo activo que eres y tu objetivo, y toca Listo. Calcula tus calorías, proteínas, carbohidratos y grasas.',
   'Tap a glass size to count what you drink. Long press your own amount to change it, and tap the gear for a daily goal and reminders to drink.':
     'Toca un tamaño de vaso para contar lo que bebes. Mantén pulsada tu propia cantidad para cambiarla, y toca el engranaje para una meta diaria y recordatorios para beber.',
-  'Tap Add food under a meal, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.':
-    'Toca Añadir alimento bajo una comida, busca cualquier alimento o uno que hayas creado, y elige la cantidad en raciones, gramos u onzas. Toca un alimento anotado para ver lo que te dio; con dos o más, Guardar como comida los vuelve a anotar de un toque.',
+  'Tap Add food beside a meal’s name, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.':
+    'Toca Añadir alimento junto al nombre de una comida, busca cualquier alimento o uno que hayas creado, y elige la cantidad en raciones, gramos u onzas. Toca un alimento anotado para ver lo que te dio; con dos o más, Guardar como comida los vuelve a anotar de un toque.',
   'See your days as a calendar, a month at a time, or as a list of the days you logged. Tap here or swipe sideways.':
     'Ve tus días como un calendario, un mes a la vez, o como una lista de los días que anotaste. Toca aquí o desliza hacia un lado.',
   'Your month':

@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { memo, useMemo, useState, type ReactNode } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { backdropSvg, type Backdrop as BackdropLook } from '../../backdrops';
 import { usePalette } from '../../theme';
@@ -35,13 +35,30 @@ export function BackdropPage({ children }: { children: ReactNode }) {
   const palette = usePalette();
   return (
     <View style={styles.page}>
-      <Backdrop backdrop={palette.backdrop} />
+      <ScreenBackdrop backdrop={palette.backdrop} />
       {children}
     </View>
   );
 }
 
+/**
+ * A screen's backdrop, drawn once at the size of the screen as it slides in. Sized from its own
+ * layout like the others, it was drawn at one size, measured, then drawn all over again a moment
+ * later, while the page was still sliding: the page seemed to open twice. A screen is never
+ * bigger than the window, so the window's size covers it, and what's past its foot is clipped.
+ */
+export const ScreenBackdrop = memo(function ScreenBackdrop({ backdrop }: { backdrop: BackdropLook }) {
+  const { width, height } = useWindowDimensions();
+  const xml = useMemo(() => backdropSvg(backdrop, 1), [backdrop]);
+  return (
+    <View style={[styles.fill, styles.clip]}>
+      <SvgXml xml={xml} width={width} height={height} />
+    </View>
+  );
+});
+
 const styles = StyleSheet.create({
   fill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, pointerEvents: 'none' },
   page: { flex: 1 },
+  clip: { overflow: 'hidden' },
 });

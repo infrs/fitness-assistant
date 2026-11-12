@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { memo, useCallback, useDeferredValue, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { FlatList, Pressable, StyleSheet, View, type ListRenderItemInfo } from 'react-native';
 import { IntakeScale } from '../../../components/foods/IntakeScale';
@@ -9,6 +9,7 @@ import { ShareButton } from '../../../components/ShareButton';
 import { Chip } from '../../../components/ui/Chip';
 import { Segmented } from '../../../components/ui/Segmented';
 import { Text } from '../../../components/ui/Text';
+import { useOpened } from '../../../components/ui/useOpened';
 import { BODY_AREA_BY_ID, type BodyAreaId } from '../../../data/bodyMap';
 import { hasPopular, isPopularFor, priceOf, PRICE_LABELS } from '../../../data/foodTags';
 import { HORMONE_ENZYME_BY_KEY, type HormoneEnzymeKey } from '../../../data/hormonesEnzymes';
@@ -41,6 +42,8 @@ const BASIS_OPTIONS = [
 // Made once, so rows that are already showing don't redraw when only the buttons above change.
 const foodKey = (item: RankedFood) => String(item.food.id);
 const RowGap = () => <View style={styles.gap} />;
+/** The rows drawn as the page slides in: what its first screen shows, under the buttons. */
+const FIRST_ROWS = 8;
 
 export default function NutrientFoods() {
   const palette = usePalette();
@@ -95,6 +98,9 @@ export default function NutrientFoods() {
     [nutrient, shownDiet, shownBasis, daily, affordable, popular, lowSaltSugarFat, proteinList, completeProtein],
   );
   const top = ranked[0]?.amount ?? 1;
+  // The rows past the first screen are added once the page has slid in.
+  const opened = useOpened();
+  const listed = useMemo(() => (opened ? ranked : ranked.slice(0, FIRST_ROWS)), [opened, ranked]);
   const firstFood = useTourTarget('nutrient.first');
   const renderFood = useCallback(
     ({ item, index }: ListRenderItemInfo<RankedFood>) => {
@@ -168,16 +174,6 @@ export default function NutrientFoods() {
       </View>
     );
   }
-
-  /**
-   * Shares the nutrient as a teaser: the question the page answers and why the nutrient matters,
-   * then an invitation to see the ranking in the app.
-   */
-  const share = () =>
-    shareLines(
-      [t('Which foods have the most {nutrient}?', { nutrient: t(nutrient.name) }), t(nutrient.summary)],
-      t('See the foods ranked, with what it does in your body, in {name}. It’s free on Google Play:', { name: APP_NAME }),
-    );
 
   const header = (
     <View style={styles.header}>
@@ -317,18 +313,17 @@ export default function NutrientFoods() {
 
   return (
     <>
-      <Stack.Screen options={{ title: '', headerRight: () => <ShareButton onPress={share} /> }} />
       <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
         <FlatList
           ref={scrollView}
           {...scroll}
-          data={ranked}
+          data={listed}
           keyExtractor={foodKey}
           ListHeaderComponent={header}
           renderItem={renderFood}
           ItemSeparatorComponent={RowGap}
           // A few screens of rows rather than the default ~20, so a new list draws quickly.
-          initialNumToRender={8}
+          initialNumToRender={FIRST_ROWS}
           maxToRenderPerBatch={6}
           windowSize={5}
           contentContainerStyle={styles.list}
@@ -350,6 +345,22 @@ export default function NutrientFoods() {
       <PagePrompts />
     </>
   );
+}
+
+/**
+ * The nutrient's share button in its header bar. Set by the stack itself (see app/_layout.tsx), so
+ * the header is whole before the page slides in. Shares the nutrient as a teaser: the question the
+ * page answers and why the nutrient matters, then an invitation to see the ranking in the app.
+ */
+export function NutrientHeader({ nutrientKey }: { nutrientKey: string | undefined }) {
+  const nutrient: NutrientDef | undefined = NUTRIENTS_BY_KEY[nutrientKey as NutrientKey];
+  if (!nutrient) return null;
+  const share = () =>
+    shareLines(
+      [t('Which foods have the most {nutrient}?', { nutrient: t(nutrient.name) }), t(nutrient.summary)],
+      t('See the foods ranked, with what it does in your body, in {name}. It’s free on Google Play:', { name: APP_NAME }),
+    );
+  return <ShareButton onPress={share} />;
 }
 
 /**

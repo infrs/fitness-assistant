@@ -1,17 +1,16 @@
-import { isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { isValidElement, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PanResponder, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { isRTL } from '../../i18n';
+import { whenIdle } from '../../idleQueue';
 
 /** How a page slides in: as the tabs do, and as long as the switch's highlight takes, so they arrive together. */
-export const PAGE_SLIDE = { duration: 360, easing: Easing.out(Easing.cubic) };
+export const PAGE_SLIDE = { duration: 200, easing: Easing.out(Easing.cubic) };
 
 /** How far a finger has to travel sideways, and how much more sideways than up or down. */
 const DISTANCE = 60;
 const sideways = (dx: number, dy: number) => Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 2;
 
-/** The pages not opened yet are drawn this long after the screen first shows, so the first switch slides straight away. */
-const WARM_AFTER_MS = 900;
 
 /**
  * A screen with a switch at its top (plan or all exercises, today or the library, month or list):
@@ -38,13 +37,13 @@ export function SwipeSwitch<T extends string>({
   const offset = useSharedValue(0);
   const dragging = useSharedValue(false);
 
-  // Pages drawn so far: the one shown, then the rest a moment later.
+  // Pages drawn so far: the one shown, then the rest once the app is idle (see idleQueue.ts), so
+  // the first switch slides straight away. On a timer, as it was, a heavy page (the food library)
+  // could be drawn just as a tab was tapped, and held that up.
   const [drawn, setDrawn] = useState<Set<T>>(() => new Set([value]));
   if (!drawn.has(value)) setDrawn(new Set([...drawn, value]));
-  useEffect(() => {
-    const timer = setTimeout(() => setDrawn(new Set(options)), WARM_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, [options]);
+  const id = useId();
+  useEffect(() => whenIdle(`switch:${id}`, () => setDrawn(new Set(options)), 6), [id, options]);
   // To the page picked: slid there, or put there before the width is known.
   const placed = useRef(false);
   useEffect(() => {

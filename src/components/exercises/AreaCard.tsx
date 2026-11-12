@@ -43,7 +43,7 @@ export function AreaCard({ title, image, stats, onPress, grouped }: AreaCardProp
         { backgroundColor: pressed ? palette.cardPressed : palette.card, borderColor: palette.border },
       ]}
     >
-      <Image source={image} resizeMode="cover" style={styles.image} accessibilityIgnoresInvertColors />
+      <Image fadeDuration={0} source={image} resizeMode="cover" style={styles.image} accessibilityIgnoresInvertColors />
       <View style={[styles.text, hero && styles.heroText]}>
         <Text style={[styles.name, hero && styles.heroName, { color: palette.text }]}>{title}</Text>
         <View style={{ gap: 1 }}>

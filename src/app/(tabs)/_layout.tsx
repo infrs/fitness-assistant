@@ -3,7 +3,9 @@ import { router, usePathname } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Animated, BackHandler, Easing, Platform, useWindowDimensions } from 'react-native';
 import { takeBackStep } from '../../backSteps';
-import { RAIL_FROM, TabBar, type TabItem } from '../../components/ui/TabBar';
+import { whenIdle } from '../../idleQueue';
+import { KeyboardRoom } from '../../components/ui/KeyboardRoom';
+import { RAIL_FROM, SLIDE_MS, TabBar, type TabItem } from '../../components/ui/TabBar';
 import { arabicFamily, DISPLAY_BOLD, JAPANESE_FAMILY, weightOf } from '../../fonts';
 import { direction, isRTL, t, useLanguageSettings } from '../../i18n';
 import { onShell, shellColor, usePalette, type Section } from '../../theme';
@@ -15,10 +17,14 @@ export const unstable_settings = { anchor: 'index' };
  * How a tab slides in: as long as the tab bar's mark takes to reach the tab tapped, and eased
  * the same way, so the page and the mark arrive together. It starts fast, so it answers the tap.
  */
-const SLIDE = { animation: 'timing', config: { duration: 360, easing: Easing.out(Easing.cubic) } } as const;
+const SLIDE = { animation: 'timing', config: { duration: SLIDE_MS, easing: Easing.out(Easing.cubic) } } as const;
 
-/** A moment after the app opens, the tabs not yet opened are drawn out of sight, so none waits on its first tap. */
-const WARM_AFTER_MS = 1500;
+/**
+ * The tabs not yet opened are drawn out of sight, so none waits on its first tap: one at a time,
+ * while the app is idle (see idleQueue.ts), the 3D body last as it's by far the heaviest. All at
+ * once, a moment after the app opened, they made its first seconds stutter.
+ */
+const WARM_ORDER = ['train', 'eat', 'journal', 'body'];
 
 /**
  * The app's tabs, along the bottom (down the side on a tablet): the 3D body first, then training,
@@ -30,11 +36,10 @@ export default function TabsLayout() {
   const { language } = useLanguageSettings();
   const { width } = useWindowDimensions();
   const rail = width >= RAIL_FROM;
-  useBackToHome();
-  const [warm, setWarm] = useState(false);
+  const [warm, setWarm] = useState<ReadonlySet<string>>(() => new Set(['index']));
   useEffect(() => {
-    const timer = setTimeout(() => setWarm(true), WARM_AFTER_MS);
-    return () => clearTimeout(timer);
+    const cancels = WARM_ORDER.map((name, i) => whenIdle(`tab:${name}`, () => setWarm((w) => new Set(w).add(name)), 1 + i));
+    return () => cancels.forEach((cancel) => cancel());
   }, []);
   // The pages lie side by side in the tabs' order, and the one tapped slides across into view
   // while the one left slides out the other way, on the native driver, with the tab bar's mark.
@@ -57,10 +62,20 @@ export default function TabsLayout() {
     journal: { label: t('Journal'), section: 'anatomy', icon: 'calendar-outline', openIcon: 'calendar' },
   };
   return (
+    <>
+    {/* On its own: it follows the route, and here it drew all the tabs and their bars again on each tap. */}
+    <BackToHome />
     <Tabs
       backBehavior="initialRoute"
+      // Every tab stays attached to the window once drawn, a screen's width out of sight (and so
+      // not painted). Android otherwise took a tab off the window as it left and put it back as it
+      // came, laying out and painting all of it again in the first frames of the slide: the lag.
+      // The 3D body stops drawing by itself when nothing moves, so it costs nothing out of view.
+      detachInactiveScreens={false}
+      // Each tab makes room for the keyboard while it is the one in view.
+      screenLayout={({ children, navigation }) => <KeyboardRoom navigation={navigation}>{children}</KeyboardRoom>}
       tabBar={(props) => <TabBar {...props} items={items} rail={rail} />}
-      screenOptions={() => ({
+      screenOptions={({ route }) => ({
         // The rail goes on the start side; in Arabic the layout mirrors and takes it to the right.
         tabBarPosition: rail ? 'left' : 'bottom',
         headerShadowVisible: false,
@@ -75,8 +90,8 @@ export default function TabsLayout() {
         // animations are off (many tablets in battery saver), and the pages then just jumped.
         transitionSpec: SLIDE,
         sceneStyleInterpolator: slide,
-        // Drawn ahead once the app has settled (see WARM_AFTER_MS), so a first tap slides straight away.
-        lazy: !warm,
+        // Drawn ahead while the app is idle (see WARM_ORDER), so a first tap slides straight away.
+        lazy: !warm.has(route.name),
         // See-through, over the theme's backdrop that the root stack paints behind the tabs.
         sceneStyle: {
           backgroundColor: 'transparent',
@@ -94,6 +109,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="eat" options={bar('food', t('Eat'))} />
       <Tabs.Screen name="journal" options={bar('anatomy', t('Journal'))} />
     </Tabs>
+    </>
   );
 }
 
@@ -105,7 +121,7 @@ const TAB_PATHS = new Set(['/body', '/train', '/eat', '/journal']);
  * the main menu it leaves the app as usual, and on a screen opened over the tabs it goes back a
  * screen. A screen's own handler, added later (the 3D body bringing its buttons back), comes first.
  */
-function useBackToHome() {
+function BackToHome() {
   const path = usePathname();
   useEffect(() => {
     if (Platform.OS !== 'android' || !TAB_PATHS.has(path)) return;
@@ -117,4 +133,5 @@ function useBackToHome() {
     });
     return () => subscription.remove();
   }, [path]);
+  return null;
 }

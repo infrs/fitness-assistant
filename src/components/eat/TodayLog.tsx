@@ -156,7 +156,7 @@ export function TodayLog({ date: startDate, showFed = false, active = true }: { 
         section: 'food',
         title: t('Add food'),
         text: t(
-          'Tap Add food under a meal, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.',
+          'Tap Add food beside a meal’s name, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.',
         ),
       },
       ...fed,
@@ -290,44 +290,50 @@ function MealSection({ date, meal, label, foods }: { date: string; meal: Meal; l
   const kcal = foods.reduce((sum, e) => sum + kcalOf(e), 0);
   return (
     <View style={styles.group}>
-      <View style={styles.mealHead}>
-        <Text style={[styles.mealTitle, { color: palette.text }]}>{label}</Text>
-        {foods.length > 0 && <Text style={[styles.mealKcal, { color: palette.textMuted }]}>{t('{kcal} kcal', { kcal: formatNumber(Math.round(kcal)) })}</Text>}
+      {/* Add sits beside the meal's name, so it stays in the same place however many foods are logged. */}
+      <View style={[styles.mealHead, styles.mealHeadAdd]}>
+        <View style={styles.mealName}>
+          <Text style={[styles.mealTitle, { color: palette.text }]} numberOfLines={1}>
+            {label}
+          </Text>
+          {foods.length > 0 && <Text style={[styles.mealKcal, { color: palette.textMuted }]}>{t('{kcal} kcal', { kcal: formatNumber(Math.round(kcal)) })}</Text>}
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('Add food')}: ${label}`}
+          onPress={() => router.push({ pathname: '/eat/add', params: { date, meal } })}
+          hitSlop={4}
+          style={({ pressed }) => [styles.addPill, { borderColor: ink, backgroundColor: pressed ? palette.foodSoft : palette.card }]}
+        >
+          <Ionicons name="add" size={18} color={ink} />
+          <Text style={[styles.addLabel, { color: ink }]}>{t('Add food')}</Text>
+        </Pressable>
       </View>
+      {(foods.length > 0 || naming !== null) && (
       <View style={[styles.list, { borderColor: palette.border, backgroundColor: palette.card }]}>
         {foods.map((entry, i) => (
           <FoodRow key={`${entry.food.id}-${entry.position}`} entry={entry} date={date} first={i === 0} />
         ))}
+        {foods.length > 1 && naming === null && (
         <View
           style={[
             styles.mealActions,
-            foods.length > 0 && {
+            {
               borderTopWidth: StyleSheet.hairlineWidth,
               borderColor: palette.border,
             },
           ]}
         >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${t('Add food')}: ${label}`}
-            onPress={() => router.push({ pathname: '/eat/add', params: { date, meal } })}
-            // The whole width of the row, not just the words.
-            style={({ pressed }) => [styles.add, styles.addWide, pressed && { backgroundColor: palette.cardPressed }]}
-          >
-            <Ionicons name="add" size={18} color={ink} />
-            <Text style={[styles.addLabel, { color: ink }]}>{t('Add food')}</Text>
-          </Pressable>
-          {foods.length > 1 && naming === null && (
             <Pressable
               accessibilityRole="button"
               onPress={() => setNaming(label)}
-              style={({ pressed }) => [styles.add, pressed && { backgroundColor: palette.cardPressed }]}
+              style={({ pressed }) => [styles.add, styles.addWide, pressed && { backgroundColor: palette.cardPressed }]}
             >
               <Ionicons name={saved ? 'checkmark' : 'bookmark-outline'} size={16} color={palette.textMuted} />
               <Text style={[styles.addLabel, { color: palette.textMuted }]}>{saved ? t('Saved as a meal') : t('Save as a meal')}</Text>
             </Pressable>
-          )}
         </View>
+        )}
         {naming !== null && (
           <View
             style={[
@@ -387,6 +393,7 @@ function MealSection({ date, meal, label, foods }: { date: string; meal: Meal; l
           </View>
         )}
       </View>
+      )}
     </View>
   );
 }
@@ -932,7 +939,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  mealTitle: { fontFamily: DISPLAY, fontSize: 24, lineHeight: 30 },
+  mealTitle: { fontFamily: DISPLAY, fontSize: 24, lineHeight: 30, flexShrink: 1 },
+  // A meal's head with its Add button: the name and calories on the start side, the button at the end.
+  mealHeadAdd: { alignItems: 'center' },
+  mealName: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'baseline', gap: 8 },
+  addPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 40,
+    paddingStart: 10,
+    paddingEnd: 14,
+    borderWidth: 1.5,
+    borderRadius: 20,
+  },
   mealKcal: {
     fontSize: 13,
     fontWeight: '600',

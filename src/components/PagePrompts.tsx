@@ -217,7 +217,7 @@ function MiniCard() {
   return (
     <View style={[styles.mini, { backgroundColor: shellColor(palette, 'anatomy') }]}>
       <View style={[styles.miniFrame, { borderColor: ink }]} />
-      <Image source={require('../../assets/icons/chapter-themes.png')} style={[styles.miniEmblem, { tintColor: ink }]} />
+      <Image fadeDuration={0} source={require('../../assets/icons/chapter-themes.png')} style={[styles.miniEmblem, { tintColor: ink }]} />
     </View>
   );
 }

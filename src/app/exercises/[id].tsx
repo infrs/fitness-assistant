@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SaveButton } from '../../components/SaveButton';
@@ -8,6 +8,7 @@ import { StartEndPictures } from '../../components/exercises/StartEndPictures';
 import { PagePrompts } from '../../components/PagePrompts';
 import { Segmented } from '../../components/ui/Segmented';
 import { Text } from '../../components/ui/Text';
+import { useOpened } from '../../components/ui/useOpened';
 import { equipmentLabel, getExercise, LEVEL_LABELS, TYPE_NAMES, type Exercise } from '../../data/exercises';
 import { MUSCLE_GROUP_BY_MUSCLE, SUB_MUSCLE_BY_ID } from '../../data/muscles';
 import { harderTips, laddersFor, type Ladder } from '../../data/progressions';
@@ -31,10 +32,11 @@ export default function ExerciseDetail() {
   const palette = usePalette();
   const params = useLocalSearchParams<{ id: string; tab?: string }>();
   const exercise = getExercise(params.id);
-  const saved = useSaved();
   // Ladder steps open on their Progress tab, so you can keep climbing.
   const firstTab = params.tab === 'progress' ? 'progress' : 'how';
   const [tab, setTab] = useState<'how' | 'progress'>(firstTab);
+  // What's far down the page (the variations) is drawn once it has slid in.
+  const opened = useOpened();
   // The first time an exercise opens: its two tabs, then what Progress holds.
   useTour(
     'exercise',
@@ -87,20 +89,6 @@ export default function ExerciseDetail() {
   return (
     <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }}>
       <ScrollView ref={scrollView} {...scroll} contentContainerStyle={styles.content}>
-        <Stack.Screen
-          options={{
-            title: '',
-            headerRight: () => (
-              <HeaderActions>
-                <ShareButton onPress={() => shareExercise(exercise)} />
-                <SaveButton
-                  saved={saved.exercises.includes(exercise.id)}
-                  onToggle={() => toggleSavedExercise(exercise.id)}
-                />
-              </HeaderActions>
-            ),
-          }}
-        />
         <Text style={[styles.title, { color: palette.text }]}>{tn(exercise.name)}</Text>
         <StartEndPictures exercise={exercise} />
 
@@ -124,7 +112,7 @@ export default function ExerciseDetail() {
 
         {/* In a view of its own, for the tutorial to point at; spaced like the page. */}
         <View ref={tabTarget} collapsable={false} style={styles.tab}>
-          {tab === 'how' ? <HowTo exercise={exercise} /> : <Progress exercise={exercise} />}
+          {tab === 'how' ? <HowTo exercise={exercise} full={opened} /> : <Progress exercise={exercise} />}
         </View>
 
         <Text style={[styles.note, { color: palette.textMuted }]}>
@@ -144,6 +132,23 @@ export default function ExerciseDetail() {
 }
 
 /**
+ * The exercise's buttons in its header bar: share and save. Set by the stack itself (see
+ * app/_layout.tsx) rather than from the page as it draws, so the header is whole before the page
+ * slides in, instead of changing as it slides, which made the page look as if it opened twice.
+ */
+export function ExerciseHeader({ id }: { id: string | undefined }) {
+  const saved = useSaved();
+  const exercise = id ? getExercise(id) : undefined;
+  if (!exercise) return null;
+  return (
+    <HeaderActions>
+      <ShareButton onPress={() => shareExercise(exercise)} />
+      <SaveButton saved={saved.exercises.includes(exercise.id)} onToggle={() => toggleSavedExercise(exercise.id)} />
+    </HeaderActions>
+  );
+}
+
+/**
  * Shares the exercise as a teaser: its name and main muscles, then an invitation to see how to do
  * it in the app. The steps themselves stay in the app.
  */
@@ -157,7 +162,7 @@ function shareExercise(exercise: Exercise) {
   );
 }
 
-function HowTo({ exercise }: { exercise: Exercise }) {
+function HowTo({ exercise, full }: { exercise: Exercise; full: boolean }) {
   const palette = usePalette();
   const text = exerciseText(exercise);
   const variations = exercise.variations ?? [];
@@ -195,7 +200,7 @@ function HowTo({ exercise }: { exercise: Exercise }) {
         ))}
       </Section>
 
-      {variations.length > 0 && (
+      {full && variations.length > 0 && (
         <Section title={t('Variations')}>
           <VariationList variations={variations} text={text.variations} />
         </Section>

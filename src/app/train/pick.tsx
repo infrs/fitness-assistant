@@ -91,6 +91,16 @@ export default function PickExercise() {
               <Text style={[styles.name, { color: palette.text }]}>{tn(item.name)}</Text>
               <Text style={[styles.detail, { color: palette.textMuted }]}>{t(equipmentLabel(item))}</Text>
             </View>
+            {/* Its page, to see how it's done before adding it. */}
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={`${t('How to do it')}: ${tn(item.name)}`}
+              hitSlop={6}
+              onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: item.id } })}
+              style={({ pressed }) => [styles.info, pressed && { backgroundColor: palette.cardPressed }]}
+            >
+              <Ionicons name="information-circle-outline" size={24} color={palette.textMuted} />
+            </Pressable>
             <Ionicons name="add-circle-outline" size={24} color={trainInkOf(palette)} />
           </Pressable>
         )}
@@ -107,5 +117,6 @@ const styles = StyleSheet.create({
   last: { borderBottomWidth: 1, borderBottomStartRadius: 10, borderBottomEndRadius: 10 },
   name: { fontFamily: DISPLAY, fontSize: 17, lineHeight: 22 },
   detail: { fontSize: 13, lineHeight: 18 },
+  info: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   empty: { fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 24, paddingHorizontal: 16 },
 });

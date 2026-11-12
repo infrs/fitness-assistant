@@ -1547,8 +1547,8 @@ export const UI: Record<string, string> = {
     'أدخل جنسك وعمرك وطولك ووزنك ومدى نشاطك وهدفك، ثم اضغط تم. فيحسب سعراتك وبروتينك وكربوهيدراتك ودهونك.',
   'Tap a glass size to count what you drink. Long press your own amount to change it, and tap the gear for a daily goal and reminders to drink.':
     'اضغط على حجم كوب لتحسب ما تشربه. اضغط مطولًا على كميتك الخاصة لتغييرها، واضغط على الترس لهدف يومي وتذكيرات بالشرب.',
-  'Tap Add food under a meal, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.':
-    'اضغط أضف طعامًا تحت وجبة، ثم ابحث عن أي طعام أو طعام صنعته بنفسك، واختر الكمية بالحصص أو الغرامات أو الأونصات. اضغط على طعام مسجّل لترى ما منحك؛ ومع طعامين أو أكثر، تسجّلها احفظ كوجبة من جديد بضغطة واحدة.',
+  'Tap Add food beside a meal’s name, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.':
+    'اضغط أضف طعامًا بجانب اسم الوجبة، ثم ابحث عن أي طعام أو طعام صنعته بنفسك، واختر الكمية بالحصص أو الغرامات أو الأونصات. اضغط على طعام مسجّل لترى ما منحك؛ ومع طعامين أو أكثر، تسجّلها احفظ كوجبة من جديد بضغطة واحدة.',
   'See your days as a calendar, a month at a time, or as a list of the days you logged. Tap here or swipe sideways.':
     'شاهد أيامك كتقويم، شهرًا بعد شهر، أو كقائمة بالأيام التي سجّلتها. اضغط هنا أو اسحب جانبًا.',
   'Your month':

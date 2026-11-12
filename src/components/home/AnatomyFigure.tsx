@@ -41,7 +41,7 @@ export function AnatomyFigure({ clock, width, height, paper, ink, muted, dots }:
     // Clipped: each sweep's window waits above the figure until its turn.
     <View style={[size, { overflow: 'hidden' }]}>
       <Animated.View style={base}>
-        <Image source={LAYERS[0].image} style={size} resizeMode="contain" resizeMethod="resize" />
+        <Image fadeDuration={0} source={LAYERS[0].image} style={size} resizeMode="contain" resizeMethod="resize" />
       </Animated.View>
       {/* The organs, the bones and the muscles once more, each swept in over the one before. */}
       {[1, 2, 0].map((layer, i) => (
@@ -103,7 +103,7 @@ function Sweep({
     <Animated.View style={[styles.sweep, { width, height, backgroundColor: paper }, reveal]}>
       <Animated.View style={hold}>
         {/* Decoded at the plate's size rather than the picture's, so each frame moves less. */}
-        <Image source={image} style={{ width, height }} resizeMode="contain" resizeMethod="resize" />
+        <Image fadeDuration={0} source={image} style={{ width, height }} resizeMode="contain" resizeMethod="resize" />
       </Animated.View>
       <Animated.View style={[styles.edge, { backgroundColor: paper }, line]}>
         <View style={[styles.line, { backgroundColor: ink }]} />

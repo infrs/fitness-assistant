@@ -1551,8 +1551,8 @@ export const UI: Record<string, string> = {
     'Indique ton sexe, ton âge, ta taille, ton poids, ton niveau d’activité et ton objectif, puis touche OK. L’app calcule tes calories, protéines, glucides et lipides.',
   'Tap a glass size to count what you drink. Long press your own amount to change it, and tap the gear for a daily goal and reminders to drink.':
     'Touche une taille de verre pour compter ce que tu bois. Appuie longuement sur ta propre quantité pour la changer, et touche la roue dentée pour un objectif du jour et des rappels pour boire.',
-  'Tap Add food under a meal, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.':
-    'Touche Ajouter un aliment sous un repas, puis cherche n’importe quel aliment ou l’un des tiens, et choisis la quantité en portions, grammes ou onces. Touche un aliment noté pour voir ce qu’il t’a apporté ; à partir de deux, Enregistrer comme repas les note à nouveau d’un seul geste.',
+  'Tap Add food beside a meal’s name, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.':
+    'Touche Ajouter un aliment à côté du nom d’un repas, puis cherche n’importe quel aliment ou l’un des tiens, et choisis la quantité en portions, grammes ou onces. Touche un aliment noté pour voir ce qu’il t’a apporté ; à partir de deux, Enregistrer comme repas les note à nouveau d’un seul geste.',
   'See your days as a calendar, a month at a time, or as a list of the days you logged. Tap here or swipe sideways.':
     'Vois tes jours en calendrier, un mois à la fois, ou en liste des jours que tu as notés. Touche ici ou balaie sur le côté.',
   'Your month':

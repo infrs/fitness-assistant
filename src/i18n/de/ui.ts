@@ -1554,8 +1554,8 @@ export const UI: Record<string, string> = {
     'Gib Geschlecht, Alter, Größe, Gewicht, wie aktiv du bist und dein Ziel an, dann tippe auf Fertig. Es berechnet deine Kalorien, dein Eiweiß, deine Kohlenhydrate und dein Fett.',
   'Tap a glass size to count what you drink. Long press your own amount to change it, and tap the gear for a daily goal and reminders to drink.':
     'Tippe auf eine Glasgröße, um zu zählen, was du trinkst. Drück lange auf deine eigene Menge, um sie zu ändern, und tippe auf das Zahnrad für ein Tagesziel und Trink-Erinnerungen.',
-  'Tap Add food under a meal, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.':
-    'Tippe unter einer Mahlzeit auf Essen hinzufügen, such dann ein beliebiges Lebensmittel oder ein eigenes und wähle die Menge in Portionen, Gramm oder Unzen. Tippe auf ein eingetragenes Lebensmittel, um zu sehen, was es dir gebracht hat; ab zwei trägt Als Mahlzeit speichern sie mit einem Tippen wieder ein.',
+  'Tap Add food beside a meal’s name, then search any food or one you made yourself, and pick the amount in servings, grams or ounces. Tap a logged food to see what it gave; with two or more, Save as a meal logs them again in one tap.':
+    'Tippe neben dem Namen einer Mahlzeit auf Essen hinzufügen, such dann ein beliebiges Lebensmittel oder ein eigenes und wähle die Menge in Portionen, Gramm oder Unzen. Tippe auf ein eingetragenes Lebensmittel, um zu sehen, was es dir gebracht hat; ab zwei trägt Als Mahlzeit speichern sie mit einem Tippen wieder ein.',
   'See your days as a calendar, a month at a time, or as a list of the days you logged. Tap here or swipe sideways.':
     'Sieh deine Tage als Kalender, einen Monat nach dem anderen, oder als Liste der Tage, die du eingetragen hast. Tippe hier oder wische zur Seite.',
   'Your month':

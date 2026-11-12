@@ -181,7 +181,7 @@ function DayRow({ day, first, isToday }: { day: DayLog; first: boolean; isToday:
       </View>
       {picture ? (
         <View style={[styles.thumb, { borderColor: palette.border, backgroundColor: palette.exerciseSoft }]}>
-          <Image source={picture.start} resizeMode="contain" style={styles.picture} accessibilityIgnoresInvertColors />
+          <Image fadeDuration={0} source={picture.start} resizeMode="contain" style={styles.picture} accessibilityIgnoresInvertColors />
         </View>
       ) : (
         <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.textMuted} />
