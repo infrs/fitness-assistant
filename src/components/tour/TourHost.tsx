@@ -252,7 +252,7 @@ function Overlay({ id, step, number, total }: { id: TourId; step: TourStep; numb
     <View
       ref={root}
       {...WEB_LTR}
-      onLayout={(event: LayoutChangeEvent) => setSize(event.nativeEvent.layout)}
+      onLayout={(event: LayoutChangeEvent) => event.nativeEvent.layout.width > 0 && setSize(event.nativeEvent.layout)}
       style={[styles.root, NATIVE_LTR]}
     >
       {/* The dim, in four pieces around the target so a tap on it can reach it. */}

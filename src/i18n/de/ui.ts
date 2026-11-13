@@ -258,6 +258,7 @@ export const UI: Record<string, string> = {
   'Herbs & spices': 'Kräuter & Gewürze',
   'Fats & oils': 'Fette & Öle',
   'Snacks & sweets': 'Snacks & Süßes',
+  'Meals & fast food': 'Gerichte & Fast Food',
   Drinks: 'Getränke',
   'Sauces & condiments': 'Soßen & Würzmittel',
 
@@ -1339,6 +1340,8 @@ export const UI: Record<string, string> = {
     'Sieh in {name}, was es braucht und welche Lebensmittel am meisten davon haben. Kostenlos bei Google Play:',
   'Grey percentages are of a daily limit, for nutrients to keep low; a red mark is the most a day that’s safe, and the bar turns red at it. Source: USDA FoodData Central (food #{id}); amounts marked estimate are from published tables.':
     'Graue Prozente beziehen sich auf eine Tagesgrenze, für Nährstoffe, die du niedrig halten solltest; eine rote Markierung ist das Höchste, was am Tag sicher ist, und der Balken wird dort rot. Quelle: USDA FoodData Central (Lebensmittel Nr. {id}); als Schätzung markierte Mengen stammen aus veröffentlichten Tabellen.',
+  'Grey percentages are of a daily limit, for nutrients to keep low; a red mark is the most a day that’s safe, and the bar turns red at it. Source: worked out from a typical recipe of USDA FoodData Central foods, so homemade and restaurant versions will differ.':
+    'Graue Prozente beziehen sich auf eine Tagesgrenze, für Nährstoffe, die du niedrig halten solltest; eine rote Markierung ist das Höchste, was am Tag sicher ist, und der Balken wird dort rot. Quelle: berechnet aus einem typischen Rezept mit Lebensmitteln aus USDA FoodData Central, selbst gekochte und Restaurant-Versionen weichen also ab.',
   'estimate':
     'Schätzung',
   'USDA doesn’t measure it, so amounts are estimates from {source}, for the foods they cover.':

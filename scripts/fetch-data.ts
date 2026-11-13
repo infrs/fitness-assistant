@@ -8,7 +8,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { unzipSync } from 'fflate';
-import { EXERCISE_DB, RAW_DIR, SR_LEGACY, WGER, Z_ANATOMY } from './lib/paths.ts';
+import { EXERCISE_DB, FNDDS, RAW_DIR, SR_LEGACY, WGER, Z_ANATOMY } from './lib/paths.ts';
 import { formatSnapshot, trimWger, type WgerApiExercise, type WgerSnapshot } from './lib/wger.ts';
 
 const force = process.argv.includes('--force');
@@ -23,14 +23,15 @@ async function download(url: string, dest: string): Promise<Uint8Array> {
   return bytes;
 }
 
-async function fetchSrLegacy() {
-  if (existsSync(SR_LEGACY.dir) && !force) {
-    console.log('SR Legacy already present, skipping (use --force to refresh).');
+/** A USDA FoodData Central download, unzipped next to its folder. */
+async function fetchUsda(name: string, source: { url: string; zip: string; dir: string }) {
+  if (existsSync(source.dir) && !force) {
+    console.log(`${name} already present, skipping (use --force to refresh).`);
     return;
   }
-  const zip = await download(SR_LEGACY.url, SR_LEGACY.zip);
+  const zip = await download(source.url, source.zip);
   const files = unzipSync(zip);
-  const outRoot = dirname(SR_LEGACY.dir);
+  const outRoot = dirname(source.dir);
   for (const [name, data] of Object.entries(files)) {
     if (name.endsWith('/')) continue;
     const dest = join(outRoot, name);
@@ -89,7 +90,8 @@ async function fetchZAnatomy() {
 }
 
 await mkdir(RAW_DIR, { recursive: true });
-await fetchSrLegacy();
+await fetchUsda('SR Legacy', SR_LEGACY);
+await fetchUsda('FNDDS', FNDDS);
 await fetchExercises();
 if (process.argv.includes('--update-wger')) await updateWger();
 else await reportWger();

@@ -8,7 +8,7 @@ import { compareNames, nameRank, normalize, perLanguage, wordsOf } from './textS
 const foodIndex = perLanguage(() =>
   FOODS.map((food) => ({
     food,
-    name: normalize(food.name),
+    name: normalize(food.aka ? `${food.name} ${food.aka}` : food.name),
     localName: normalize(searchWordsOf(food.name)),
     // The group in English and the app's language, so "fish" or "أسماك" finds every fish.
     group: normalize(`${FOOD_GROUP_LABELS[food.group]} ${t(FOOD_GROUP_LABELS[food.group])}`),

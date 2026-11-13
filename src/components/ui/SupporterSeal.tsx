@@ -60,17 +60,18 @@ const ROUND_MS = 4200;
 /**
  * A supporter's seal, beside the app's name on the home screen: a cut gem in a medallion, the
  * badge's name in a capsule, a sheen sweeping across now and then, and sparkles twinkling round
- * the gem. Still under reduce motion.
+ * the gem. Still under reduce motion, and while `moving` is false: the screen it's on is out of
+ * view. Left sparkling out of sight, it had the phone draw every frame for nothing.
  */
-export function SupporterSeal({ badge }: { badge: Badge }) {
+export function SupporterSeal({ badge, moving = true }: { badge: Badge; moving?: boolean }) {
   const look = LOOKS[badge];
   const reduceMotion = useReducedMotion();
   const clock = useSharedValue(0);
   useEffect(() => {
-    if (reduceMotion) return;
+    if (reduceMotion || !moving) return;
     clock.set(withRepeat(withSequence(withTiming(0, { duration: 0 }), withTiming(1, { duration: ROUND_MS, easing: Easing.linear })), -1));
     return () => cancelAnimation(clock);
-  }, [clock, reduceMotion]);
+  }, [clock, reduceMotion, moving]);
 
   return (
     <View

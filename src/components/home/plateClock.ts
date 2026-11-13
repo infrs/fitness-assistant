@@ -1,16 +1,6 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
-import {
-  cancelAnimation,
-  Easing,
-  ReduceMotion,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withSequence,
-  withTiming,
-  type SharedValue,
-} from 'react-native-reanimated';
+import { useCallback, useRef } from 'react';
+import { cancelAnimation, Easing, ReduceMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 
 /** How long a plate shows each of its pictures, the change into the next included. */
 export const STEP_MS = 3200;
@@ -25,11 +15,17 @@ export const WAVE_MS = 800;
 /**
  * A plate's clock: counts up from 0 to `steps` once a picture and starts again, so its pictures go
  * round on the UI thread. It sits still on a whole number while a picture holds and only moves
- * through the change into the next, so the plates' many animated styles (the themes plate alone
- * has dozens) aren't worked out again on every frame while nothing on them changes. It stops
- * while the home screen is out of view (another tab, or a screen
- * opened over it), and carries on from where it stopped when the screen is back, rather than
- * starting the pictures again.
+ * through the change into the next.
+ *
+ * The holds are timed on the JS thread, with no animation running through them. Held by an
+ * animation (a delay before each change), the clock was set again on every frame of the hold, and
+ * every drawing on the plates (the engravings' paths, the themes plate's dozens of styles) was
+ * worked out and drawn again with it, every frame the home screen showed: on a phone, the plates
+ * changed at 18 frames a second, and everything else on the screen slowed with them. Now the work
+ * is done only while a picture changes, under a second out of every three.
+ *
+ * It stops while the home screen is out of view (another tab, or a screen opened over it), and
+ * carries on from where it stopped when the screen is back, rather than starting the pictures again.
  *
  * It runs even when the phone asks for reduced motion. Android says so whenever its transition
  * animations are off, which many tablets do in battery saver, and the plates then sat still on
@@ -38,27 +34,42 @@ export const WAVE_MS = 800;
  */
 export function usePlateClock(steps: number, delay: number): SharedValue<number> {
   const clock = useSharedValue(0);
+  const started = useRef(false);
   useFocusEffect(
     useCallback(() => {
-      const never = ReduceMotion.Never;
-      const linear = { easing: Easing.linear, reduceMotion: never };
-      /** Holds the picture showing, then changes into picture `i`. */
-      const stepTo = (i: number) => withDelay(HOLD_MS, withTiming(i, { ...linear, duration: CHANGE_MS }), never);
-      const pictures = Array.from({ length: steps }, (_, i) => i + 1);
-      // Round and round: from the first picture (`steps` and 0 show the same one) to the last.
-      const round = withRepeat(withSequence(never, withTiming(0, { duration: 0, reduceMotion: never }), ...pictures.map(stepTo)), -1, false, undefined, never);
-      const at = clock.get() % steps;
-      if (at === 0) {
-        // The first time, a little after the plate before it, so the changes run across the grid.
-        clock.set(withDelay(delay, round, never));
+      const linear = { easing: Easing.linear, reduceMotion: ReduceMotion.Never };
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      // Read back once, on coming back; from then on the count is kept here, as reading the clock
+      // from the JS thread waits on the UI thread.
+      const at = clock.get();
+      const whole = Math.floor(at);
+      let next = whole + 1;
+      /** Changes into the next picture, then holds it until the next change. */
+      const change = () => {
+        // `steps` shows the same picture as 0: back to 0, so the count stays small.
+        if (next > steps) {
+          clock.set(0);
+          next = 1;
+        }
+        clock.set(withTiming(next, { ...linear, duration: CHANGE_MS }));
+        next += 1;
+        timer = setTimeout(change, STEP_MS);
+      };
+      if (at > whole + 1e-6) {
+        // Back on the screen in the middle of a change: that change finished, then on as before.
+        const left = (whole + 1 - at) * CHANGE_MS;
+        clock.set(withTiming(whole + 1, { ...linear, duration: left }));
+        next = whole + 2;
+        timer = setTimeout(change, left + HOLD_MS);
       } else {
-        // Back on the screen: the change it stopped in finished, the rest of the round, then on as before.
-        const whole = Math.floor(at);
-        const finish = at > whole ? [withTiming(whole + 1, { ...linear, duration: (whole + 1 - at) * CHANGE_MS })] : [];
-        const rest = pictures.filter((i) => i > Math.ceil(at)).map(stepTo);
-        clock.set(withSequence(never, ...finish, ...rest, round));
+        // The first time, a little after the plate before it, so the changes run across the grid.
+        timer = setTimeout(change, (started.current ? 0 : delay) + HOLD_MS);
       }
-      return () => cancelAnimation(clock);
+      started.current = true;
+      return () => {
+        clearTimeout(timer);
+        cancelAnimation(clock);
+      };
     }, [clock, steps, delay]),
   );
   return clock;

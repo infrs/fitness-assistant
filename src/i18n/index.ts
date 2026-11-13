@@ -12,7 +12,7 @@
 // exercise names, exercise instructions and foods. Only the language in use is loaded.
 
 import { getLocales } from 'expo-localization';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { createStore } from '../storage';
 
 export type Language = 'en' | 'ar' | 'es' | 'pt' | 'fr' | 'de' | 'ja';
@@ -123,7 +123,7 @@ function isLanguage(code: string | null | undefined): code is Language {
   return (LANGUAGES as readonly (string | null | undefined)[]).includes(code);
 }
 
-function phoneLanguage(): Language {
+function readPhoneLanguage(): Language {
   try {
     const code = getLocales()[0]?.languageCode;
     return isLanguage(code) ? code : 'en';
@@ -131,6 +131,29 @@ function phoneLanguage(): Language {
     return 'en';
   }
 }
+
+/**
+ * The phone's language, asked of the phone once and kept. Asking builds the phone's whole list
+ * of languages with their number formats, and every word on screen asks which language is in use
+ * (through t, isRTL and Text): asked each time, as it was, it took most of the time a page took
+ * to open, for anyone who hadn't picked a language. It's asked again as the app comes back to the
+ * front, should it have been changed in the phone's settings meanwhile, and the app redrawn in it.
+ */
+let phone: Language | null = null;
+
+function phoneLanguage(): Language {
+  if (phone === null) phone = readPhoneLanguage();
+  return phone;
+}
+
+AppState.addEventListener('change', (state) => {
+  if (state !== 'active' || phone === null) return;
+  const now = readPhoneLanguage();
+  if (now === phone) return;
+  phone = now;
+  // Following the phone: the app redraws in its new language (see useLanguageSettings).
+  if (!isLanguage(store.get().language)) void store.update((current) => ({ ...current }));
+});
 
 function localNamesOf(state: LanguageState): boolean {
   return state.localNames || (state.arabicNames ?? false);

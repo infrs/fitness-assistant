@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { PanResponder, Pressable, StyleSheet, View, type GestureResponderHandlers } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -138,10 +139,13 @@ export function BodySheet({
     progress.set(withDelay(1400, withSequence(lift(), withDelay(2600, lift()))));
   }, [nudging, progress]);
 
-  // The handle beckons while the sheet is down: a breath every few seconds.
+  // The handle beckons while the sheet is down: a breath every few seconds. Only while the body
+  // is the tab in view (a focus effect, so the panel isn't drawn again as tabs and pages come and
+  // go): elsewhere it had the phone draw every frame for nothing.
   const beckon = useSharedValue(0);
   const beckoning = hint && !open;
-  useEffect(() => {
+  useFocusEffect(
+    useCallback(() => {
     if (!beckoning) {
       cancelAnimation(beckon);
       beckon.set(withTiming(0, { duration: 200 }));
@@ -156,8 +160,12 @@ export function BodySheet({
         -1,
       ),
     );
-    return () => cancelAnimation(beckon);
-  }, [beckoning, beckon]);
+    return () => {
+      cancelAnimation(beckon);
+      beckon.set(0);
+    };
+    }, [beckoning, beckon]),
+  );
 
   return (
     <SheetContext value={{ open, toggle: onToggle, progress, beckon, accent, drag, onHeaderHeight }}>
@@ -184,7 +192,7 @@ export function SheetHeader({ children }: { children: ReactNode }) {
     <View {...sheet.drag}>
       <Pressable
         onPress={sheet.toggle}
-        onLayout={(event) => sheet.onHeaderHeight(event.nativeEvent.layout.height)}
+        onLayout={(event) => event.nativeEvent.layout.height > 0 && sheet.onHeaderHeight(event.nativeEvent.layout.height)}
         // The buttons in the title row stay reachable on their own; the handle is the screen reader's toggle.
         accessible={false}
         style={styles.header}

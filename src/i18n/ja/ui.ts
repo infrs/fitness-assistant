@@ -678,6 +678,7 @@ export const UI: Record<string, string> = {
   'Herbs & spices': 'ハーブ・スパイス',
   'Fats & oils': '油脂',
   'Snacks & sweets': 'おやつ・お菓子',
+  'Meals & fast food': '料理・ファストフード',
   Drinks: '飲み物',
   'Sauces & condiments': 'ソース・調味料',
 
@@ -1334,6 +1335,8 @@ export const UI: Record<string, string> = {
     '{name}で、必要なものとそれを多く含む食品をチェック。Google Playで無料です：',
   'Grey percentages are of a daily limit, for nutrients to keep low; a red mark is the most a day that’s safe, and the bar turns red at it. Source: USDA FoodData Central (food #{id}); amounts marked estimate are from published tables.':
     '灰色の割合は、控えたい栄養素の1日の上限に対するものです。赤い印は1日に安全な最大量で、そこに達するとバーが赤くなります。出典：USDA FoodData Central（食品番号 {id}）。推定と記した量は公表された表によるものです。',
+  'Grey percentages are of a daily limit, for nutrients to keep low; a red mark is the most a day that’s safe, and the bar turns red at it. Source: worked out from a typical recipe of USDA FoodData Central foods, so homemade and restaurant versions will differ.':
+    '灰色の割合は、控えたい栄養素の1日の上限に対するものです。赤い印は1日に安全な最大量で、そこに達するとバーが赤くなります。出典：USDA FoodData Centralの食品を使った一般的なレシピから算出したもので、家庭や店によって異なります。',
   'estimate':
     '推定',
   'USDA doesn’t measure it, so amounts are estimates from {source}, for the foods they cover.':

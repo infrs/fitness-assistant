@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useState, type ComponentProps } from 'react';
+import { memo, useState, type ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { dayKey } from '../../data/journal';
 import {
@@ -38,7 +38,7 @@ import { useTour, useTourScroll, useTourTarget, type TourStep } from '../../tour
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 /** Train's first view: a way to make a plan, or the week of the person's own sessions. */
-export function PlanView({ active = true }: { active?: boolean }) {
+function PlanViewPage({ active = true }: { active?: boolean }) {
   const settings = usePlanner();
   return settings.made ? <Week active={active} /> : <Intro active={active} />;
 }
@@ -832,3 +832,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
 });
+
+/**
+ * Drawn again only when what it's given changes. Its tab's screen is drawn again each time the
+ * tab comes into view, and without this, all of this page (and the switch's other page) with it.
+ */
+export const PlanView = memo(PlanViewPage);

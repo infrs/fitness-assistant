@@ -100,7 +100,7 @@ export function IntakeScale({ nutrient, need }: { nutrient: NutrientDef; need: T
         {most !== undefined && <View style={[styles.mark, { start: `${at(most)}%`, backgroundColor: red }]} />}
       </View>
       {/* Each mark named under it in italic, like the labels on a plate. */}
-      <View style={styles.names} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      <View style={styles.names} onLayout={(event) => event.nativeEvent.layout.width > 0 && setWidth(event.nativeEvent.layout.width)}>
         {enough !== undefined && (
           <Text style={[styles.markName, nameAt(enough, most), { color: palette.text }]} numberOfLines={1}>
             {t('enough')}

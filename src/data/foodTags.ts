@@ -29,6 +29,7 @@ const GROUP_PRICE: Record<FoodGroup, PriceTier> = {
   snacksSweets: 1,
   drinks: 1,
   condiments: 1,
+  meals: 2,
   other: 2,
 };
 

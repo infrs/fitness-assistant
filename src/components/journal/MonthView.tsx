@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { burnedOn } from '../../data/burn';
 import { totalsOf } from '../../data/foodBenefits';
@@ -38,7 +38,7 @@ export function trained(log: DayLog | undefined): boolean {
  * The journal a month at a time: a grid of days, each trained day holding a small picture of its
  * workout on crimson, each fed day a green rule, and under it the chosen day's page.
  */
-export function MonthView({ journal, active = true }: { journal: Map<string, DayLog>; active?: boolean }) {
+function MonthViewPage({ journal, active = true }: { journal: Map<string, DayLog>; active?: boolean }) {
   const palette = usePalette();
   const screen = useWindowDimensions();
   const person = useBurnPerson();
@@ -438,3 +438,9 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
 });
+
+/**
+ * Drawn again only when what it's given changes. Its tab's screen is drawn again each time the
+ * tab comes into view, and without this, all of this page (and the switch's other page) with it.
+ */
+export const MonthView = memo(MonthViewPage);

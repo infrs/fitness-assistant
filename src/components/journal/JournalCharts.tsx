@@ -284,7 +284,7 @@ function Frame({
   const [width, setWidth] = useState(0);
   const plot = Math.max(0, width - SCALE_WIDTH);
   return (
-    <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View onLayout={(e) => e.nativeEvent.layout.width > 0 && setWidth(e.nativeEvent.layout.width)}>
       <View style={{ height: CHART_HEIGHT, flexDirection: 'row' }}>
         <View style={{ width: plot, height: CHART_HEIGHT }}>
           {plot > 0 && (

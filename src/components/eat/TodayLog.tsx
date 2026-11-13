@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTour, useTourScroll, useTourTarget, type TourStep } from '../../tour';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { amountOf, dayReport, helpsOf, kcalOf, MEALS, totalsOf, type AreaReport, type LoggedFood, type Meal } from '../../data/foodBenefits';
 import { servingText } from '../../data/foods';
@@ -44,7 +44,7 @@ export const shortName = (key: NutrientKey) => {
  * each food with its macros and the parts of the body it served; then every vitamin and mineral
  * against a day's needs, and what the whole day fed.
  */
-export function TodayLog({ date: startDate, showFed = false, active = true }: { date?: string; showFed?: boolean; active?: boolean }) {
+function TodayLogPage({ date: startDate, showFed = false, active = true }: { date?: string; showFed?: boolean; active?: boolean }) {
   const palette = usePalette();
   const bottom = useTabScreenBottomInset();
 
@@ -1130,3 +1130,9 @@ const styles = StyleSheet.create({
   dayDate: { textAlign: 'center' },
   footer: { fontSize: 13, lineHeight: 19, textAlign: 'center' },
 });
+
+/**
+ * Drawn again only when what it's given changes. Its tab's screen is drawn again each time the
+ * tab comes into view, and without this, all of this page (and the switch's other page) with it.
+ */
+export const TodayLog = memo(TodayLogPage);

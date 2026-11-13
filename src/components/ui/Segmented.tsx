@@ -103,7 +103,8 @@ export function Segmented<T extends string>({ options, value, color, onChange }:
   return (
     <View
       style={[styles.track, { backgroundColor: palette.card, borderColor: palette.border }]}
-      onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}
+      // A hidden view measures nothing (0): kept as it was, rather than drawn again for it and again on coming back.
+      onLayout={(event) => event.nativeEvent.layout.width > 0 && setTrackWidth(event.nativeEvent.layout.width)}
     >
       {options.map((option, i) => {
         // Until the track is measured, the picked option fills itself in.

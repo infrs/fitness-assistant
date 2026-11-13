@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
+import { memo, useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View, type ListRenderItemInfo } from 'react-native';
 import { AreaCard } from '../../components/exercises/AreaCard';
 import { ExerciseRow } from '../../components/exercises/ExerciseResults';
@@ -29,7 +29,7 @@ function toggled<T>(list: T[], value: T): T[] {
  * The search at the top finds any exercise (and muscle) by name, and its filters narrow every
  * exercise down by the muscle it works and the equipment it needs.
  */
-export function ExerciseLibrary({ active = true }: { active?: boolean }) {
+function ExerciseLibraryPage({ active = true }: { active?: boolean }) {
   const palette = usePalette();
   const [query, setQuery] = useState('');
   const [groups, setGroups] = useState<MuscleGroupId[]>([]);
@@ -271,3 +271,9 @@ const styles = StyleSheet.create({
   chipRow: { gap: 8, paddingHorizontal: 16 },
   empty: { fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 24, paddingHorizontal: 16 },
 });
+
+/**
+ * Drawn again only when what it's given changes. Its tab's screen is drawn again each time the
+ * tab comes into view, and without this, all of this page (and the switch's other page) with it.
+ */
+export const ExerciseLibrary = memo(ExerciseLibraryPage);

@@ -11,6 +11,10 @@ import { DIET_ORDER, type Diet, type FoodGroup, type FoodsFile } from './types';
 export interface Food {
   id: number;
   name: string;
+  /** Other names it goes by, in English, for search. */
+  aka?: string;
+  /** Worked out from a typical recipe of USDA foods rather than measured by USDA. */
+  recipe?: true;
   group: FoodGroup;
   diet: Diet;
   serving: { label: string; grams: number };
@@ -34,6 +38,8 @@ export const FOODS: readonly Food[] = data.foods.map((row) => {
   return {
     id: row.id,
     name: row.name,
+    aka: row.aka,
+    recipe: row.recipe,
     group: row.group,
     diet: row.diet,
     serving: { label: row.serving[0], grams: row.serving[1] },
@@ -114,6 +120,8 @@ export function rankFoods(nutrient: NutrientKey, options: RankOptions = {}): Ran
   } = options;
   const ranked: RankedFood[] = [];
   for (const food of FOODS) {
+    // Meals are for logging what was eaten: a plate of biryani isn't a source to seek out.
+    if (food.group === 'meals') continue;
     const per100g = food.per100g[nutrient];
     if (per100g === undefined || per100g <= 0) continue;
     if (!fitsDiet(food, diet)) continue;

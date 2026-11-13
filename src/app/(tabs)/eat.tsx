@@ -7,7 +7,7 @@ import { Segmented } from '../../components/ui/Segmented';
 import { SwipeSwitch } from '../../components/ui/SwipeSwitch';
 import { t } from '../../i18n';
 import { usePalette } from '../../theme';
-import { useTourTarget } from '../../tour';
+import { useToursSeen, useTourTarget } from '../../tour';
 
 type Mode = 'today' | 'library';
 const MODES = ['today', 'library'] as const;
@@ -21,6 +21,9 @@ export default function Eat() {
     show?: string;
   }>();
   const [view, setView] = useState<Mode>('today');
+  // Once their tours have run, the pages needn't know which one shows (see useToursSeen).
+  const eatSeen = useToursSeen('eat');
+  const foodsSeen = useToursSeen('foods');
   const [jumped, setJumped] = useState<string | undefined>(undefined);
   if (date && date !== jumped) {
     setJumped(date);
@@ -44,8 +47,8 @@ export default function Eat() {
         value={view}
         onChange={setView}
         pages={{
-          today: <TodayLog key={date ?? 'today'} date={date} showFed={show === 'fed'} active={view === 'today'} />,
-          library: <FoodLibrary active={view === 'library'} />,
+          today: <TodayLog key={date ?? 'today'} date={date} showFed={show === 'fed'} active={eatSeen || view === 'today'} />,
+          library: <FoodLibrary active={foodsSeen || view === 'library'} />,
         }}
       />
     </View>

@@ -9,7 +9,7 @@ import { PagePrompts } from '../../../components/PagePrompts';
 import { Chip } from '../../../components/ui/Chip';
 import { barReading, NutrientBar, ulAmountOf } from '../../../components/ui/NutrientBar';
 import { Text } from '../../../components/ui/Text';
-import { useOpened } from '../../../components/ui/useOpened';
+import { useOpened, useStaged } from '../../../components/ui/useOpened';
 import { popularNutrientsOf, priceOf, PRICE_LABELS } from '../../../data/foodTags';
 import { getFood, servingText, type Food } from '../../../data/foods';
 import { DIET_LABELS, FOOD_GROUP_LABELS, formatAmount, formatNumber, formatPercent, splitName } from '../../../data/format';
@@ -127,10 +127,14 @@ export default function FoodDetail() {
                 ? '% = share of a day: of what your age and sex need, and of the Daily Value for protein, carbs, fat and fiber.'
                 : '% = share of the Daily Value.',
           )}{' '}
-          {t(
-            'Grey percentages are of a daily limit, for nutrients to keep low; a red mark is the most a day that’s safe, and the bar turns red at it. Source: USDA FoodData Central (food #{id}); amounts marked estimate are from published tables.',
-            { id: food.id },
-          )}
+          {food.recipe
+            ? t(
+                'Grey percentages are of a daily limit, for nutrients to keep low; a red mark is the most a day that’s safe, and the bar turns red at it. Source: worked out from a typical recipe of USDA FoodData Central foods, so homemade and restaurant versions will differ.',
+              )
+            : t(
+                'Grey percentages are of a daily limit, for nutrients to keep low; a red mark is the most a day that’s safe, and the bar turns red at it. Source: USDA FoodData Central (food #{id}); amounts marked estimate are from published tables.',
+                { id: food.id },
+              )}
         </Text>
       </ScrollView>
       <PagePrompts />
@@ -140,9 +144,17 @@ export default function FoodDetail() {
 
 /**
  * Every nutrient in the amount picked, by section. Memoized: it's most of the page, so a tap on
- * the amount picker draws the picker first and these right after.
+ * the amount picker draws the picker first and these right after. While the page slides in, only
+ * the first table (the one on its first screen); then the rest, one a frame, so no one moment
+ * holds the phone up just as the page starts to be scrolled.
  */
 const NutrientTables = memo(function NutrientTables({ food, grams, all }: { food: Food; grams: number; all: boolean }) {
+  const shown = useStaged(SECTIONS.length, all);
+  return SECTIONS.slice(0, shown).map(({ id, title }) => <NutrientTable key={id} section={id} title={title} food={food} grams={grams} />);
+});
+
+/** One section's table. On its own, so the tables already showing aren't drawn again as the next comes in. */
+const NutrientTable = memo(function NutrientTable({ section: id, title, food, grams }: { section: Section; title: string; food: Food; grams: number }) {
   const palette = usePalette();
   const targets = useMacroTargets();
   const person = usePerson();
@@ -159,24 +171,21 @@ const NutrientTables = memo(function NutrientTables({ food, grams, all }: { food
       return { def, amount, known, dvFraction: known && daily ? amount / daily.amount : undefined, limit: daily?.limit ?? !!def.limit, daily, ulAmount };
     });
 
-  // While the page slides in, only the first table (the one on its first screen).
-  return (all ? SECTIONS : SECTIONS.slice(0, 1)).map(({ id, title }) => {
-    const rows = rowsFor(id);
-    return (
-      <View key={id} style={{ gap: 8 }}>
-        <Text style={[styles.sectionTitle, { color: palette.text }]}>{t(title)}</Text>
-        {id === 'macro' && <MacroBasis personal={targets !== null} />}
-        {id === 'essentialAmino' && <ProteinQualityNote food={food} />}
-        {rows.length > 0 && (
-          <View style={[styles.table, { backgroundColor: palette.card, borderColor: palette.border }]}>
-            {rows.map((row, i) => (
-              <NutrientRow key={row.def.key} row={row} first={i === 0} />
-            ))}
-          </View>
-        )}
-      </View>
-    );
-  });
+  const rows = rowsFor(id);
+  return (
+    <View style={{ gap: 8 }}>
+      <Text style={[styles.sectionTitle, { color: palette.text }]}>{t(title)}</Text>
+      {id === 'macro' && <MacroBasis personal={targets !== null} />}
+      {id === 'essentialAmino' && <ProteinQualityNote food={food} />}
+      {rows.length > 0 && (
+        <View style={[styles.table, { backgroundColor: palette.card, borderColor: palette.border }]}>
+          {rows.map((row, i) => (
+            <NutrientRow key={row.def.key} row={row} first={i === 0} />
+          ))}
+        </View>
+      )}
+    </View>
+  );
 });
 
 function NutrientRow({ row, first }: { row: Row; first: boolean }) {

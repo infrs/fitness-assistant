@@ -10,7 +10,7 @@ import { useTabScreenBottomInset } from "../../components/ui/TabBar";
 import { useJournal } from "../../journal";
 import { t } from "../../i18n";
 import { usePalette } from "../../theme";
-import { useTourScroll, useTourTarget } from "../../tour";
+import { useToursSeen, useTourScroll, useTourTarget } from "../../tour";
 
 type Mode = "month" | "list";
 const MODES = ["month", "list"] as const;
@@ -20,6 +20,8 @@ export default function Journal() {
   const palette = usePalette();
   const bottom = useTabScreenBottomInset();
   const [view, setView] = useState<Mode>("month");
+  // Once its tour has run, the month needn't know whether it shows (see useToursSeen).
+  const journalSeen = useToursSeen("journal");
   const journal = useJournal();
   const {
     frame: scrollFrame,
@@ -70,7 +72,7 @@ export default function Journal() {
                   { paddingBottom: 32 + bottom },
                 ]}
               >
-                <MonthView journal={journal} active={view === "month"} />
+                <MonthView journal={journal} active={journalSeen || view === "month"} />
               </ScrollView>
             </View>
           ),

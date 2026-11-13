@@ -67,11 +67,10 @@ export default function TabsLayout() {
     <BackToHome />
     <Tabs
       backBehavior="initialRoute"
-      // Every tab stays attached to the window once drawn, a screen's width out of sight (and so
-      // not painted). Android otherwise took a tab off the window as it left and put it back as it
-      // came, laying out and painting all of it again in the first frames of the slide: the lag.
-      // The 3D body stops drawing by itself when nothing moves, so it costs nothing out of view.
-      detachInactiveScreens={false}
+      // The tabs out of view are taken off the window (the default). Kept on it, out of sight, as
+      // they were for a while, anything moving on any of them (the supporter's seal, the 3D body's
+      // web view) had Android draw the whole window again every frame, whichever tab was open:
+      // the whole app, the 3D body too, slowed to 15-20 frames a second on a phone.
       // Each tab makes room for the keyboard while it is the one in view.
       screenLayout={({ children, navigation }) => <KeyboardRoom navigation={navigation}>{children}</KeyboardRoom>}
       tabBar={(props) => <TabBar {...props} items={items} rail={rail} />}

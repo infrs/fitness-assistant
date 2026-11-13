@@ -1,9 +1,9 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, LocaleProvider, router, Stack, ThemeProvider, usePathname, type Href } from 'expo-router';
+import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Platform, View } from 'react-native';
+import { View } from 'react-native';
 import { iconInUse, iconOf } from '../appIcons';
 import { loadCollection, useCollectionLoaded } from '../collection';
 import { StartScreen } from '../components/StartScreen';
@@ -33,7 +33,6 @@ import { UpdateGate } from '../components/UpdateGate';
 import { loadSupport, useSupport, useSupportLoaded } from '../support/store';
 import { onShell, shellColor, shellTextIsLight, usePalette, type Section } from '../theme';
 import { loadTour, useTourLoaded } from '../tour';
-import { whenIdle } from '../idleQueue';
 import { ExerciseHeader } from './exercises/[id]';
 import { HormoneEnzymeHeader } from './foods/hormone-enzyme/[key]';
 import { FoodHeader } from './foods/item/[id]';
@@ -81,26 +80,10 @@ function AppStatusBar() {
   return <StatusBar style={(home ? palette.dark : shellTextIsLight(palette)) ? 'light' : 'dark'} />;
 }
 
-/** The screens opened from the main menu and its top bar, drawn ahead of time (see ScreensAhead). */
-const AHEAD: Href[] = ['/collection', '/saved', '/profile', '/foods/macros', '/journal/chart'];
-/** The tabs' own paths: a screen is only drawn ahead while one of them is on top. */
-const TABS = new Set(['/', '/body', '/train', '/eat', '/journal']);
-
-/**
- * Draws the screens the main menu opens before they're asked for, out of sight, so each opens
- * the moment it's tapped. One at a time, after the tabs, and only while the app is idle, so it
- * never holds up what's on screen. A screen that was opened and closed is drawn ahead again, as closing it lets it go.
- */
-function ScreensAhead() {
-  const onTabs = TABS.has(usePathname());
-  useEffect(() => {
-    if (!onTabs) return;
-    // After the tabs, one at a time while the app is idle (see idleQueue.ts).
-    const cancels = AHEAD.map((href, i) => whenIdle(`ahead:${String(href)}`, () => router.prefetch(href), 10 + i));
-    return () => cancels.forEach((cancel) => cancel());
-  }, [onTabs]);
-  return null;
-}
+// No screen is drawn ahead of time any more. Drawn out of sight (the profile, the collection,
+// saved, the calculator and the charts, one after another), they were let go each time another
+// screen opened, so coming back to the tabs drew them all again (the moments after every back went
+// to it), and opening one drew it once more anyway. A screen is drawn when it's opened.
 
 export default function RootLayout() {
   const palette = usePalette();
@@ -184,9 +167,11 @@ export default function RootLayout() {
       // 450 ms: for a moment both pages show at once, which looked like the page opening twice.
       // In Arabic the pages turn the other way, so they come in from the left.
       animation: isRTL() ? ('ios_from_left' as const) : ('ios_from_right' as const),
-      // A screen under the one on top doesn't draw again until it's back on top, so logging a set on a
-      // day's page doesn't redraw the tabs under it each time.
-      freezeOnBlur: Platform.OS !== 'web',
+      // A screen under the one on top isn't frozen (React Navigation's default). Frozen, it was hidden
+      // as a page opened over it, which collapsed the layout of all five tabs to nothing, and shown
+      // again on going back, which laid all of them out again and drew everything that had waited:
+      // right as the back slide played, on every page.
+      freezeOnBlur: false,
     }),
     [palette, language],
   );
@@ -230,7 +215,6 @@ export default function RootLayout() {
       <LocaleProvider direction={dir}>
         <ThemeProvider value={navigationTheme}>
           <AppStatusBar />
-          {!starting && <ScreensAhead />}
           {/* Every screen on the theme's backdrop, the tabs too (their scenes are see-through). */}
           <Stack screenLayout={backdropLayout} screenOptions={screenOptions}>
             {/* The main menu and the four parts of the app, as tabs; their bars are set in (tabs)/_layout.tsx. */}

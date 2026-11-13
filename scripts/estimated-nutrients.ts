@@ -226,6 +226,8 @@ const NONE_BY_NAME = /^Honey|^Maple syrup|^Sugar|^Jam|^Mayonnaise|^Chicken stock
 
 /** The estimate for a food, or null where no table gives one. */
 export function estimateOf(name: string, group: FoodGroup, key: EstimatedKey): number | null {
+  // The tables are of single foods; a dish named after one ("Salmon sushi roll") is mostly other things.
+  if (group === 'meals') return null;
   for (const [pattern, amounts] of BY_NAME) {
     if (pattern.test(name) && amounts[key] !== undefined) return amounts[key]!;
   }
@@ -256,11 +258,12 @@ const SOLUBLE_BY_GROUP: Partial<Record<FoodGroup, number>> = {
   snacksSweets: 0.2,
   condiments: 0.25,
   drinks: 0.4,
+  meals: 0.25,
   other: 0.25,
 };
 
 /** How much of a food's fiber is soluble, 0 to 1, or null where it isn't known. */
 export function solubleShareOf(name: string, group: FoodGroup): number | null {
-  for (const [pattern, share] of SOLUBLE_BY_NAME) if (pattern.test(name)) return share;
+  if (group !== 'meals') for (const [pattern, share] of SOLUBLE_BY_NAME) if (pattern.test(name)) return share;
   return SOLUBLE_BY_GROUP[group] ?? null;
 }

@@ -234,6 +234,7 @@ export const UI: Record<string, string> = {
   'Herbs & spices': 'أعشاب وبهارات',
   'Fats & oils': 'دهون وزيوت',
   'Snacks & sweets': 'وجبات خفيفة وحلويات',
+  'Meals & fast food': 'وجبات جاهزة وسريعة',
   Drinks: 'مشروبات',
   'Sauces & condiments': 'صلصات وتوابل',
 
@@ -1332,6 +1333,8 @@ export const UI: Record<string, string> = {
     'اعرف ما يحتاجه والأطعمة الأغنى به في {name}. مجاني على Google Play:',
   'Grey percentages are of a daily limit, for nutrients to keep low; a red mark is the most a day that’s safe, and the bar turns red at it. Source: USDA FoodData Central (food #{id}); amounts marked estimate are from published tables.':
     'النسب الرمادية من حدّ يومي، للعناصر التي يُفضّل الإقلال منها؛ والعلامة الحمراء هي أقصى ما هو آمن في اليوم، ويحمرّ الشريط عندها. المصدر: USDA FoodData Central (الطعام رقم {id})؛ والكميات المعلّمة بتقدير مأخوذة من جداول منشورة.',
+  'Grey percentages are of a daily limit, for nutrients to keep low; a red mark is the most a day that’s safe, and the bar turns red at it. Source: worked out from a typical recipe of USDA FoodData Central foods, so homemade and restaurant versions will differ.':
+    'النسب الرمادية من حدّ يومي، للعناصر التي يُفضّل الإقلال منها؛ والعلامة الحمراء هي أقصى ما هو آمن في اليوم، ويحمرّ الشريط عندها. المصدر: محسوبة من وصفة نموذجية من أطعمة USDA FoodData Central، لذا تختلف نسخ البيت والمطاعم.',
   'estimate':
     'تقدير',
   'USDA doesn’t measure it, so amounts are estimates from {source}, for the foods they cover.':

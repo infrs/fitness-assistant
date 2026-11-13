@@ -10,6 +10,14 @@ export const SR_LEGACY = {
   dir: join(RAW_DIR, 'sr_legacy', 'FoodData_Central_sr_legacy_food_csv_2018-04'),
 };
 
+// USDA's Food and Nutrient Database for Dietary Studies (2021–2023): foods as people report
+// eating them, so it has the dishes SR Legacy lacks (kebabs, shawarma, falafel, biryani…).
+export const FNDDS = {
+  url: 'https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_survey_food_csv_2024-10-31.zip',
+  zip: join(RAW_DIR, 'fndds.zip'),
+  dir: join(RAW_DIR, 'fndds', 'FoodData_Central_survey_food_csv_2024-10-31'),
+};
+
 // Pinned to a commit so rebuilding the app data is reproducible.
 const EXERCISE_DB_COMMIT = 'f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5';
 

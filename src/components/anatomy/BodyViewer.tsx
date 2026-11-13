@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { isRunningInExpoGo } from 'expo';
-import { useIsFocused } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import type { DOMProps } from 'expo/dom';
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -241,14 +241,10 @@ export function BodyViewer({
   const sex = useBodySex();
   const insets = useSafeAreaInsets();
   const [turning, setTurning] = useState(false);
-  // Counts each time the tab comes back into view, for the viewer to measure itself again.
-  const tabFocused = useIsFocused();
+  // Counts each time the tab comes back into view, for the viewer to measure itself again. A focus
+  // effect rather than useIsFocused, which drew it all again on leaving too, every time a page opened.
   const [refit, setRefit] = useState(0);
-  const [wasFocused, setWasFocused] = useState(tabFocused);
-  if (tabFocused !== wasFocused) {
-    setWasFocused(tabFocused);
-    if (tabFocused) setRefit((n) => n + 1);
-  }
+  useFocusEffect(useCallback(() => setRefit((n) => n + 1), []));
   const [topHeight, setTopHeight] = useState(0);
   const [bottomHeight, setBottomHeight] = useState(0);
   useEffect(() => {
@@ -316,7 +312,7 @@ export function BodyViewer({
             whole body is a plain view: on the web an animated one would stop taps reaching the body.
           */}
           <View aria-hidden={focus} style={focus ? styles.overlayOff : styles.overlay}>
-            <Animated.View onLayout={(event) => setTopHeight(event.nativeEvent.layout.height)} style={[styles.layers, controlsFade]}>
+            <Animated.View onLayout={(event) => event.nativeEvent.layout.height > 0 && setTopHeight(event.nativeEvent.layout.height)} style={[styles.layers, controlsFade]}>
               {/* One group, since only one layer shows at a time; the highlight slides to the one you tap. */}
               <View ref={layersTarget} collapsable={false}>
                 <SegmentedRail
@@ -405,7 +401,7 @@ export function BodyViewer({
               beside the turn button, which fills like a picked layer while they do.
             */}
             <Animated.View style={[styles.bottomStart, lift, controlsFade]}>
-              <View ref={toolsTarget} collapsable={false} onLayout={(event) => setBottomHeight(event.nativeEvent.layout.height)}>
+              <View ref={toolsTarget} collapsable={false} onLayout={(event) => event.nativeEvent.layout.height > 0 && setBottomHeight(event.nativeEvent.layout.height)}>
                 <RailTrack columns={2}>
                   <RailRow>
                     <RailButton

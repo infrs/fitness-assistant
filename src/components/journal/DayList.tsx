@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
@@ -28,7 +29,7 @@ interface ListDay {
  * first, and in each week the days still to come on top, then today, then the days before it: each day's date in the margin, its workout by name on one
  * line, its food on the next, and its picture; a day with nothing logged is a short row.
  */
-export function DayList({ journal }: { journal: Map<string, DayLog> }) {
+function DayListPage({ journal }: { journal: Map<string, DayLog> }) {
   const palette = usePalette();
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -209,3 +210,9 @@ const styles = StyleSheet.create({
   thumb: { width: 52, height: 60, borderRadius: 8, borderWidth: 1, overflow: 'hidden', marginVertical: 8 },
   picture: { width: '100%', height: '100%' },
 });
+
+/**
+ * Drawn again only when what it's given changes. Its tab's screen is drawn again each time the
+ * tab comes into view, and without this, all of this page (and the switch's other page) with it.
+ */
+export const DayList = memo(DayListPage);

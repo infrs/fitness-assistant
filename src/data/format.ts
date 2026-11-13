@@ -62,6 +62,7 @@ export const FOOD_GROUP_LABELS: Record<FoodGroup, string> = {
   snacksSweets: 'Snacks & sweets',
   drinks: 'Drinks',
   condiments: 'Sauces & condiments',
+  meals: 'Meals & fast food',
   other: 'Other',
 };
 

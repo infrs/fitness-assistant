@@ -1,4 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { claimFreeCard, freeCardReady, nextMidnight, ownedIds, useCollection } from '../../collection';
@@ -8,13 +9,24 @@ import { t } from '../../i18n';
 import { onShell, shellColor, usePalette } from '../../theme';
 import { Text } from '../ui/Text';
 
-/** The time now, a second at a time, for the countdown. */
+/**
+ * The time now, a second at a time, for the countdown: only while its screen is in view. The
+ * collection is drawn ahead out of sight, and ticking there it drew itself again every second.
+ */
 function useNow(): Date {
+  const focused = useIsFocused();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
+    if (!focused) return;
+    // Right on coming back, then every second.
+    const tick = () => setNow(new Date());
+    const first = setTimeout(tick, 0);
+    const timer = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
+  }, [focused]);
   return now;
 }
 

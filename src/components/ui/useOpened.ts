@@ -25,3 +25,18 @@ export function useOpened(): boolean {
   }, [navigation, opened]);
   return opened;
 }
+
+/**
+ * Counts from 1 up to `total`, one more each frame once `go` is true. A long page draws its first
+ * piece straight away and the rest a piece at a time, each in a frame of its own, rather than all
+ * at once: one long moment of drawing held the phone up, so a page stuck as it was first scrolled.
+ */
+export function useStaged(total: number, go: boolean): number {
+  const [count, setCount] = useState(1);
+  useEffect(() => {
+    if (!go || count >= total) return;
+    const frame = requestAnimationFrame(() => setCount((n) => Math.min(total, n + 1)));
+    return () => cancelAnimationFrame(frame);
+  }, [go, count, total]);
+  return Math.min(count, total);
+}

@@ -90,7 +90,7 @@ export function SwipeSwitch<T extends string>({
   const row = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
 
   return (
-    <View style={styles.frame} onLayout={(event) => setWidth(event.nativeEvent.layout.width)} {...responder.panHandlers}>
+    <View style={styles.frame} onLayout={(event) => event.nativeEvent.layout.width > 0 && setWidth(event.nativeEvent.layout.width)} {...responder.panHandlers}>
       <Animated.View style={[styles.row, { width: width * options.length || '100%' }, row]}>
         {options.map((option) => {
           const shown = option === value;

@@ -1,4 +1,5 @@
-// Builds src/data/foods.json from USDA SR Legacy and the curated food list.
+// Builds src/data/foods.json from USDA SR Legacy, USDA FNDDS (for dishes) and the curated food
+// list, plus the dishes USDA has no figures for, worked out from recipes of its foods.
 // Usage: npm run data:foods [-- --report]
 
 import { writeFile } from 'node:fs/promises';
@@ -8,7 +9,8 @@ import type { FoodRow, FoodsFile } from '../src/data/types.ts';
 import { CURATED_FOODS, DEFAULT_DIET, SERVING_TARGET_G, type CuratedFood } from './curated-foods.ts';
 import { estimateOf, solubleShareOf, type EstimatedKey } from './estimated-nutrients.ts';
 import { readCsv } from './lib/csv.ts';
-import { OUT_DIR, SR_LEGACY } from './lib/paths.ts';
+import { FNDDS, OUT_DIR, SR_LEGACY } from './lib/paths.ts';
+import { RECIPE_FOODS, RECIPE_ID_START, type RecipeFood } from './recipe-foods.ts';
 
 const ENERGY_KCAL_ID = 1008;
 const showReport = process.argv.includes('--report');
@@ -19,17 +21,32 @@ const showReport = process.argv.includes('--report');
 // Many descriptions carry this suffix; matching ignores it so the curated list stays readable.
 const FDP_SUFFIX = " (Includes foods for USDA's Food Distribution Program)";
 
-const descriptionToId = new Map<string, number>();
-for await (const row of readCsv(join(SR_LEGACY.dir, 'food.csv'))) {
-  const description = row.description.replace(FDP_SUFFIX, '');
-  if (descriptionToId.has(description)) throw new Error(`Ambiguous description: ${description}`);
-  descriptionToId.set(description, Number(row.fdc_id));
+type Source = 'sr' | 'fndds';
+const SOURCE_DIRS: Record<Source, string> = { sr: SR_LEGACY.dir, fndds: FNDDS.dir };
+
+async function descriptionsOf(source: Source): Promise<Map<string, number>> {
+  const map = new Map<string, number>();
+  for await (const row of readCsv(join(SOURCE_DIRS[source], 'food.csv'))) {
+    const description = row.description.replace(FDP_SUFFIX, '');
+    if (map.has(description)) throw new Error(`Ambiguous description: ${description}`);
+    map.set(description, Number(row.fdc_id));
+  }
+  return map;
 }
 
-function suggestions(wanted: string, limit = 3): string[] {
+const descriptions: Record<Source, Map<string, number>> = { sr: await descriptionsOf('sr'), fndds: await descriptionsOf('fndds') };
+const descriptionToId = descriptions.sr;
+const sourceOf = (food: CuratedFood): Source => food.source ?? 'sr';
+
+/** A recipe ingredient: an SR Legacy description, or an FNDDS one after "fndds:". */
+function parseIngredient(ingredient: string): [Source, string] {
+  return ingredient.startsWith('fndds:') ? ['fndds', ingredient.slice('fndds:'.length)] : ['sr', ingredient];
+}
+
+function suggestions(wanted: string, limit = 3, source: Source = 'sr'): string[] {
   const tokens = (s: string) => new Set(s.toLowerCase().split(/[^a-z0-9%]+/).filter(Boolean));
   const want = tokens(wanted);
-  return [...descriptionToId.keys()]
+  return [...descriptions[source].keys()]
     .map((d) => {
       const have = tokens(d);
       const shared = [...want].filter((t) => have.has(t)).length;
@@ -44,7 +61,7 @@ const resolved: { food: CuratedFood; id: number }[] = [];
 const missing: CuratedFood[] = [];
 const seenIds = new Set<number>();
 for (const food of CURATED_FOODS) {
-  const id = descriptionToId.get(food.sr);
+  const id = descriptions[sourceOf(food)].get(food.sr);
   if (id === undefined) {
     missing.push(food);
     continue;
@@ -67,11 +84,28 @@ for (const { food, id } of resolved) {
   aminoSources.set(id, ids);
 }
 
+/** Each recipe's ingredients as FoodData Central ids, with their grams. */
+const recipeIngredients = new Map<RecipeFood, { id: number; grams: number }[]>();
+const recipeIds = new Set<number>();
+for (const recipe of RECIPE_FOODS) {
+  if (recipe.id < RECIPE_ID_START || recipeIds.has(recipe.id)) throw new Error(`Bad recipe id ${recipe.id}: ${recipe.name}`);
+  recipeIds.add(recipe.id);
+  recipeIngredients.set(
+    recipe,
+    recipe.ingredients.flatMap(([ingredient, grams]) => {
+      const [source, description] = parseIngredient(ingredient);
+      const id = descriptions[source].get(description);
+      if (id === undefined) missing.push({ sr: description, source: source === 'fndds' ? 'fndds' : undefined, name: recipe.name, group: recipe.group });
+      return id === undefined ? [] : [{ id, grams }];
+    }),
+  );
+}
+
 if (missing.length > 0) {
-  console.error(`\n${missing.length} curated descriptions not found in SR Legacy:\n`);
+  console.error(`\n${missing.length} curated descriptions not found in SR Legacy or FNDDS:\n`);
   for (const food of missing) {
-    console.error(`  ✗ ${food.sr}`);
-    for (const s of suggestions(food.sr)) console.error(`      ? ${s}`);
+    console.error(`  ✗ ${food.sr}${food.source ? ' (FNDDS)' : ''}`);
+    for (const s of suggestions(food.sr, 3, sourceOf(food))) console.error(`      ? ${s}`);
   }
   process.exit(1);
 }
@@ -80,15 +114,25 @@ if (missing.length > 0) {
 // 2. Load nutrient amounts and portions for the selected foods
 
 const wantedNutrientIds = new Set([ENERGY_KCAL_ID, ...NUTRIENTS.flatMap((n) => [...n.fdcIds, ...(n.fallbackIds ?? [])])]);
-const wantedFoodIds = new Set([...seenIds, ...[...aminoSources.values()].flat()]);
+const wantedFoodIds = new Set([
+  ...seenIds,
+  ...[...aminoSources.values()].flat(),
+  ...[...recipeIngredients.values()].flat().map((i) => i.id),
+]);
 const amounts = new Map<number, Map<number, number>>(); // fdcId -> nutrientId -> amount per 100 g
-for await (const row of readCsv(join(SR_LEGACY.dir, 'food_nutrient.csv'))) {
-  const fdcId = Number(row.fdc_id);
-  const nutrientId = Number(row.nutrient_id);
-  if (!wantedFoodIds.has(fdcId) || !wantedNutrientIds.has(nutrientId)) continue;
-  let perFood = amounts.get(fdcId);
-  if (!perFood) amounts.set(fdcId, (perFood = new Map()));
-  perFood.set(nutrientId, Number(row.amount));
+// FNDDS lists nutrients by their old USDA numbers ("203" for protein) rather than their ids.
+const idOfNumber = new Map<string, number>();
+for await (const row of readCsv(join(SR_LEGACY.dir, 'nutrient.csv'))) idOfNumber.set(row.nutrient_nbr, Number(row.id));
+for (const source of ['sr', 'fndds'] as const) {
+  for await (const row of readCsv(join(SOURCE_DIRS[source], 'food_nutrient.csv'))) {
+    const fdcId = Number(row.fdc_id);
+    if (!wantedFoodIds.has(fdcId)) continue;
+    const nutrientId = source === 'sr' ? Number(row.nutrient_id) : idOfNumber.get(row.nutrient_id);
+    if (nutrientId === undefined || !wantedNutrientIds.has(nutrientId)) continue;
+    let perFood = amounts.get(fdcId);
+    if (!perFood) amounts.set(fdcId, (perFood = new Map()));
+    perFood.set(nutrientId, Number(row.amount));
+  }
 }
 
 interface Portion {
@@ -106,6 +150,18 @@ for await (const row of readCsv(join(SR_LEGACY.dir, 'food_portion.csv'))) {
   if (!label || !(grams > 0)) continue;
   const list = portions.get(fdcId) ?? [];
   list.push({ amount, label, grams });
+  portions.set(fdcId, list);
+}
+// FNDDS says the amount in the description: "1 sandwich", "1/2 cup".
+for await (const row of readCsv(join(FNDDS.dir, 'food_portion.csv'))) {
+  const fdcId = Number(row.fdc_id);
+  if (!seenIds.has(fdcId)) continue;
+  const grams = Number(row.gram_weight);
+  const match = /^(\d+(?:\.\d+)?)(?:\/(\d+))?\s+(.+)$/.exec(row.portion_description.trim());
+  if (!match || !(grams > 0)) continue;
+  const amount = Number(match[1]) / (match[2] ? Number(match[2]) : 1);
+  const list = portions.get(fdcId) ?? [];
+  list.push({ amount, label: match[3], grams });
   portions.set(fdcId, list);
 }
 
@@ -268,15 +324,58 @@ const foods: FoodRow[] = resolved.map(({ food, id }) => {
       def.estimated ? estimateOf(food.name, food.group, def.key as EstimatedKey) : nutrientValue(perFood, def),
     ),
   };
+  if (food.aka) row.aka = food.aka;
   fillCarbs(row, food.name, food.group);
   const estimates = aminoEstimates(id, food.aminoAcidsOff);
   if (estimates) row.aminoEstimates = estimates;
   return row;
 });
 
+/**
+ * Below this share of a dish's weight, an ingredient USDA has no figure for counts as none of the
+ * nutrient (a pinch of spice); above it, the dish's amount is unknown.
+ */
+const MAX_UNKNOWN_SHARE = 0.1;
+
+/** Per 100 g of a dish, the weighted average of its ingredients, as eaten. */
+function recipeRow(recipe: RecipeFood): FoodRow {
+  const ingredients = recipeIngredients.get(recipe)!;
+  const total = ingredients.reduce((sum, i) => sum + i.grams, 0);
+  const average = (valueOf: (perFood: Map<number, number> | undefined) => number | null) => {
+    let sum = 0;
+    let unknown = 0;
+    for (const { id, grams } of ingredients) {
+      const value = valueOf(amounts.get(id));
+      if (value === null) unknown += grams;
+      else sum += value * grams;
+    }
+    return unknown / total > MAX_UNKNOWN_SHARE ? null : sum / total;
+  };
+  const kcal = average((perFood) => perFood?.get(ENERGY_KCAL_ID) ?? null);
+  const row: FoodRow = {
+    id: recipe.id,
+    name: recipe.name,
+    recipe: true,
+    group: recipe.group,
+    diet: recipe.diet,
+    serving: recipe.serving,
+    kcal: kcal === null ? null : Math.round(kcal),
+    v: NUTRIENTS.map((def) => {
+      if (def.estimated) return estimateOf(recipe.name, recipe.group, def.key as EstimatedKey);
+      const value = average((perFood) => nutrientValue(perFood, def));
+      return value === null ? null : round(value);
+    }),
+  };
+  if (recipe.aka) row.aka = recipe.aka;
+  fillCarbs(row, recipe.name, recipe.group);
+  return row;
+}
+
+foods.push(...RECIPE_FOODS.map(recipeRow));
+
 const file: FoodsFile = {
   version: 3,
-  source: 'USDA FoodData Central, SR Legacy (April 2018)',
+  source: 'USDA FoodData Central: SR Legacy (April 2018) and FNDDS 2021–2023',
   nutrients: NUTRIENTS.map((n) => n.key),
   foods,
 };

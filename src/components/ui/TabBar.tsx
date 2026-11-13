@@ -165,7 +165,8 @@ export function TabBar({
       ref={target}
       collapsable={false}
       onLayout={(event) => {
-        if (rail) return;
+        // A hidden view measures nothing (0): kept as it was, rather than drawn again for it and again on coming back.
+        if (rail || event.nativeEvent.layout.height <= 0) return;
         setHeight(event.nativeEvent.layout.height);
         setBarHeight(event.nativeEvent.layout.height);
       }}
@@ -212,6 +213,7 @@ export function TabBar({
             accessibilityLabel={descriptors[route.key].options.tabBarAccessibilityLabel ?? item.label}
             onLayout={(event) => {
               const { x, y, width, height: h } = event.nativeEvent.layout;
+              if (width <= 0) return;
               setSpots((all) => {
                 const old = all[index];
                 return old && old.x === x && old.y === y && old.width === width && old.height === h ? all : { ...all, [index]: { x, y, width, height: h } };

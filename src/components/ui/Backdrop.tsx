@@ -19,6 +19,8 @@ export function Backdrop({ backdrop, scale = 1, afterLayout = false }: { backdro
       style={styles.fill}
       onLayout={(event) => {
         const { width, height } = event.nativeEvent.layout;
+        // A hidden view measures nothing (0): kept as it was, rather than drawn again for it and again on coming back.
+        if (width <= 0 || height <= 0) return;
         setSize((s) => (s && s.width === width && s.height === height ? s : { width, height }));
       }}
     >

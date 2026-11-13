@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useMemo, useState, type ReactNode } from 'react';
+import { memo, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SearchBar } from '../../components/ui/SearchBar';
@@ -22,7 +22,7 @@ import { useTour, useTourScroll, useTourTarget } from '../../tour';
  * Every nutrient the body needs each day, by section; picking one lists the foods richest in
  * it. The search at the top finds foods (and nutrients) by name.
  */
-export function FoodLibrary({ active = true }: { active?: boolean }) {
+function FoodLibraryPage({ active = true }: { active?: boolean }) {
   const palette = usePalette();
   const person = usePerson();
   const [query, setQuery] = useState('');
@@ -364,3 +364,9 @@ const styles = StyleSheet.create({
   empty: { fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 24 },
   footer: { fontSize: 12, lineHeight: 18, textAlign: 'center' },
 });
+
+/**
+ * Drawn again only when what it's given changes. Its tab's screen is drawn again each time the
+ * tab comes into view, and without this, all of this page (and the switch's other page) with it.
+ */
+export const FoodLibrary = memo(FoodLibraryPage);

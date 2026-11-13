@@ -1,8 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useIsFocused } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemesBody } from '../../app/themes';
 import { DISPLAY_BOLD } from '../../fonts';
@@ -19,13 +19,17 @@ const DOWN_MS = 180;
 /**
  * Themes & badges on the home screen: a page that slides up over the plates from their themes
  * button or plate, and back down from its own button (or Android's back). It isn't scrolled to:
- * Home scrolls on its own as before. It's drawn ahead (`drawn`), out of sight below the screen
- * and not painted at all there, so it only has to move when it's asked for. It's active while
- * it's up and Home is the tab in view: its tutorial waits for that, and a theme being tried goes
- * back to the chosen one when it's put away. It follows Home coming and going itself, so Home
- * (all its plates) isn't drawn again each time a tab is changed.
+ * Home scrolls on its own as before.
+ *
+ * What it holds is drawn only once it's up, and let go once it's back down. Drawn ahead and
+ * kept, hidden, on the home screen, as it was for a while, it went on working out of sight (the
+ * supporter's seal sparkling, the free card's countdown ticking every second, a video ad loading)
+ * and slowed everything on every tab. It slides up with its title alone, so nothing is drawn while
+ * it moves. It's active while it's up and Home is the tab in view: its tutorial waits for that,
+ * and a theme being tried goes back to the chosen one when it's put away. It follows Home coming
+ * and going itself, so Home (all its plates) isn't drawn again each time a tab is changed.
  */
-export function ThemesSheet({ open, drawn, onClose }: { open: boolean; drawn: boolean; onClose: () => void }) {
+export function ThemesSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const palette = usePalette();
   const focused = useIsFocused();
   const active = open && focused;
@@ -43,16 +47,28 @@ export function ThemesSheet({ open, drawn, onClose }: { open: boolean; drawn: bo
     return () => subscription.remove();
   }, [active, onClose]);
 
+  // What it holds: drawn once it has come up, let go once it has gone down.
+  const [drawn, setDrawn] = useState(false);
   useEffect(() => {
     shown.set(withTiming(open ? 1 : 0, { duration: open ? UP_MS : DOWN_MS, easing: Easing.out(Easing.cubic) }));
+    const timer = setTimeout(() => setDrawn(open), open ? UP_MS : DOWN_MS);
+    return () => clearTimeout(timer);
   }, [open, shown]);
 
-  // Drawn again only when it changes, not each time Home comes and goes while it's down.
-  const body = useMemo(() => drawn && <ThemesBody active={active} />, [drawn, active]);
+  // Drawn again only when it changes, not each time Home comes and goes.
+  const body = useMemo(
+    () =>
+      drawn && (
+        <Animated.View entering={FadeIn.duration(140)} style={styles.body}>
+          <ThemesBody active={active} />
+        </Animated.View>
+      ),
+    [drawn, active],
+  );
 
   const slide = useAnimatedStyle(() => {
     const at = shown.get();
-    // All the way down it's not painted at all, so it costs nothing while it waits.
+    // All the way down it's not painted at all.
     return { opacity: at === 0 ? 0 : 1, transform: [{ translateY: (1 - at) * height }] };
   });
 
@@ -87,6 +103,8 @@ export function ThemesSheet({ open, drawn, onClose }: { open: boolean; drawn: bo
 const styles = StyleSheet.create({
   sheet: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   fill: { flex: 1 },
+  // Spaced like the page it sits in.
+  body: { gap: 24 },
   content: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 48, gap: 24, width: '100%', maxWidth: 680, alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 10, borderBottomWidth: 2 },
   title: { flex: 1, fontFamily: DISPLAY_BOLD, fontSize: 30, lineHeight: 38 },

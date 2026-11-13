@@ -79,7 +79,8 @@
     "app-icon": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-app-icon.ts",
     "feature-graphic": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-feature-graphic.ts",
     "check:translations": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-translations.ts",
-    "check:cards": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-cards.ts"
+    "check:cards": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-cards.ts",
+    "perf": "node scripts/perf/perf.mjs"
   },
   "private": true
 }

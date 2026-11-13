@@ -16,6 +16,8 @@ export type FoodGroup =
   | 'snacksSweets'
   | 'drinks'
   | 'condiments'
+  /** Ready meals, fast food and dishes: what people log, left out of the best-sources lists. */
+  | 'meals'
   | 'other';
 
 /**
@@ -36,9 +38,16 @@ export interface FoodsFile {
 }
 
 export interface FoodRow {
-  /** FoodData Central id, so any number can be traced back to the source. */
+  /**
+   * FoodData Central id, so any number can be traced back to the source; for a dish worked out
+   * from a recipe (`recipe`), an id of its own from 9,000,000 up.
+   */
   id: number;
   name: string;
+  /** Other names it goes by, in English, for search: "doner" finds the gyro. */
+  aka?: string;
+  /** Worked out from a typical recipe of USDA foods, as USDA has no figures for the dish itself. */
+  recipe?: true;
   group: FoodGroup;
   diet: Diet;
   /** Household serving: [label, grams]. */

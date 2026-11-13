@@ -109,6 +109,16 @@ const subscribeRunning = (listener: () => void) => {
 };
 const getRunning = () => running;
 
+/**
+ * Whether these tours have all been seen. A page that's one of two behind a switch only needs to
+ * know it's the one shown (`active`) while its tour has yet to run; once it has, the page is told
+ * it's active all the time, so flipping the switch doesn't draw it all again for nothing.
+ */
+export function useToursSeen(...ids: TourId[]): boolean {
+  const { seen } = store.useValue();
+  return ids.every((id) => seen.includes(id));
+}
+
 export function useRunningTour(): Running | null {
   return useSyncExternalStore(subscribeRunning, getRunning, getRunning);
 }

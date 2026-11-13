@@ -354,7 +354,8 @@ export default function Body() {
           ? { width, height, alignSelf: 'center', marginVertical: 'auto', overflow: 'hidden' }
           : { flex: 1, overflow: 'hidden' }
       }
-      onLayout={(event) => setViewHeight(event.nativeEvent.layout.height)}
+      // A hidden view measures nothing (0): kept as it was, rather than drawn again for it and again on coming back.
+      onLayout={(event) => event.nativeEvent.layout.height > 0 && setViewHeight(event.nativeEvent.layout.height)}
     >
       <Tabs.Screen
         options={{

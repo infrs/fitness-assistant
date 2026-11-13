@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect, type Href } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { router, useFocusEffect, useIsFocused, type Href } from 'expo-router';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { collectionProgress, freeCardReady, useCollection } from '../../collection';
@@ -27,7 +27,6 @@ import { useJournalCounts } from '../../journal';
 import { perksOf, useSupport } from '../../support/store';
 import { isThemeUnlocked, onShell, readableOnWhite, shellColor, THEMES, usePalette, type Palette, type Section } from '../../theme';
 import { endTour, useTour, useTourScroll, useTourTarget, type TourStep } from '../../tour';
-import { whenIdle } from '../../idleQueue';
 import { ThemesSheet } from '../../components/home/ThemesSheet';
 
 /** The app's name, a brand word, so it isn't translated. */
@@ -77,14 +76,7 @@ export default function Home() {
   const { frame: scrollFrame, view: scrollView, scroll } = useTourScroll('home');
   /** Whether Themes & badges is up, over the plates. It only comes up from its button or its plate. */
   const [themesOpen, setThemesOpen] = useState(false);
-  // Themes & badges is drawn out of sight once the app is idle (after the Train and Eat tabs, see
-  // idleQueue.ts), so it's ready the moment it's wanted without holding up the app as it opens.
-  const [themesDrawn, setThemesDrawn] = useState(false);
-  useEffect(() => whenIdle('home:themes', () => setThemesDrawn(true), 2.5), []);
-  const openThemes = useCallback(() => {
-    setThemesDrawn(true);
-    setThemesOpen(true);
-  }, []);
+  const openThemes = useCallback(() => setThemesOpen(true), []);
   const closeThemes = useCallback(() => setThemesOpen(false), []);
 
   const cards = collectionProgress(collection);
@@ -269,7 +261,7 @@ export default function Home() {
             });
           }}
         >
-          <View onLayout={(event) => setHeadHeight(event.nativeEvent.layout.height)}>
+          <View onLayout={(event) => event.nativeEvent.layout.height > 0 && setHeadHeight(event.nativeEvent.layout.height)}>
             <TopBar
               onLanguage={() => setLanguageOpen(true)}
               onThemes={openThemes}
@@ -285,7 +277,7 @@ export default function Home() {
                 <Text style={[styles.name, { color: palette.text, textAlign: isRTL() ? 'right' : 'left', flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit>
                   {NAME}
                 </Text>
-                {badge && <SupporterSeal badge={badge} />}
+                {badge && <HomeSeal badge={badge} />}
               </View>
               {/* A title page's double rule, thick over thin. */}
               <View style={[styles.rules, { borderColor: palette.text }]} />
@@ -309,7 +301,7 @@ export default function Home() {
       {languageOpen && <LanguageMenu open guide={tour.running} onClose={() => setLanguageOpen(false)} />}
     </SafeAreaView>
     {/* Themes & badges, sliding up over the plates from their button or their plate. */}
-    <ThemesSheet open={themesOpen} drawn={themesDrawn} onClose={closeThemes} />
+    <ThemesSheet open={themesOpen} onClose={closeThemes} />
     </View>
   );
 }
@@ -409,6 +401,14 @@ function Plate({
       )}
     </Pressable>
   );
+}
+
+/**
+ * The supporter's seal beside the name, sparkling only while Home is the tab in view. On its own,
+ * so Home coming and going draws only the seal again, not the whole page.
+ */
+function HomeSeal({ badge }: { badge: NonNullable<ReturnType<typeof perksOf>['badge']> }) {
+  return <SupporterSeal badge={badge} moving={useIsFocused()} />;
 }
 
 /** The themes plate across the foot: the block painted in each theme in turn (see ThemeBlock). */
