@@ -4,13 +4,14 @@
 import { formatNumber } from './data/format';
 import { KG_PER_POUND } from './data/macros';
 import { t } from './i18n';
-import { useProfile } from './profile';
+import { useProfileSelect, type ProfileState } from './profile';
 
 export type WeightUnit = 'kg' | 'lb';
 
 export function useWeightUnit(): WeightUnit {
-  return useProfile().units === 'us' ? 'lb' : 'kg';
+  return useProfileSelect(weightUnitOf);
 }
+const weightUnitOf = (profile: ProfileState): WeightUnit => (profile.units === 'us' ? 'lb' : 'kg');
 
 /** Kilograms in the unit shown, rounded to a tenth. */
 export function shownWeight(kg: number, unit: WeightUnit): number {

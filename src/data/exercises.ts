@@ -185,20 +185,36 @@ function matchExercises({ muscles, equipment, types, levels }: ExerciseQuery): S
  * stretches. Empty filter lists mean "any".
  */
 export function findExercises(query: ExerciseQuery): ExerciseMatch[] {
-  return matchExercises(query)
-    .sort((a, b) => {
-      for (let i = 0; i < Math.max(a.rank.length, b.rank.length); i++) {
-        const diff = (a.rank[i] ?? 0) - (b.rank[i] ?? 0);
-        if (diff !== 0) return diff;
-      }
-      return (NAME_ORDER.get(a.exercise) ?? 0) - (NAME_ORDER.get(b.exercise) ?? 0);
-    })
-    .map(({ exercise, focus, topPick }) => ({ exercise, focus, topPick }));
+  const key = queryKey(query);
+  let found = FOUND.get(key);
+  if (!found) {
+    found = matchExercises(query)
+      .sort((a, b) => {
+        for (let i = 0; i < Math.max(a.rank.length, b.rank.length); i++) {
+          const diff = (a.rank[i] ?? 0) - (b.rank[i] ?? 0);
+          if (diff !== 0) return diff;
+        }
+        return (NAME_ORDER.get(a.exercise) ?? 0) - (NAME_ORDER.get(b.exercise) ?? 0);
+      })
+      .map(({ exercise, focus, topPick }) => ({ exercise, focus, topPick }));
+    FOUND.set(key, found);
+    if (FOUND.size > KEEP_FOUND) FOUND.delete(FOUND.keys().next().value as string);
+  }
+  return found;
 }
 
-/** How many exercises the picked muscles have, before filtering. Counted without sorting them. */
+/**
+ * The last searches, by what they asked, each list kept as it was made (nothing changes one): an
+ * area's page asks the same each time it opens, and its count asks it too, which went through all
+ * 1,251 exercises twice on every open. Exercises never change while the app runs.
+ */
+const FOUND = new Map<string, ExerciseMatch[]>();
+const KEEP_FOUND = 32;
+const queryKey = ({ muscles, equipment, types, levels }: ExerciseQuery) => `${muscles.join()}|${equipment.join()}|${types.join()}|${levels.join()}`;
+
+/** How many exercises the picked muscles have, before filtering. */
 export function countExercises(muscles: SubMuscleId[]): number {
-  return matchExercises({ muscles, equipment: [], types: [], levels: [] }).length;
+  return findExercises({ muscles, equipment: [], types: [], levels: [] }).length;
 }
 
 /** An exercise's equipment, named as the kit lists it. */

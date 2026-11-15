@@ -3,7 +3,7 @@ import { DarkTheme, DefaultTheme, LocaleProvider, Stack, ThemeProvider, usePathn
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { iconInUse, iconOf } from '../appIcons';
 import { loadCollection, useCollectionLoaded } from '../collection';
 import { StartScreen } from '../components/StartScreen';
@@ -172,6 +172,11 @@ export default function RootLayout() {
       // again on going back, which laid all of them out again and drew everything that had waited:
       // right as the back slide played, on every page.
       freezeOnBlur: false,
+      // The web build (what `npm run perf` times the app with, at a phone's speed) lays each page
+      // over the screen under it, which keeps its layout as a phone does. Its stack hides that
+      // screen otherwise, so every back laid all five tabs out again from nothing, a cost a phone
+      // never has, and the timings went to that instead of what a phone does pay.
+      ...(Platform.OS === 'web' && { presentation: 'containedTransparentModal' as const }),
     }),
     [palette, language],
   );

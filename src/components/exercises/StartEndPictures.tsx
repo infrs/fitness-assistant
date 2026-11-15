@@ -43,7 +43,7 @@ function Plate({ label, source, aspect }: { label: string; source: ImageSourcePr
       </Text>
       {/* Sized by a box of its own, and filling it: on the web an image otherwise keeps its file's size. */}
       <View style={{ aspectRatio: aspect }}>
-        <Image fadeDuration={0} source={source} resizeMode="contain" style={styles.picture} accessibilityIgnoresInvertColors />
+        <Image fadeDuration={0} resizeMethod="resize" source={source} resizeMode="contain" style={styles.picture} accessibilityIgnoresInvertColors />
       </View>
     </View>
   );

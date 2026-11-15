@@ -28,6 +28,7 @@ import { perksOf, useSupport } from '../../support/store';
 import { isThemeUnlocked, onShell, readableOnWhite, shellColor, THEMES, usePalette, type Palette, type Section } from '../../theme';
 import { endTour, useTour, useTourScroll, useTourTarget, type TourStep } from '../../tour';
 import { ThemesSheet } from '../../components/home/ThemesSheet';
+import { useSettled } from '../../idleQueue';
 
 /** The app's name, a brand word, so it isn't translated. */
 const NAME = 'Body Atlas';
@@ -40,6 +41,16 @@ const GAP = 10;
 const CAPTION_HEIGHT = 76;
 /** The most the plates' words grow with the phone's text size, so the plates still fit one screen. */
 const PLATE_TEXT_SCALE = 1.25;
+/**
+ * The least the plates' words shrink to, on a short screen or with a large text size (a phone set
+ * to larger display size has fewer points to share): below it, they'd be hard to read.
+ */
+const MIN_TEXT_SCALE = 0.82;
+/** The themes plate: its words at the usual text size, and the edge and padding round them. */
+const WIDE_WORDS = 84;
+const WIDE_CHROME = 4 + 14;
+/** Below this much height for the page, the name over the plates is set smaller. */
+const SHORT_PAGE = 640;
 /** A plate's coloured edge and its hairline frame, top and bottom. */
 const PLATE_CHROME = 4 + 2;
 /** Room left under the page rather than given back to the figures, in pixels (see the page's onContentSizeChange). */
@@ -92,16 +103,26 @@ export default function Home() {
   const pageWidth = Math.min(room, MAX_WIDTH) - MARGIN * 2;
   const plateWidth = Math.floor((pageWidth - GAP) / 2);
   // The plates share the height left under the name: two rows, then the themes, a little lower.
-  // Words grow with the phone's text size, and the captions and the themes plate with them.
-  const textScale = Math.min(Math.max(screen.fontScale || 1, 1), PLATE_TEXT_SCALE);
-  const captionHeight = Math.ceil(CAPTION_HEIGHT * textScale);
+  // Words grow with the phone's text size, but only as far as the screen has room for while each
+  // figure keeps a fair size: on a phone with large text and display size, words at the size asked
+  // for left the figures as specks, and still spilled past the screen, so the page scrolled.
+  const short = (frameHeight || screen.height) < SHORT_PAGE;
   const gridHeight = (frameHeight || screen.height * 0.8) - (headHeight || 110) - 12 - 12 - GAP * 2;
-  // The themes plate's words take 84 at the usual size, under its 4-high edge, with room round them.
-  const wideMin = Math.ceil(4 + 14 + 84 * textScale);
-  const wideHeight = Math.round(Math.max(wideMin, Math.min(132 * textScale, gridHeight * 0.2)));
-  const rowHeight = (gridHeight - wideHeight - 2 - GAP * 2) / 2;
   const extra = shrink.frame === frameHeight ? shrink.by : 0;
-  const figureHeight = Math.round(Math.min(300, plateWidth * 1.06, Math.max(56, rowHeight - captionHeight - PLATE_CHROME - Math.ceil(extra / 2))));
+  // What the plates have between them: the grid less its gaps and frames, and any spill seen.
+  const plateRoom = gridHeight - 2 - GAP * 2 - extra;
+  const minFigure = Math.max(64, Math.round(plateWidth * 0.5));
+  const asked = Math.min(Math.max(screen.fontScale || 1, 1), PLATE_TEXT_SCALE);
+  // The words' scale that leaves both rows' figures at least minFigure: two captions and the themes plate's words.
+  const fits = (plateRoom - 2 * (minFigure + PLATE_CHROME) - WIDE_CHROME) / (2 * CAPTION_HEIGHT + WIDE_WORDS);
+  const textScale = Math.max(MIN_TEXT_SCALE, Math.min(asked, fits));
+  const captionHeight = Math.ceil(CAPTION_HEIGHT * textScale);
+  const wideMin = Math.ceil(WIDE_CHROME + WIDE_WORDS * textScale);
+  // The themes plate takes a little more when there's room to spare, never the figures' share.
+  const wideRoom = plateRoom - 2 * (minFigure + PLATE_CHROME + captionHeight);
+  const wideHeight = Math.round(Math.max(wideMin, Math.min(132 * textScale, gridHeight * 0.2, wideRoom)));
+  const rowHeight = (gridHeight - wideHeight - 2 - GAP * 2) / 2;
+  const figureHeight = Math.round(Math.min(300, plateWidth * 1.06, Math.max(40, rowHeight - captionHeight - PLATE_CHROME - Math.ceil(extra / 2))));
   const square = Math.min(plateWidth, figureHeight);
 
   const clocks = [usePlateClock(3, 0), usePlateClock(4, WAVE_MS), usePlateClock(8, WAVE_MS * 2), usePlateClock(5, WAVE_MS * 3), usePlateClock(THEME_FACES.length, WAVE_MS * 4)];
@@ -274,7 +295,11 @@ export default function Home() {
               {/* A Latin name sets itself left; in Arabic it goes to the start side with the rules under it.
                   A supporter's seal stands beside it, where it has the room it needs. */}
               <View style={styles.nameRow}>
-                <Text style={[styles.name, { color: palette.text, textAlign: isRTL() ? 'right' : 'left', flexShrink: 1 }]} numberOfLines={1} adjustsFontSizeToFit>
+                <Text
+                  style={[styles.name, short && styles.shortName, { color: palette.text, textAlign: isRTL() ? 'right' : 'left', flexShrink: 1 }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                >
                   {NAME}
                 </Text>
                 {badge && <HomeSeal badge={badge} />}
@@ -290,11 +315,11 @@ export default function Home() {
             {[chapters.slice(0, 2), chapters.slice(2, 4)].map((row) => (
               <View key={row[0].numeral} style={styles.row}>
                 {row.map((chapter) => (
-                  <Plate key={chapter.numeral} {...chapter} figureHeight={figureHeight} captionHeight={captionHeight} />
+                  <Plate key={chapter.numeral} {...chapter} figureHeight={figureHeight} captionHeight={captionHeight} textScale={textScale} />
                 ))}
               </View>
             ))}
-            <ThemesPlate {...chapters[4]} onOpen={openThemes} clock={clocks[4]} width={pageWidth - 2} height={wideHeight} />
+            <ThemesPlate {...chapters[4]} onOpen={openThemes} clock={clocks[4]} width={pageWidth - 2} height={wideHeight} textScale={textScale} />
           </View>
         </ScrollView>
       </View>
@@ -361,9 +386,12 @@ function Plate({
   figure,
   figureHeight,
   captionHeight,
-}: ChapterProps & { figureHeight: number; captionHeight: number }) {
+  textScale,
+}: ChapterProps & { figureHeight: number; captionHeight: number; textScale: number }) {
   const palette = usePalette();
   const ink = inkOf(palette, section);
+  // The words at the size the page worked out it has room for (see Home), not the phone's own.
+  const size = (style: { fontSize: number; lineHeight: number }) => ({ fontSize: style.fontSize * textScale, lineHeight: style.lineHeight * textScale });
   return (
     <Pressable
       ref={useTourTarget(target)}
@@ -384,15 +412,29 @@ function Plate({
             ]}
           >
             <View style={styles.titleRow}>
-              <Text style={[styles.numeral, { color: palette.textMuted }]} maxFontSizeMultiplier={PLATE_TEXT_SCALE}>
+              <Text style={[styles.numeral, size(styles.numeral), { color: palette.textMuted }]} allowFontScaling={false}>
                 {numeral}
               </Text>
-              <Text style={[styles.plateTitle, { color: palette.text }]} numberOfLines={1} maxFontSizeMultiplier={PLATE_TEXT_SCALE}>
+              {/* A name too long for a narrow plate gets smaller rather than cut short. */}
+              <Text
+                style={[styles.plateTitle, size(styles.plateTitle), { color: palette.text }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.6}
+                allowFontScaling={false}
+              >
                 {title}
               </Text>
             </View>
             {facts.map((fact) => (
-              <Text key={fact} style={[styles.fact, { color: ink }]} numberOfLines={1} maxFontSizeMultiplier={PLATE_TEXT_SCALE}>
+              <Text
+                key={fact}
+                style={[styles.fact, size(styles.fact), { color: ink }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.7}
+                allowFontScaling={false}
+              >
                 {fact}
               </Text>
             ))}
@@ -408,7 +450,10 @@ function Plate({
  * so Home coming and going draws only the seal again, not the whole page.
  */
 function HomeSeal({ badge }: { badge: NonNullable<ReturnType<typeof perksOf>['badge']> }) {
-  return <SupporterSeal badge={badge} moving={useIsFocused()} />;
+  const focused = useIsFocused();
+  // Still too until the app has drawn its other tabs out of sight (see whenSettled).
+  const settled = useSettled();
+  return <SupporterSeal badge={badge} moving={focused && settled} />;
 }
 
 /** The themes plate across the foot: the block painted in each theme in turn (see ThemeBlock). */
@@ -423,7 +468,8 @@ function ThemesPlate({
   clock,
   width,
   height,
-}: ChapterProps & { onOpen: () => void; clock: ReturnType<typeof usePlateClock>; width: number; height: number }) {
+  textScale,
+}: ChapterProps & { onOpen: () => void; clock: ReturnType<typeof usePlateClock>; width: number; height: number; textScale: number }) {
   const palette = usePalette();
   return (
     <Pressable
@@ -434,7 +480,7 @@ function ThemesPlate({
       onPress={onOpen}
       style={({ pressed }) => [styles.widePlate, { borderColor: palette.border, opacity: pressed ? 0.9 : 1 }]}
     >
-      <ThemeBlock clock={clock} width={width} height={height} numeral={numeral} title={title} facts={facts} flag={flag} />
+      <ThemeBlock clock={clock} width={width} height={height} numeral={numeral} title={title} facts={facts} flag={flag} textScale={textScale} />
     </Pressable>
   );
 }
@@ -467,6 +513,8 @@ const styles = StyleSheet.create({
   masthead: { marginTop: 2 },
   nameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   name: { fontFamily: DISPLAY_BOLD, fontSize: 38, lineHeight: 44 },
+  // On a short page the name gives some of its height to the plates.
+  shortName: { fontSize: 30, lineHeight: 35 },
   rules: { height: 5, borderTopWidth: 2, borderBottomWidth: 1, marginTop: 6, marginBottom: 2 },
   grid: { gap: GAP },
   row: { flexDirection: 'row', gap: GAP },

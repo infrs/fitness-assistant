@@ -9,9 +9,10 @@ import { isBodyweight, isTimed, repsStart, sessionNumeral, sessionOnDate, usePla
 import { dateOf, shortDay } from '../../dates';
 import { DISPLAY, DISPLAY_BOLD, DISPLAY_ITALIC } from '../../fonts';
 import { t, tn } from '../../i18n';
-import { getDay, updateDay, type StoredDay } from '../../journal';
+import { getDay, updateDay, useJournal, type StoredDay } from '../../journal';
 import { onShell, shellColor, usePalette } from '../../theme';
 import { ExerciseThumb } from '../exercises/ExerciseThumb';
+import { ExerciseProgress, sessionsOf } from './ExerciseProgress';
 import { trainInkOf } from '../plan/ink';
 import { inputFont, Text, MAX_TEXT_SCALE } from '../ui/Text';
 import { kgOf, shownWeight, unitLabel, useWeightUnit, weightText, type WeightUnit } from '../../weightUnits';
@@ -232,6 +233,7 @@ export function WorkoutEditor({ date, journal }: { date: string; journal: Map<st
           key={draft.id}
           draft={draft}
           index={e}
+          date={date}
           last={lastSets.get(draft.id)?.sets}
           lastDate={lastSets.get(draft.id)?.date}
           lastSeconds={lastSets.get(draft.id)?.seconds}
@@ -261,6 +263,24 @@ export function WorkoutEditor({ date, journal }: { date: string; journal: Map<st
   );
 }
 
+/**
+ * An exercise's chart, open under its card. It follows the journal itself, so the cards that aren't
+ * charted don't draw again with each set ticked.
+ */
+function CardChart({ id, date }: { id: string; date: string }) {
+  const sessions = sessionsOf(useJournal(), id);
+  const palette = usePalette();
+  return (
+    <View style={styles.cardChart}>
+      {sessions.length ? (
+        <ExerciseProgress sessions={sessions} date={date} />
+      ) : (
+        <Text style={[styles.last, { color: palette.textMuted }]}>{t('Tick a set to start its chart.')}</Text>
+      )}
+    </View>
+  );
+}
+
 /** Changes one exercise of the day, given what it is now. */
 type ChangeExercise = (index: number, change: (exercise: ExerciseDraft) => ExerciseDraft) => void;
 
@@ -271,6 +291,7 @@ type ChangeExercise = (index: number, change: (exercise: ExerciseDraft) => Exerc
 const ExerciseCard = memo(function ExerciseCard({
   draft,
   index: e,
+  date,
   last,
   lastDate,
   lastSeconds,
@@ -280,6 +301,8 @@ const ExerciseCard = memo(function ExerciseCard({
 }: {
   draft: ExerciseDraft;
   index: number;
+  /** The day being logged, which its chart starts on. */
+  date: string;
   /** The sets logged the last time before this day. */
   last: LoggedSet[] | undefined;
   /** The day those sets were logged. */
@@ -292,6 +315,8 @@ const ExerciseCard = memo(function ExerciseCard({
 }) {
   const palette = usePalette();
   const ink = trainInkOf(palette);
+  // The chart of every time it was done, under the head: worked out and drawn only once opened.
+  const [charted, setCharted] = useState(false);
   const shown = (kg: number | null) => (kg === null ? '' : String(shownWeight(kg, unit)));
   const kgFrom = (text: string) => (text === '' ? null : Math.round(kgOf(Number(text), unit) * 100) / 100);
   const changeExercise = (change: Partial<ExerciseDraft>) => onChange(e, (ex) => ({ ...ex, ...change, touched: true }));
@@ -326,7 +351,21 @@ const ExerciseCard = memo(function ExerciseCard({
             </Text>
           </View>
         )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: charted }}
+          accessibilityLabel={t('Progress chart: {exercise}', { exercise: tn(exercise.name) })}
+          onPress={() => setCharted((on) => !on)}
+          hitSlop={4}
+          style={({ pressed }) => [
+            styles.chartButton,
+            { borderColor: charted ? ink : palette.border, backgroundColor: charted ? palette.exerciseSoft : pressed ? palette.cardPressed : palette.background },
+          ]}
+        >
+          <Ionicons name="stats-chart" size={16} color={charted ? ink : palette.textMuted} />
+        </Pressable>
       </View>
+      {charted && <CardChart id={draft.id} date={date} />}
 
       <View style={styles.modes}>
         <Toggle
@@ -540,6 +579,8 @@ const styles = StyleSheet.create({
   lastDate: { fontSize: 11, lineHeight: 14, textAlign: 'center', fontVariant: ['tabular-nums'] },
   lastCell: { fontSize: 13, fontWeight: '600', textAlign: 'center', fontVariant: ['tabular-nums'] },
   change: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  chartButton: { width: 40, height: 40, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  cardChart: { paddingHorizontal: 12, paddingBottom: 10 },
   changeLabel: { fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
   modes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingHorizontal: 12, paddingBottom: 6 },
   toggle: { flexDirection: 'row', height: 36, borderWidth: 1, borderRadius: 8, overflow: 'hidden' },

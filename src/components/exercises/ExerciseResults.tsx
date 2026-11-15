@@ -20,6 +20,7 @@ import { count, dirIcon, t, tn } from '../../i18n';
 import { usePalette } from '../../theme';
 import { useTour, useTourScroll, useTourTarget } from '../../tour';
 import { Chip } from '../ui/Chip';
+import { useOpened } from '../ui/useOpened';
 import { ExerciseThumb } from './ExerciseThumb';
 import { Text } from '../ui/Text';
 
@@ -39,7 +40,16 @@ const RowGap = () => <View style={styles.gap} />;
  * The exercises for some muscles, best first, with equipment, type and level filters.
  * `header` goes above the filters, e.g. the muscle picker on a group's page.
  */
-export function ExerciseResults({ muscles, header }: { muscles: SubMuscleId[]; header?: ReactNode }) {
+export function ExerciseResults({
+  muscles,
+  header,
+  firstRows = 8,
+}: {
+  muscles: SubMuscleId[];
+  header?: ReactNode;
+  /** How many rows to draw with the page, enough to fill the screen under what's above them; the rest follow a few at a time. */
+  firstRows?: number;
+}) {
   const palette = usePalette();
   const [equipment, setEquipment] = useState<EquipmentFilter[]>([]);
   const [types, setTypes] = useState<TypeFilter[]>([]);
@@ -103,6 +113,10 @@ export function ExerciseResults({ muscles, header }: { muscles: SubMuscleId[]; h
   );
   const { frame: scrollFrame, view: scrollView, scroll } = useTourScroll('exercise-results');
   const firstRow = useTourTarget('results.first');
+  // The equipment row scrolls sideways and shows three or four on a phone: the rest come once the
+  // page is in, rather than holding up its slide.
+  const opened = useOpened();
+  const equipmentShown = opened ? EQUIPMENT_FILTERS : EQUIPMENT_FILTERS.slice(0, 3);
   const renderItem = useCallback(
     (info: ListRenderItemInfo<ExerciseMatch>) =>
       info.index === 0 ? (
@@ -127,7 +141,7 @@ export function ExerciseResults({ muscles, header }: { muscles: SubMuscleId[]; h
           selected={equipment.length === ALL_EQUIPMENT.length}
           onPress={() => setEquipment((e) => (e.length === ALL_EQUIPMENT.length ? [] : [...ALL_EQUIPMENT]))}
         />
-        {EQUIPMENT_FILTERS.map((f) => (
+        {equipmentShown.map((f) => (
           <Chip
             key={f.value}
             label={t(f.label)}
@@ -219,9 +233,10 @@ export function ExerciseResults({ muscles, header }: { muscles: SubMuscleId[]; h
         ListHeaderComponent={filters}
         renderItem={renderItem}
         ItemSeparatorComponent={RowGap}
-        // A few screens of rows rather than the default ~20, so a new list draws quickly.
-        initialNumToRender={8}
-        maxToRenderPerBatch={6}
+        // Only the rows on the first screen rather than the default ~20, so a new list draws
+        // quickly; then a few at a time, each between two frames.
+        initialNumToRender={firstRows}
+        maxToRenderPerBatch={4}
         windowSize={5}
         contentContainerStyle={styles.list}
         ListEmptyComponent={

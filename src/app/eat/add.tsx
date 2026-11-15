@@ -1,11 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
+import { memo, useCallback, useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AmountPicker, amountText, type Amount } from '../../components/eat/Amount';
 import { foodInk } from '../../components/eat/TodayLog';
 import { SearchBar } from '../../components/ui/SearchBar';
+import { useOpened } from '../../components/ui/useOpened';
 import { Segmented } from '../../components/ui/Segmented';
 import { Text } from '../../components/ui/Text';
 import { kcalOf, MEALS, type Meal } from '../../data/foodBenefits';
@@ -14,12 +15,16 @@ import { FOODS, getFood, servingText, type Food } from '../../data/foods';
 import { formatNumber } from '../../data/format';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { count, t, tn } from '../../i18n';
-import { updateDay, useJournal, useJournalDay } from '../../journal';
+import type { DayLog } from '../../data/journal';
+import { updateDay, useJournal } from '../../journal';
 import { asFood, useCustomFoods } from '../../customFoods';
 import { removeMeal, useMeals, type SavedMeal } from '../../meals';
 import { useFoodUnit } from '../../profile';
 import { useSaved } from '../../saved';
 import { onShell, shellColor, usePalette } from '../../theme';
+
+/** About as many foods as fit on the first screen, under the meal and the search. */
+const FIRST_SCREEN_ROWS = 8;
 
 /** The meal of the day it is now, for a food added without one. */
 function mealNow(): Meal {
@@ -38,7 +43,13 @@ export default function AddFood() {
   const [meal, setMeal] = useState<Meal>(params.meal ?? mealNow());
   const [query, setQuery] = useState('');
   const shown = useDeferredValue(query);
-  const journal = useJournal();
+  // The journal as it was before anything was added here. Adding closes the page, and the add
+  // itself changes the journal: "Eaten before" then re-sorted and redrew under the closing page,
+  // which crashed the app on Android. The page now keeps showing what it showed while it leaves.
+  const [leaving, setLeaving] = useState(false);
+  const liveJournal = useJournal();
+  const [journal, setJournal] = useState(liveJournal);
+  if (!leaving && journal !== liveJournal) setJournal(liveJournal);
   const meals = useMeals();
   const saved = useSaved();
   const [open, setOpen] = useState<string | null>(null);
@@ -58,19 +69,35 @@ export default function AddFood() {
       });
   }, [journal]);
   const savedFoods = saved.foods.flatMap((id) => getFood(id) ?? []);
-  const ownFoods = useCustomFoods().map(asFood);
+  const customFoods = useCustomFoods();
+  // The same foods from draw to draw, so their rows aren't drawn again for nothing.
+  const ownFoods = useMemo(() => customFoods.map(asFood), [customFoods]);
   const results = useMemo(() => (searching ? searchFoods(shown).slice(0, 60) : []), [searching, shown]);
 
-  const addFood = (food: Food, amount: Amount) => {
-    updateDay(params.date, (day) => ({ foods: [...day.foods, { id: food.id, meal, servings: amount.servings, unit: amount.unit }] }));
-    router.back();
-  };
+  const addFood = useCallback(
+    (food: Food, amount: Amount) => {
+      setLeaving(true);
+      updateDay(params.date, (day) => ({ foods: [...day.foods, { id: food.id, meal, servings: amount.servings, unit: amount.unit }] }));
+      router.back();
+    },
+    [params.date, meal],
+  );
+  const toggle = useCallback((key: string) => setOpen((o) => (o === key ? null : key)), []);
   const addMeal = (saved: SavedMeal) => {
+    setLeaving(true);
     updateDay(params.date, (day) => ({ foods: [...day.foods, ...saved.foods.filter((f) => getFood(f.id)).map((f) => ({ ...f, meal }))] }));
     router.back();
   };
-  const row = (key: string, food: Food, amount: Amount = { servings: 1, unit: 'serving' }) => (
-    <FoodChoice key={key} id={key} food={food} start={amount} open={open === key} onOpen={() => setOpen(open === key ? null : key)} onAdd={(a) => addFood(food, a)} />
+  // The first screen's rows draw with the page, the rest once it's in: drawing all of them first
+  // held the page back from sliding in.
+  const opened = useOpened();
+  const room = opened ? Infinity : FIRST_SCREEN_ROWS;
+  const shownMeals = meals.slice(0, room);
+  const shownOwn = ownFoods.slice(0, Math.max(0, room - shownMeals.length));
+  const shownSaved = savedFoods.slice(0, Math.max(0, room - shownMeals.length - shownOwn.length));
+  const shownRecent = recent.slice(0, Math.max(0, room - shownMeals.length - shownOwn.length - shownSaved.length));
+  const row = (key: string, food: Food, amount: Amount = ONE_SERVING) => (
+    <FoodChoice key={key} id={key} food={food} start={amount} open={open === key} onToggle={toggle} onAdd={addFood} />
   );
 
   return (
@@ -78,7 +105,7 @@ export default function AddFood() {
       <View style={styles.meal}>
         <Segmented options={MEALS.map((m) => ({ value: m.value, label: t(m.label) }))} value={meal} color={palette.food} onChange={setMeal} />
         {/* What the meal picked already has, so adding to the wrong one by mistake is plain to see. */}
-        <InMeal date={params.date} meal={meal} />
+        <InMeal date={params.date} meal={meal} day={journal.get(params.date)} />
       </View>
       <SearchBar
         value={query}
@@ -100,17 +127,17 @@ export default function AddFood() {
           </>
         ) : (
           <>
-            {meals.length > 0 && (
+            {shownMeals.length > 0 && (
               <Group title={t('Your meals')}>
-                {meals.map((m) => (
+                {shownMeals.map((m) => (
                   <MealChoice key={m.id} meal={m} onAdd={() => addMeal(m)} />
                 ))}
               </Group>
             )}
             <CreateOwn />
-            {ownFoods.length > 0 && <Group title={t('Your foods')}>{ownFoods.map((food) => row(`o${food.id}`, food))}</Group>}
-            {savedFoods.length > 0 && <Group title={t('Saved foods')}>{savedFoods.map((food) => row(`v${food.id}`, food))}</Group>}
-            {recent.length > 0 && <Group title={t('Eaten before')}>{recent.map(({ food, amount }) => row(`r${food.id}`, food, amount))}</Group>}
+            {shownOwn.length > 0 && <Group title={t('Your foods')}>{shownOwn.map((food) => row(`o${food.id}`, food))}</Group>}
+            {shownSaved.length > 0 && <Group title={t('Saved foods')}>{shownSaved.map((food) => row(`v${food.id}`, food))}</Group>}
+            {shownRecent.length > 0 && <Group title={t('Eaten before')}>{shownRecent.map(({ food, amount }) => row(`r${food.id}`, food, amount))}</Group>}
             {!meals.length && !savedFoods.length && !recent.length && (
               <Text style={[styles.empty, { color: palette.textMuted }]}>
                 {t('Search for a food above. Foods you eat, foods you save and meals you save show here, ready to add.')}
@@ -130,9 +157,9 @@ export default function AddFood() {
  * The foods already in the meal picked, as small tags, each with a cross to take it off; or a
  * line saying there are none yet.
  */
-function InMeal({ date, meal }: { date: string; meal: Meal }) {
+function InMeal({ date, meal, day }: { date: string; meal: Meal; day: DayLog | undefined }) {
   const palette = usePalette();
-  const foods = (useJournalDay(date)?.foods ?? []).filter((f) => f.meal === meal);
+  const foods = (day?.foods ?? []).filter((f) => f.meal === meal);
   const label = t(MEALS.find((m) => m.value === meal)?.label ?? '');
   const ink = foodInk(palette);
   if (!foods.length) return <Text style={[styles.inMealNone, { color: palette.textMuted }]}>{t('Nothing in {meal} yet.', { meal: label })}</Text>;
@@ -189,8 +216,27 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 /** Opens a food's page over the picker; back comes straight back to it, with the search kept. */
 const openFoodPage = (food: Food) => router.push({ pathname: '/foods/item/[id]', params: { id: String(food.id) } });
 
-/** A food to add: tap it to open how much, then add it; the page button shows what's in it first. */
-function FoodChoice({ food, start, open, onOpen, onAdd }: { id: string; food: Food; start: Amount; open: boolean; onOpen: () => void; onAdd: (a: Amount) => void }) {
+const ONE_SERVING: Amount = { servings: 1, unit: 'serving' };
+
+/**
+ * A food to add: tap it to open how much, then add it; the page button shows what's in it first.
+ * Drawn again only when it changes, not with every other row.
+ */
+const FoodChoice = memo(function FoodChoice({
+  id,
+  food,
+  start,
+  open,
+  onToggle,
+  onAdd,
+}: {
+  id: string;
+  food: Food;
+  start: Amount;
+  open: boolean;
+  onToggle: (id: string) => void;
+  onAdd: (food: Food, amount: Amount) => void;
+}) {
   const palette = usePalette();
   const [amount, setAmount] = useState<Amount>(start);
   const foodUnit = useFoodUnit();
@@ -202,7 +248,7 @@ function FoodChoice({ food, start, open, onOpen, onAdd }: { id: string; food: Fo
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
-          onPress={onOpen}
+          onPress={() => onToggle(id)}
           style={({ pressed }) => [styles.row, { flex: 1 }, pressed && { backgroundColor: palette.cardPressed }]}
         >
           <View style={{ flex: 1, gap: 2 }}>
@@ -234,7 +280,7 @@ function FoodChoice({ food, start, open, onOpen, onAdd }: { id: string; food: Fo
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            onPress={() => onAdd(amount)}
+            onPress={() => onAdd(food, amount)}
             style={({ pressed }) => [styles.primary, { backgroundColor: shellColor(palette, 'food'), opacity: pressed ? 0.88 : 1 }]}
           >
             <Text style={[styles.primaryLabel, { color: onShell(palette) }]}>
@@ -246,7 +292,7 @@ function FoodChoice({ food, start, open, onOpen, onAdd }: { id: string; food: Fo
       )}
     </View>
   );
-}
+});
 
 /** A saved meal: its foods, added all at once. */
 function MealChoice({ meal, onAdd }: { meal: SavedMeal; onAdd: () => void }) {

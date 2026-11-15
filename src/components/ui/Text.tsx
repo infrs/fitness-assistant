@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Text as NativeText, StyleSheet, type TextProps, type TextStyle } from 'react-native';
+import { Text as NativeText, StyleSheet, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 import { arabicFamily, bodyFont, JAPANESE_FAMILY, weightOf } from '../../fonts';
 import { getLanguage } from '../../i18n';
 
@@ -29,13 +29,13 @@ export const MAX_TEXT_SCALE = 1.25;
  */
 export function Text({ style, children, maxFontSizeMultiplier, ...props }: TextProps) {
   const scale = Math.min(maxFontSizeMultiplier ?? MAX_TEXT_SCALE, MAX_TEXT_SCALE);
-  const { fontFamily, fontWeight, lineHeight } = StyleSheet.flatten(style) ?? {};
+  const { fontFamily, fontWeight, lineHeight } = fontParts(style, {});
   const family = fontFamily ?? bodyFont(fontWeight);
   const language = getLanguage();
-  let font: TextStyle = { fontFamily: family, fontWeight: 'normal' };
+  let font: TextStyle;
   if (language === 'ar' && hasLetters(children, ARABIC_LETTER)) {
     const arabic = arabicFamily(family);
-    font = {
+    font = fontStyle(`ar ${arabic} ${lineHeight ?? ''}`, () => ({
       fontFamily: arabic,
       fontWeight: 'normal',
       // Arabic letters join up, so they're never spaced apart, and there are no capitals.
@@ -43,21 +43,61 @@ export function Text({ style, children, maxFontSizeMultiplier, ...props }: TextP
       textTransform: 'none',
       // The Arabic book face reaches further down than Source Serif; room for it so it isn't clipped.
       ...(lineHeight ? { lineHeight: Math.round(lineHeight * (arabic.startsWith('NotoNaskh') ? 1.3 : 1.08)) } : null),
-    };
+    }));
   } else if (language === 'ja' && hasLetters(children, JAPANESE_LETTER)) {
     // Japanese isn't spaced apart either, and its letters are taller than Latin ones.
-    font = {
+    font = fontStyle(`ja ${family} ${lineHeight ?? ''}`, () => ({
       fontFamily: JAPANESE_FAMILY,
       fontWeight: weightOf(family),
       letterSpacing: 0,
       ...(lineHeight ? { lineHeight: Math.round(lineHeight * 1.1) } : null),
-    };
+    }));
+  } else {
+    font = fontStyle(family, () => ({ fontFamily: family, fontWeight: 'normal' }));
   }
   return (
     <NativeText {...props} maxFontSizeMultiplier={scale} style={[style, font]}>
       {children}
     </NativeText>
   );
+}
+
+interface FontParts {
+  fontFamily?: string;
+  fontWeight?: TextStyle['fontWeight'];
+  lineHeight?: number;
+}
+
+/**
+ * The font family, weight and line height a style sets, the last one set winning as when it's
+ * flattened, but without making a new style of all of it on every draw of every word.
+ */
+function fontParts(style: StyleProp<TextStyle>, into: FontParts): FontParts {
+  if (!style) return into;
+  if (Array.isArray(style)) {
+    for (const part of style) fontParts(part as StyleProp<TextStyle>, into);
+    return into;
+  }
+  const { fontFamily, fontWeight, lineHeight } = style as TextStyle;
+  if (fontFamily !== undefined) into.fontFamily = fontFamily;
+  if (fontWeight !== undefined) into.fontWeight = fontWeight;
+  if (lineHeight !== undefined) into.lineHeight = lineHeight;
+  return into;
+}
+
+/**
+ * The font styles in use, each made once: the same style for every word in the same font, rather
+ * than a new one with each draw, which the web build works out afresh every time and the phone
+ * compares again.
+ */
+const FONT_STYLES = new Map<string, TextStyle>();
+function fontStyle(key: string, make: () => TextStyle): TextStyle {
+  let font = FONT_STYLES.get(key);
+  if (!font) {
+    font = StyleSheet.create({ font: make() }).font;
+    FONT_STYLES.set(key, font);
+  }
+  return font;
 }
 
 /** The font for a TextInput at a weight, in the app's language. */

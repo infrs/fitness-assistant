@@ -57,14 +57,22 @@ interface Row {
   ulAmount: number;
 }
 
+/** The amount the page opens at: the one passed in when it's a real one, else one serving. */
+function startAmount(servings: string | undefined, unit: string | undefined): Amount {
+  const n = Number(servings);
+  if (!(n > 0) || !Number.isFinite(n)) return { servings: 1, unit: 'serving' };
+  return { servings: n, unit: unit === 'g' || unit === 'oz' ? unit : 'serving' };
+}
+
 export default function FoodDetail() {
   const palette = usePalette();
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const food = getFood(Number(id));
+  const params = useLocalSearchParams<{ id: string; servings?: string; unit?: string }>();
+  const food = getFood(Number(params.id));
   const targets = useMacroTargets();
   const person = usePerson();
   const foodUnit = useFoodUnit();
-  const [amount, setAmount] = useState<Amount>({ servings: 1, unit: 'serving' });
+  // Opened from a food logged in the tracker, it starts at the amount logged; else one serving.
+  const [amount, setAmount] = useState<Amount>(() => startAmount(params.servings, params.unit));
   // The picker answers straight away; the tables catch up right after, without holding it up.
   const shownAmount = useDeferredValue(amount);
   // The tables under the first are drawn once the page has slid in.

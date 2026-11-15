@@ -1,7 +1,7 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { totalsOf } from '../../data/foodBenefits';
 import { formatNumber } from '../../data/format';
 import { dayKey, weekdayOf, type DayLog } from '../../data/journal';
@@ -24,17 +24,59 @@ interface ListDay {
   future: boolean;
 }
 
+/** A week of the list: its title, and its days latest first. */
+interface ListWeek {
+  key: string;
+  title: string;
+  days: ListDay[];
+}
+
+const logged = (log: DayLog | undefined): log is DayLog => !!log && (!!log.workout || !!log.cardio?.length || log.foods.length > 0 || !!log.note);
+
 /**
  * The journal as a list, newest first all the way down: a week to a group with the newest week
  * first, and in each week the days still to come on top, then today, then the days before it: each day's date in the margin, its workout by name on one
  * line, its food on the next, and its picture; a day with nothing logged is a short row.
+ *
+ * It scrolls itself, a week at a time: only the weeks on screen and a few either side are drawn,
+ * more as it's scrolled. It has a week for every week since the first day logged, and drawn all at
+ * once (with a picture on each day trained) it took half a second to switch to, a little more
+ * every week the app was used.
  */
-function DayListPage({ journal }: { journal: Map<string, DayLog> }) {
+function DayListPage({ journal, contentContainerStyle }: { journal: Map<string, DayLog>; contentContainerStyle?: StyleProp<ViewStyle> }) {
   const palette = usePalette();
   const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const todayKey = dayKey(today);
-  const logged = (log: DayLog | undefined): log is DayLog => !!log && (!!log.workout || !!log.cardio?.length || log.foods.length > 0 || !!log.note);
+  const todayKey = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate()));
+  const { weeks, empty } = useMemo(() => weeksOf(journal, todayKey), [journal, todayKey]);
+  return (
+    <FlatList
+      data={weeks}
+      keyExtractor={weekKey}
+      renderItem={renderWeek}
+      ItemSeparatorComponent={WeekGap}
+      ListHeaderComponent={
+        empty ? (
+          <Text style={[styles.empty, { color: palette.textMuted }]}>
+            {t('Nothing logged yet. Log a workout from Train, or what you eat from Eat, and each day shows here.')}
+          </Text>
+        ) : undefined
+      }
+      contentContainerStyle={contentContainerStyle}
+      // A few weeks to fill the screen as it's switched to; the rest a couple at a time.
+      initialNumToRender={3}
+      maxToRenderPerBatch={2}
+      windowSize={7}
+    />
+  );
+}
+
+const weekKey = (week: ListWeek) => week.key;
+const renderWeek = ({ item }: { item: ListWeek }) => <WeekBlock week={item} />;
+const WeekGap = () => <View style={styles.weekGap} />;
+
+/** Every week from this one back to the one with the first day logged, Monday to Sunday. */
+function weeksOf(journal: Map<string, DayLog>, todayKey: string): { weeks: ListWeek[]; empty: boolean } {
+  const today = dateOf(todayKey);
   const days = [...journal.values()].filter(logged);
 
   // Every week from this one back to the one with the first day logged, Monday to Sunday.
@@ -44,7 +86,7 @@ function DayListPage({ journal }: { journal: Map<string, DayLog> }) {
     return date < earliest ? date : earliest;
   }, today);
   const firstMonday = new Date(first.getFullYear(), first.getMonth(), first.getDate() - weekdayOf(first));
-  const weeks: { key: string; title: string; days: ListDay[] }[] = [];
+  const weeks: ListWeek[] = [];
   for (
     let monday = thisMonday, n = 0;
     monday >= firstMonday;
@@ -62,31 +104,28 @@ function DayListPage({ journal }: { journal: Map<string, DayLog> }) {
     // Latest first, so the days to come sit above the days gone by.
     weeks.push({ key: dayKey(monday), title, days: week.reverse() });
   }
-
-  return (
-    <View style={{ gap: 22 }}>
-      {!days.length && (
-        <Text style={[styles.empty, { color: palette.textMuted }]}>
-          {t('Nothing logged yet. Log a workout from Train, or what you eat from Eat, and each day shows here.')}
-        </Text>
-      )}
-      {weeks.map((week) => (
-        <View key={week.key} style={{ gap: 8 }}>
-          <Text style={[styles.caption, { color: palette.textMuted }]}>{week.title}</Text>
-          <View style={[styles.list, { borderColor: palette.border, backgroundColor: palette.card }]}>
-            {week.days.map((day, i) =>
-              day.log ? (
-                <DayRow key={day.key} day={day.log} first={i === 0} isToday={day.isToday} />
-              ) : (
-                <EmptyDayRow key={day.key} day={day} first={i === 0} />
-              ),
-            )}
-          </View>
-        </View>
-      ))}
-    </View>
-  );
+  return { weeks, empty: days.length === 0 };
 }
+
+/** A week: its title over its days. Drawn again only when one of its days changes. */
+const WeekBlock = memo(
+  function WeekBlock({ week }: { week: ListWeek }) {
+    const palette = usePalette();
+    return (
+      <View style={{ gap: 8 }}>
+        <Text style={[styles.caption, { color: palette.textMuted }]}>{week.title}</Text>
+        <View style={[styles.list, { borderColor: palette.border, backgroundColor: palette.card }]}>
+          {week.days.map((day, i) =>
+            day.log ? <DayRow key={day.key} day={day.log} first={i === 0} isToday={day.isToday} /> : <EmptyDayRow key={day.key} day={day} first={i === 0} />,
+          )}
+        </View>
+      </View>
+    );
+  },
+  // The list works its weeks out afresh when the journal changes; a week whose days are the same
+  // (each day keeps its very object until it changes) is left as it was drawn.
+  (a, b) => a.week.title === b.week.title && a.week.days.length === b.week.days.length && a.week.days.every((d, i) => d.log === b.week.days[i].log && d.isToday === b.week.days[i].isToday && d.future === b.week.days[i].future),
+);
 
 /** The date in the margin, like a daybook's; today's on a tint. */
 function Margin({ date, isToday }: { date: Date; isToday: boolean }) {
@@ -182,7 +221,7 @@ function DayRow({ day, first, isToday }: { day: DayLog; first: boolean; isToday:
       </View>
       {picture ? (
         <View style={[styles.thumb, { borderColor: palette.border, backgroundColor: palette.exerciseSoft }]}>
-          <Image fadeDuration={0} source={picture.start} resizeMode="contain" style={styles.picture} accessibilityIgnoresInvertColors />
+          <Image fadeDuration={0} resizeMethod="resize" source={picture.start} resizeMode="contain" style={styles.picture} accessibilityIgnoresInvertColors />
         </View>
       ) : (
         <Ionicons name={dirIcon('chevron-forward')} size={18} color={palette.textMuted} />
@@ -193,6 +232,7 @@ function DayRow({ day, first, isToday }: { day: DayLog; first: boolean; isToday:
 
 const styles = StyleSheet.create({
   caption: CAPTION,
+  weekGap: { height: 22 },
   empty: { ...CAPTION, fontSize: 16, lineHeight: 23, textAlign: 'center', paddingHorizontal: 12, paddingVertical: 24 },
   list: { borderWidth: 1, borderRadius: 10, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingEnd: 12, minHeight: 76 },

@@ -18,6 +18,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { SUB_MUSCLE_BY_ID, SUB_MUSCLES, type MuscleGroupId, type MuscleLayer, type SubMuscleId } from '../../data/muscles';
 import { ORGAN_PART_BY_ID, partsOf, SEXED_PARTS, type BodySex, type OrganAreaId, type OrganPart, type OrganPartId } from '../../data/organs';
 import { ANATOMY_MODEL_GLB_BASE64 } from './model.generated';
+import { startSpeedLab } from './speedLab';
 import {
   baseNode,
   DETAIL_NODES,
@@ -32,7 +33,23 @@ import {
   type PainLook,
   type ViewerMode,
 } from './parts';
-import { createFibreMap, createTissueMaterial, dropFibres, setFibreDetail, tissueUniforms, type FibreDetail, type TissueKind } from './tissueShader';
+import {
+  createFibreMap,
+  createTissueMaterial,
+  dropFibres,
+  GHOST_OPACITY,
+  isGhostShader,
+  isLevelReadShader,
+  setFibreDetail,
+  setGhost,
+  setLevelReads,
+  stopGhosts,
+  tissueUniforms,
+  usesLevelReads,
+  type CornerLook,
+  type FibreDetail,
+  type TissueKind,
+} from './tissueShader';
 
 export interface ViewerColors {
   background: string;
@@ -356,6 +373,212 @@ const MARK_TAP_RADIUS = 28;
 /** How far from an area a tap on a bone still opens it, in meters. */
 const AREA_TAP_REACH = 0.08;
 
+// --- Parts that reach over the whole body ---------------------------------------------------------
+// The branches of the vessels, nerves and lymph, the skin, and the muscles that aren't picked
+// one by one each run from head to toe in one piece. three.js leaves out what's out of view a whole
+// piece at a time, so close up on the belly the graphics chip still went through every branch down
+// to the toes: on a phone, half of everything it drew. These are drawn in pieces, each a compact
+// region of the body; the same triangles, so it looks the same, but those out of view are left out.
+
+/** The most triangles in a piece; a part with more is split, at the middle of its longest side, until none has more. */
+const PIECE_TRIANGLES = 5000;
+/** Parts at least this long (in meters) and with this many triangles are drawn in pieces. */
+const SPLIT_LENGTH = 0.8;
+const SPLIT_TRIANGLES = 3 * PIECE_TRIANGLES;
+
+/**
+ * Pieces of a part, each with the part's own vertices (shared, uploaded once) and a share of its
+ * triangles, near one another. They're drawn in its place as its children: hidden with it, in its
+ * material. Null for a part too small or too compact to gain from it.
+ */
+function splitIntoPieces(mesh: THREE.Mesh): THREE.Mesh[] | null {
+  const { geometry } = mesh;
+  const index = geometry.index;
+  const position = geometry.getAttribute('position');
+  if (!index || index.count / 3 < SPLIT_TRIANGLES || geometry.groups.length) return null;
+  geometry.computeBoundingBox();
+  const extent = geometry.boundingBox!.clone().applyMatrix4(mesh.matrixWorld).getSize(new THREE.Vector3());
+  if (Math.max(extent.x, extent.y, extent.z) < SPLIT_LENGTH) return null;
+
+  const points = new Float32Array(position.count * 3);
+  for (let v = 0; v < position.count; v++) {
+    points[v * 3] = position.getX(v);
+    points[v * 3 + 1] = position.getY(v);
+    points[v * 3 + 2] = position.getZ(v);
+  }
+  const indices = index.array;
+  const triangles = index.count / 3;
+  /** Each triangle's middle (three times it: only the order along an axis matters). */
+  const middles = new Float32Array(triangles * 3);
+  for (let t = 0; t < triangles; t++) {
+    for (let k = 0; k < 3; k++) {
+      const v = indices[t * 3 + k] * 3;
+      middles[t * 3] += points[v];
+      middles[t * 3 + 1] += points[v + 1];
+      middles[t * 3 + 2] += points[v + 2];
+    }
+  }
+  // Halve at the middle of the longest side, again and again, till each piece is small enough.
+  const groups: Uint32Array[] = [];
+  const queue = [Uint32Array.from({ length: triangles }, (_, t) => t)];
+  while (queue.length) {
+    const ids = queue.pop()!;
+    if (ids.length <= PIECE_TRIANGLES) {
+      groups.push(ids);
+      continue;
+    }
+    const low = [Infinity, Infinity, Infinity];
+    const high = [-Infinity, -Infinity, -Infinity];
+    for (const t of ids) {
+      for (let k = 0; k < 3; k++) {
+        low[k] = Math.min(low[k], middles[t * 3 + k]);
+        high[k] = Math.max(high[k], middles[t * 3 + k]);
+      }
+    }
+    const spans = [0, 1, 2].map((k) => high[k] - low[k]);
+    const axis = spans.indexOf(Math.max(...spans));
+    ids.sort((a, b) => middles[a * 3 + axis] - middles[b * 3 + axis]);
+    const half = ids.length >> 1;
+    queue.push(ids.slice(0, half), ids.slice(half));
+  }
+
+  const IndexArray = indices.constructor as Uint16ArrayConstructor | Uint32ArrayConstructor;
+  const point = new THREE.Vector3();
+  return groups.map((ids) => {
+    // Back in the part's own order: the build laid its triangles out for the graphics chip's cache
+    // of finished corners, and where two meet at the same depth the later one shows, as before.
+    ids.sort();
+    const own = new IndexArray(ids.length * 3);
+    const box = new THREE.Box3();
+    ids.forEach((t, i) => {
+      for (let k = 0; k < 3; k++) {
+        const v = indices[t * 3 + k];
+        own[i * 3 + k] = v;
+        box.expandByPoint(point.fromArray(points, v * 3));
+      }
+    });
+    const piece = new THREE.BufferGeometry();
+    for (const [name, attribute] of Object.entries(geometry.attributes)) piece.setAttribute(name, attribute);
+    piece.setIndex(new THREE.BufferAttribute(own, 1));
+    // What three.js tests against the view: this piece's own bounds, not the whole part's.
+    piece.boundingBox = box;
+    piece.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+    const child = new THREE.Mesh(piece, mesh.material);
+    child.name = mesh.name;
+    child.raycast = () => {};
+    return child;
+  });
+}
+
+// --- Speed readout (development builds only) ----------------------------------------------------
+// The phone draws the body in its web view, where nothing can be timed from the computer. In a
+// development build (Expo Go) a line over the body shows how it keeps up while it's turned, and a
+// tap on it switches a test: the vessel and nerve branches left out, the faded parts lit at every
+// pixel as before, or a quarter of the pixels (a test only: the body is never drawn so). Whichever
+// makes it smooth says what the phone is short of.
+
+const SHOW_READOUT = process.env.NODE_ENV !== 'production';
+
+const TEST_MODES = ['normal', 'no branches', 'old faded', '¼ pixels (test)'] as const;
+type TestMode = (typeof TEST_MODES)[number];
+
+interface Readout {
+  mode: TestMode;
+  /** A frame drawn while moving: the time since the one before, and how long drawing took the processor. */
+  frame(gapMs: number, drawMs: number): void;
+  /** Work done between frames, to name what held one up. */
+  task(ms: number, label: string): void;
+  /** Something that went wrong, shown on the phone (where the console can't be seen). */
+  problem(text: string): void;
+  /** What the speed lab is doing, shown while it works; null when it's done. */
+  status(text: string | null): void;
+  dispose(): void;
+}
+
+function createReadout(container: HTMLDivElement, renderer: THREE.WebGLRenderer, onMode: (mode: TestMode) => void): Readout | null {
+  if (!SHOW_READOUT) return null;
+  const box = document.createElement('div');
+  box.style.cssText =
+    'position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:5;padding:4px 8px;border-radius:6px;' +
+    'background:rgba(0,0,0,0.62);color:#fff;font:600 11px/1.35 ui-monospace,monospace;white-space:pre;text-align:center;';
+  container.appendChild(box);
+  const gaps: number[] = [];
+  const draws: number[] = [];
+  let worst = { ms: 0, label: '' };
+  let lastTask = { ms: 0, label: '', at: 0 };
+  const problems: string[] = [];
+  let statusLine: string | null = null;
+  const onError = (event: ErrorEvent) => api.problem(`error: ${event.message}`);
+  const onRejection = (event: PromiseRejectionEvent) => api.problem(`error: ${String(event.reason?.message ?? event.reason)}`);
+  const onLost = () => api.problem('graphics context lost');
+  const onRestored = () => api.problem('graphics context back');
+  window.addEventListener('error', onError);
+  window.addEventListener('unhandledrejection', onRejection);
+  renderer.domElement.addEventListener('webglcontextlost', onLost);
+  renderer.domElement.addEventListener('webglcontextrestored', onRestored);
+  const api: Readout = {
+    mode: 'normal',
+    frame(gap, draw) {
+      gaps.push(gap);
+      draws.push(draw);
+      if (gaps.length > 90) {
+        gaps.shift();
+        draws.shift();
+      }
+      if (gap > worst.ms) {
+        // A task that ran just before the late frame is the likely cause.
+        // Otherwise the drawing code's share of it; the rest went to the graphics chip or the app.
+        const blamed =
+          performance.now() - lastTask.at < gap ? `${lastTask.label} ${Math.round(lastTask.ms)} ms` : `drawing code ${Math.round(draw)} ms of it`;
+        worst = { ms: gap, label: blamed };
+      }
+    },
+    task(ms, label) {
+      lastTask = { ms, label, at: performance.now() };
+    },
+    problem(text) {
+      problems.push(text.slice(0, 160));
+      if (problems.length > 3) problems.shift();
+      show();
+    },
+    status(text) {
+      statusLine = text;
+      show();
+    },
+    dispose() {
+      clearInterval(timer);
+      window.removeEventListener('error', onError);
+      window.removeEventListener('unhandledrejection', onRejection);
+      renderer.domElement.removeEventListener('webglcontextlost', onLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onRestored);
+      box.remove();
+    },
+  };
+  box.addEventListener('click', () => {
+    api.mode = TEST_MODES[(TEST_MODES.indexOf(api.mode) + 1) % TEST_MODES.length];
+    gaps.length = draws.length = 0;
+    worst = { ms: 0, label: '' };
+    onMode(api.mode);
+  });
+  const average = (list: number[]) => list.reduce((a, b) => a + b, 0) / Math.max(1, list.length);
+  const show = () => {
+    const gap = average(gaps);
+    const slowest = gaps.length ? Math.max(...gaps) : 0;
+    const info = renderer.info.render;
+    box.textContent =
+      (statusLine ? `${statusLine} · please leave the phone be\n` : '') +
+      `${api.mode} · tap to change\n` +
+      (gaps.length
+        ? `${Math.round(1000 / gap)} fps · frame ${Math.round(gap)} ms (worst ${Math.round(slowest)})\n` +
+          `drawing code ${average(draws).toFixed(1)} ms · ${info.calls} draws · ${Math.round(info.triangles / 1000)}k triangles\n` +
+          `longest freeze ${Math.round(worst.ms)} ms: ${worst.label}`
+        : 'turn the body to measure') +
+      problems.map((text) => `\n⚠ ${text}`).join('');
+  };
+  const timer = setInterval(show, 500);
+  return api;
+}
+
 interface SceneApi {
   update(look: Look): void;
   move(shot: CameraShot, duration?: number): void;
@@ -382,6 +605,13 @@ function createScene(
   const canvas = renderer.domElement;
   canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;outline:none;';
   container.appendChild(canvas);
+  const fullRatio = renderer.getPixelRatio();
+  const readout = createReadout(container, renderer, (mode) => {
+    renderer.setPixelRatio(mode === '¼ pixels (test)' ? fullRatio / 2 : fullRatio);
+    sizedWidth = 0;
+    applyLook();
+    wake();
+  });
 
   const scene = new THREE.Scene();
   // Soft studio reflections bring out the shape of each muscle; lights add direction.
@@ -442,8 +672,25 @@ function createScene(
   // Should a phone's graphics chip refuse to build a shader, the muscles go without their fibres
   // (the only part of the shaders that isn't three.js's own) rather than not being drawn at all.
   let fibresDropped = false;
-  renderer.debug.onShaderError = (gl, program) => {
+  renderer.debug.onShaderError = (gl, program, vertexShader, fragmentShader) => {
     console.warn('The 3D body: a shader was not built.', gl.getProgramInfoLog(program));
+    readout?.problem(`shader not built: ${gl.getProgramInfoLog(program) || gl.getShaderInfoLog(vertexShader) || '?'}`);
+    // The room's light read by level (see tissueShader.ts): back to reading it as three.js does.
+    if (usesLevelReads() && isLevelReadShader(gl.getShaderSource(vertexShader), gl.getShaderSource(fragmentShader))) {
+      setLevelReads(false);
+      for (const mesh of meshes.values()) (mesh.material as THREE.Material).needsUpdate = true;
+      for (const material of warmed) material.needsUpdate = true;
+      wake();
+      return;
+    }
+    // The faded parts' own shader (see setGhost): they go back to the one every part is drawn with.
+    if (isGhostShader(gl.getShaderSource(vertexShader))) {
+      stopGhosts();
+      for (const mesh of meshes.values()) setGhost(mesh.material as THREE.Material, false);
+      for (const material of warmed) setGhost(material, false);
+      wake();
+      return;
+    }
     if (fibresDropped) return;
     fibresDropped = true;
     for (const mesh of meshes.values()) dropFibres(mesh.material as THREE.Material);
@@ -463,7 +710,8 @@ function createScene(
       a.groupOrder - b.groupOrder ||
       a.renderOrder - b.renderOrder ||
       (depthRanks.get(a.object) ?? 4) - (depthRanks.get(b.object) ?? 4) ||
-      a.z - b.z ||
+      // A part drawn in pieces keeps its own place (see placePieces).
+      depthOf(a) - depthOf(b) ||
       a.id - b.id,
   );
   /** Each part's bounds in world space: all of it, and each side of the body (all of it if none there). */
@@ -483,9 +731,13 @@ function createScene(
   let look: Look | null = null;
   /** The last look as JSON. Props arrive as new objects with every message from the app. */
   let lookKey = '';
+  /** The app's own look while the speed lab shows one of its own (development builds only). */
+  let appLook: Look | null | undefined;
 
   // --- Rendering only when something changes, to save battery -----------------
   let frame = 0;
+  /** The speed lab is drawing (development builds only): no frames or work at rest of the view's own. */
+  let held = false;
   let dirty = true;
   let idleFrames = 0;
   /** When the last frame ran, or 0 once the frames have stopped. */
@@ -635,9 +887,13 @@ function createScene(
       reportPose();
       keepUp();
     }
+    const drewBefore = drewLast;
     drewLast = dirty;
     if (dirty) {
+      const before = readout ? performance.now() : 0;
+      placePieces();
       renderer.render(scene, camera);
+      if (readout && gap && drewBefore) readout.frame(gap, performance.now() - before);
       dirty = false;
       idleFrames = 0;
     } else if (++idleFrames > 30) {
@@ -648,7 +904,7 @@ function createScene(
   };
   const wake = () => {
     dirty = true;
-    if (!frame) frame = requestAnimationFrame(tick);
+    if (!frame && !held) frame = requestAnimationFrame(tick);
   };
   controls.addEventListener('change', () => {
     settling = true;
@@ -963,6 +1219,7 @@ function createScene(
       // The other sex's parts, and its version of the parts that differ.
       const sex = sexOf(node);
       if (sex !== null && sex !== look.sex) visible = false;
+      if (readout?.mode === 'no branches' && detail) visible = false;
       // A peeled muscle is gone, unless it's selected: then its see-through highlight stays,
       // a ghost of it, so you can still see where it is.
       mesh.visible = visible && (!peeled || isSelected);
@@ -994,8 +1251,13 @@ function createScene(
         material.side = side;
         material.needsUpdate = true;
       }
+      // Faded parts are lit at their corners: with a part picked, they're most of what's drawn (see
+      // setGhost). The thin branches of the vessels and nerves entirely so.
+      const faded = transparent && opacity <= GHOST_OPACITY && kinds.get(mesh) !== 'muscle' && readout?.mode !== 'old faded';
+      setGhost(material, faded ? (detail ? 'thin' : 'faded') : false);
       // Draw see-through layers after solid ones, outermost last.
       mesh.renderOrder = isSkin(node) ? 3 : opacity < 1 ? 2 : 0;
+      for (const piece of pieces.get(mesh) ?? []) piece.renderOrder = mesh.renderOrder;
 
       const xray = xrays.get(node);
       if (xray) xray.visible = painted && visible;
@@ -1079,6 +1341,9 @@ function createScene(
   /** Drawn on screen: not hidden, and not a ghost of a peeled muscle (whose material is off). */
   const drawn = (mesh: THREE.Mesh) => mesh.visible && (mesh.material as THREE.Material).visible;
   const raycaster = new THREE.Raycaster();
+  // A part drawn in pieces is on a layer of its own that the camera doesn't draw (its pieces are);
+  // taps still go by the whole part.
+  raycaster.layers.enableAll();
   /** The one finger on the canvas, and whether its drag has set the point to turn around yet. */
   let down: { x: number; y: number; time: number; id: number; anchored: boolean } | null = null;
 
@@ -1233,6 +1498,49 @@ function createScene(
   // a millisecond. Indexing takes a while too, so it's done a part at a time while the body is at
   // rest, the parts on show first; until then a part is tested triangle by triangle.
   const unindexed: THREE.Mesh[] = [];
+  /** Parts still to split into pieces (see splitIntoPieces), and each split part's pieces. */
+  const unsplit: THREE.Mesh[] = [];
+  const pieces = new Map<THREE.Mesh, THREE.Mesh[]>();
+  // See-through layers are blended back to front, a part at a time, by its middle. A part's pieces
+  // keep its place in that order, so the layers blend as they did when it was one (its pieces sorted
+  // apart put some branches in front of faded organs they used to be behind, and it looked different).
+  /** Where each piece sorts: its whole part's middle, worked out as three.js does, before each frame. */
+  const sortDepths = new Map<THREE.Object3D, number>();
+  const viewProjection = new THREE.Matrix4();
+  const middle = new THREE.Vector4();
+  const placePieces = () => {
+    if (!pieces.size) return;
+    camera.updateMatrixWorld();
+    viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    for (const [mesh, list] of pieces) {
+      if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+      const depth = middle.set(...mesh.geometry.boundingSphere!.center.toArray(), 1).applyMatrix4(mesh.matrixWorld).applyMatrix4(viewProjection).z;
+      for (const piece of list) sortDepths.set(piece, depth);
+    }
+  };
+  const depthOf = (item: THREE.RenderItem) => sortDepths.get(item.object) ?? item.z;
+  // three.js's own order for see-through layers (reversePainterSortStable), by depthOf.
+  renderer.setTransparentSort(
+    (a: THREE.RenderItem, b: THREE.RenderItem) =>
+      a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || depthOf(b) - depthOf(a) || a.id - b.id,
+  );
+  /** Splits one more part, the biggest first, and draws it as its pieces from the next frame. */
+  const splitNext = (): string => {
+    unsplit.sort((a, b) => (b.geometry.index?.count ?? 0) - (a.geometry.index?.count ?? 0));
+    const mesh = unsplit.shift()!;
+    const made = splitIntoPieces(mesh);
+    if (!made) return mesh.name;
+    for (const piece of made) {
+      piece.renderOrder = mesh.renderOrder;
+      depthRanks.set(piece, depthRanks.get(mesh) ?? 4);
+      mesh.add(piece);
+    }
+    // The part itself goes off the camera's layer; its pieces, its children, are still drawn.
+    mesh.layers.set(1);
+    pieces.set(mesh, made);
+    wake();
+    return mesh.name;
+  };
   let indexTimer: ReturnType<typeof setTimeout> | null = null;
 
   // A part's shader depends on what it is, whether it's see-through and whether both its sides
@@ -1240,24 +1548,25 @@ function createScene(
   // for the first time needed half a dozen new ones at once, and picking a part its highlight's:
   // a long hitch on a phone each time. So they're built ahead, one at a time while the body is at
   // rest, where the phone can build them in the background.
-  const unwarmed: { geometry: THREE.BufferGeometry; kind: TissueKind | 'xray'; transparent: boolean; side: THREE.Side }[] = [];
+  const unwarmed: { geometry: THREE.BufferGeometry; kind: TissueKind | 'xray'; transparent: boolean; side: THREE.Side; ghost: CornerLook }[] = [];
   /** The materials the shaders were built with, kept so three.js keeps the shaders. */
   const warmed: THREE.Material[] = [];
   const warmNext = () => {
-    const { geometry, kind, transparent, side } = unwarmed.shift()!;
+    const { geometry, kind, transparent, side, ghost } = unwarmed.shift()!;
     let material: THREE.Material = xrayMaterial;
     if (kind !== 'xray') {
       material = createTissueMaterial(kind, geometry, fibreMap);
       material.transparent = transparent;
       material.side = side;
       setFibreDetail(material, fibreDetail);
+      setGhost(material, ghost);
       warmed.push(material);
     }
     renderer.compile(new THREE.Mesh(geometry, material), camera, scene);
   };
 
   const indexSoon = (delay = 16) => {
-    if (indexTimer === null && (unwarmed.length || unindexed.length)) indexTimer = setTimeout(indexNext, delay);
+    if (indexTimer === null && (unsplit.length || unwarmed.length || unindexed.length)) indexTimer = setTimeout(indexNext, delay);
   };
   const indexNext = () => {
     indexTimer = null;
@@ -1266,15 +1575,25 @@ function createScene(
     // often coming right after, would wait for it and the body jump when it moves at last.
     if (
       frame ||
+      held ||
       activePointers > 0 ||
       performance.now() - lastTouch < INDEX_AFTER_TOUCH_MS ||
       document.visibilityState !== 'visible'
     )
       return indexSoon(150);
-    if (unwarmed.length) {
-      warmNext();
+    if (unsplit.length) {
+      const started = performance.now();
+      const name = splitNext();
+      readout?.task(performance.now() - started, `splitting ${name}`);
       return indexSoon(50);
     }
+    if (unwarmed.length) {
+      const started = performance.now();
+      warmNext();
+      readout?.task(performance.now() - started, 'building a shader');
+      return indexSoon(50);
+    }
+    if (!unindexed.length) return;
     // The biggest part on show first. A ray that misses a small part skips it by its bounds
     // alone, but the vessels and nerves reach all over the body, so every tap and every turn tests
     // them triangle by triangle until they're indexed, and they used to be last in line.
@@ -1285,7 +1604,9 @@ function createScene(
       if (size > most) [next, most] = [i, size];
     });
     const [mesh] = unindexed.splice(next, 1);
+    const started = performance.now();
     mesh.geometry.boundsTree = new MeshBVH(mesh.geometry);
+    readout?.task(performance.now() - started, `indexing ${mesh.name}`);
     indexSoon();
   };
 
@@ -1420,7 +1741,11 @@ function createScene(
         body.union(all);
         bodyBounds.union(all);
 
-        if (!muscleId(node) && !organPart(node)) continue;
+        if (!muscleId(node) && !organPart(node)) {
+          // Not picked, so no highlight drawn from its whole shape: free to be drawn in pieces.
+          if (mesh.userData.outer === undefined) unsplit.push(mesh);
+          continue;
+        }
         const xray = new THREE.Mesh(mesh.geometry, xrayMaterial);
         xray.visible = false;
         xray.renderOrder = 10;
@@ -1430,10 +1755,27 @@ function createScene(
       }
       // The shaders to build ahead (see warmNext): for one part of each kind, each way it can be
       // drawn. Muscles are never see-through; of the rest only the skin is see-through on one side.
-      const ways: Record<TissueKind, [transparent: boolean, side: THREE.Side][]> = {
-        muscle: [[false, THREE.FrontSide], [false, THREE.DoubleSide]],
-        bone: [[false, THREE.FrontSide], [false, THREE.DoubleSide], [true, THREE.DoubleSide]],
-        plain: [[false, THREE.FrontSide], [false, THREE.DoubleSide], [true, THREE.DoubleSide], [true, THREE.FrontSide]],
+      // Faded, the see-through ones are lit at their corners (setGhost), which is a shader of its own.
+      const ways: Record<TissueKind, [transparent: boolean, side: THREE.Side, ghost: CornerLook][]> = {
+        muscle: [
+          [false, THREE.FrontSide, false],
+          [false, THREE.DoubleSide, false],
+        ],
+        bone: [
+          [false, THREE.FrontSide, false],
+          [false, THREE.DoubleSide, false],
+          [true, THREE.DoubleSide, false],
+          [true, THREE.DoubleSide, 'faded'],
+        ],
+        plain: [
+          [false, THREE.FrontSide, false],
+          [false, THREE.DoubleSide, false],
+          [true, THREE.DoubleSide, false],
+          [true, THREE.FrontSide, false],
+          [true, THREE.DoubleSide, 'faded'],
+          [true, THREE.FrontSide, 'faded'],
+          [true, THREE.DoubleSide, 'thin'],
+        ],
       };
       const lined = new Set<string>();
       for (const mesh of loaded) {
@@ -1441,10 +1783,10 @@ function createScene(
         const { geometry } = mesh;
         const sort = `${kind} ${geometry.hasAttribute('_fibre')} ${geometry.hasAttribute('_shade')}`;
         if (lined.has(sort)) continue;
-        if (lined.size === 0) unwarmed.push({ geometry, kind: 'xray', transparent: true, side: THREE.DoubleSide });
+        if (lined.size === 0) unwarmed.push({ geometry, kind: 'xray', transparent: true, side: THREE.DoubleSide, ghost: false });
         lined.add(sort);
         // The organs' first: they're what the next tap is most likely to open.
-        const entries = ways[kind].map(([transparent, side]) => ({ geometry, kind, transparent, side }));
+        const entries = ways[kind].map(([transparent, side, ghost]) => ({ geometry, kind, transparent, side, ghost }));
         if (kind === 'muscle') unwarmed.push(...entries);
         else unwarmed.unshift(...entries);
       }
@@ -1461,8 +1803,61 @@ function createScene(
       wake();
       indexSoon();
     },
-    (error) => console.error('Failed to load body model', error),
+    (error) => {
+      console.error('Failed to load body model', error);
+      readout?.problem(`model not loaded: ${error.message}`);
+    },
   );
+
+  // Development builds: the computer can time the body on the phone (see speedLab.ts).
+  const leaveLab = readout
+    ? startSpeedLab({
+        renderer,
+        scene,
+        camera,
+        target: controls.target,
+        meshes,
+        pieces,
+        setLook(change) {
+          if (change === null) {
+            if (appLook !== undefined) look = appLook;
+            appLook = undefined;
+          } else {
+            if (appLook === undefined) appLook = look;
+            if (appLook) look = { ...appLook, ...change };
+          }
+          applyLook();
+        },
+        reapply: applyLook,
+        hold(on) {
+          held = on;
+          if (on) {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            lastTick = 0;
+          } else {
+            wake();
+            indexSoon();
+          }
+        },
+        splitAll() {
+          while (unsplit.length) splitNext();
+        },
+        setLevelReads(on) {
+          setLevelReads(on);
+          for (const mesh of meshes.values()) (mesh.material as THREE.Material).needsUpdate = true;
+        },
+        placePieces,
+        resize,
+        fullRatio,
+        areaOf: (id) => partsOf(ORGAN_PART_BY_ID[id as OrganPartId].area, look?.sex).map((part) => part.id),
+        setGhost: (material, on) => setGhost(material, on ? 'faded' : false),
+        isBranch: (node) => detailKind(node as ModelNodeName) !== null,
+        isBone: (node) => organPart(node as ModelNodeName)?.kind === 'bone',
+        isSkin: (node) => isSkin(node as ModelNodeName),
+        status: (text) => readout.status(text),
+      })
+    : null;
 
   return {
     update(next) {
@@ -1470,6 +1865,11 @@ function createScene(
       const key = JSON.stringify(next);
       if (key === lookKey) return;
       lookKey = key;
+      // Kept for when the speed lab is done with its own.
+      if (appLook !== undefined) {
+        appLook = next;
+        return;
+      }
       look = next;
       applyLook();
     },
@@ -1500,6 +1900,8 @@ function createScene(
       refitTimers = [80, 300].map((ms) => setTimeout(resize, ms));
     },
     dispose() {
+      leaveLab?.();
+      readout?.dispose();
       cancelAnimationFrame(frame);
       for (const timer of refitTimers) clearTimeout(timer);
       window.removeEventListener('resize', resize);
@@ -1514,6 +1916,7 @@ function createScene(
       placeMarks(null, new THREE.Color());
       dotGeometry.dispose();
       renderer.dispose();
+      for (const list of pieces.values()) for (const piece of list) piece.geometry.dispose();
       for (const mesh of meshes.values()) {
         mesh.geometry.dispose();
         (mesh.material as THREE.Material).dispose();
@@ -1558,8 +1961,20 @@ export default function AnatomyViewer({
   const runCamera = useEffectEvent(() => sceneRef.current?.move(camera, camera.duration));
 
   useEffect(() => {
-    if (!containerRef.current) return;
-    const api = createScene(containerRef.current, handlePick, handleLoaded, handleSettled);
+    const container = containerRef.current;
+    if (!container) return;
+    let api: SceneApi;
+    try {
+      api = createScene(container, handlePick, handleLoaded, handleSettled);
+    } catch (error) {
+      if (!SHOW_READOUT) throw error;
+      // In a development build, say why on the phone, where the console can't be seen.
+      const note = document.createElement('div');
+      note.style.cssText = 'position:absolute;top:6px;left:8px;right:8px;z-index:5;padding:6px;background:#900;color:#fff;font:600 12px monospace;white-space:pre-wrap;';
+      note.textContent = `3D body failed to start: ${String((error as Error)?.stack ?? error)}`;
+      container.appendChild(note);
+      return () => note.remove();
+    }
     sceneRef.current = api;
     return () => {
       api.dispose();

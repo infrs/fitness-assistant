@@ -1,5 +1,5 @@
 import { isValidElement, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { PanResponder, StyleSheet, View } from 'react-native';
+import { PanResponder, Platform, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { isRTL } from '../../i18n';
 import { whenIdle } from '../../idleQueue';
@@ -98,8 +98,11 @@ export function SwipeSwitch<T extends string>({
             <View
               key={option}
               style={{ width: width || '100%' }}
-              // Only the page shown is read out and takes taps.
-              pointerEvents={shown ? 'auto' : 'none'}
+              // Only the page shown is read out and takes taps. Not on the web build, where turning
+              // taps off cascades to every element of the page and worked all of their styles out
+              // again on each switch, a cost a phone doesn't have (the page out of view is off the
+              // screen anyway).
+              pointerEvents={Platform.OS === 'web' ? undefined : shown ? 'auto' : 'none'}
               importantForAccessibility={shown ? 'auto' : 'no-hide-descendants'}
               accessibilityElementsHidden={!shown}
             >

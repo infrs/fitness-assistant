@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Notifications from 'expo-notifications';
 import { router, useFocusEffect, type Href } from 'expo-router';
-import { useCallback, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { AppState, Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CreditsName } from '../components/CreditsName';
@@ -9,6 +9,7 @@ import { CreditsPanel, DiamondSupporters, emailUs } from '../components/CreditsP
 import { BodyDetails } from '../components/foods/MacroCalculator';
 import { Backup } from '../components/journal/Backup';
 import { Text } from '../components/ui/Text';
+import { useOpened } from '../components/ui/useOpened';
 import { formatNumber } from '../data/format';
 import { usePlanner } from '../data/planner';
 import { dateOf, shortDay, timeText } from '../dates';
@@ -31,29 +32,15 @@ type IconName = ComponentProps<typeof Ionicons>['name'];
  * The person's own page, kept short: what's saved, their body and goal weight, what's in their
  * journal, which notifications are on, and the app's about, tutorial, journal file and contact,
  * each a button of its own. The plan, water and daily needs live on their own tabs.
+ *
+ * Each group follows its own data, so an answer that comes in after the page opens (whether the
+ * phone allows notifications, say) draws its group again rather than the whole page.
  */
 export default function ProfileScreen() {
   const palette = usePalette();
-  const plan = usePlanner();
-  const water = useWaterSettings();
-  const journal = useJournal();
-  const meals = useMeals();
-  const ownFoods = useCustomFoods();
-  const saved = useSaved();
-  const unit = useWeightUnit();
-  const allowed = useNotificationsAllowed();
-  const adPrivacy = useAdPrivacyOptions();
   const [aboutOpen, setAboutOpen] = useState(false);
-  const [fileOpen, setFileOpen] = useState(false);
-  const [contactOpen, setContactOpen] = useState(false);
-
-  const days = [...journal.values()];
-  const logged = days.filter((d) => d.workout || d.cardio?.length || d.foods.length).length;
-  const trainedDays = days.filter((d) => d.workout || d.cardio?.length).length;
-  const lastWeighed = [...days].reverse().find((d) => d.bodyWeight !== undefined);
-  const savedCount = saved.exercises.length + saved.foods.length;
-  const times = reminderTimes(water.reminders);
-  const workoutOn = !!(plan.made && plan.reminders?.on);
+  const openAbout = useCallback(() => setAboutOpen(true), []);
+  const opened = useOpened();
 
   // The first time, from the home tour: the details to fill in, then the reminders, then help and contact.
   useTour('profile', [
@@ -83,9 +70,6 @@ export default function ProfileScreen() {
     },
   ]);
   const { frame: scrollFrame, view: scrollView, scroll } = useTourScroll('profile');
-  const detailsTarget = useTourTarget('profile.details');
-  const notificationsTarget = useTourTarget('profile.notifications');
-  const aboutTarget = useTourTarget('profile.about');
 
   return (
     <SafeAreaView edges={['bottom']} style={{ flex: 1 }}>
@@ -100,129 +84,179 @@ export default function ProfileScreen() {
           <Text style={[styles.intro, { color: palette.textMuted }]}>
             {t('Everything you’ve told the app, in one place. It stays on this phone, with no account.')}
           </Text>
-
-          {/* Near the top, where the home screen's bookmark button points too. */}
-          <List>
-            <ActionRow icon="bookmark-outline" label={t('Saved')} value={formatNumber(savedCount)} onPress={() => router.navigate('/saved')} first />
-          </List>
-
-          <View ref={detailsTarget} collapsable={false} style={{ gap: 18 }}>
-            <BodyDetails simple />
-          </View>
-
-          <Group title={t('Your journal')}>
-            <Row label={t('Days logged')} value={formatNumber(logged)} first href="/journal" />
-            <Row label={t('Days trained')} value={formatNumber(trainedDays)} />
-            <Row
-              label={t('Last weighed')}
-              value={lastWeighed ? `${weightText(lastWeighed.bodyWeight!, unit)} · ${shortDay(dateOf(lastWeighed.date))}` : t('Not yet')}
-            />
-            <Row label={t('Your own foods')} value={formatNumber(ownFoods.length)} />
-            <Row label={t('Saved meals')} value={formatNumber(meals.length)} />
-          </Group>
-
-          <Group title={t('Notifications')} target={notificationsTarget}>
-            <StatusRow
-              icon="notifications-outline"
-              label={t('On this phone')}
-              detail={allowed === false ? t('Turned off in the phone’s settings') : undefined}
-              on={allowed}
-              onText={t('Allowed')}
-              offText={t('Not allowed')}
-              onPress={() => Linking.openSettings().catch(() => {})}
-              first
-            />
-            <StatusRow
-              icon="barbell-outline"
-              label={t('Workout reminders')}
-              detail={workoutOn ? timeText(plan.reminders!.hour, plan.reminders!.minute) : undefined}
-              on={workoutOn}
-              onPress={() => router.navigate('/train/setup')}
-            />
-            <StatusRow
-              icon="water-outline"
-              label={t('Water reminders')}
-              detail={
-                water.reminders.on && times.length
-                  ? t('{n} a day, {from} to {to}', {
-                      n: times.length,
-                      from: timeText(times[0].hour, times[0].minute),
-                      to: timeText(times[times.length - 1].hour, times[times.length - 1].minute),
-                    })
-                  : undefined
-              }
-              on={water.reminders.on}
-              onPress={() => router.navigate('/eat')}
-            />
-          </Group>
-
-          <View ref={aboutTarget} collapsable={false} style={{ gap: 8 }}>
-            <Text style={[styles.groupTitle, { color: palette.text }]}>{t('About')}</Text>
-            {/* The supporters lead the section: in plain sight, with the app's credits where they belong. */}
-            {/* A Diamond supporter's own name to send, right above where the names show. */}
-            <CreditsName />
-            <DiamondSupporters />
-            <List>
-              <ActionRow
-                icon="help-circle-outline"
-                label={t('Show the tutorial again')}
-                onPress={() => {
-                  replayTours();
-                  router.navigate('/');
-                }}
-                first
-              />
-              <ActionRow
-                icon="document-text-outline"
-                label={t('Your journal file')}
-                detail={t('Save it to a file, or read one back')}
-                open={fileOpen}
-                onPress={() => setFileOpen((o) => !o)}
-              />
-              {fileOpen && (
-                <View style={styles.inset}>
-                  <Backup />
-                </View>
-              )}
-              <ActionRow
-                icon="mail-outline"
-                label={t('Contact us')}
-                detail={t('Missing something? Tell us.')}
-                open={contactOpen}
-                onPress={() => setContactOpen((o) => !o)}
-              />
-              {contactOpen && (
-                <View style={[styles.inset, { gap: 8 }]}>
-                  <Text style={[styles.detail, { color: palette.textMuted }]}>
-                    {t('A food or exercise you’d like to see, an idea, or something that looks wrong. We read every message.')}
-                  </Text>
-                  <Pressable
-                    accessibilityRole="link"
-                    accessibilityLabel={`${t('Email us')}: ${CONTACT_EMAIL}`}
-                    onPress={emailUs}
-                    style={({ pressed }) => [styles.emailButton, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.background }]}
-                  >
-                    <Ionicons name="mail-outline" size={18} color={palette.text} />
-                    <View style={{ flex: 1, gap: 2 }}>
-                      <Text style={[styles.actionLabel, { color: palette.text }]}>{t('Email us')}</Text>
-                      <Text selectable style={[styles.detail, { color: palette.textMuted }]}>
-                        {CONTACT_EMAIL}
-                      </Text>
-                    </View>
-                    <Ionicons name="open-outline" size={16} color={palette.textMuted} />
-                  </Pressable>
-                </View>
-              )}
-              {adPrivacy.required && <ActionRow icon="shield-checkmark-outline" label={t('Ad privacy settings')} onPress={adPrivacy.show} />}
-              <ActionRow icon="information-circle-outline" label={t('About & credits')} onPress={() => setAboutOpen(true)} />
-            </List>
-          </View>
+          <SavedGroup />
+          <DetailsGroup />
+          <JournalGroup />
+          {/* Past the first screen: drawn once the page has slid in, rather than holding the slide up. */}
+          {opened && <NotificationsGroup />}
+          {opened && <AboutGroup onAbout={openAbout} />}
         </ScrollView>
       </View>
       <CreditsPanel brief open={aboutOpen} onClose={() => setAboutOpen(false)} />
     </SafeAreaView>
   );
 }
+
+/** Near the top, where the home screen's bookmark button points too. */
+const SavedGroup = memo(function SavedGroup() {
+  const saved = useSaved();
+  return (
+    <List>
+      <ActionRow
+        icon="bookmark-outline"
+        label={t('Saved')}
+        value={formatNumber(saved.exercises.length + saved.foods.length)}
+        onPress={() => router.navigate('/saved')}
+        first
+      />
+    </List>
+  );
+});
+
+const DetailsGroup = memo(function DetailsGroup() {
+  return (
+    <View ref={useTourTarget('profile.details')} collapsable={false} style={{ gap: 18 }}>
+      <BodyDetails simple />
+    </View>
+  );
+});
+
+const JournalGroup = memo(function JournalGroup() {
+  const journal = useJournal();
+  const meals = useMeals();
+  const ownFoods = useCustomFoods();
+  const unit = useWeightUnit();
+  const days = [...journal.values()];
+  const logged = days.filter((d) => d.workout || d.cardio?.length || d.foods.length).length;
+  const trainedDays = days.filter((d) => d.workout || d.cardio?.length).length;
+  const lastWeighed = [...days].reverse().find((d) => d.bodyWeight !== undefined);
+  return (
+    <Group title={t('Your journal')}>
+      <Row label={t('Days logged')} value={formatNumber(logged)} first href="/journal" />
+      <Row label={t('Days trained')} value={formatNumber(trainedDays)} />
+      <Row
+        label={t('Last weighed')}
+        value={lastWeighed ? `${weightText(lastWeighed.bodyWeight!, unit)} · ${shortDay(dateOf(lastWeighed.date))}` : t('Not yet')}
+      />
+      <Row label={t('Your own foods')} value={formatNumber(ownFoods.length)} />
+      <Row label={t('Saved meals')} value={formatNumber(meals.length)} />
+    </Group>
+  );
+});
+
+const NotificationsGroup = memo(function NotificationsGroup() {
+  const plan = usePlanner();
+  const water = useWaterSettings();
+  const allowed = useNotificationsAllowed();
+  const times = reminderTimes(water.reminders);
+  const workoutOn = !!(plan.made && plan.reminders?.on);
+  return (
+    <Group title={t('Notifications')} target={useTourTarget('profile.notifications')}>
+      <StatusRow
+        icon="notifications-outline"
+        label={t('On this phone')}
+        detail={allowed === false ? t('Turned off in the phone’s settings') : undefined}
+        on={allowed}
+        onText={t('Allowed')}
+        offText={t('Not allowed')}
+        onPress={() => Linking.openSettings().catch(() => {})}
+        first
+      />
+      <StatusRow
+        icon="barbell-outline"
+        label={t('Workout reminders')}
+        detail={workoutOn ? timeText(plan.reminders!.hour, plan.reminders!.minute) : undefined}
+        on={workoutOn}
+        onPress={() => router.navigate('/train/setup')}
+      />
+      <StatusRow
+        icon="water-outline"
+        label={t('Water reminders')}
+        detail={
+          water.reminders.on && times.length
+            ? t('{n} a day, {from} to {to}', {
+                n: times.length,
+                from: timeText(times[0].hour, times[0].minute),
+                to: timeText(times[times.length - 1].hour, times[times.length - 1].minute),
+              })
+            : undefined
+        }
+        on={water.reminders.on}
+        onPress={() => router.navigate('/eat')}
+      />
+    </Group>
+  );
+});
+
+const AboutGroup = memo(function AboutGroup({ onAbout }: { onAbout: () => void }) {
+  const palette = usePalette();
+  const adPrivacy = useAdPrivacyOptions();
+  const [fileOpen, setFileOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  return (
+    <View ref={useTourTarget('profile.about')} collapsable={false} style={{ gap: 8 }}>
+      <Text style={[styles.groupTitle, { color: palette.text }]}>{t('About')}</Text>
+      {/* The supporters lead the section: in plain sight, with the app's credits where they belong. */}
+      {/* A Diamond supporter's own name to send, right above where the names show. */}
+      <CreditsName />
+      <DiamondSupporters />
+      <List>
+        <ActionRow
+          icon="help-circle-outline"
+          label={t('Show the tutorial again')}
+          onPress={() => {
+            replayTours();
+            router.navigate('/');
+          }}
+          first
+        />
+        <ActionRow
+          icon="document-text-outline"
+          label={t('Your journal file')}
+          detail={t('Save it to a file, or read one back')}
+          open={fileOpen}
+          onPress={() => setFileOpen((o) => !o)}
+        />
+        {fileOpen && (
+          <View style={styles.inset}>
+            <Backup />
+          </View>
+        )}
+        <ActionRow
+          icon="mail-outline"
+          label={t('Contact us')}
+          detail={t('Missing something? Tell us.')}
+          open={contactOpen}
+          onPress={() => setContactOpen((o) => !o)}
+        />
+        {contactOpen && (
+          <View style={[styles.inset, { gap: 8 }]}>
+            <Text style={[styles.detail, { color: palette.textMuted }]}>
+              {t('A food or exercise you’d like to see, an idea, or something that looks wrong. We read every message.')}
+            </Text>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={`${t('Email us')}: ${CONTACT_EMAIL}`}
+              onPress={emailUs}
+              style={({ pressed }) => [styles.emailButton, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.background }]}
+            >
+              <Ionicons name="mail-outline" size={18} color={palette.text} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={[styles.actionLabel, { color: palette.text }]}>{t('Email us')}</Text>
+                <Text selectable style={[styles.detail, { color: palette.textMuted }]}>
+                  {CONTACT_EMAIL}
+                </Text>
+              </View>
+              <Ionicons name="open-outline" size={16} color={palette.textMuted} />
+            </Pressable>
+          </View>
+        )}
+        {adPrivacy.required && <ActionRow icon="shield-checkmark-outline" label={t('Ad privacy settings')} onPress={adPrivacy.show} />}
+        <ActionRow icon="information-circle-outline" label={t('About & credits')} onPress={onAbout} />
+      </List>
+    </View>
+  );
+});
 
 /** Whether the phone lets the app send notifications; null until it's known. Checked again on coming back to the app or the screen. */
 function useNotificationsAllowed(): boolean | null {

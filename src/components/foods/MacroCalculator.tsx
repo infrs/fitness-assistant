@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { useState, type ReactNode } from 'react';
+import { memo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { LanguageMenu } from '../LanguageMenu';
 import { Segmented } from '../ui/Segmented';
@@ -43,9 +43,12 @@ import {
   useMacroTargets,
   usePerson,
   useProfile,
+  useProfileDetails,
+  useProfileSelect,
   weightKgOf,
   type DailyTargets,
   type MacroSplitText,
+  type ProfileState,
 } from '../../profile';
 import { onShell, shellColor, usePalette, type Palette } from '../../theme';
 import { weightText, type WeightUnit } from '../../weightUnits';
@@ -76,7 +79,9 @@ function macroColor(key: MacroKey, palette: Palette): string {
  */
 export function MacroCalculator({ compact = false, onDone }: { compact?: boolean; onDone?: () => void }) {
   const palette = usePalette();
-  const profile = useProfile();
+  // Only the parts it shows itself, so a change to the rest doesn't draw the whole calculator again.
+  const goal = useProfileSelect(goalOf);
+  const growing = useProfileSelect(isGrowing);
   const targets = useMacroTargets();
 
   return (
@@ -88,7 +93,7 @@ export function MacroCalculator({ compact = false, onDone }: { compact?: boolean
       <BodyDetails />
 
       {/* The results under the details they come from, ahead of the vitamins and minerals. */}
-      <Results targets={targets} goal={profile.goal} growing={ageOf(profile) < ADULT_AGE} />
+      <Results targets={targets} goal={goal} growing={growing} />
 
       <OwnGoals targets={targets} />
 
@@ -126,9 +131,10 @@ export function MacroCalculator({ compact = false, onDone }: { compact?: boolean
  * The person's details the calculator works from: the units, sex, age, height, weight, how active
  * they are and their goal. Saved as they're typed; shared by the calculator and the profile.
  */
-export function BodyDetails({ simple = false }: { simple?: boolean }) {
+export const BodyDetails = memo(function BodyDetails({ simple = false }: { simple?: boolean }) {
   const palette = usePalette();
-  const profile = useProfile();
+  // All of the details but the pace, which the pace picker under them follows by itself.
+  const profile = useProfileDetails();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const us = profile.units === 'us';
   const feet = heightUnitOf(profile) === 'ftin';
@@ -271,7 +277,10 @@ export function BodyDetails({ simple = false }: { simple?: boolean }) {
       {settingsOpen && <LanguageMenu open onClose={() => setSettingsOpen(false)} />}
     </>
   );
-}
+});
+
+const goalOf = (profile: ProfileState) => profile.goal;
+const isGrowing = (profile: ProfileState) => ageOf(profile) < ADULT_AGE;
 
 /**
  * How fast to lose or gain, a week, in the person's own weight unit, and the weight they're aiming
@@ -519,13 +528,14 @@ function OwnGoals({ targets }: { targets: DailyTargets | null }) {
  * How much of each nutrient a day the person needs, by their age and sex, and with "Set your own"
  * a box on each to type their own amount over it.
  */
-function NutrientNeeds() {
+const NutrientNeeds = memo(function NutrientNeeds() {
   const palette = usePalette();
   const person = usePerson();
-  const profile = useProfile();
+  // Only the needs typed in: a long list, kept as it is when the pace or the calories change.
+  const customNeeds = useProfileSelect(customNeedsOf);
   const [editing, setEditing] = useState(false);
   const standard = { ...person, custom: undefined };
-  const anyOwn = Object.values(profile.customNeeds ?? {}).some(Boolean);
+  const anyOwn = Object.values(customNeeds ?? {}).some(Boolean);
 
   // Each nutrient once, in the first section it shows in; protein, carbs and fat follow the calories above.
   const seen = new Set<NutrientKey>(['protein', 'carbs', 'fat']);
@@ -580,17 +590,19 @@ function NutrientNeeds() {
         <Labeled key={section.id} label={t(section.title)}>
           <View style={[styles.list, { backgroundColor: palette.card, borderColor: palette.border }]}>
             {defs.map((def, i) => (
-              <NeedRow key={def.key} def={def} first={i === 0} editing={editing} own={profile.customNeeds?.[def.key] ?? ''} />
+              <NeedRow key={def.key} def={def} first={i === 0} editing={editing} own={customNeeds?.[def.key] ?? ''} />
             ))}
           </View>
         </Labeled>
       ))}
     </View>
   );
-}
+});
+
+const customNeedsOf = (profile: ProfileState) => profile.customNeeds;
 
 /** One nutrient's daily need: the amount, or a box to type your own over it while editing. */
-function NeedRow({ def, first, editing, own }: { def: NutrientDef; first: boolean; editing: boolean; own: string }) {
+const NeedRow = memo(function NeedRow({ def, first, editing, own }: { def: NutrientDef; first: boolean; editing: boolean; own: string }) {
   const palette = usePalette();
   const person = usePerson();
   const standard = standardTargetOf(def, { ...person, custom: undefined });
@@ -642,7 +654,7 @@ function NeedRow({ def, first, editing, own }: { def: NutrientDef; first: boolea
       </View>
     </Pressable>
   );
-}
+});
 
 /** The calories the Daily Values are set for: the usual adult's day, the "average" the results compare with. */
 const AVERAGE_KCAL = 2000;

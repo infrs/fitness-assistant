@@ -1,9 +1,11 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { router, usePathname } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { getHeaderTitle, Header } from 'expo-router/react-navigation';
+import { memo, useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { Animated, BackHandler, Easing, Platform, useWindowDimensions } from 'react-native';
 import { takeBackStep } from '../../backSteps';
 import { whenIdle } from '../../idleQueue';
+import { KeepTabsDrawn } from '../../components/ui/KeepTabsDrawn';
 import { KeyboardRoom } from '../../components/ui/KeyboardRoom';
 import { RAIL_FROM, SLIDE_MS, TabBar, type TabItem } from '../../components/ui/TabBar';
 import { arabicFamily, DISPLAY_BOLD, JAPANESE_FAMILY, weightOf } from '../../fonts';
@@ -44,16 +46,34 @@ export default function TabsLayout() {
   // The pages lie side by side in the tabs' order, and the one tapped slides across into view
   // while the one left slides out the other way, on the native driver, with the tab bar's mark.
   // Each page's progress runs from -1 (off to the start side) through 0 (in view) to 1 (off to
-  // the end side). Arabic mirrors the tabs, so the pages slide the other way.
+  // the end side). Arabic mirrors the tabs, so the pages slide the other way. A page all the way
+  // out of view is see-through as well (opacity 0, on the same native driver), so the phone skips
+  // drawing it altogether, whatever is on it: only the page in view, and the two on the move during
+  // a slide, are ever drawn.
   const slide = useMemo(() => {
     const across = width * (isRTL() ? -1 : 1);
     return ({ current }: { current: { progress: Animated.AnimatedInterpolation<number> } }) => ({
-      sceneStyle: { transform: [{ translateX: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-across, 0, across] }) }] },
+      sceneStyle: {
+        opacity: current.progress.interpolate({ inputRange: [-1, -0.999, 0.999, 1], outputRange: [0, 1, 1, 0] }),
+        transform: [{ translateX: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-across, 0, across] }) }],
+      },
     });
     // The language's direction comes with `language`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [width, language]);
   const bar = (section: Section, title: string) => ({ title, headerStyle: { backgroundColor: shellColor(palette, section) } });
+  // Made once a language, not on each tap, so the headers below see the same style and stay drawn.
+  const headerTitleStyle = useMemo(
+    () =>
+      language === 'ja'
+        ? { fontFamily: JAPANESE_FAMILY, fontWeight: weightOf(DISPLAY_BOLD), fontSize: 20 }
+        : { fontFamily: language === 'ar' ? arabicFamily(DISPLAY_BOLD) : DISPLAY_BOLD, fontSize: 20 },
+    [language],
+  );
+  // See-through, over the theme's backdrop that the root stack paints behind the tabs. The
+  // language's direction comes with `language`.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const sceneStyle = useMemo(() => ({ backgroundColor: 'transparent', direction: direction() }), [language]);
   const items: Record<string, TabItem> = {
     body: { label: t('Anatomy'), section: 'body', icon: 'body-outline', openIcon: 'body' },
     train: { label: t('Train'), section: 'exercise', icon: 'barbell-outline', openIcon: 'barbell' },
@@ -62,15 +82,19 @@ export default function TabsLayout() {
     journal: { label: t('Journal'), section: 'anatomy', icon: 'calendar-outline', openIcon: 'calendar' },
   };
   return (
-    <>
+    <KeepTabsDrawn>
     {/* On its own: it follows the route, and here it drew all the tabs and their bars again on each tap. */}
     <BackToHome />
     <Tabs
       backBehavior="initialRoute"
-      // The tabs out of view are taken off the window (the default). Kept on it, out of sight, as
-      // they were for a while, anything moving on any of them (the supporter's seal, the 3D body's
-      // web view) had Android draw the whole window again every frame, whichever tab was open:
-      // the whole app, the 3D body too, slowed to 15-20 frames a second on a phone.
+      // Every tab stays on the window once drawn, out of view and see-through (see `slide` and
+      // KeepTabsDrawn), so a tap only slides two pages that are already drawn. Taken off the window
+      // as it left (the default), a tab was drawn again from nothing each time it came back, its
+      // pictures and drawings with it: the moment's freeze before Home or the Journal slid in, on a
+      // phone. It once made everything slow down instead, while things kept moving on the tabs out of
+      // view (the supporter's seal, the home plates, the panel's handle): now each of those stops
+      // out of view.
+      detachInactiveScreens={false}
       // Each tab makes room for the keyboard while it is the one in view.
       screenLayout={({ children, navigation }) => <KeyboardRoom navigation={navigation}>{children}</KeyboardRoom>}
       tabBar={(props) => <TabBar {...props} items={items} rail={rail} />}
@@ -79,10 +103,16 @@ export default function TabsLayout() {
         tabBarPosition: rail ? 'left' : 'bottom',
         headerShadowVisible: false,
         headerTintColor: onShell(palette),
-        headerTitleStyle:
-          language === 'ja'
-            ? { fontFamily: JAPANESE_FAMILY, fontWeight: weightOf(DISPLAY_BOLD), fontSize: 20 }
-            : { fontFamily: language === 'ar' ? arabicFamily(DISPLAY_BOLD) : DISPLAY_BOLD, fontSize: 20 },
+        headerTitleStyle,
+        header: ({ layout, options, route: shown }) => (
+          <TabHeader
+            layout={layout}
+            title={getHeaderTitle(options, shown.name)}
+            headerStyle={options.headerStyle}
+            headerTintColor={options.headerTintColor}
+            headerTitleStyle={options.headerTitleStyle}
+          />
+        ),
         // Sliding, unless the phone asks for less motion. A page out of view sits a screen's width
         // away, so the see-through tabs never show through one another.
         // Always, even when the phone asks for reduced motion: Android does whenever its transition
@@ -91,14 +121,7 @@ export default function TabsLayout() {
         sceneStyleInterpolator: slide,
         // Drawn ahead while the app is idle (see WARM_ORDER), so a first tap slides straight away.
         lazy: !warm.has(route.name),
-        // See-through, over the theme's backdrop that the root stack paints behind the tabs.
-        sceneStyle: {
-          backgroundColor: 'transparent',
-          direction: direction(),
-        },
-        // A tab out of view doesn't draw again until it's back, so a change of theme, say, only
-        // draws the one in view straight away.
-        freezeOnBlur: Platform.OS !== 'web',
+        sceneStyle,
       })}
     >
       {/* The body's bar takes the open layer's colour; see body.tsx. */}
@@ -108,9 +131,18 @@ export default function TabsLayout() {
       <Tabs.Screen name="eat" options={bar('food', t('Eat'))} />
       <Tabs.Screen name="journal" options={bar('anatomy', t('Journal'))} />
     </Tabs>
-    </>
+    </KeepTabsDrawn>
   );
 }
+
+/**
+ * A tab's header bar, drawn again only when its title or colours change. The tabs' view makes
+ * every tab's header anew on each tap (as the slide starts and again as it ends), which drew all
+ * four of them again each time.
+ */
+const TabHeader = memo(function TabHeader(props: Pick<ComponentProps<typeof Header>, 'layout' | 'title' | 'headerStyle' | 'headerTintColor' | 'headerTitleStyle'>) {
+  return <Header {...props} headerShadowVisible={false} />;
+});
 
 /** The tabs' own screens, where Android's back button goes to the main menu. */
 const TAB_PATHS = new Set(['/body', '/train', '/eat', '/journal']);

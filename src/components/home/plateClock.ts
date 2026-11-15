@@ -1,6 +1,8 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useRef } from 'react';
 import { cancelAnimation, Easing, ReduceMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { whenSettled } from '../../idleQueue';
+import { SLIDE_MS } from '../ui/TabBar';
 
 /** How long a plate shows each of its pictures, the change into the next included. */
 export const STEP_MS = 3200;
@@ -8,6 +10,9 @@ export const STEP_MS = 3200;
 export const CHANGE_MS = 900;
 /** How long a plate holds each picture before it starts changing. */
 const HOLD_MS = STEP_MS - CHANGE_MS;
+
+/** How long the first picture holds once the app has settled (see usePlateClock). */
+const FIRST_HOLD_MS = 600;
 
 /** How far the plates' changes are apart, so they run across the grid one after another. */
 export const WAVE_MS = 800;
@@ -39,6 +44,7 @@ export function usePlateClock(steps: number, delay: number): SharedValue<number>
     useCallback(() => {
       const linear = { easing: Easing.linear, reduceMotion: ReduceMotion.Never };
       let timer: ReturnType<typeof setTimeout> | undefined;
+      let cancelSettled: (() => void) | undefined;
       // Read back once, on coming back; from then on the count is kept here, as reading the clock
       // from the JS thread waits on the UI thread.
       const at = clock.get();
@@ -56,17 +62,27 @@ export function usePlateClock(steps: number, delay: number): SharedValue<number>
         timer = setTimeout(change, STEP_MS);
       };
       if (at > whole + 1e-6) {
-        // Back on the screen in the middle of a change: that change finished, then on as before.
+        // Back on the screen in the middle of a change: that change finished once the tab has slid
+        // in (rather than while it slides), then on as before.
         const left = (whole + 1 - at) * CHANGE_MS;
-        clock.set(withTiming(whole + 1, { ...linear, duration: left }));
         next = whole + 2;
-        timer = setTimeout(change, left + HOLD_MS);
+        timer = setTimeout(() => {
+          clock.set(withTiming(whole + 1, { ...linear, duration: left }));
+          timer = setTimeout(change, left + HOLD_MS);
+        }, SLIDE_MS);
+      } else if (!started.current) {
+        // The first time: once the app has drawn its other tabs out of sight (see whenSettled), so
+        // the plates don't change while the phone is busiest; then a little after the plate before
+        // it, so the changes run across the grid.
+        cancelSettled = whenSettled(() => {
+          timer = setTimeout(change, delay + FIRST_HOLD_MS);
+        });
       } else {
-        // The first time, a little after the plate before it, so the changes run across the grid.
-        timer = setTimeout(change, (started.current ? 0 : delay) + HOLD_MS);
+        timer = setTimeout(change, HOLD_MS);
       }
       started.current = true;
       return () => {
+        cancelSettled?.();
         clearTimeout(timer);
         cancelAnimation(clock);
       };

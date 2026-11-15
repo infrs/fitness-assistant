@@ -42,13 +42,13 @@ const BASIS_OPTIONS = [
 // Made once, so rows that are already showing don't redraw when only the buttons above change.
 const foodKey = (item: RankedFood) => String(item.food.id);
 const RowGap = () => <View style={styles.gap} />;
-/** The rows drawn as the page slides in: what its first screen shows, under the buttons. */
-const FIRST_ROWS = 8;
+/** The rows drawn as the page slides in: what its first screen shows under the buttons, two on a phone. */
+const FIRST_ROWS = 3;
 
 export default function NutrientFoods() {
   const palette = usePalette();
   const foodUnit = useFoodUnit();
-  const params = useLocalSearchParams<{ key: string; area?: string; part?: string; hormoneEnzyme?: string }>();
+  const params = useLocalSearchParams<{ key: string; area?: string; part?: string; hormoneEnzyme?: string; date?: string }>();
   const nutrient: NutrientDef | undefined = NUTRIENTS_BY_KEY[params.key as NutrientKey];
   const area = params.area ? BODY_AREA_BY_ID[params.area as BodyAreaId] : undefined;
   // Opened from a part on the 3D body: its own reason, else its area's. Or from a hormone or enzyme.
@@ -227,7 +227,7 @@ export default function NutrientFoods() {
         </Text>
       )}
       {/* The day on a scale: the need, the upper limit in red, and what was had today. */}
-      <IntakeScale nutrient={nutrient} need={dailyTargetOf(nutrient, targets, person)} />
+      <IntakeScale nutrient={nutrient} need={dailyTargetOf(nutrient, targets, person)} date={params.date} />
       {nutrient.estimated && (
         <Text style={[styles.dv, { color: palette.textMuted }]}>
           {t('USDA doesn’t measure it, so amounts are estimates from {source}, for the foods they cover.', { source: t(nutrient.estimated) })}

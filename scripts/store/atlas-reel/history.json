@@ -1,0 +1,39 @@
+[
+  {
+    "id": "template-e",
+    "date": "2026-11-15",
+    "concept": "The approved look (canvas template E): muscles → chest picked → best-first list with reps → heart → magnesium bars with a ring → tiles end card. 12 s.",
+    "duration": 12,
+    "fingerprint": [
+      "counter:ticks",
+      "end:tiles",
+      "enter:dissolve",
+      "key:default",
+      "panel:bars:bars:rise",
+      "panel:picks:list:rise",
+      "title:rise"
+    ],
+    "file": "https://claude.ai/artifact/MqvxfVoaUY5pcidJC8eHjN (project/TplMix.dc.html)"
+  },
+  {
+    "id": "whole-app-20s",
+    "date": "2026-11-15",
+    "concept": "Muscle → best-first exercises (carousel of reps) → organ → its needs → foods (columns) → plan/log/track → themes → medallion end card.",
+    "duration": 20.79,
+    "fingerprint": [
+      "counter:ring",
+      "end:tiles",
+      "enter:dissolve",
+      "enter:iris",
+      "enter:scan",
+      "enter:wipe",
+      "key:default",
+      "panel:bars:columns:slide",
+      "panel:picks:carousel:rise",
+      "title:rise",
+      "title:wipe",
+      "title:words"
+    ],
+    "file": "assets/store/motion/export/whole-app-20s.mp4"
+  }
+]

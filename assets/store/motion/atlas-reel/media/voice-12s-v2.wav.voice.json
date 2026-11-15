@@ -1,0 +1,284 @@
+{
+ "file": "R:\\projects\\fitness assistant\\assets\\store\\motion\\atlas-reel\\media\\voice-12s-v2.wav",
+ "duration": 11.46,
+ "source": "estimate",
+ "splicedFrom": "R:\\projects\\fitness assistant\\assets\\store\\motion\\atlas-reel\\media\\voice-20s.mp3",
+ "take": "0:0-2,1,4,6,11-14",
+ "words": [
+  {
+   "w": "Tap",
+   "start": 0.13,
+   "end": 0.34,
+   "phrase": 0
+  },
+  {
+   "w": "any",
+   "start": 0.34,
+   "end": 0.77,
+   "phrase": 0
+  },
+  {
+   "w": "muscle",
+   "start": 0.77,
+   "end": 1.2,
+   "phrase": 0
+  },
+  {
+   "w": "and",
+   "start": 1.62,
+   "end": 1.78,
+   "phrase": 1
+  },
+  {
+   "w": "it",
+   "start": 1.78,
+   "end": 1.95,
+   "phrase": 1
+  },
+  {
+   "w": "shows",
+   "start": 1.95,
+   "end": 2.11,
+   "phrase": 1
+  },
+  {
+   "w": "you",
+   "start": 2.11,
+   "end": 2.27,
+   "phrase": 1
+  },
+  {
+   "w": "the",
+   "start": 2.27,
+   "end": 2.43,
+   "phrase": 1
+  },
+  {
+   "w": "exercises",
+   "start": 2.43,
+   "end": 3.08,
+   "phrase": 1
+  },
+  {
+   "w": "that",
+   "start": 3.08,
+   "end": 3.25,
+   "phrase": 1
+  },
+  {
+   "w": "train",
+   "start": 3.25,
+   "end": 3.41,
+   "phrase": 1
+  },
+  {
+   "w": "it.",
+   "start": 3.41,
+   "end": 3.57,
+   "phrase": 1
+  },
+  {
+   "w": "Now",
+   "start": 4.15,
+   "end": 4.35,
+   "phrase": 2
+  },
+  {
+   "w": "tap",
+   "start": 4.35,
+   "end": 4.55,
+   "phrase": 2
+  },
+  {
+   "w": "an",
+   "start": 4.55,
+   "end": 4.75,
+   "phrase": 2
+  },
+  {
+   "w": "organ.",
+   "start": 4.75,
+   "end": 5.15,
+   "phrase": 2
+  },
+  {
+   "w": "and",
+   "start": 5.73,
+   "end": 5.92,
+   "phrase": 3
+  },
+  {
+   "w": "see",
+   "start": 5.92,
+   "end": 6.11,
+   "phrase": 3
+  },
+  {
+   "w": "the",
+   "start": 6.11,
+   "end": 6.3,
+   "phrase": 3
+  },
+  {
+   "w": "foods",
+   "start": 6.3,
+   "end": 6.49,
+   "phrase": 3
+  },
+  {
+   "w": "that",
+   "start": 6.49,
+   "end": 6.68,
+   "phrase": 3
+  },
+  {
+   "w": "feed",
+   "start": 6.68,
+   "end": 6.87,
+   "phrase": 3
+  },
+  {
+   "w": "it.",
+   "start": 6.87,
+   "end": 7.06,
+   "phrase": 3
+  },
+  {
+   "w": "Body",
+   "start": 7.64,
+   "end": 8.05,
+   "phrase": 4
+  },
+  {
+   "w": "Atlas.",
+   "start": 8.05,
+   "end": 8.46,
+   "phrase": 4
+  },
+  {
+   "w": "Free,",
+   "start": 8.83,
+   "end": 9.2,
+   "phrase": 5
+  },
+  {
+   "w": "offline,",
+   "start": 9.46,
+   "end": 10.04,
+   "phrase": 6
+  },
+  {
+   "w": "no",
+   "start": 10.23,
+   "end": 10.45,
+   "phrase": 7
+  },
+  {
+   "w": "account.",
+   "start": 10.45,
+   "end": 10.88,
+   "phrase": 7
+  }
+ ],
+ "phrases": [
+  {
+   "text": "Tap any muscle",
+   "start": 0.13,
+   "end": 1.2
+  },
+  {
+   "text": "and it shows you the exercises that train it.",
+   "start": 1.62,
+   "end": 3.57
+  },
+  {
+   "text": "Now tap an organ.",
+   "start": 4.15,
+   "end": 5.15
+  },
+  {
+   "text": "and see the foods that feed it.",
+   "start": 5.73,
+   "end": 7.06
+  },
+  {
+   "text": "Body Atlas.",
+   "start": 7.64,
+   "end": 8.46
+  },
+  {
+   "text": "Free,",
+   "start": 8.83,
+   "end": 9.2
+  },
+  {
+   "text": "offline,",
+   "start": 9.46,
+   "end": 10.04
+  },
+  {
+   "text": "no account.",
+   "start": 10.23,
+   "end": 10.88
+  }
+ ],
+ "checks": [
+  {
+   "phrase": 0,
+   "text": "Tap any muscle",
+   "expected": 1,
+   "heard": 0,
+   "ok": true
+  },
+  {
+   "phrase": 1,
+   "text": "and it shows you the exercises that train it.",
+   "expected": 7,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 2,
+   "text": "Now tap an organ.",
+   "expected": 0,
+   "heard": 0,
+   "ok": true
+  },
+  {
+   "phrase": 3,
+   "text": "and see the foods that feed it.",
+   "expected": 6,
+   "heard": 3,
+   "ok": true
+  },
+  {
+   "phrase": 4,
+   "text": "Body Atlas.",
+   "expected": 1,
+   "heard": 0,
+   "ok": true
+  },
+  {
+   "phrase": 5,
+   "text": "Free,",
+   "expected": 1,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 6,
+   "text": "offline,",
+   "expected": 2,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 7,
+   "text": "no account.",
+   "expected": 0,
+   "heard": 0,
+   "ok": true
+  }
+ ],
+ "estimatedCuts": true
+}

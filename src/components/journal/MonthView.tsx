@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { memo, useState } from 'react';
+import { memo, startTransition, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { burnedOn } from '../../data/burn';
 import { totalsOf } from '../../data/foodBenefits';
@@ -82,22 +82,30 @@ function MonthViewPage({ journal, active = true }: { journal: Map<string, DayLog
   // What the week's training burned, each day at the weight logged by then (see data/burn.ts).
   const burnedTotal = workouts.reduce((n, l) => n + (burnedOn(journal, l.date, person) ?? 0), 0);
 
-  // The page under the grid always belongs to the month on screen.
+  // The page under the grid always belongs to the month on screen. The new month is drawn without
+  // holding the screen up, so the arrow shows its press straight away; quick taps each count, from
+  // the month the last one asked for.
+  const aimedMonth = useRef(month);
   const shift = (by: number) => {
-    const next = new Date(month.getFullYear(), month.getMonth() + by, 1);
-    setMonth(next);
-    setChosen(dayIn(next));
+    const from = aimedMonth.current;
+    const next = new Date(from.getFullYear(), from.getMonth() + by, 1);
+    aimedMonth.current = next;
+    startTransition(() => {
+      setMonth(next);
+      setChosen(dayIn(next));
+    });
   };
   const train = trainInk(palette);
   const food = foodInk(palette);
-  const note = noteInk(palette);
-  const chosenInk = palette.dark ? shellColor(palette, 'anatomy') : readableOnWhite(palette.anatomy);
   const chosenPast = chosen <= dayKey(today);
+  const todayKey = dayKey(today);
 
   // The first time: the switch, the calendar and its marks, then the chosen day's page, block by
   // block, and the backup at the foot. Each step starts from today with its blocks shut.
   const toToday = () => {
-    setMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+    const start = new Date(today.getFullYear(), today.getMonth(), 1);
+    aimedMonth.current = start;
+    setMonth(start);
     setChosen(dayKey(today));
     setOpen(null);
   };
@@ -174,121 +182,34 @@ function MonthViewPage({ journal, active = true }: { journal: Map<string, DayLog
         </View>
 
         <View ref={monthTarget} collapsable={false} style={{ gap: GAP }}>
-          <View style={styles.week}>
-            {Array.from({ length: 7 }, (_, d) => (
-              <Text key={d} style={[styles.weekday, { width: cell, color: palette.textMuted }]}>
-                {weekdayName(d, 'narrow')}
-              </Text>
-            ))}
-          </View>
+          <Weekdays cell={cell} />
           {/* Every week stays drawn while a block is open, so nothing above the page moves. */}
           {weeks.map((week, w) => (
-              <View key={w} style={styles.week}>
-                {week.map((date, d) => {
-                  if (!date) return <View key={d} style={{ width: cell }} />;
-                  const key = dayKey(date);
-                  const log = journal.get(key);
-                  const picture = leadPicture(log);
-                  const dayBurn = trained(log) ? burnedOn(journal, key, person) : undefined;
-                  const isToday = key === dayKey(today);
-                  const isChosen = key === chosen;
-                  const future = date > today && !isToday;
-                  return (
-                    <Pressable
-                      key={d}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: isChosen }}
-                      accessibilityLabel={[dayTitle(date), log?.workout ? t(log.workout.name) : null, log?.cardio?.length ? t('Cardio') : null, log?.foods.length ? t('Food logged') : null, log?.note ? t('Note') : null]
-                        .filter(Boolean)
-                        .join('. ')}
-                      onPress={() => setChosen(key)}
-                      style={({ pressed }) => [
-                        styles.cell,
-                        {
-                          width: cell,
-                          height: Math.round(cell * 1.28),
-                          // Days still to come are left blank, like a printed page's.
-                          // The chosen day in the journal's sepia, so it isn't taken for today's ink ring.
-                          borderColor: isChosen ? chosenInk : future ? 'transparent' : palette.border,
-                          borderWidth: isChosen ? 2 : 1,
-                          backgroundColor: trained(log)
-                            ? palette.exerciseSoft
-                            : pressed
-                              ? palette.cardPressed
-                              : future
-                                ? 'transparent'
-                                : palette.card,
-                        },
-                      ]}
-                    >
-                      {picture && (
-                        <View style={[styles.pictureBox, dayBurn !== undefined && styles.pictureAboveBurn]}>
-                          <Image fadeDuration={0} source={picture.start} resizeMode="contain" style={styles.picture} accessibilityIgnoresInvertColors />
-                        </View>
-                      )}
-                      {/* On a picture the date sits on a paper backing, like a plate label. */}
-                      <View
-                        style={[
-                          styles.dateRing,
-                          picture && { backgroundColor: `${palette.card}e6` },
-                          isToday && {
-                            borderColor: palette.text,
-                            backgroundColor: palette.card,
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.date,
-                            {
-                              color: future ? palette.textMuted : palette.text,
-                            },
-                          ]}
-                        >
-                          {date.getDate()}
-                        </Text>
-                      </View>
-                      {/* What the day's workout burned, under its picture. */}
-                      {dayBurn !== undefined && (
-                        <Text style={[styles.burn, { color: train }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.2}>
-                          {t('{kcal} kcal', { kcal: formatNumber(Math.round(dayBurn / 10) * 10) })}
-                        </Text>
-                      )}
-                      {log?.foods.length ? <View style={[styles.foodRule, { backgroundColor: food }]} /> : null}
-                      {/* A day with a note has a small leaf in its top corner. */}
-                      {log?.note ? (
-                        <View style={[styles.noteMark, picture && { backgroundColor: `${palette.card}e6` }]}>
-                          <Ionicons name="document-text" size={11} color={note} />
-                        </View>
-                      ) : null}
-                    </Pressable>
-                  );
-                })}
-              </View>
-            ))}
+            <View key={w} style={styles.week}>
+              {week.map((date, d) => {
+                if (!date) return <View key={d} style={{ width: cell }} />;
+                const key = dayKey(date);
+                const log = journal.get(key);
+                return (
+                  <DayCell
+                    key={d}
+                    dateKey={key}
+                    log={log}
+                    burn={trained(log) ? burnedOn(journal, key, person) : undefined}
+                    cell={cell}
+                    isToday={key === todayKey}
+                    isChosen={key === chosen}
+                    future={key > todayKey}
+                    onChoose={setChosen}
+                  />
+                );
+              })}
+            </View>
+          ))}
         </View>
 
         {/* The key to the marks, as under a plate. */}
-        {(
-          <View style={styles.legend}>
-            <View style={styles.legendItem}>
-              <View style={[styles.legendTrain, { backgroundColor: palette.exerciseSoft, borderColor: train }]} />
-              <Text style={[styles.legendLabel, { color: palette.textMuted }]}>{t('Workout')}</Text>
-            </View>
-            <View style={styles.legendItem}>
-              <View style={[styles.legendFood, { backgroundColor: food }]} />
-              <Text style={[styles.legendLabel, { color: palette.textMuted }]}>{t('Food logged')}</Text>
-            </View>
-            <View style={styles.legendItem}>
-              <Ionicons name="document-text" size={13} color={note} />
-              <Text style={[styles.legendLabel, { color: palette.textMuted }]}>{t('Note')}</Text>
-            </View>
-            <View style={styles.legendItem}>
-              <View style={[styles.legendToday, { borderColor: palette.text }]} />
-              <Text style={[styles.legendLabel, { color: palette.textMuted }]}>{t('Today')}</Text>
-            </View>
-          </View>
-        )}
+        <Legend />
 
         {/* The chosen week's totals, a line each for its training and its food. */}
         {(workouts.length > 0 || fed.length > 0) && (
@@ -328,6 +249,121 @@ function MonthViewPage({ journal, active = true }: { journal: Map<string, DayLog
     </View>
   );
 }
+
+/**
+ * A day in the grid: its date, its workout's picture on crimson, what that burned, a green rule for
+ * food and a leaf for a note. Drawn again only when one of those changes, so choosing a day or
+ * opening a block draws two days again, not the whole month.
+ */
+const DayCell = memo(function DayCell({
+  dateKey,
+  log,
+  burn,
+  cell,
+  isToday,
+  isChosen,
+  future,
+  onChoose,
+}: {
+  dateKey: string;
+  log: DayLog | undefined;
+  burn: number | undefined;
+  cell: number;
+  isToday: boolean;
+  isChosen: boolean;
+  future: boolean;
+  onChoose: (key: string) => void;
+}) {
+  const palette = usePalette();
+  const date = dateOf(dateKey);
+  const picture = leadPicture(log);
+  const didTrain = trained(log);
+  // The chosen day in the journal's sepia, so it isn't taken for today's ink ring.
+  const chosenInk = palette.dark ? shellColor(palette, 'anatomy') : readableOnWhite(palette.anatomy);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: isChosen }}
+      accessibilityLabel={[dayTitle(date), log?.workout ? t(log.workout.name) : null, log?.cardio?.length ? t('Cardio') : null, log?.foods.length ? t('Food logged') : null, log?.note ? t('Note') : null]
+        .filter(Boolean)
+        .join('. ')}
+      onPress={() => onChoose(dateKey)}
+      style={({ pressed }) => [
+        styles.cell,
+        {
+          width: cell,
+          height: Math.round(cell * 1.28),
+          // Days still to come are left blank, like a printed page's.
+          borderColor: isChosen ? chosenInk : future ? 'transparent' : palette.border,
+          borderWidth: isChosen ? 2 : 1,
+          backgroundColor: didTrain ? palette.exerciseSoft : pressed ? palette.cardPressed : future ? 'transparent' : palette.card,
+        },
+      ]}
+    >
+      {picture && (
+        <View style={[styles.pictureBox, burn !== undefined && styles.pictureAboveBurn]}>
+          <Image fadeDuration={0} resizeMethod="resize" source={picture.start} resizeMode="contain" style={styles.picture} accessibilityIgnoresInvertColors />
+        </View>
+      )}
+      {/* On a picture the date sits on a paper backing, like a plate label. */}
+      <View style={[styles.dateRing, picture && { backgroundColor: `${palette.card}e6` }, isToday && { borderColor: palette.text, backgroundColor: palette.card }]}>
+        <Text style={[styles.date, { color: future ? palette.textMuted : palette.text }]}>{date.getDate()}</Text>
+      </View>
+      {/* What the day's workout burned, under its picture. */}
+      {burn !== undefined && (
+        <Text style={[styles.burn, { color: trainInk(palette) }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.2}>
+          {t('{kcal} kcal', { kcal: formatNumber(Math.round(burn / 10) * 10) })}
+        </Text>
+      )}
+      {log?.foods.length ? <View style={[styles.foodRule, { backgroundColor: foodInk(palette) }]} /> : null}
+      {/* A day with a note has a small leaf in its top corner. */}
+      {log?.note ? (
+        <View style={[styles.noteMark, picture && { backgroundColor: `${palette.card}e6` }]}>
+          <Ionicons name="document-text" size={11} color={noteInk(palette)} />
+        </View>
+      ) : null}
+    </Pressable>
+  );
+});
+
+/** The days of the week over the grid, Monday first. */
+const Weekdays = memo(function Weekdays({ cell }: { cell: number }) {
+  const palette = usePalette();
+  return (
+    <View style={styles.week}>
+      {Array.from({ length: 7 }, (_, d) => (
+        <Text key={d} style={[styles.weekday, { width: cell, color: palette.textMuted }]}>
+          {weekdayName(d, 'narrow')}
+        </Text>
+      ))}
+    </View>
+  );
+});
+
+/** The key to the marks, as under a plate; the same for every month. */
+const Legend = memo(function Legend() {
+  const palette = usePalette();
+  return (
+    <View style={styles.legend}>
+      <View style={styles.legendItem}>
+        <View style={[styles.legendTrain, { backgroundColor: palette.exerciseSoft, borderColor: trainInk(palette) }]} />
+        <Text style={[styles.legendLabel, { color: palette.textMuted }]}>{t('Workout')}</Text>
+      </View>
+      <View style={styles.legendItem}>
+        <View style={[styles.legendFood, { backgroundColor: foodInk(palette) }]} />
+        <Text style={[styles.legendLabel, { color: palette.textMuted }]}>{t('Food logged')}</Text>
+      </View>
+      <View style={styles.legendItem}>
+        <Ionicons name="document-text" size={13} color={noteInk(palette)} />
+        <Text style={[styles.legendLabel, { color: palette.textMuted }]}>{t('Note')}</Text>
+      </View>
+      <View style={styles.legendItem}>
+        <View style={[styles.legendToday, { borderColor: palette.text }]} />
+        <Text style={[styles.legendLabel, { color: palette.textMuted }]}>{t('Today')}</Text>
+      </View>
+    </View>
+  );
+});
 
 function MonthButton({ icon, label, onPress }: { icon: 'chevron-back' | 'chevron-forward'; label: string; onPress: () => void }) {
   const palette = usePalette();

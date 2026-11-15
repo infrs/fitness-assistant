@@ -18,7 +18,7 @@ export function ExerciseThumb({ id, size = 52, wash = false }: { id: string; siz
       ]}
     >
       {pictures ? (
-        <Image fadeDuration={0} source={pictures.start} resizeMode="contain" style={styles.picture} accessibilityIgnoresInvertColors />
+        <Image fadeDuration={0} resizeMethod="resize" source={pictures.start} resizeMode="contain" style={styles.picture} accessibilityIgnoresInvertColors />
       ) : (
         <Ionicons name="barbell-outline" size={size * 0.42} color={palette.textMuted} />
       )}

@@ -341,7 +341,7 @@ function Week({ active }: { active: boolean }) {
                   chosen && { borderColor: ink },
                 ]}
               >
-                <Text style={[styles.weekdayName, { color: chosen ? ink : palette.textMuted }]}>{settings.cycle ? t('Day {n}', { n: weekday + 1 }) : planDayName(weekday, undefined, 'short')}</Text>
+                <Text style={[styles.weekdayName, { color: chosen ? ink : palette.textMuted }]}>{settings.cycle ? t('Day {n}', { n: weekday + 1 }) : planDayName((dateOn(weekday).getDay() + 6) % 7, undefined, 'short')}</Text>
                 <View style={[styles.dateRing, isToday && { borderColor: palette.text }]}>
                   <Text style={[styles.date, { color: palette.text }]}>{dateOn(weekday).getDate()}</Text>
                 </View>

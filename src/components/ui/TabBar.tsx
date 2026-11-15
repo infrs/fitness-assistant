@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { useEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import Animated, { Easing, interpolateColor, makeMutable, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -56,10 +56,11 @@ function setBarHeight(height: number) {
 }
 
 /**
- * How long a tab's page takes to slide in, and the mark to reach it. Eased out, so two thirds of
- * the way is covered in the first 50 ms: it answers the tap at once, and still reads as a slide.
+ * How long a tab's page takes to slide in, and the mark to reach it. Eased out, so half the way is
+ * covered in the first 50 ms: it answers the tap at once, with enough frames after that (a dozen
+ * at 60 a second) to read as one smooth slide rather than a jump.
  */
-export const SLIDE_MS = 160;
+export const SLIDE_MS = 200;
 
 /** The open tab's mark: the matte tile behind its icon. */
 const MARK_WIDTH = 56;
@@ -112,24 +113,29 @@ export function TabBar({
   // The open tab's mark slides to the tab tapped, and its tint turns into the new tab's colour.
   // It only moves (a transform), so nothing is laid out again on any frame of the slide: moving
   // its edges, as it did, laid the bar out afresh 60 times a second while the page was drawing.
-  const [spots, setSpots] = useState<Record<number, { x: number; y: number; width: number; height: number }>>({});
+  const [spots, setSpots] = useState<Record<number, Spot>>({});
+  const spotsNow = useRef(spots);
+  useLayoutEffect(() => {
+    spotsNow.current = spots;
+  }, [spots]);
   const start = useSharedValue(-1);
   const tintAt = useSharedValue(state.index);
   const placed = useRef(false);
   /** The tab the mark was last sent to, straight from the touch, before the app has drawn anything. */
   const aimed = useRef(-1);
-  /** A finger came down on a tab, which went there already: its lift does nothing more. */
-  const touched = useRef(false);
   const spot = spots[state.index];
   /** Sends the mark to a tab, on the UI thread. */
-  const aim = (index: number, at = spots[index]) => {
-    if (!at) return;
-    aimed.current = index;
-    const to = rail ? at.y + MARK_TOP.rail : at.x + (at.width - MARK_WIDTH) / 2;
-    const ease = { duration: SLIDE_MS, easing: Easing.out(Easing.cubic) };
-    start.set(withTiming(to, ease));
-    tintAt.set(withTiming(index, ease));
-  };
+  const aim = useCallback(
+    (index: number, at = spotsNow.current[index]) => {
+      if (!at) return;
+      aimed.current = index;
+      const to = rail ? at.y + MARK_TOP.rail : at.x + (at.width - MARK_WIDTH) / 2;
+      const ease = { duration: SLIDE_MS, easing: Easing.out(Easing.cubic) };
+      start.set(withTiming(to, ease));
+      tintAt.set(withTiming(index, ease));
+    },
+    [rail, start, tintAt],
+  );
   useEffect(() => {
     if (!spot) return;
     if (!placed.current) {
@@ -143,21 +149,49 @@ export function TabBar({
     // like the back button), sent now.
     if (aimed.current === state.index) return;
     aim(state.index, spot);
-    // aim reads only what's listed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spot, state.index, rail, start, tintAt]);
-  const tints = state.routes.map((route) => {
-    const item = items[route.name];
-    if (!item) return 'transparent';
-    const color = item.section === 'body' ? palette.text : palette.dark ? shellColor(palette, item.section) : readableOnWhite(palette[item.section]);
-    return tint(color, 0.14);
-  });
+  }, [spot, state.index, rail, start, tintAt, aim]);
+  // The same list from tap to tap, so the mark's style isn't set up again on each one.
+  const tints = useMemo(
+    () =>
+      state.routes.map((route) => {
+        const item = items[route.name];
+        return item ? tint(inkOf(palette, item.section), 0.14) : 'transparent';
+      }),
+    [state.routes, items, palette],
+  );
   const markTop = rail ? 0 : MARK_TOP.bar;
   const mark = useAnimatedStyle(() => {
     const a = start.get();
     const color = tints.length > 1 ? interpolateColor(tintAt.get(), tints.map((_, i) => i), tints) : tints[0];
     return { opacity: a < 0 ? 0 : 1, backgroundColor: color, transform: rail ? [{ translateY: Math.max(0, a) }] : [{ translateX: Math.max(0, a) }] };
   });
+
+  // What the buttons do, the same from draw to draw (reading the latest tabs when pressed), so a
+  // tap draws again only the two buttons whose look changes, not all five.
+  const latest = useRef({ state, emitter, navigateToTab, aim });
+  useLayoutEffect(() => {
+    latest.current = { state, emitter, navigateToTab, aim };
+  });
+  const go = useCallback((index: number) => {
+    const { state: now, emitter: events, navigateToTab: open, aim: send } = latest.current;
+    if (now.index === index) return;
+    const key = now.routes[index].key;
+    const event = events.emit({ type: 'tabPress', target: key, canPreventDefault: true });
+    if (event.defaultPrevented) return;
+    send(index);
+    open(key);
+  }, []);
+  const hold = useCallback((index: number) => {
+    const { state: now, emitter: events } = latest.current;
+    events.emit({ type: 'tabLongPress', target: now.routes[index].key });
+  }, []);
+  const place = useCallback((index: number, at: Spot) => {
+    if (at.width <= 0) return;
+    setSpots((all) => {
+      const old = all[index];
+      return old && old.x === at.x && old.y === at.y && old.width === at.width && old.height === at.height ? all : { ...all, [index]: at };
+    });
+  }, []);
 
   if (style?.display === 'none') return null;
   const tabs = (
@@ -183,55 +217,21 @@ export function TabBar({
       {state.routes.map((route, index) => {
         const item = items[route.name];
         if (!item) return null;
-        const open = state.index === index;
-        // The ink section reads as the page's text; the others as their colour, dark enough on paper.
-        const color = item.section === 'body' ? palette.text : palette.dark ? shellColor(palette, item.section) : readableOnWhite(palette[item.section]);
-        // Goes the moment a finger touches the tab, not when it lifts: the mark sets off on the UI
-        // thread straight away, and the page follows as soon as it's drawn.
-        const go = () => {
-          if (open) return;
-          const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-          if (event.defaultPrevented) return;
-          aim(index);
-          navigateToTab(route.key);
-        };
         return (
-          <Pressable
+          <TabButton
             key={route.key}
-            onPressIn={() => {
-              touched.current = true;
-              go();
-            }}
-            // A screen reader activates a tab without touching it down; a touch has already gone.
-            onPress={() => {
-              if (!touched.current) go();
-              touched.current = false;
-            }}
-            onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
-            accessibilityRole="tab"
-            aria-selected={open}
-            accessibilityLabel={descriptors[route.key].options.tabBarAccessibilityLabel ?? item.label}
-            onLayout={(event) => {
-              const { x, y, width, height: h } = event.nativeEvent.layout;
-              if (width <= 0) return;
-              setSpots((all) => {
-                const old = all[index];
-                return old && old.x === x && old.y === y && old.width === width && old.height === h ? all : { ...all, [index]: { x, y, width, height: h } };
-              });
-            }}
-            style={rail ? styles.railTab : styles.tab}
-          >
-            {({ pressed }) => (
-              <>
-                <View style={[styles.mark, { backgroundColor: !open && pressed ? palette.cardPressed : 'transparent' }]}>
-                  <Ionicons name={open ? item.openIcon : item.icon} size={22} color={open ? color : palette.textMuted} />
-                </View>
-                <Text numberOfLines={1} style={[styles.label, { color: open ? color : palette.textMuted, fontWeight: open ? '600' : '500' }]}>
-                  {item.label}
-                </Text>
-              </>
-            )}
-          </Pressable>
+            index={index}
+            item={item}
+            open={state.index === index}
+            color={inkOf(palette, item.section)}
+            muted={palette.textMuted}
+            pressedColor={palette.cardPressed}
+            label={descriptors[route.key].options.tabBarAccessibilityLabel ?? item.label}
+            rail={rail}
+            onGo={go}
+            onHold={hold}
+            onPlace={place}
+          />
         );
       })}
     </View>
@@ -239,6 +239,86 @@ export function TabBar({
   // The rail stays as it is: it's beside the screen, not over its bottom.
   return rail ? tabs : <Animated.View style={[floats && styles.floating, slide]}>{tabs}</Animated.View>;
 }
+
+/** Where a tab sits in the bar, for the mark to go to it. */
+interface Spot {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** The ink section reads as the page's text; the others as their colour, dark enough on paper. */
+function inkOf(palette: ReturnType<typeof usePalette>, section: Section): string {
+  return section === 'body' ? palette.text : palette.dark ? shellColor(palette, section) : readableOnWhite(palette[section]);
+}
+
+/**
+ * One tab: drawn again only when its own look changes (opened or left), not on every tap of the
+ * others. It goes the moment a finger touches it, not when it lifts: the mark sets off on the UI
+ * thread straight away, and the page follows as soon as it's drawn.
+ */
+const TabButton = memo(function TabButton({
+  index,
+  item,
+  open,
+  color,
+  muted,
+  pressedColor,
+  label,
+  rail,
+  onGo,
+  onHold,
+  onPlace,
+}: {
+  index: number;
+  item: TabItem;
+  open: boolean;
+  color: string;
+  muted: string;
+  pressedColor: string;
+  label: string;
+  rail: boolean;
+  onGo: (index: number) => void;
+  onHold: (index: number) => void;
+  onPlace: (index: number, at: Spot) => void;
+}) {
+  /** A finger came down on the tab, which went there already: its lift does nothing more. */
+  const touched = useRef(false);
+  return (
+    <Pressable
+      onPressIn={() => {
+        touched.current = true;
+        onGo(index);
+      }}
+      // A screen reader activates a tab without touching it down; a touch has already gone.
+      onPress={() => {
+        if (!touched.current) onGo(index);
+        touched.current = false;
+      }}
+      onLongPress={() => onHold(index)}
+      accessibilityRole="tab"
+      aria-selected={open}
+      accessibilityLabel={label}
+      onLayout={(event) => {
+        const { x, y, width, height } = event.nativeEvent.layout;
+        onPlace(index, { x, y, width, height });
+      }}
+      style={rail ? styles.railTab : styles.tab}
+    >
+      {({ pressed }) => (
+        <>
+          <View style={[styles.mark, { backgroundColor: !open && pressed ? pressedColor : 'transparent' }]}>
+            <Ionicons name={open ? item.openIcon : item.icon} size={22} color={open ? color : muted} />
+          </View>
+          <Text numberOfLines={1} style={[styles.label, { color: open ? color : muted, fontWeight: open ? '600' : '500' }]}>
+            {item.label}
+          </Text>
+        </>
+      )}
+    </Pressable>
+  );
+});
 
 const styles = StyleSheet.create({
   // Over the bottom of the screen, which then has the whole height.

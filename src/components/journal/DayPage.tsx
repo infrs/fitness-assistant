@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { dayReport, kcalOf, MEALS, totalsOf } from '../../data/foodBenefits';
 import { formatNumber } from '../../data/format';
-import { sessionOnDate, usePlan } from '../../data/planner';
+import { isSkippedDay, sessionOnDate, toggleSkippedDay, usePlan, usePlanner } from '../../data/planner';
 import { dayKey, progressOf, type DayLog, type LoggedExercise, type LoggedSet } from '../../data/journal';
 import { dateOf, dayTitle } from '../../dates';
 import { CAPTION, DISPLAY, DISPLAY_BOLD, DISPLAY_ITALIC } from '../../fonts';
@@ -12,7 +12,7 @@ import { dirIcon, listSeparator, t, tn } from '../../i18n';
 import { readableOnWhite, shellColor, usePalette, type Palette } from '../../theme';
 import { foodInk, NO_FOODS } from '../eat/TodayLog';
 import { WaterBar } from '../eat/WaterBar';
-import { useBurnPerson, useFoodUnit, useProfile } from '../../profile';
+import { useBurnPerson, useFoodUnit, useProfileSelect } from '../../profile';
 import { dayText, shareText } from '../../shareText';
 import { usesFlOz, waterText } from '../../water';
 import { ExerciseThumb } from '../exercises/ExerciseThumb';
@@ -24,6 +24,7 @@ import { getDay, updateDay } from '../../journal';
 import { kgOf, shownWeight, unitLabel, useWeightUnit, weightText, type WeightUnit } from '../../weightUnits';
 import { burnedOn } from '../../data/burn';
 import { CardioLog, minutesText } from './CardioLog';
+import { ExerciseProgress, sessionsOf } from './ExerciseProgress';
 
 export const trainInk = (palette: Palette) => (palette.dark ? shellColor(palette, 'exercise') : readableOnWhite(palette.exercise));
 
@@ -61,13 +62,13 @@ export function DayPage({
   const toggle = onToggle ?? ((part: DayPart) => setOwn((o) => (o === part ? null : part)));
   const past = date <= dayKey(new Date());
   const plan = usePlan();
+  const skippedDay = isSkippedDay(dateOf(date), usePlanner());
   const stored = getDay(date)?.workout;
   const planned = stored?.session ? plan.find((s) => s.id === stored.session) : sessionOnDate(plan, dateOf(date));
   const workout = log?.workout;
   const foods = log?.foods ?? NO_FOODS;
   const count = (n: number) => (n === 1 ? t('1 exercise') : t('{n} exercises', { n }));
-  const profile = useProfile();
-  const us = usesFlOz(profile);
+  const us = useProfileSelect(usesFlOz);
   const foodUnit = useFoodUnit();
   const weightTarget = useTourTarget(tour ? 'journal.weight' : undefined);
   const trainingTarget = useTourTarget(tour ? 'journal.training' : undefined);
@@ -91,7 +92,9 @@ export function DayPage({
       ? past
         ? t('{session}, not logged yet', { session: t(planned.name) })
         : t('Planned: {list}', { list: t(planned.name) })
-      : t('Rest day');
+      : skippedDay
+        ? t('Skipped. The plan moved on a day.')
+        : t('Rest day');
   const water = log?.water ? t('{amount} water', { amount: waterText(log.water, us) }) : null;
   const foodLine = foods.length
     ? [
@@ -130,10 +133,12 @@ export function DayPage({
           <PartHead title={t('Training')} line={trainingLine} color={trainInk(palette)} open={open === 'training'} onPress={() => toggle('training')} />
         </View>
         {/* Up to today the day's workout is logged right here; a day to come shows what's planned. */}
+        {/* First, where a missed day is noticed: under the day's heading, before its sets. */}
+        {open === 'training' && !workout && (planned || skippedDay) ? <SkipDay date={date} skipped={skippedDay} /> : null}
         {open === 'training' &&
           (past ? (
             <>
-              <WorkoutEditor key={`${date}-${unit}-${stored?.session ?? ''}-${stored?.skipped?.length ?? 0}`} date={date} journal={journal} />
+              <WorkoutEditor key={`${date}-${unit}-${stored?.session ?? ''}-${stored?.skipped?.length ?? 0}-${skippedDay}`} date={date} journal={journal} />
               <CardioLog key={date} date={date} log={log} journal={journal} />
             </>
           ) : (
@@ -249,6 +254,32 @@ function WeightInput({ date, kg }: { date: string; kg: number | undefined }) {
   );
 }
 
+/**
+ * Skips a planned day that won't be trained (or takes the skip back): the day turns into a rest day
+ * and its session, with the rest of the plan after it, moves a day later, so a missed day doesn't
+ * leave the plan out of order.
+ */
+function SkipDay({ date, skipped }: { date: string; skipped: boolean }) {
+  const palette = usePalette();
+  return (
+    <View style={styles.skip}>
+      <Text style={[styles.skipNote, { color: palette.textMuted }]}>
+        {skipped
+          ? t('This session and the rest of your plan moved one day later.')
+          : t('Missed it? Skip the day and this session, with the rest of your plan, moves one day later.')}
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => toggleSkippedDay(dateOf(date))}
+        style={({ pressed }) => [styles.skipButton, { borderColor: palette.border }, pressed && { backgroundColor: palette.cardPressed }]}
+      >
+        <Ionicons name={skipped ? 'arrow-undo-outline' : 'play-skip-forward-outline'} size={17} color={palette.text} />
+        <Text style={[styles.skipLabel, { color: palette.text }]}>{skipped ? t('Undo skip') : t('Skip this day')}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 function Training({ date, log, journal }: { date: string; log: DayLog | undefined; journal: Map<string, DayLog> }) {
   const palette = usePalette();
   const unit = useWeightUnit();
@@ -290,10 +321,15 @@ function setsText(sets: LoggedSet[], unit: WeightUnit, seconds = false): string 
   return kg ? t('{weight} × {reps}', { weight: weightText(kg, unit), reps }) : t('{reps} reps', { reps });
 }
 
-/** An exercise done: its picture, name and sets, and how it moved since the last time. */
+/**
+ * An exercise done: its picture, name and sets, and how it moved since the last time; beside it, a
+ * button that opens its chart of every time it was done under it.
+ */
 function ExerciseLine({ date, done, journal }: { date: string; done: LoggedExercise; journal: Map<string, DayLog> }) {
   const palette = usePalette();
   const unit = useWeightUnit();
+  // The chart is worked out and drawn only once it's opened, so a day opens as fast as before.
+  const [charted, setCharted] = useState(false);
   const progress = useMemo(() => progressOf(journal, date, done), [journal, date, done]);
   const ink = trainInk(palette);
   const up = (progress.kg ?? progress.reps ?? 0) > 0;
@@ -308,34 +344,51 @@ function ExerciseLine({ date, done, journal }: { date: string; done: LoggedExerc
           })
         : t('Same');
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() =>
-        router.push({
-          pathname: '/exercises/[id]',
-          params: { id: done.exercise.id },
-        })
-      }
-      style={({ pressed }) => [
-        styles.line,
-        {
-          borderColor: palette.border,
-          backgroundColor: pressed ? palette.cardPressed : palette.card,
-        },
-      ]}
-    >
-      <ExerciseThumb id={done.exercise.id} size={52} />
-      <View style={{ flex: 1, gap: 3 }}>
-        <Text style={[styles.name, { color: palette.text }]} numberOfLines={2}>
-          {tn(done.exercise.name)}
-        </Text>
-        <Text style={[styles.sets, { color: palette.textMuted }]}>{setsText(done.sets, unit, done.seconds)}</Text>
+    <View style={[styles.lineBox, { borderColor: palette.border, backgroundColor: palette.card }]}>
+      <View style={styles.lineRow}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() =>
+            router.push({
+              pathname: '/exercises/[id]',
+              params: { id: done.exercise.id },
+            })
+          }
+          style={({ pressed }) => [styles.line, pressed && { backgroundColor: palette.cardPressed }]}
+        >
+          <ExerciseThumb id={done.exercise.id} size={52} />
+          <View style={{ flex: 1, gap: 3 }}>
+            <Text style={[styles.name, { color: palette.text }]} numberOfLines={2}>
+              {tn(done.exercise.name)}
+            </Text>
+            <Text style={[styles.sets, { color: palette.textMuted }]}>{setsText(done.sets, unit, done.seconds)}</Text>
+          </View>
+          <View style={styles.change}>
+            {(up || down) && <Ionicons name={up ? 'arrow-up' : 'arrow-down'} size={13} color={up ? ink : palette.textMuted} />}
+            <Text style={[styles.changeLabel, { color: up ? ink : palette.textMuted }]}>{change}</Text>
+          </View>
+        </Pressable>
+        {/* The exercise's chart, opened under it. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: charted }}
+          accessibilityLabel={t('Progress chart: {exercise}', { exercise: tn(done.exercise.name) })}
+          onPress={() => setCharted((on) => !on)}
+          hitSlop={4}
+          style={({ pressed }) => [
+            styles.chartButton,
+            { borderColor: charted ? ink : palette.border, backgroundColor: charted ? palette.exerciseSoft : pressed ? palette.cardPressed : palette.background },
+          ]}
+        >
+          <Ionicons name="stats-chart" size={16} color={charted ? ink : palette.textMuted} />
+        </Pressable>
       </View>
-      <View style={styles.change}>
-        {(up || down) && <Ionicons name={up ? 'arrow-up' : 'arrow-down'} size={13} color={up ? ink : palette.textMuted} />}
-        <Text style={[styles.changeLabel, { color: up ? ink : palette.textMuted }]}>{change}</Text>
-      </View>
-    </Pressable>
+      {charted && (
+        <View style={styles.lineChart}>
+          <ExerciseProgress sessions={sessionsOf(journal, done.exercise.id)} date={date} />
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -523,14 +576,32 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   quiet: { fontFamily: DISPLAY_ITALIC, fontSize: 16, lineHeight: 22 },
+  skip: { gap: 8, paddingHorizontal: 14, paddingTop: 2, paddingBottom: 12 },
+  skipNote: { fontSize: 13, lineHeight: 18 },
+  skipButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    borderWidth: 1,
+  },
+  skipLabel: { fontSize: 14, fontWeight: '600' },
+  lineBox: { borderTopWidth: StyleSheet.hairlineWidth },
+  lineRow: { flexDirection: 'row', alignItems: 'center' },
   line: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingHorizontal: 12,
+    paddingStart: 12,
+    paddingEnd: 8,
     paddingVertical: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
   },
+  chartButton: { width: 40, height: 40, marginEnd: 10, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  lineChart: { paddingHorizontal: 12, paddingBottom: 12 },
   name: { fontFamily: DISPLAY, fontSize: 17, lineHeight: 22 },
   sets: { fontSize: 14, lineHeight: 19, fontVariant: ['tabular-nums'] },
   change: { flexDirection: 'row', alignItems: 'center', gap: 3, maxWidth: 92 },

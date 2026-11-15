@@ -60,6 +60,15 @@ export function createStore<T extends object>(key: string, defaults: T) {
       return AsyncStorage.setItem(key, JSON.stringify(state)).catch(() => {});
     },
     useValue: () => useSyncExternalStore(subscribe, get, get),
+    /**
+     * A part of the state, picked by `select`: the screen draws again only when that part changes,
+     * not on every change to the rest. `select` returns a plain value, or the very same object
+     * while nothing it's made of changed (see stableOf in profile.ts).
+     */
+    useSelect: <S>(select: (state: T) => S): S => {
+      const pick = () => select(state);
+      return useSyncExternalStore(subscribe, pick, pick);
+    },
     useLoaded: () => useSyncExternalStore(subscribe, isLoaded, isLoaded),
   };
 }

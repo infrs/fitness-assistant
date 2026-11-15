@@ -10,8 +10,6 @@ import { Text } from '../ui/Text';
 import { phase } from './plateClock';
 import { THEME_FACES } from './ThemeFigure';
 
-/** As the home's PLATE_TEXT_SCALE: the most these words grow with the phone's text size. */
-const MAX_SCALE = 1.25;
 
 type Face = (typeof THEME_FACES)[number];
 
@@ -29,6 +27,8 @@ interface ThemeBlockProps {
   facts: [string, string];
   /** Something waiting inside, like today's free card. */
   flag?: string;
+  /** The words' size against the usual, which the home works out from the room it has. */
+  textScale: number;
 }
 
 /**
@@ -36,14 +36,17 @@ interface ThemeBlockProps {
  * backdrop, ink and the four sections' colours), and on each beat a slanted slash in the next
  * theme's colours sweeps across and leaves that theme behind it, round every theme.
  */
-export const ThemeBlock = memo(function ThemeBlock({ clock, width: estimate, height, numeral, title, facts, flag }: ThemeBlockProps) {
+export const ThemeBlock = memo(function ThemeBlock({ clock, width: estimate, height, numeral, title, facts, flag, textScale }: ThemeBlockProps) {
   const steps = THEME_FACES.length;
   // The block takes the width its plate really has, which on some phones comes out a little
   // narrower than the screen's width says (rounding, display size, insets): drawn at the width
   // worked out from the screen, its far side was cut off by the plate's edge, by a different
   // amount on each phone. The estimate only stands in until it's measured.
-  const [measured, setMeasured] = useState(0);
-  const width = measured || estimate;
+  const [measured, setMeasured] = useState<{ width: number; height: number } | null>(null);
+  const width = measured?.width || estimate;
+  // The faces' backdrops are drawn at the block's size from the start (see Backdrop), so a theme
+  // coming in is drawn once, not first at a guess and then again at the size it measured.
+  const faceHeight = measured?.height || height;
   // The slash crosses from the start side, which is the right in Arabic; moves aren't mirrored.
   const across = isRTL() ? -1 : 1;
   // The theme coming in shows from the start up to the slash, which crosses the block as it changes.
@@ -69,7 +72,7 @@ export const ThemeBlock = memo(function ThemeBlock({ clock, width: estimate, hei
     [steps],
   );
   const shown = [base, (base + 1) % steps, (base + 2) % steps];
-  const block = { width, height, numeral, title, facts, flag };
+  const block = { width, height, faceHeight, numeral, title, facts, flag, textScale };
   return (
     // At least `height`, and as tall as the words need at the phone's text size; every theme's
     // face fills the whole of it, so none is ever cut short.
@@ -78,8 +81,9 @@ export const ThemeBlock = memo(function ThemeBlock({ clock, width: estimate, hei
       onLayout={(event) => {
         // Not rounded: a theme coming in drawn even a fraction narrower than the block left a
         // sliver of the one before along the far edge until the change was over.
-        const next = event.nativeEvent.layout.width;
-        if (next > 0 && Math.abs(next - measured) > 0.01) setMeasured(next);
+        const { width: w, height: h } = event.nativeEvent.layout;
+        if (w <= 0 || h <= 0) return;
+        if (!measured || Math.abs(w - measured.width) > 0.01 || Math.abs(h - measured.height) > 0.5) setMeasured({ width: w, height: h });
       }}
     >
       {/* Unseen: the words laid out as a face lays them out, giving the block its height. */}
@@ -110,6 +114,7 @@ function sameBlock(a: ThemeBlockProps, b: ThemeBlockProps) {
     a.numeral === b.numeral &&
     a.title === b.title &&
     a.flag === b.flag &&
+    a.textScale === b.textScale &&
     a.facts[0] === b.facts[0] &&
     a.facts[1] === b.facts[1]
   );
@@ -129,10 +134,13 @@ function Faces({ clock, steps, which, shown, ...block }: { clock: SharedValue<nu
 interface BlockProps {
   width: number;
   height: number;
+  /** The block's measured height, which its words can make more than `height`. */
+  faceHeight: number;
   numeral: string;
   title: string;
   facts: [string, string];
   flag?: string;
+  textScale: number;
 }
 
 /** Kept as it is while the window of themes moves on, so a theme already drawn isn't drawn again. */
@@ -152,11 +160,13 @@ const FaceLayer = memo(function FaceLayer({ face, index, clock, steps, which, ..
  * One theme's block: its backdrop, a little home screen of the four plates in its colours, and the
  * plate's name and facts in its ink, with the theme's name.
  */
-function ThemeFace({ face, height, numeral, title, facts, flag, sizer = false }: { face: Face; sizer?: boolean } & BlockProps) {
+function ThemeFace({ face, width, height, faceHeight, numeral, title, facts, flag, textScale, sizer = false }: { face: Face; sizer?: boolean } & BlockProps) {
   const swatch = Math.min(Math.round(height * 0.3), 34);
+  // The words at the size the home has room for, not the phone's own (see the home's textScale).
+  const size = (style: { fontSize: number; lineHeight: number }) => ({ fontSize: style.fontSize * textScale, lineHeight: style.lineHeight * textScale });
   return (
     <View style={sizer ? null : styles.fill}>
-      {!sizer && <Backdrop backdrop={face.backdrop} scale={0.5} />}
+      {!sizer && <Backdrop backdrop={face.backdrop} scale={0.5} width={width} height={faceHeight} />}
       <View style={[styles.edge, { backgroundColor: face.edges[0] }]} />
       <View style={styles.face}>
         <View style={[styles.mini, { borderColor: face.border }]}>
@@ -168,27 +178,27 @@ function ThemeFace({ face, height, numeral, title, facts, flag, sizer = false }:
         </View>
         <View style={styles.words}>
           <View style={styles.titleRow}>
-            <Text style={[styles.numeral, { color: face.muted }]} maxFontSizeMultiplier={MAX_SCALE}>
+            <Text style={[styles.numeral, size(styles.numeral), { color: face.muted }]} allowFontScaling={false}>
               {numeral}
             </Text>
-            <Text style={[styles.title, { color: face.ink }]} numberOfLines={1} maxFontSizeMultiplier={MAX_SCALE}>
+            <Text style={[styles.title, size(styles.title), { color: face.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} allowFontScaling={false}>
               {title}
             </Text>
           </View>
           {facts.map((fact) => (
-            <Text key={fact} style={[styles.fact, { color: face.ink }]} numberOfLines={1} maxFontSizeMultiplier={MAX_SCALE}>
+            <Text key={fact} style={[styles.fact, size(styles.fact), { color: face.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} allowFontScaling={false}>
               {fact}
             </Text>
           ))}
           <View style={styles.nameRow}>
             <View style={[styles.dot, { backgroundColor: face.edges[1] }]} />
-            <Text style={[styles.name, { color: face.muted }]} numberOfLines={1} maxFontSizeMultiplier={MAX_SCALE}>
+            <Text style={[styles.name, size(styles.name), { color: face.muted }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} allowFontScaling={false}>
               {t(face.name)}
             </Text>
             {flag && (
               <View style={[styles.flag, { borderColor: face.edges[1] }]}>
                 <Ionicons name="gift-outline" size={12} color={face.ink} />
-                <Text style={[styles.flagLabel, { color: face.ink }]} numberOfLines={1} maxFontSizeMultiplier={MAX_SCALE}>
+                <Text style={[styles.flagLabel, size(styles.flagLabel), { color: face.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} allowFontScaling={false}>
                   {flag}
                 </Text>
               </View>

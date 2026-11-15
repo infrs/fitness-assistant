@@ -1,0 +1,571 @@
+{
+ "file": "R:\\projects\\fitness assistant\\assets\\store\\motion\\atlas-reel\\media\\voice-20s.mp3",
+ "duration": 20.193,
+ "words": [
+  {
+   "w": "Tap",
+   "start": 0.06,
+   "end": 0.27,
+   "phrase": 0
+  },
+  {
+   "w": "any",
+   "start": 0.27,
+   "end": 0.7,
+   "phrase": 0
+  },
+  {
+   "w": "muscle",
+   "start": 0.7,
+   "end": 1.13,
+   "phrase": 0
+  },
+  {
+   "w": "on",
+   "start": 1.13,
+   "end": 1.34,
+   "phrase": 0
+  },
+  {
+   "w": "this",
+   "start": 1.34,
+   "end": 1.55,
+   "phrase": 0
+  },
+  {
+   "w": "3D",
+   "start": 1.55,
+   "end": 1.76,
+   "phrase": 0
+  },
+  {
+   "w": "body...",
+   "start": 1.76,
+   "end": 2.19,
+   "phrase": 0
+  },
+  {
+   "w": "and",
+   "start": 2.62,
+   "end": 2.78,
+   "phrase": 1
+  },
+  {
+   "w": "it",
+   "start": 2.78,
+   "end": 2.95,
+   "phrase": 1
+  },
+  {
+   "w": "shows",
+   "start": 2.95,
+   "end": 3.11,
+   "phrase": 1
+  },
+  {
+   "w": "you",
+   "start": 3.11,
+   "end": 3.27,
+   "phrase": 1
+  },
+  {
+   "w": "the",
+   "start": 3.27,
+   "end": 3.43,
+   "phrase": 1
+  },
+  {
+   "w": "exercises",
+   "start": 3.43,
+   "end": 4.08,
+   "phrase": 1
+  },
+  {
+   "w": "that",
+   "start": 4.08,
+   "end": 4.25,
+   "phrase": 1
+  },
+  {
+   "w": "train",
+   "start": 4.25,
+   "end": 4.41,
+   "phrase": 1
+  },
+  {
+   "w": "it.",
+   "start": 4.41,
+   "end": 4.57,
+   "phrase": 1
+  },
+  {
+   "w": "Over",
+   "start": 5.01,
+   "end": 5.68,
+   "phrase": 2
+  },
+  {
+   "w": "twelve",
+   "start": 5.68,
+   "end": 6.02,
+   "phrase": 2
+  },
+  {
+   "w": "hundred,",
+   "start": 6.02,
+   "end": 6.35,
+   "phrase": 2
+  },
+  {
+   "w": "best",
+   "start": 6.63,
+   "end": 7.06,
+   "phrase": 3
+  },
+  {
+   "w": "first.",
+   "start": 7.06,
+   "end": 7.49,
+   "phrase": 3
+  },
+  {
+   "w": "Now",
+   "start": 8.06,
+   "end": 8.26,
+   "phrase": 4
+  },
+  {
+   "w": "tap",
+   "start": 8.26,
+   "end": 8.46,
+   "phrase": 4
+  },
+  {
+   "w": "an",
+   "start": 8.46,
+   "end": 8.66,
+   "phrase": 4
+  },
+  {
+   "w": "organ.",
+   "start": 8.66,
+   "end": 9.06,
+   "phrase": 4
+  },
+  {
+   "w": "Like",
+   "start": 9.48,
+   "end": 9.69,
+   "phrase": 5
+  },
+  {
+   "w": "your",
+   "start": 9.69,
+   "end": 9.9,
+   "phrase": 5
+  },
+  {
+   "w": "heart...",
+   "start": 9.9,
+   "end": 10.11,
+   "phrase": 5
+  },
+  {
+   "w": "and",
+   "start": 10.53,
+   "end": 10.72,
+   "phrase": 6
+  },
+  {
+   "w": "see",
+   "start": 10.72,
+   "end": 10.91,
+   "phrase": 6
+  },
+  {
+   "w": "the",
+   "start": 10.91,
+   "end": 11.1,
+   "phrase": 6
+  },
+  {
+   "w": "foods",
+   "start": 11.1,
+   "end": 11.29,
+   "phrase": 6
+  },
+  {
+   "w": "that",
+   "start": 11.29,
+   "end": 11.48,
+   "phrase": 6
+  },
+  {
+   "w": "feed",
+   "start": 11.48,
+   "end": 11.67,
+   "phrase": 6
+  },
+  {
+   "w": "it.",
+   "start": 11.67,
+   "end": 11.86,
+   "phrase": 6
+  },
+  {
+   "w": "Plan",
+   "start": 12.36,
+   "end": 12.59,
+   "phrase": 7
+  },
+  {
+   "w": "your",
+   "start": 12.59,
+   "end": 12.82,
+   "phrase": 7
+  },
+  {
+   "w": "week.",
+   "start": 12.82,
+   "end": 13.05,
+   "phrase": 7
+  },
+  {
+   "w": "Log",
+   "start": 13.38,
+   "end": 13.66,
+   "phrase": 8
+  },
+  {
+   "w": "your",
+   "start": 13.66,
+   "end": 13.94,
+   "phrase": 8
+  },
+  {
+   "w": "meals.",
+   "start": 13.94,
+   "end": 14.22,
+   "phrase": 8
+  },
+  {
+   "w": "Track",
+   "start": 14.5,
+   "end": 14.73,
+   "phrase": 9
+  },
+  {
+   "w": "it",
+   "start": 14.73,
+   "end": 14.96,
+   "phrase": 9
+  },
+  {
+   "w": "all.",
+   "start": 14.96,
+   "end": 15.19,
+   "phrase": 9
+  },
+  {
+   "w": "Make",
+   "start": 15.49,
+   "end": 15.79,
+   "phrase": 10
+  },
+  {
+   "w": "it",
+   "start": 15.79,
+   "end": 16.08,
+   "phrase": 10
+  },
+  {
+   "w": "yours.",
+   "start": 16.08,
+   "end": 16.38,
+   "phrase": 10
+  },
+  {
+   "w": "Body",
+   "start": 16.74,
+   "end": 17.15,
+   "phrase": 11
+  },
+  {
+   "w": "Atlas.",
+   "start": 17.15,
+   "end": 17.56,
+   "phrase": 11
+  },
+  {
+   "w": "Free,",
+   "start": 17.93,
+   "end": 18.3,
+   "phrase": 12
+  },
+  {
+   "w": "offline,",
+   "start": 18.56,
+   "end": 19.14,
+   "phrase": 13
+  },
+  {
+   "w": "no",
+   "start": 19.33,
+   "end": 19.55,
+   "phrase": 14
+  },
+  {
+   "w": "account.",
+   "start": 19.55,
+   "end": 19.98,
+   "phrase": 14
+  }
+ ],
+ "phrases": [
+  {
+   "text": "Tap any muscle on this 3D body...",
+   "start": 0.06,
+   "end": 2.19
+  },
+  {
+   "text": "and it shows you the exercises that train it.",
+   "start": 2.62,
+   "end": 4.57
+  },
+  {
+   "text": "Over twelve hundred,",
+   "start": 5.01,
+   "end": 6.35
+  },
+  {
+   "text": "best first.",
+   "start": 6.63,
+   "end": 7.49
+  },
+  {
+   "text": "Now tap an organ.",
+   "start": 8.06,
+   "end": 9.06
+  },
+  {
+   "text": "Like your heart...",
+   "start": 9.48,
+   "end": 10.11
+  },
+  {
+   "text": "and see the foods that feed it.",
+   "start": 10.53,
+   "end": 11.86
+  },
+  {
+   "text": "Plan your week.",
+   "start": 12.36,
+   "end": 13.05
+  },
+  {
+   "text": "Log your meals.",
+   "start": 13.38,
+   "end": 14.22
+  },
+  {
+   "text": "Track it all.",
+   "start": 14.5,
+   "end": 15.19
+  },
+  {
+   "text": "Make it yours.",
+   "start": 15.49,
+   "end": 16.38
+  },
+  {
+   "text": "Body Atlas.",
+   "start": 16.74,
+   "end": 17.56
+  },
+  {
+   "text": "Free,",
+   "start": 17.93,
+   "end": 18.3
+  },
+  {
+   "text": "offline,",
+   "start": 18.56,
+   "end": 19.14
+  },
+  {
+   "text": "no account.",
+   "start": 19.33,
+   "end": 19.98
+  }
+ ],
+ "source": "estimate",
+ "segments": [
+  [
+   0.06,
+   2.19
+  ],
+  [
+   2.62,
+   4.57
+  ],
+  [
+   5.01,
+   6.35
+  ],
+  [
+   6.63,
+   7.49
+  ],
+  [
+   8.06,
+   9.06
+  ],
+  [
+   9.48,
+   10.11
+  ],
+  [
+   10.53,
+   11.86
+  ],
+  [
+   12.36,
+   13.05
+  ],
+  [
+   13.38,
+   14.22
+  ],
+  [
+   14.5,
+   15.19
+  ],
+  [
+   15.49,
+   16.38
+  ],
+  [
+   16.74,
+   17.56
+  ],
+  [
+   17.93,
+   18.3
+  ],
+  [
+   18.56,
+   19.14
+  ],
+  [
+   19.33,
+   19.98
+  ]
+ ],
+ "checks": [
+  {
+   "phrase": 0,
+   "text": "Tap any muscle on this 3D body...",
+   "expected": 3,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 1,
+   "text": "and it shows you the exercises that train it.",
+   "expected": 7,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 2,
+   "text": "Over twelve hundred,",
+   "expected": 0,
+   "heard": 0,
+   "ok": true
+  },
+  {
+   "phrase": 3,
+   "text": "best first.",
+   "expected": 3,
+   "heard": 2,
+   "ok": true
+  },
+  {
+   "phrase": 4,
+   "text": "Now tap an organ.",
+   "expected": 0,
+   "heard": 0,
+   "ok": true
+  },
+  {
+   "phrase": 5,
+   "text": "Like your heart...",
+   "expected": 0,
+   "heard": 0,
+   "ok": true
+  },
+  {
+   "phrase": 6,
+   "text": "and see the foods that feed it.",
+   "expected": 6,
+   "heard": 3,
+   "ok": true
+  },
+  {
+   "phrase": 7,
+   "text": "Plan your week.",
+   "expected": 0,
+   "heard": 0,
+   "ok": true
+  },
+  {
+   "phrase": 8,
+   "text": "Log your meals.",
+   "expected": 1,
+   "heard": 0,
+   "ok": true
+  },
+  {
+   "phrase": 9,
+   "text": "Track it all.",
+   "expected": 0,
+   "heard": 0,
+   "ok": true
+  },
+  {
+   "phrase": 10,
+   "text": "Make it yours.",
+   "expected": 1,
+   "heard": 0,
+   "ok": true
+  },
+  {
+   "phrase": 11,
+   "text": "Body Atlas.",
+   "expected": 1,
+   "heard": 0,
+   "ok": true
+  },
+  {
+   "phrase": 12,
+   "text": "Free,",
+   "expected": 1,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 13,
+   "text": "offline,",
+   "expected": 2,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 14,
+   "text": "no account.",
+   "expected": 0,
+   "heard": 0,
+   "ok": true
+  }
+ ]
+}

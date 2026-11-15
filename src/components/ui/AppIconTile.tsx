@@ -7,5 +7,5 @@ import type { AppIcon } from '../../appIcons';
  * ring on a dark theme's card whenever a light background was picked.
  */
 export function AppIconTile({ icon, size }: { icon: AppIcon; size: number }) {
-  return <Image fadeDuration={0} source={icon.tile} style={{ width: size, height: size, borderRadius: size * 0.24 }} />;
+  return <Image fadeDuration={0} resizeMethod="resize" source={icon.tile} style={{ width: size, height: size, borderRadius: size * 0.24 }} />;
 }

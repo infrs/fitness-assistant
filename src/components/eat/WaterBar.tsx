@@ -6,7 +6,7 @@ import { timeText } from '../../dates';
 import { DISPLAY } from '../../fonts';
 import { t } from '../../i18n';
 import { useJournalDay } from '../../journal';
-import { useProfile } from '../../profile';
+import { useProfileSelect } from '../../profile';
 import { allowWaterReminders, REMINDERS_SUPPORTED } from '../../reminders';
 import { usePalette } from '../../theme';
 import {
@@ -31,8 +31,7 @@ import { foodInk } from './TodayLog';
  */
 export function WaterBar({ date, style }: { date: string; style?: StyleProp<ViewStyle> }) {
   const palette = usePalette();
-  const profile = useProfile();
-  const us = usesFlOz(profile);
+  const us = useProfileSelect(usesFlOz);
   const day = useJournalDay(date);
   const water = day?.water ?? 0;
   // The water in the day's food counts too: the goal is the whole day's need, from drinks and food.
@@ -153,7 +152,7 @@ const chipText = (ml: number, us: boolean) => String(us ? Math.round(ml / ML_PER
 function WaterSettingsPanel({ us, goal }: { us: boolean; goal: number }) {
   const palette = usePalette();
   const { reminders, goal: ownGoal } = useWaterSettings();
-  const calculated = calculatorGoalOf(useProfile());
+  const calculated = useProfileSelect(calculatorGoalOf);
   const [denied, setDenied] = useState(false);
   const ink = foodInk(palette);
   const step = us ? 8 * ML_PER_FL_OZ : 250;

@@ -14,7 +14,7 @@ import { dirIcon, listSeparator, t, tn } from '../../i18n';
 import { updateDay, useJournalDay } from '../../journal';
 import { saveMeal } from '../../meals';
 import { useDayEnergy } from '../../dayEnergy';
-import { useFoodUnit, useMacroTargets, usePerson } from '../../profile';
+import { useFoodUnit, useHasTargets, useMacroTargets, usePerson } from '../../profile';
 import { isPersonal, targetOf } from '../../data/dailyTargets';
 import { dangerColor, onShell, readableOnWhite, shellColor, usePalette, type Palette } from '../../theme';
 import { useTabScreenBottomInset } from '../ui/TabBar';
@@ -63,9 +63,10 @@ function TodayLogPage({ date: startDate, showFed = false, active = true }: { dat
   const report = dayReport(entries);
   // The day's name on top and its date under it, so the numbers never get cut off on a narrow phone.
   const headline = back === 0 ? t('Today') : back === 1 ? t('Yesterday') : weekdayTitle(date);
-  const targets = useMacroTargets();
+  // Only whether there are targets: with all of them, the whole tracker drew again on each change (the pace, say).
+  const hasTargets = useHasTargets();
   // The calculator shows here until the day's needs are worked out, then goes (it stays on the food pages).
-  const [calculating, setCalculating] = useState(() => !targets);
+  const [calculating, setCalculating] = useState(() => !hasTargets);
 
   // The first time: the switch, the day, the tally and water, a meal and how food is added, then
   // what the day's food gave, or where that shows once there's some. Each step is on today.
@@ -128,7 +129,7 @@ function TodayLogPage({ date: startDate, showFed = false, active = true }: { dat
         target: 'eat.totals',
         section: 'food',
         title: t('The day’s tally'),
-        text: targets
+        text: hasTargets
           ? t('Calories, protein, carbs, fiber and fat eaten so far, each against what you need for your goal. Tap one to see how it adds up.')
           : t('Calories, protein, carbs, fiber and fat eaten so far. Set your daily needs and each one gets a bar showing how far along you are.'),
       },
@@ -225,7 +226,7 @@ function TodayLogPage({ date: startDate, showFed = false, active = true }: { dat
 
         {entries.length > 0 && (
           <View ref={nutrientsTarget} collapsable={false}>
-            <Micronutrients entries={entries} drunk={day?.water ?? 0} />
+            <Micronutrients date={key} entries={entries} drunk={day?.water ?? 0} />
           </View>
         )}
         {report.length > 0 && (
@@ -512,7 +513,7 @@ type Panel = (typeof PANELS)[number]['id'];
  * ones to keep low against their limit, a section at a time. Names are given in full, like
  * "Vitamin B9 (Folate)".
  */
-function Micronutrients({ entries, drunk }: { entries: LoggedFood[]; drunk: number }) {
+function Micronutrients({ date, entries, drunk }: { date: string; entries: LoggedFood[]; drunk: number }) {
   const palette = usePalette();
   const person = usePerson();
   const [panel, setPanel] = useState<Panel>('vitamin');
@@ -598,7 +599,8 @@ function Micronutrients({ entries, drunk }: { entries: LoggedFood[]; drunk: numb
               onPress={() =>
                 router.push({
                   pathname: '/foods/nutrient/[key]',
-                  params: { key: n.key },
+                  // The day shown here, so the page's "eaten" bar is this day's too.
+                  params: { key: n.key, date },
                 })
               }
               style={({ pressed }) => [styles.micro, pressed && { backgroundColor: palette.cardPressed }]}
@@ -771,7 +773,8 @@ function FoodRow({ entry, date, first }: { entry: LoggedFood; date: string; firs
               onPress={() =>
                 router.push({
                   pathname: '/foods/item/[id]',
-                  params: { id: String(entry.food.id) },
+                  // Opens at the amount logged, so what's in it is what was eaten.
+                  params: { id: String(entry.food.id), servings: String(amount.servings), unit: amount.unit },
                 })
               }
               style={styles.textAction}

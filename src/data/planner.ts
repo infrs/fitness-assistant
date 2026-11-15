@@ -54,6 +54,11 @@ export interface PlanSettings {
    */
   cycle?: number;
   cycleStart?: string;
+  /**
+   * Days the person skipped (YYYY-MM-DD): each is a rest day, and the plan carries on from the day
+   * after it where it left off, so a missed day doesn't throw the order of the sessions out.
+   */
+  skipped?: string[];
 }
 
 /**
@@ -189,23 +194,52 @@ const keyOf = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 
 /** How many days the plan's pattern lasts before it repeats: 7, or the cycle's length. */
 export const planLength = (settings: Pick<PlanSettings, 'cycle'>) => settings.cycle ?? 7;
 
-/** The day of the plan a date falls on: its weekday (Monday 0), or its day in the cycle (day 1 is 0). */
-export function planDayOf(date: Date, settings: Pick<PlanSettings, 'cycle' | 'cycleStart'> = store.get()): number {
-  if (!settings.cycle) return (date.getDay() + 6) % 7;
+type PlanTiming = Pick<PlanSettings, 'cycle' | 'cycleStart' | 'skipped'>;
+
+/** How many skipped days come before a date: the plan runs that many days late by then. */
+const skippedBefore = (date: Date, skipped: readonly string[] | undefined) => {
+  const key = keyOf(date);
+  return skipped?.filter((k) => k < key).length ?? 0;
+};
+
+/** Whether a date was skipped (see PlanSettings.skipped): a rest day, with the plan moved on a day. */
+export const isSkippedDay = (date: Date, settings: PlanTiming = store.get()) => settings.skipped?.includes(keyOf(date)) ?? false;
+
+/**
+ * The day of the plan a date falls on: its weekday (Monday 0), or its day in the cycle (day 1 is 0),
+ * a day later for each day skipped before it.
+ */
+export function planDayOf(date: Date, settings: PlanTiming = store.get()): number {
+  const late = skippedBefore(date, settings.skipped);
+  if (!settings.cycle) return (((date.getDay() + 6 - late) % 7) + 7) % 7;
   const n = settings.cycle;
   const start = settings.cycleStart ? dateOfKey(settings.cycleStart) : date;
-  return (((dayNumber(date) - dayNumber(start)) % n) + n) % n;
+  return (((dayNumber(date) - late - dayNumber(start)) % n) + n) % n;
 }
 
 /** The first date of the cycle (or week) a date is in. */
-export function planPeriodStart(date: Date, settings: Pick<PlanSettings, 'cycle' | 'cycleStart'> = store.get()): Date {
+export function planPeriodStart(date: Date, settings: PlanTiming = store.get()): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate() - planDayOf(date, settings));
 }
 
-/** The session planned for a date, if there is one. */
-export function sessionOnDate(plan: Session[], date: Date): Session | undefined {
-  return sessionOn(plan, planDayOf(date));
+/** The session planned for a date, if there is one (none on a skipped day). */
+export function sessionOnDate(plan: Session[], date: Date, settings: PlanTiming = store.get()): Session | undefined {
+  return isSkippedDay(date, settings) ? undefined : sessionOn(plan, planDayOf(date, settings));
 }
+
+/**
+ * Skips a day, or takes the skip back: a skipped day is a rest day and its session, and every one
+ * after it, moves a day later, so the plan picks up where it was left off.
+ */
+export function toggleSkippedDay(date: Date) {
+  const key = keyOf(date);
+  store.update(({ skipped = [] }) => ({
+    skipped: skipped.includes(key) ? skipped.filter((k) => k !== key) : [...skipped, key].sort(),
+  }));
+}
+
+/** Whether the plan has days skipped, so it no longer falls on the same weekdays every week. */
+export const hasSkippedDays = (settings: PlanTiming) => (settings.skipped?.length ?? 0) > 0;
 
 /**
  * Makes the plan repeat every `days` days, or every week again (null). Switching from weeks, the

@@ -288,7 +288,7 @@ export function MacroBreakdown({ macro, date }: { macro: MacroKey; date: string 
 
       <Action
         label={t('See the foods richest in it')}
-        onPress={() => router.push({ pathname: '/foods/nutrient/[key]', params: { key: macro } })}
+        onPress={() => router.push({ pathname: '/foods/nutrient/[key]', params: { key: macro, date } })}
       />
     </View>
   );

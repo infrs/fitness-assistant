@@ -123,7 +123,9 @@ export default function TrainingArea() {
   return (
     <>
       <Stack.Screen options={{ title: '' }} />
-      <ExerciseResults muscles={muscles} header={header} />
+      {/* The area's card, muscles and filters fill the first screen of a phone, and its rows start
+          under it: one is drawn with the page, the rest right after, a few at a time. */}
+      <ExerciseResults muscles={muscles} header={header} firstRows={1} />
     </>
   );
 }

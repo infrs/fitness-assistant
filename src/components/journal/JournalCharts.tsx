@@ -10,7 +10,7 @@ import { dayTitle, monthTitle, shortDay, weekdayName } from '../../dates';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { dirIcon, t } from '../../i18n';
 import { BODY_LIMITS } from '../../data/macros';
-import { inRange, targetWeightKgOf, useBurnPerson, useMacroTargets, useProfile } from '../../profile';
+import { inRange, targetWeightKgOf, useBurnPerson, useProfileSelect, useTargetKcal } from '../../profile';
 import { readableOnWhite, shellColor, usePalette } from '../../theme';
 import { shownWeight, useWeightUnit, weightText } from '../../weightUnits';
 import { foodInk } from '../eat/TodayLog';
@@ -41,9 +41,9 @@ export function JournalCharts({ journal }: { journal: Map<string, DayLog> }) {
   const palette = usePalette();
   const unit = useWeightUnit();
   const person = useBurnPerson();
-  const targets = useMacroTargets();
+  const targetKcal = useTargetKcal();
   // The goal weight from the profile, drawn across the weight chart; none while it's unset or out of range.
-  const goalKg = targetWeightKgOf(useProfile());
+  const goalKg = useProfileSelect(targetWeightKgOf);
   const goalWeight = Number.isNaN(goalKg) || !inRange(goalKg, BODY_LIMITS.weightKg) ? undefined : goalKg;
   const [range, setRange] = useState<Range>('month');
   const [offset, setOffset] = useState(0);
@@ -154,14 +154,14 @@ export function JournalCharts({ journal }: { journal: Map<string, DayLog> }) {
           eatenDays.length
             ? [
                 t('{kcal} kcal a day on average', { kcal: formatNumber(Math.round(eatenAverage / 10) * 10) }),
-                targets ? t('target {kcal}', { kcal: formatNumber(targets.kcal) }) : null,
+                targetKcal !== null ? t('target {kcal}', { kcal: formatNumber(targetKcal) }) : null,
               ]
                 .filter(Boolean)
                 .join(' · ')
             : t('No food logged in this time.')
         }
       >
-        <BarChart values={rows.map((r) => r.eaten)} color={food} guide={targets?.kcal} label={label} picked={picked} onPick={setPicked} />
+        <BarChart values={rows.map((r) => r.eaten)} color={food} guide={targetKcal ?? undefined} label={label} picked={picked} onPick={setPicked} />
       </ChartCard>
 
       <ChartCard

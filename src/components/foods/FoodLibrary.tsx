@@ -13,7 +13,7 @@ import { isMacroKey } from '../../data/macros';
 import { NUTRIENT_SECTIONS, OTHER_AMINO_ACIDS, sectionNutrients, type NutrientDef } from '../../data/nutrients';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { count, dirIcon, t } from '../../i18n';
-import { dailyTargetOf, useFoodUnit, useMacroTargets, usePerson } from '../../profile';
+import { useDailyTarget, useFoodUnit, useHasTargets, useMacroTargets, usePerson } from '../../profile';
 import { isPersonal } from '../../data/dailyTargets';
 import { usePalette } from '../../theme';
 import { useTour, useTourScroll, useTourTarget } from '../../tour';
@@ -294,12 +294,12 @@ function MacroCard() {
 
 function NutrientRow({ nutrient, first }: { nutrient: NutrientDef; first: boolean }) {
   const palette = usePalette();
-  const targets = useMacroTargets();
   const person = usePerson();
   // The same day's need the tracker uses: the needs calculator's, else for the person's age and
   // sex, else the Daily Value. Short, at the end of the row; a long note goes under the name.
-  const target = dailyTargetOf(nutrient, targets, person);
-  const own = (targets && isMacroKey(nutrient.key)) || (isPersonal(person) && target !== null && !target.limit);
+  const target = useDailyTarget(nutrient);
+  const fromCalculator = useHasTargets() && isMacroKey(nutrient.key);
+  const own = fromCalculator || (isPersonal(person) && target !== null && !target.limit);
   const daily = target
     ? t(target.limit ? 'Limit {amount}' : own ? 'For you {amount}' : 'Daily {amount}', { amount: formatAmount(target.amount, nutrient.unit) })
     : nutrient.limit

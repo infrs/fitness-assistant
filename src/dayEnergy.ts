@@ -5,15 +5,17 @@ import { burnOf } from './data/burn';
 import { dayEnergy, type DayEnergy } from './data/energy';
 import { totalsOf, type LoggedFood } from './data/foodBenefits';
 import { useJournal } from './journal';
-import { useBurnPerson, useMacroTargets, useProfile } from './profile';
+import { useBurnPerson, useMacroTargets, useProfileSelect, type ProfileState } from './profile';
+
+const activityOf = (profile: ProfileState) => profile.activity;
 
 /** A day's calories: burned at rest, by activity and by the exercise logged (workout and cardio apart), the goal's change, and what was eaten. */
 export function useDayEnergy(date: string, entries: LoggedFood[]): DayEnergy & { workout: number; cardio: number } {
   const targets = useMacroTargets();
-  const profile = useProfile();
+  const activity = useProfileSelect(activityOf);
   const journal = useJournal();
   const person = useBurnPerson();
   const burn = burnOf(journal, date, person);
-  const energy = dayEnergy(targets, profile.activity, burn?.total ?? 0, totalsOf(entries).kcal);
+  const energy = dayEnergy(targets, activity, burn?.total ?? 0, totalsOf(entries).kcal);
   return { ...energy, workout: burn?.workout ?? 0, cardio: burn?.cardio.reduce((a, b) => a + b, 0) ?? 0 };
 }

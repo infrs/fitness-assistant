@@ -5,6 +5,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SaveButton } from '../../components/SaveButton';
 import { HeaderActions, ShareButton } from '../../components/ShareButton';
 import { StartEndPictures } from '../../components/exercises/StartEndPictures';
+import { ExerciseProgress, sessionsOf } from '../../components/journal/ExerciseProgress';
 import { PagePrompts } from '../../components/PagePrompts';
 import { Segmented } from '../../components/ui/Segmented';
 import { Text } from '../../components/ui/Text';
@@ -18,6 +19,7 @@ import { dirIcon, t, tn } from '../../i18n';
 import { exerciseText, type ExerciseText } from '../../i18n/exerciseText';
 import { toggleSavedExercise, useSaved } from '../../saved';
 import { APP_NAME, shareLines } from '../../share';
+import { useJournal } from '../../journal';
 import { usePalette } from '../../theme';
 import { useTour, useTourScroll, useTourTarget } from '../../tour';
 
@@ -35,7 +37,7 @@ export default function ExerciseDetail() {
   // Ladder steps open on their Progress tab, so you can keep climbing.
   const firstTab = params.tab === 'progress' ? 'progress' : 'how';
   const [tab, setTab] = useState<'how' | 'progress'>(firstTab);
-  // What's far down the page (the variations) is drawn once it has slid in.
+  // What's further down the page (how to do it, the variations) is drawn once it has slid in.
   const opened = useOpened();
   // The first time an exercise opens: its two tabs, then what Progress holds.
   useTour(
@@ -100,6 +102,9 @@ export default function ExerciseDetail() {
             </View>
           ))}
         </View>
+
+        {/* Drawn once the page is in, so the page opens as fast as before; nothing until it's been logged. */}
+        {opened && <YourProgress id={exercise.id} />}
 
         <View ref={tabsTarget} collapsable={false}>
           <Segmented
@@ -190,15 +195,18 @@ function HowTo({ exercise, full }: { exercise: Exercise; full: boolean }) {
         </Section>
       )}
 
-      <Section title={t('How to do it')}>
-        <Steps steps={text.steps} />
-        {text.tips.map((tip) => (
-          <View key={tip} style={styles.tip}>
-            <Ionicons name="bulb-outline" size={16} color={palette.exercise} style={{ marginTop: 2 }} />
-            <Text style={[styles.tipText, { color: palette.textMuted }]}>{tip}</Text>
-          </View>
-        ))}
-      </Section>
+      {/* Under the pictures, the facts and the muscles, past the first screen: drawn once the page is in. */}
+      {full && (
+        <Section title={t('How to do it')}>
+          <Steps steps={text.steps} />
+          {text.tips.map((tip) => (
+            <View key={tip} style={styles.tip}>
+              <Ionicons name="bulb-outline" size={16} color={palette.exercise} style={{ marginTop: 2 }} />
+              <Text style={[styles.tipText, { color: palette.textMuted }]}>{tip}</Text>
+            </View>
+          ))}
+        </Section>
+      )}
 
       {full && variations.length > 0 && (
         <Section title={t('Variations')}>
@@ -342,6 +350,19 @@ function Steps({ steps, small = false }: { steps: string[]; small?: boolean }) {
   );
 }
 
+/** The exercise's chart from the journal: weight and reps each time it was done, with the dates. */
+function YourProgress({ id }: { id: string }) {
+  const palette = usePalette();
+  const sessions = sessionsOf(useJournal(), id);
+  if (!sessions.length) return null;
+  return (
+    <View style={[styles.card, styles.progressCard, { backgroundColor: palette.card, borderColor: palette.border }]}>
+      <Text style={[styles.sectionTitle, { color: palette.text }]}>{t('Your progress')}</Text>
+      <ExerciseProgress sessions={sessions} />
+    </View>
+  );
+}
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const palette = usePalette();
   return (
@@ -379,6 +400,7 @@ const styles = StyleSheet.create({
   missing: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: DISPLAY, fontSize: 32, lineHeight: 39 },
   card: { borderRadius: 10, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 6 },
+  progressCard: { paddingVertical: 14, gap: 10 },
   fact: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 10, gap: 12 },
   factLabel: { fontSize: 14 },
   factValue: { fontSize: 14, fontWeight: '600', flexShrink: 1, textAlign: 'right' },

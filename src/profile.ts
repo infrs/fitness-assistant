@@ -1,7 +1,6 @@
 // The person's settings and body details, kept on the device just as they were typed: the units
 // and sex picked in the settings menu next to the language, and the macro calculator's details.
 
-import { useMemo } from 'react';
 import type { BurnPerson } from './data/burn';
 import { targetOf, type Person, type Target } from './data/dailyTargets';
 import {
@@ -85,8 +84,37 @@ export const loadProfile = store.load;
 export const getProfile = store.get;
 export const updateProfile = store.update;
 
+/** The whole profile: the screen draws again on any change to it. Prefer useProfileSelect. */
 export function useProfile(): ProfileState {
   return store.useValue();
+}
+
+/**
+ * A part of the profile (the units, the sex): the screen draws again only when that part changes.
+ * Picking the pace on the calculator redrew every screen that showed a weight, a unit or a need,
+ * the tabs kept drawn out of sight too, and the app's root, which made each tap lag.
+ */
+export const useProfileSelect = store.useSelect;
+
+/**
+ * `of` as a selector that keeps giving the very same object while what it works out comes to the
+ * same (compared as JSON), so the screens using it don't draw again for a change to something else.
+ */
+function stableOf<T>(of: (profile: ProfileState) => T): (profile: ProfileState) => T {
+  let lastProfile: ProfileState | undefined;
+  let last: T;
+  let lastKey: string | undefined;
+  return (profile) => {
+    if (profile === lastProfile) return last;
+    lastProfile = profile;
+    const next = of(profile);
+    const key = JSON.stringify(next) ?? 'null';
+    if (key !== lastKey) {
+      lastKey = key;
+      last = next;
+    }
+    return last;
+  };
 }
 
 /**
@@ -94,8 +122,9 @@ export function useProfile(): ProfileState {
  * is. A woman's body has the female organs and genitals in place of the male ones.
  */
 export function useBodySex(): Sex {
-  return store.useValue().sex ?? 'male';
+  return store.useSelect(bodySexOf);
 }
+const bodySexOf = (profile: ProfileState): Sex => profile.sex ?? 'male';
 
 export function useProfileLoaded(): boolean {
   return store.useLoaded();
@@ -107,7 +136,7 @@ export const distanceUnitOf = (profile: ProfileState): DistanceUnit => profile.d
 
 /** Kilometres or miles, for cardio's distances and speeds. */
 export function useDistanceUnit(): DistanceUnit {
-  return distanceUnitOf(useProfile());
+  return store.useSelect(distanceUnitOf);
 }
 
 export function setDistanceUnit(distanceUnit: DistanceUnit) {
@@ -116,7 +145,7 @@ export function setDistanceUnit(distanceUnit: DistanceUnit) {
 
 /** Grams or ounces, for food amounts. */
 export function useFoodUnit(): FoodUnit {
-  return foodUnitOf(useProfile());
+  return store.useSelect(foodUnitOf);
 }
 
 /** A typed number, accepting a decimal comma; NaN when there's nothing. */
@@ -151,9 +180,9 @@ export function burnPersonOf(profile: ProfileState): BurnPerson {
 }
 
 export function useBurnPerson(): BurnPerson {
-  const profile = useProfile();
-  return useMemo(() => burnPersonOf(profile), [profile]);
+  return store.useSelect(stableBurnPerson);
 }
+const stableBurnPerson = stableOf(burnPersonOf);
 
 /** Whether a value is in the calculator's range; NaN (nothing typed yet) counts as fine. */
 export function inRange(value: number, limits: { min: number; max: number }): boolean {
@@ -264,8 +293,40 @@ export function dailyTargetsOf(profile: ProfileState): DailyTargets | null {
 
 /** The user's daily targets, or null until the calculator is filled in or their own calories are set. */
 export function useMacroTargets(): DailyTargets | null {
-  const profile = useProfile();
-  return useMemo(() => dailyTargetsOf(profile), [profile]);
+  return store.useSelect(stableTargets);
+}
+const stableTargets = stableOf(dailyTargetsOf);
+
+/**
+ * The profile but the pace: for the details form, which the pace picker under it changes no part
+ * of, so picking a pace draws the picker and the results, not the whole form again.
+ */
+export function useProfileDetails(): ProfileState {
+  return store.useSelect(stableDetails);
+}
+const stableDetails = stableOf((profile: ProfileState): ProfileState => ({ ...profile, pace: undefined }));
+
+/** Whether there are daily targets yet, for a screen that only shows something different until there are. */
+export function useHasTargets(): boolean {
+  return store.useSelect(hasTargetsOf);
+}
+const hasTargetsOf = (profile: ProfileState) => stableTargets(profile) !== null;
+
+/** The calories a day the targets come to, or null: for a screen that shows only that. */
+export function useTargetKcal(): number | null {
+  return store.useSelect(targetKcalOf);
+}
+const targetKcalOf = (profile: ProfileState) => stableTargets(profile)?.kcal ?? null;
+
+/**
+ * A nutrient's day for this user, as dailyTargetOf works it out, but heard of only when it changes:
+ * a list of every nutrient no longer draws each row again when the calories change (only protein,
+ * carbs, fiber and fat follow them).
+ */
+export function useDailyTarget(def: NutrientDef): Target | null {
+  const grams = store.useSelect((profile) => (isMacroKey(def.key) ? (stableTargets(profile)?.grams[def.key] ?? null) : null));
+  const person = usePerson();
+  return grams !== null ? { amount: grams, limit: false } : targetOf(def, person);
 }
 
 /** What the daily needs of vitamins, minerals and the rest depend on, as far as it's known, and the user's own. */
@@ -281,9 +342,9 @@ export function personOf(profile: ProfileState): Person {
 }
 
 export function usePerson(): Person {
-  const profile = useProfile();
-  return useMemo(() => personOf(profile), [profile]);
+  return store.useSelect(stablePerson);
 }
+const stablePerson = stableOf(personOf);
 
 /**
  * A day's worth of a nutrient for this user: their own protein, carbs, fat and fiber once the

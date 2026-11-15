@@ -4,7 +4,7 @@
 import { getDay, updateDay } from './journal';
 import { isPersonal, targetOf } from './data/dailyTargets';
 import { NUTRIENTS_BY_KEY } from './data/nutrients';
-import { foodUnitOf, personOf, useProfile, weightKgOf, type ProfileState } from './profile';
+import { foodUnitOf, personOf, useProfileSelect, weightKgOf, type ProfileState } from './profile';
 import { createStore } from './storage';
 
 export const ML_PER_FL_OZ = 29.5735;
@@ -64,7 +64,8 @@ export function goalOf(settings: WaterSettings, profile: ProfileState): number {
 }
 
 export function useWaterGoal(): number {
-  return goalOf(useWaterSettings(), useProfile());
+  const calculated = useProfileSelect(calculatorGoalOf);
+  return useWaterSettings().goal ?? calculated;
 }
 
 /** The hours and minutes of each reminder, evenly from the first to the last. */

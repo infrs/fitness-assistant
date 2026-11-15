@@ -9,10 +9,10 @@ import * as Notifications from 'expo-notifications';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { dayKey } from './data/journal';
-import { planDayOf, usePlan, usePlanner, type PlanSettings, type Session } from './data/planner';
+import { hasSkippedDays, sessionOnDate, usePlan, usePlanner, type PlanSettings, type Session } from './data/planner';
 import { t } from './i18n';
-import { useProfile } from './profile';
-import { goalOf, reminderAmount, reminderTimes, usesFlOz, useWaterLoaded, useWaterSettings, waterText } from './water';
+import { useProfileSelect } from './profile';
+import { calculatorGoalOf, reminderAmount, reminderTimes, usesFlOz, useWaterLoaded, useWaterSettings, waterText } from './water';
 import { ADD_WATER, countWaterButton, WATER_CATEGORY, WATER_TASK } from './waterButton';
 
 export const REMINDERS_SUPPORTED = true;
@@ -79,19 +79,24 @@ const CYCLE_AHEAD_DAYS = 35;
  * Puts a reminder on every training day of the plan, replacing the ones there were: weekly for a
  * plan by weeks; for a plan that repeats every few days, one on each training date over the next weeks.
  */
-async function schedule(plan: Session[], at: { hour: number; minute: number } | null, cycle: Pick<PlanSettings, 'cycle' | 'cycleStart'>) {
+async function schedule(
+  plan: Session[],
+  at: { hour: number; minute: number } | null,
+  cycle: Pick<PlanSettings, 'cycle' | 'cycleStart' | 'skipped'>,
+) {
   await cancelScheduled(false);
   if (!at || !(await Notifications.getPermissionsAsync()).granted) return;
   const content = (session: Session) => ({
     title: t('Time to train: {session}', { session: t(session.name) }),
     body: t('{n} exercises today. Your sets are ready in your Journal.', { n: session.exercises.length }),
   });
-  if (cycle.cycle) {
+  // With a day skipped, a plan by weeks no longer falls on the same weekdays every week either.
+  if (cycle.cycle || hasSkippedDays(cycle)) {
     const now = new Date();
     for (let ahead = 0; ahead < CYCLE_AHEAD_DAYS; ahead++) {
       const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ahead, at.hour, at.minute);
       if (date <= now) continue;
-      const session = plan.find((s) => s.weekday === planDayOf(date, cycle));
+      const session = sessionOnDate(plan, date, cycle);
       if (!session || !session.exercises.length) continue;
       await Notifications.scheduleNotificationAsync({
         identifier: `workout-${dayKey(date)}`,
@@ -124,11 +129,11 @@ async function schedule(plan: Session[], at: { hour: number; minute: number } | 
  */
 export function useWorkoutReminders() {
   const plan = usePlan();
-  const { reminders, cycle, cycleStart } = usePlanner();
+  const { reminders, cycle, cycleStart, skipped } = usePlanner();
   const at = reminders?.on ? { hour: reminders.hour, minute: reminders.minute } : null;
-  const key = JSON.stringify([at, cycle, cycleStart, plan.map((s) => [s.weekday, s.name, s.exercises.length])]);
+  const key = JSON.stringify([at, cycle, cycleStart, skipped, plan.map((s) => [s.weekday, s.name, s.exercises.length])]);
   useEffect(() => {
-    schedule(plan, at, { cycle, cycleStart }).catch(() => {});
+    schedule(plan, at, { cycle, cycleStart, skipped }).catch(() => {});
     // `key` holds everything the reminders depend on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
@@ -189,9 +194,10 @@ async function scheduleWater(times: { hour: number; minute: number }[] | null, m
 export function useWaterReminders() {
   const settings = useWaterSettings();
   const loaded = useWaterLoaded();
-  const profile = useProfile();
-  const goal = goalOf(settings, profile);
-  const us = usesFlOz(profile);
+  // Only the parts the reminders say: this runs in the app's root, which a whole-profile read redrew on every change.
+  const calculated = useProfileSelect(calculatorGoalOf);
+  const goal = settings.goal ?? calculated;
+  const us = useProfileSelect(usesFlOz);
   const r = settings.reminders;
   const ml = reminderAmount(r, goal);
   const times = r.on ? reminderTimes(r) : null;

@@ -124,7 +124,7 @@ export function SegmentedRail<T extends string>({ options, value, color, onColor
 
 function RailIcon({ icon, color }: { icon: RailOption<string>['icon']; color: string }) {
   if (typeof icon === 'string') return <MaterialCommunityIcons name={icon} size={ICON} color={color} />;
-  return <Image fadeDuration={0} source={icon} style={[styles.image, { tintColor: color }]} />;
+  return <Image fadeDuration={0} resizeMethod="resize" source={icon} style={[styles.image, { tintColor: color }]} />;
 }
 
 /** How wide a track is with `columns` of square buttons: 44 for one, like the tool buttons. */

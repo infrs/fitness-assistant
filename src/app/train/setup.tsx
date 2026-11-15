@@ -27,9 +27,12 @@ import {
 } from '../../data/planner';
 import { CAPTION, DISPLAY } from '../../fonts';
 import { t } from '../../i18n';
-import { useProfile } from '../../profile';
+import { useProfileSelect, type ProfileState } from '../../profile';
 import { useTour, useTourScroll, useTourTarget } from '../../tour';
 import { onShell, readableOnWhite, shellColor, usePalette } from '../../theme';
+
+/** The sex from the settings, the only part of the profile the setup reads. */
+const sexOf = (profile: ProfileState) => profile.sex;
 
 /** The planner's questions, one group each; the answers are kept as they're given. */
 export default function PlanSetup() {
@@ -39,7 +42,7 @@ export default function PlanSetup() {
   // doesn't wait for all of them.
   const [settings, setSettings] = useState(getPlanner);
   // Men's or women's plan starts from the sex in the profile, and can still be picked here.
-  const sex = useProfile().sex;
+  const sex = useProfileSelect(sexOf);
   const answer = (change: (current: PlanSettings) => Partial<PlanSettings>) => {
     updatePlanner(change, { soon: true });
     setSettings(getPlanner());

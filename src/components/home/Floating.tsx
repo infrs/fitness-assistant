@@ -10,6 +10,8 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
+import { whenSettled } from '../../idleQueue';
+import { SLIDE_MS } from '../ui/TabBar';
 import { STEP_MS } from './plateClock';
 
 /** One sway to and fro; it bobs up and down twice in that time, about once every two pictures. */
@@ -26,11 +28,22 @@ export function Floating({ size, children }: { size: number; children: ReactNode
   useFocusEffect(
     useCallback(() => {
       if (reduceMotion) return;
-      const linear = { easing: Easing.linear };
-      const round = withRepeat(withSequence(withTiming(0, { duration: 0 }), withTiming(1, { ...linear, duration: SWAY_MS })), -1);
-      const at = turn.get() % 1;
-      turn.set(at === 0 ? round : withSequence(withTiming(1, { ...linear, duration: (1 - at) * SWAY_MS }), round));
-      return () => cancelAnimation(turn);
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      // Still until the app has drawn its other tabs out of sight (see whenSettled), as the plates;
+      // then, coming back to the home screen, until its tab has slid in.
+      const cancelSettled = whenSettled(() => {
+        timer = setTimeout(() => {
+          const linear = { easing: Easing.linear };
+          const round = withRepeat(withSequence(withTiming(0, { duration: 0 }), withTiming(1, { ...linear, duration: SWAY_MS })), -1);
+          const at = turn.get() % 1;
+          turn.set(at === 0 ? round : withSequence(withTiming(1, { ...linear, duration: (1 - at) * SWAY_MS }), round));
+        }, SLIDE_MS);
+      });
+      return () => {
+        cancelSettled();
+        clearTimeout(timer);
+        cancelAnimation(turn);
+      };
     }, [turn, reduceMotion]),
   );
   const style = useAnimatedStyle(() => {

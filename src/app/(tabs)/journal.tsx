@@ -1,6 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { DayList } from "../../components/journal/DayList";
 import { MonthView } from "../../components/journal/MonthView";
@@ -28,6 +28,9 @@ export default function Journal() {
     view: scrollView,
     scroll,
   } = useTourScroll("journal");
+  // Kept the same from render to render, so the list isn't drawn again for a new style.
+  // No gap of its own: the weeks keep theirs (a gap here would come on top, between each week's cells).
+  const listContent = useMemo(() => [styles.content, { gap: 0, paddingBottom: 32 + bottom }], [bottom]);
   return (
     <View style={{ flex: 1 }}>
       {/* The switch stays on top, as on Train and Eat, and each page scrolls under it. */}
@@ -76,16 +79,8 @@ export default function Journal() {
               </ScrollView>
             </View>
           ),
-          list: (
-            <ScrollView
-              contentContainerStyle={[
-                styles.content,
-                { paddingBottom: 32 + bottom },
-              ]}
-            >
-              <DayList journal={journal} />
-            </ScrollView>
-          ),
+          // The list scrolls itself, drawing only the weeks near what's on screen (see DayList).
+          list: <DayList journal={journal} contentContainerStyle={listContent} />,
         }}
       />
     </View>
