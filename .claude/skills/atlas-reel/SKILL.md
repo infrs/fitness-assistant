@@ -31,11 +31,11 @@ All from the repo root: `node scripts/store/atlas-reel/reel.mjs <command>`.
 | `probe <recording.mp4>` | Finds the 3D area, the picks (a picked part turns solid black), hard cuts and calm stretches; writes an annotated contact sheet |
 | `frames <recording.mp4> 3.1,12.9` | Full frames with a 100 px grid in the plate's 1080×1920 frame, to read positions for keys |
 | `voice <audio> --script "…"` | Times every word (or `--alignment <elevenlabs.json>` for exact times) and runs the sound check |
-| `splice <audio> --take "0:0-2,1,4,6,11-14" --out x.wav` | A shorter voice from whole phrases of a longer one, with its word times |
+| `splice <audio> --take "0:0-2,1,4,6,11-14" --out x.wav` | A shorter voice from whole phrases of a longer one, with its word times; `--before <timed line>` puts another line (an A/B hook) first |
 | `check <reel>` | Timeline checks + frame checks every 0.2 s + a contact sheet in `assets/store/motion/atlas-reel/work/` |
 | `stills <reel> 2.4,6.1` | Full-size frames, to judge details |
 | `play <reel>` | Live preview with the voice at a local URL (open it in the browser pane or send it to the owner) |
-| `export <reel>` | Runs the checks, then the MP4 → `assets/store/motion/export/<reel>.mp4`, and records the reel in `history.json` |
+| `export <reel>` | Runs the checks, then the MP4 → `assets/store/motion/export/<reel>.mp4`, and records the reel in `history.json`. Don't make `--preview` phone copies: the owner doesn't want them (2026-11-16); give the full file's path |
 | `history` | Recent reels and the moves they used |
 
 Rendering runs in headless Edge, so `check` takes about a minute and `export` a few minutes; run

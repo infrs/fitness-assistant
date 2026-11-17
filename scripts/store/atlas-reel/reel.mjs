@@ -5,11 +5,13 @@
 //   node scripts/store/atlas-reel/reel.mjs probe <recording.mp4>            what is in a recording (picks, cuts, 3D area)
 //   node scripts/store/atlas-reel/reel.mjs frames <recording.mp4> 1.2,3.4  gridded frames, to read positions
 //   node scripts/store/atlas-reel/reel.mjs voice <audio> --script "…"       time every word (or --alignment <elevenlabs.json>)
+//   (splice --before <timed voice> puts that whole line first, e.g. an A/B hook)
 //   node scripts/store/atlas-reel/reel.mjs splice <audio> --take "0:0-2,1,4,6,11-14" --name 12s   a shorter voice, by whole phrases
 //   node scripts/store/atlas-reel/reel.mjs check <reel>                     timeline + frame checks, contact sheet
 //   node scripts/store/atlas-reel/reel.mjs stills <reel> 1.0,4.2            full-size frames
 //   node scripts/store/atlas-reel/reel.mjs play <reel>                      live preview with the voice (prints a URL)
 //   node scripts/store/atlas-reel/reel.mjs export <reel>                    the MP4 (refuses while a check fails)
+//   node scripts/store/atlas-reel/reel.mjs export <reel> --preview          a copy under ~26 MB to send for review (<reel>-preview.mp4, not in history)
 //   node scripts/store/atlas-reel/reel.mjs history                          recent reels and the moves they used
 //
 // <reel> is a file in scripts/store/atlas-reel/reels/ (without .mjs). Output: assets/store/motion/export/.
@@ -128,6 +130,9 @@ async function exportReel(id) {
     const { errors } = await check(id, { every: 0.25 });
     if (errors) throw new Error('Fix the errors above first (or pass --force to export anyway).');
   }
+  // --preview: a smaller copy to send (Remote Control takes files up to 30 MB); not the final export
+  const preview = flag('preview');
+  const name = preview ? `${id}-preview` : id;
   const r = await openRender(id, { port: 9396 });
   try {
     const n = Math.round(r.reel.duration * FPS);
@@ -137,7 +142,7 @@ async function exportReel(id) {
       window.muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: 'avc', width: 1080, height: 1920 },
         ...(audio ? { audio: { codec: 'aac', sampleRate: 48000, numberOfChannels: 1 } } : {}), fastStart: 'in-memory', firstTimestampBehavior: 'offset' });
       window.venc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => (window.failed = String(e)) });
-      venc.configure({ codec: 'avc1.640028', width: 1080, height: 1920, bitrate: 12000000, framerate: ${FPS}, avc: { format: 'avc' } });
+      venc.configure({ codec: 'avc1.640028', width: 1080, height: 1920, bitrate: ${preview ? Math.min(5000000, Math.floor((26e6 * 8) / r.reel.duration)) : 12000000}, framerate: ${FPS}, avc: { format: 'avc' } });
       window.addFrame = async (b64, i) => {
         const bmp = await createImageBitmap(await (await fetch('data:image/jpeg;base64,' + b64)).blob());
         const f = new VideoFrame(bmp, { timestamp: Math.round(i * 1e6 / ${FPS}), duration: Math.round(1e6 / ${FPS}) });
@@ -171,11 +176,11 @@ async function exportReel(id) {
       }
       muxer.finalize();
       if (window.failed) throw new Error(window.failed);
-      await fetch('/upload/${r.reel.id}.mp4', { method: 'POST', body: new Blob([muxer.target.buffer], { type: 'video/mp4' }) });
+      await fetch('/upload/${name}.mp4', { method: 'POST', body: new Blob([muxer.target.buffer], { type: 'video/mp4' }) });
       return 1;
     })()`);
-    const out = join(EXPORT, `${r.reel.id}.mp4`);
-    addHistory({ id: r.reel.id, date: new Date().toISOString().slice(0, 10), concept: r.reel.concept, duration: r.reel.duration, fingerprint: fingerprint(r.reel), file: `assets/store/motion/export/${r.reel.id}.mp4` });
+    const out = join(EXPORT, `${name}.mp4`);
+    if (!preview) addHistory({ id: r.reel.id, date: new Date().toISOString().slice(0, 10), concept: r.reel.concept, duration: r.reel.duration, fingerprint: fingerprint(r.reel), file: `assets/store/motion/export/${r.reel.id}.mp4` });
     console.log(`${out} (${(statSync(out).size / 1e6).toFixed(1)} MB, ${n} frames, ${Math.round((Date.now() - started) / 1000)} s)`);
   } finally {
     await r.close();
@@ -223,7 +228,7 @@ try {
     printVoice(v);
   } else if (cmd === 'splice') {
     const out = abs(opt('out') ?? args[1].replace(/\.[^.]+$/, `-${opt('name', 'cut')}.wav`));
-    const v = await spliceVoice(abs(args[1]), opt('take'), out, { gap: Number(opt('gap', 0.45)) });
+    const v = await spliceVoice(abs(args[1]), opt('take'), out, { gap: Number(opt('gap', 0.45)), before: opt('before') ? abs(opt('before')) : null });
     console.log(`${out}`);
     printVoice(v);
   } else if (cmd === 'check') {

@@ -1,5 +1,5 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { cancelAnimation, Easing, ReduceMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { whenSettled } from '../../idleQueue';
 import { SLIDE_MS } from '../ui/TabBar';
@@ -37,9 +37,17 @@ export const WAVE_MS = 800;
  * their first pictures. A picture changing in place isn't motion that moves across the screen;
  * the floating drawings (Floating.tsx) still keep still.
  */
-export function usePlateClock(steps: number, delay: number): SharedValue<number> {
+export function usePlateClock(steps: number, delay: number, awake = true): SharedValue<number> {
   const clock = useSharedValue(0);
   const started = useRef(false);
+  // While the screen rests (see homeAwake.ts) the clock stops at its next hold; waking it starts
+  // the changes again, a plate's `delay` apart so they still run across the grid as a wave.
+  const awakeNow = useRef(awake);
+  const resume = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    awakeNow.current = awake;
+    if (awake) resume.current?.();
+  }, [awake]);
   useFocusEffect(
     useCallback(() => {
       const linear = { easing: Easing.linear, reduceMotion: ReduceMotion.Never };
@@ -52,6 +60,15 @@ export function usePlateClock(steps: number, delay: number): SharedValue<number>
       let next = whole + 1;
       /** Changes into the next picture, then holds it until the next change. */
       const change = () => {
+        if (!awakeNow.current) {
+          // Resting: holds this picture until the screen wakes.
+          timer = undefined;
+          resume.current = () => {
+            resume.current = null;
+            timer = setTimeout(change, delay + FIRST_HOLD_MS);
+          };
+          return;
+        }
         // `steps` shows the same picture as 0: back to 0, so the count stays small.
         if (next > steps) {
           clock.set(0);
@@ -84,6 +101,7 @@ export function usePlateClock(steps: number, delay: number): SharedValue<number>
       return () => {
         cancelSettled?.();
         clearTimeout(timer);
+        resume.current = null;
         cancelAnimation(clock);
       };
     }, [clock, steps, delay]),

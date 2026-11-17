@@ -39,7 +39,7 @@ export function phrasesOf(script) {
   return out.map((words) => ({ text: words.join(' '), words: words.map((w) => ({ w, syl: syllables(w) })) }));
 }
 
-async function envelope(file) {
+export async function envelope(file) {
   const server = await startServer({ reel: {}, files: { '/media/voice': file } });
   const { session, close } = await launch({ port: 9393 });
   try {
@@ -179,23 +179,31 @@ function fromAlignment(json) {
  * bursts of hiss in the audio where they were placed, and phrases without them must not. A
  * mismatch means the script was matched to the wrong stretch of audio.
  */
-function fricativeCheck(phrases, env) {
+export function fricativeCheck(phrases, env) {
   const count = (text) => {
     const w = text.toLowerCase().replace(/[^a-z ]/g, '');
     return (w.match(/sh|ch|th|s|z|f|x/g) ?? []).length;
   };
-  const bursts = (a, b) => {
+  // Hiss level that counts as an s/f/th burst. Fixed 1.2 suits a full-band file; an mp3 with its
+  // top end cut (ElevenLabs, 2026-11-16 eye voice) never reaches it, so every phrase "heard 0"
+  // although the alignment was right. To ask "is the hiss missing?" use the file's own top 15 % of
+  // voiced frames when lower; to ask "is there hiss where none belongs?" keep the strict 1.2, or a
+  // full-band file hears s-sounds in "no account" (tried on voice-20s).
+  const voiced = env.hiss.filter((_, i) => env.rms[i] > 0.003).sort((a, b) => a - b);
+  const low = Math.min(1.2, voiced[Math.floor(voiced.length * 0.85)] ?? 1.2);
+  const bursts = (a, b, thr) => {
     let n = 0, run = 0;
     for (let i = Math.floor(a * 100); i < Math.ceil(b * 100) && i < env.hiss.length; i++) {
-      if (env.hiss[i] > 1.2 && env.rms[i] > 0.003) run++;
+      if (env.hiss[i] > thr && env.rms[i] > 0.003) run++;
       else { if (run >= 2) n++; run = 0; }
     }
     return n + (run >= 2 ? 1 : 0);
   };
   return phrases.map((p, i) => {
     const expected = count(p.text);
-    const heard = bursts(p.start - 0.02, p.end + 0.02);
-    const ok = !((expected >= 2 && heard === 0) || (expected === 0 && heard >= 2));
+    const heard = bursts(p.start - 0.02, p.end + 0.02, low);
+    const strict = bursts(p.start - 0.02, p.end + 0.02, 1.2);
+    const ok = !((expected >= 2 && heard === 0) || (expected === 0 && strict >= 2));
     return { phrase: i, text: p.text, expected, heard, ok };
   });
 }
@@ -222,7 +230,8 @@ export async function analyseVoice(file, { script, alignment } = {}) {
  * take = "0:0-2,1,4,6,11-14" → phrase 0 words 0-2, phrases 1, 4 and 6, then 11 to 14 as one
  * stretch (keeping its own pauses). Writes <out>.wav and its word timings.
  */
-export async function spliceVoice(file, take, out, { gap = 0.45, lead = 0.1, tail = 0.5 } = {}) {
+/** `before`: another timed voice file (e.g. an A/B hook line) placed whole in front of the take. */
+export async function spliceVoice(file, take, out, { gap = 0.45, lead = 0.1, tail = 0.5, before = null } = {}) {
   const voice = readVoice(file);
   if (!voice) throw new Error(`Time the words of ${file} first (reel.mjs voice).`);
   const words = voice.words;
@@ -251,17 +260,24 @@ export async function spliceVoice(file, take, out, { gap = 0.45, lead = 0.1, tai
       if (words[first - 1] && words[first - 1].phrase === ws[0].phrase) from = quietest(from, 0.08, 0.08);
       if (words[last + 1] && words[last + 1].phrase === ws[ws.length - 1].phrase) to = quietest(to, 0.12, 0.06);
     }
-    return { from, to, words: ws, estimated };
+    return { src: 0, from, to, words: ws, estimated };
   });
-  const server = await startServer({ reel: {}, files: { '/media/voice': file }, outDir: dirname(out) });
+  if (before) {
+    const bv = readVoice(before);
+    if (!bv) throw new Error(`Time the words of ${before} first (reel.mjs voice).`);
+    const last = bv.words[bv.words.length - 1];
+    pieces.unshift({ src: 1, from: Math.max(0, bv.words[0].start - 0.05), to: Math.min(bv.duration, last.end + 0.08), words: bv.words, estimated: false });
+  }
+  const server = await startServer({ reel: {}, files: { '/media/voice': file, ...(before ? { '/media/before': before } : {}) }, outDir: dirname(out) });
   const { session, close } = await launch({ port: 9397 });
   let placed;
   try {
     await session.goto(`${server.url}/blank`);
     placed = await session.evaluate(`(async () => {
-      const pieces = ${JSON.stringify(pieces.map(({ from, to }) => ({ from, to })))};
-      const a = await new OfflineAudioContext(1, 48000, 48000).decodeAudioData(await fetch('/media/voice').then((r) => r.arrayBuffer()));
-      const rate = a.sampleRate, src = a.getChannelData(0);
+      const pieces = ${JSON.stringify(pieces.map(({ src, from, to }) => ({ src, from, to })))};
+      const dec = async (u) => (await new OfflineAudioContext(1, 48000, 48000).decodeAudioData(await fetch(u).then((r) => r.arrayBuffer()))).getChannelData(0);
+      const srcs = [await dec('/media/voice'), ${before ? "await dec('/media/before')" : 'null'}];
+      const rate = 48000;
       const total = pieces.reduce((s, p, i) => s + (i ? ${gap} : ${lead}) + (p.to - p.from), 0) + ${tail};
       const dst = new Float32Array(Math.round(total * rate));
       let pos = 0; const at = [];
@@ -269,7 +285,8 @@ export async function spliceVoice(file, take, out, { gap = 0.45, lead = 0.1, tai
         pos += Math.round((i ? ${gap} : ${lead}) * rate);
         at.push(pos / rate);
         const s0 = Math.round(p.from * rate), n = Math.round((p.to - p.from) * rate), f = Math.round(0.012 * rate);
-        for (let k = 0; k < n; k++) dst[pos + k] = src[s0 + k] * Math.min(1, k / f, (n - k) / f);
+        const src = srcs[p.src];
+        for (let k = 0; k < n; k++) dst[pos + k] = (src[s0 + k] ?? 0) * Math.min(1, k / f, (n - k) / f);
         pos += n;
       });
       const wb = new DataView(new ArrayBuffer(44 + dst.length * 2));
@@ -302,7 +319,7 @@ export async function spliceVoice(file, take, out, { gap = 0.45, lead = 0.1, tai
   });
   const env = await envelope(out);
   const result = {
-    file: out, duration: Math.round(placed.total * 1000) / 1000, source: voice.source, splicedFrom: file, take,
+    file: out, duration: Math.round(placed.total * 1000) / 1000, source: voice.source, splicedFrom: file, take, before,
     words: newWords, phrases: newPhrases, checks: fricativeCheck(newPhrases, env),
     estimatedCuts: pieces.some((p) => p.estimated),
   };

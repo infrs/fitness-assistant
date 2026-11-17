@@ -159,6 +159,14 @@ const skipped: Record<SkipReason | 'duplicate', number> = {
   'wrong description': 0,
   duplicate: 0,
 };
+/**
+ * wger moves the app already has, which the duplicate check would drop because their name is one
+ * word off one we have. wger files them under the SZ bar, so they were only kept apart by that until
+ * their cable was recognised (lib/wger.ts): the drag pushdown keeps the rope against the body, the
+ * rocking pushdown leans the whole body back with it, and the omni cross-over pulls one cable from
+ * high and one from low.
+ */
+const KEEP_WGER = new Set(['wger-1481', 'wger-1484', 'wger-1485']);
 let wgerAdded = 0;
 let wgerFolded = 0;
 const known = [...rows.values()].map((r) => ({ row: r, tokens: nameTokens(r.name, r.equipment) }));
@@ -197,7 +205,7 @@ for (const candidate of candidates) {
     }
   }
 
-  if (known.some((k) => sameExercise(tokens, k.tokens))) {
+  if (!KEEP_WGER.has(row.id) && known.some((k) => sameExercise(tokens, k.tokens))) {
     skipped.duplicate++;
     continue;
   }

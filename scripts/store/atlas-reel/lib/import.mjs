@@ -2,11 +2,11 @@
 // or given), scales it to the plate's 1080 x 1920 frame and re-encodes it with a keyframe every
 // half second, so reels can seek in it quickly. A 15 s desktop capture of 165 MB becomes ~15 MB.
 
-import { mkdirSync, statSync } from 'node:fs';
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch } from '../../cdp.mjs';
 import { ROOT } from '../../fonts.mjs';
-import { probeRecording, readProbe } from './probe.mjs';
+import { probePath, probeRecording, readProbe } from './probe.mjs';
 import { startServer } from './server.mjs';
 
 export const MEDIA = join(ROOT, 'assets', 'store', 'motion', 'atlas-reel', 'media');
@@ -57,5 +57,8 @@ export async function importRecording(file, name, { crop: cropOverride, from = 0
   }
   const out = join(MEDIA, `${name}.mp4`);
   const { probe: p2, sheet } = await probeRecording(out, { name });
+  // the copy is already cropped to the 3D area: don't let the probe find a smaller "3D area"
+  // inside it (it did on phone takes, 2026-11-16), or reels would crop it a second time
+  if (p2.crop || p2.kind !== 'clip') { p2.crop = null; p2.kind = 'clip'; writeFileSync(probePath(out), JSON.stringify(p2, null, 1)); }
   return { out, size: statSync(out).size, probe: p2, sheet, crop };
 }

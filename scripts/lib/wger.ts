@@ -242,7 +242,9 @@ export function convertWger(e: WgerExercise): WgerCandidate | SkipReason {
   // Only a name that says so makes a move a variation; wger's equipment lists are sometimes wrong.
   const ezBarName = /\b(ez|sz)[- ]?bar\b/i.test(name);
   const ballName = /\b(swiss|stability|exercise|physio) ?ball\b/i.test(name);
-  const ezBar = ezBarName || listed.includes('ezbar');
+  // A rope or cable move that wger also files under the SZ bar (as the pushdowns are) is a cable move.
+  const cableMove = CABLE_NAME.test(name) || /cable|pulley|rope attachment/i.test(steps.join(' '));
+  const ezBar = ezBarName || (listed.includes('ezbar') && !cableMove);
   // wger sometimes lists an exercise ball for a medicine ball.
   const ball = ballName || (listed.includes('swissball') && !/medicine ball/i.test(steps.join(' ')));
   const jump = JUMP_NAME.test(name);
@@ -253,7 +255,7 @@ export function convertWger(e: WgerExercise): WgerCandidate | SkipReason {
   else if (named) equipment = named[1];
   else if (equipment === 'other' || equipment === 'none') {
     if (MACHINE_NAME.test(name)) equipment = 'machine';
-    else if (CABLE_NAME.test(name)) equipment = 'cable';
+    else if (cableMove) equipment = 'cable';
   }
 
   let category: ExerciseCategory = 'strength';

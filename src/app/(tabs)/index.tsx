@@ -8,6 +8,7 @@ import { AnatomyFigure } from '../../components/home/AnatomyFigure';
 import { EquipmentFigure } from '../../components/home/EquipmentFigure';
 import { FoodFigure } from '../../components/home/FoodFigure';
 import { JournalFigure } from '../../components/home/JournalFigure';
+import { HOME_REST_MS, HomeAwakeContext, useAwakeTimer } from '../../components/home/homeAwake';
 import { usePlateClock, WAVE_MS } from '../../components/home/plateClock';
 import { ThemeBlock } from '../../components/home/ThemeBlock';
 import { THEME_FACES } from '../../components/home/ThemeFigure';
@@ -125,7 +126,15 @@ export default function Home() {
   const figureHeight = Math.round(Math.min(300, plateWidth * 1.06, Math.max(40, rowHeight - captionHeight - PLATE_CHROME - Math.ceil(extra / 2))));
   const square = Math.min(plateWidth, figureHeight);
 
-  const clocks = [usePlateClock(3, 0), usePlateClock(4, WAVE_MS), usePlateClock(8, WAVE_MS * 2), usePlateClock(5, WAVE_MS * 3), usePlateClock(THEME_FACES.length, WAVE_MS * 4)];
+  // The pictures move for a while after the screen comes into view or is touched, then rest (see homeAwake.ts).
+  const [awake, poke] = useAwakeTimer(HOME_REST_MS);
+  const clocks = [
+    usePlateClock(3, 0, awake),
+    usePlateClock(4, WAVE_MS, awake),
+    usePlateClock(8, WAVE_MS * 2, awake),
+    usePlateClock(5, WAVE_MS * 3, awake),
+    usePlateClock(THEME_FACES.length, WAVE_MS * 4, awake),
+  ];
 
   const chapters: ChapterProps[] = [
     {
@@ -259,7 +268,9 @@ export default function Home() {
     ],
   );
   return (
-    <View style={{ flex: 1 }}>
+    <HomeAwakeContext value={awake}>
+    {/* Any touch on the screen sets its pictures moving again. */}
+    <View style={{ flex: 1 }} onTouchStart={poke}>
     <SafeAreaView edges={['top']} style={{ flex: 1 }}>
       <View ref={scrollFrame} collapsable={false} style={{ flex: 1 }} onLayout={(event) => measureFrame(event.nativeEvent.layout.height)}>
         <ScrollView
@@ -328,6 +339,7 @@ export default function Home() {
     {/* Themes & badges, sliding up over the plates from their button or their plate. */}
     <ThemesSheet open={themesOpen} onClose={closeThemes} />
     </View>
+    </HomeAwakeContext>
   );
 }
 

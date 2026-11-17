@@ -12,6 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { whenSettled } from '../../idleQueue';
 import { SLIDE_MS } from '../ui/TabBar';
+import { useHomeAwake } from './homeAwake';
 import { STEP_MS } from './plateClock';
 
 /** One sway to and fro; it bobs up and down twice in that time, about once every two pictures. */
@@ -21,13 +22,21 @@ const SWAY_MS = STEP_MS * 4;
  * Its contents floating: bobbing gently up and down and swaying a little. It runs on a clock of
  * its own, as the plates' clocks sit still while a picture holds; like theirs, it stops while the
  * home screen is out of view and carries on from there, and stays still under reduce motion.
+ * While the home screen rests (see homeAwake.ts) it finishes the sway it's in and settles.
  */
 export function Floating({ size, children }: { size: number; children: ReactNode }) {
   const turn = useSharedValue(0);
   const reduceMotion = useReducedMotion();
+  const awake = useHomeAwake();
   useFocusEffect(
     useCallback(() => {
       if (reduceMotion) return;
+      if (!awake) {
+        // Resting: on to the end of this sway, where it stands level, and still.
+        const at = turn.get() % 1;
+        if (at > 0) turn.set(withTiming(1, { easing: Easing.linear, duration: (1 - at) * SWAY_MS }));
+        return () => cancelAnimation(turn);
+      }
       let timer: ReturnType<typeof setTimeout> | undefined;
       // Still until the app has drawn its other tabs out of sight (see whenSettled), as the plates;
       // then, coming back to the home screen, until its tab has slid in.
@@ -44,7 +53,7 @@ export function Floating({ size, children }: { size: number; children: ReactNode
         clearTimeout(timer);
         cancelAnimation(turn);
       };
-    }, [turn, reduceMotion]),
+    }, [turn, reduceMotion, awake]),
   );
   const style = useAnimatedStyle(() => {
     const angle = turn.get() * Math.PI * 2;

@@ -930,8 +930,10 @@ export const UI: Record<string, string> = {
   'Heaviest set, {unit}': 'Série mais pesada, {unit}',
   'Longest hold, seconds': 'Maior sustentação, segundos',
   'Most reps in a set': 'Mais repetições em uma série',
-  'The last {n} times of {total}.': 'As últimas {n} vezes de {total}.',
   'Progress chart: {exercise}': 'Gráfico de progresso: {exercise}',
+  'Earlier times': 'Vezes anteriores',
+  'Later times': 'Vezes seguintes',
+  'All {n} times': 'Todas as {n} vezes',
   'Tick a set to start its chart.': 'Marque uma série para começar o gráfico.',
   'When it gets easy, look here: the harder versions to move on to, one step at a time where there are some, and other ways to make it harder.':
     'Quando ficar fácil, veja aqui: as versões mais difíceis para avançar, um passo de cada vez quando houver, e outras formas de deixá-lo mais difícil.',

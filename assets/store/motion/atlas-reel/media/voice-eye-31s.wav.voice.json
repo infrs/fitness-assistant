@@ -1,0 +1,770 @@
+{
+ "file": "R:\\projects\\fitness assistant\\assets\\store\\motion\\atlas-reel\\media\\voice-eye-31s.wav",
+ "duration": 31.77,
+ "source": "estimate",
+ "splicedFrom": "R:\\projects\\fitness assistant\\assets\\store\\motion\\atlas-reel\\media\\voice-eye.mp3",
+ "take": "0-6,8-24",
+ "words": [
+  {
+   "w": "Carrots",
+   "start": 0.15,
+   "end": 0.62,
+   "phrase": 0
+  },
+  {
+   "w": "for",
+   "start": 0.62,
+   "end": 0.85,
+   "phrase": 0
+  },
+  {
+   "w": "your",
+   "start": 0.85,
+   "end": 1.09,
+   "phrase": 0
+  },
+  {
+   "w": "eyes?",
+   "start": 1.09,
+   "end": 1.32,
+   "phrase": 0
+  },
+  {
+   "w": "That's",
+   "start": 1.6,
+   "end": 1.83,
+   "phrase": 1
+  },
+  {
+   "w": "half",
+   "start": 1.83,
+   "end": 2.05,
+   "phrase": 1
+  },
+  {
+   "w": "the",
+   "start": 2.05,
+   "end": 2.28,
+   "phrase": 1
+  },
+  {
+   "w": "story.",
+   "start": 2.28,
+   "end": 2.73,
+   "phrase": 1
+  },
+  {
+   "w": "Tap",
+   "start": 3.22,
+   "end": 3.39,
+   "phrase": 2
+  },
+  {
+   "w": "the",
+   "start": 3.39,
+   "end": 3.56,
+   "phrase": 2
+  },
+  {
+   "w": "retina...",
+   "start": 3.56,
+   "end": 4.06,
+   "phrase": 2
+  },
+  {
+   "w": "It",
+   "start": 4.55,
+   "end": 4.74,
+   "phrase": 3
+  },
+  {
+   "w": "needs",
+   "start": 4.74,
+   "end": 4.93,
+   "phrase": 3
+  },
+  {
+   "w": "vitamin",
+   "start": 4.93,
+   "end": 5.5,
+   "phrase": 3
+  },
+  {
+   "w": "A...",
+   "start": 5.5,
+   "end": 5.69,
+   "phrase": 3
+  },
+  {
+   "w": "omega-3...",
+   "start": 6.05,
+   "end": 6.41,
+   "phrase": 4
+  },
+  {
+   "w": "zinc...",
+   "start": 6.41,
+   "end": 6.77,
+   "phrase": 5
+  },
+  {
+   "w": "and",
+   "start": 7.08,
+   "end": 7.28,
+   "phrase": 6
+  },
+  {
+   "w": "B2.",
+   "start": 7.28,
+   "end": 7.47,
+   "phrase": 6
+  },
+  {
+   "w": "Carrot",
+   "start": 8.05,
+   "end": 8.42,
+   "phrase": 7
+  },
+  {
+   "w": "juice",
+   "start": 8.42,
+   "end": 8.61,
+   "phrase": 7
+  },
+  {
+   "w": "is",
+   "start": 8.61,
+   "end": 8.8,
+   "phrase": 7
+  },
+  {
+   "w": "number",
+   "start": 8.8,
+   "end": 9.17,
+   "phrase": 7
+  },
+  {
+   "w": "three.",
+   "start": 9.17,
+   "end": 9.36,
+   "phrase": 7
+  },
+  {
+   "w": "One",
+   "start": 9.79,
+   "end": 10.02,
+   "phrase": 8
+  },
+  {
+   "w": "cup...",
+   "start": 10.02,
+   "end": 10.25,
+   "phrase": 8
+  },
+  {
+   "w": "two",
+   "start": 10.69,
+   "end": 10.89,
+   "phrase": 9
+  },
+  {
+   "w": "and",
+   "start": 10.89,
+   "end": 11.08,
+   "phrase": 9
+  },
+  {
+   "w": "a",
+   "start": 11.08,
+   "end": 11.28,
+   "phrase": 9
+  },
+  {
+   "w": "half",
+   "start": 11.28,
+   "end": 11.47,
+   "phrase": 9
+  },
+  {
+   "w": "days.",
+   "start": 11.47,
+   "end": 11.67,
+   "phrase": 9
+  },
+  {
+   "w": "Omega-3",
+   "start": 12.14,
+   "end": 12.48,
+   "phrase": 10
+  },
+  {
+   "w": "builds",
+   "start": 12.48,
+   "end": 12.82,
+   "phrase": 10
+  },
+  {
+   "w": "the",
+   "start": 12.82,
+   "end": 13.16,
+   "phrase": 10
+  },
+  {
+   "w": "cells",
+   "start": 13.16,
+   "end": 13.5,
+   "phrase": 10
+  },
+  {
+   "w": "that",
+   "start": 13.5,
+   "end": 13.84,
+   "phrase": 10
+  },
+  {
+   "w": "catch",
+   "start": 13.84,
+   "end": 14.18,
+   "phrase": 10
+  },
+  {
+   "w": "light.",
+   "start": 14.18,
+   "end": 14.52,
+   "phrase": 10
+  },
+  {
+   "w": "Salmon...",
+   "start": 14.98,
+   "end": 15.49,
+   "phrase": 11
+  },
+  {
+   "w": "a",
+   "start": 15.86,
+   "end": 16.07,
+   "phrase": 12
+  },
+  {
+   "w": "week's",
+   "start": 16.07,
+   "end": 16.27,
+   "phrase": 12
+  },
+  {
+   "w": "worth.",
+   "start": 16.27,
+   "end": 16.48,
+   "phrase": 12
+  },
+  {
+   "w": "Now",
+   "start": 17.05,
+   "end": 17.34,
+   "phrase": 13
+  },
+  {
+   "w": "the",
+   "start": 17.34,
+   "end": 17.62,
+   "phrase": 13
+  },
+  {
+   "w": "lens...",
+   "start": 17.62,
+   "end": 17.91,
+   "phrase": 13
+  },
+  {
+   "w": "it",
+   "start": 18.2,
+   "end": 18.38,
+   "phrase": 14
+  },
+  {
+   "w": "stores",
+   "start": 18.38,
+   "end": 18.74,
+   "phrase": 14
+  },
+  {
+   "w": "vitamin",
+   "start": 18.74,
+   "end": 19.29,
+   "phrase": 14
+  },
+  {
+   "w": "C.",
+   "start": 19.29,
+   "end": 19.47,
+   "phrase": 14
+  },
+  {
+   "w": "One",
+   "start": 19.88,
+   "end": 20.08,
+   "phrase": 15
+  },
+  {
+   "w": "cup",
+   "start": 20.08,
+   "end": 20.27,
+   "phrase": 15
+  },
+  {
+   "w": "of",
+   "start": 20.27,
+   "end": 20.47,
+   "phrase": 15
+  },
+  {
+   "w": "guava...",
+   "start": 20.47,
+   "end": 20.86,
+   "phrase": 15
+  },
+  {
+   "w": "four",
+   "start": 21.12,
+   "end": 21.46,
+   "phrase": 16
+  },
+  {
+   "w": "days.",
+   "start": 21.46,
+   "end": 21.8,
+   "phrase": 16
+  },
+  {
+   "w": "And",
+   "start": 22.18,
+   "end": 22.39,
+   "phrase": 17
+  },
+  {
+   "w": "the",
+   "start": 22.39,
+   "end": 22.59,
+   "phrase": 17
+  },
+  {
+   "w": "optic",
+   "start": 22.59,
+   "end": 23.01,
+   "phrase": 17
+  },
+  {
+   "w": "nerve",
+   "start": 23.01,
+   "end": 23.22,
+   "phrase": 17
+  },
+  {
+   "w": "runs",
+   "start": 23.22,
+   "end": 23.42,
+   "phrase": 17
+  },
+  {
+   "w": "on",
+   "start": 23.42,
+   "end": 23.63,
+   "phrase": 17
+  },
+  {
+   "w": "B12.",
+   "start": 23.63,
+   "end": 24.25,
+   "phrase": 17
+  },
+  {
+   "w": "Six",
+   "start": 24.7,
+   "end": 24.94,
+   "phrase": 18
+  },
+  {
+   "w": "parts",
+   "start": 24.94,
+   "end": 25.18,
+   "phrase": 18
+  },
+  {
+   "w": "of",
+   "start": 25.18,
+   "end": 25.42,
+   "phrase": 18
+  },
+  {
+   "w": "the",
+   "start": 25.42,
+   "end": 25.66,
+   "phrase": 18
+  },
+  {
+   "w": "eye...",
+   "start": 25.66,
+   "end": 25.9,
+   "phrase": 18
+  },
+  {
+   "w": "each",
+   "start": 26.17,
+   "end": 26.43,
+   "phrase": 19
+  },
+  {
+   "w": "with",
+   "start": 26.43,
+   "end": 26.7,
+   "phrase": 19
+  },
+  {
+   "w": "its",
+   "start": 26.7,
+   "end": 26.96,
+   "phrase": 19
+  },
+  {
+   "w": "own",
+   "start": 26.96,
+   "end": 27.23,
+   "phrase": 19
+  },
+  {
+   "w": "needs.",
+   "start": 27.23,
+   "end": 27.49,
+   "phrase": 19
+  },
+  {
+   "w": "Body",
+   "start": 27.94,
+   "end": 28.37,
+   "phrase": 20
+  },
+  {
+   "w": "Atlas.",
+   "start": 28.37,
+   "end": 28.79,
+   "phrase": 20
+  },
+  {
+   "w": "Free...",
+   "start": 29.09,
+   "end": 29.44,
+   "phrase": 21
+  },
+  {
+   "w": "offline...",
+   "start": 29.75,
+   "end": 30.35,
+   "phrase": 22
+  },
+  {
+   "w": "no",
+   "start": 30.54,
+   "end": 30.76,
+   "phrase": 23
+  },
+  {
+   "w": "account.",
+   "start": 30.76,
+   "end": 31.19,
+   "phrase": 23
+  }
+ ],
+ "phrases": [
+  {
+   "text": "Carrots for your eyes?",
+   "start": 0.15,
+   "end": 1.32
+  },
+  {
+   "text": "That's half the story.",
+   "start": 1.6,
+   "end": 2.73
+  },
+  {
+   "text": "Tap the retina...",
+   "start": 3.22,
+   "end": 4.06
+  },
+  {
+   "text": "It needs vitamin A...",
+   "start": 4.55,
+   "end": 5.69
+  },
+  {
+   "text": "omega-3...",
+   "start": 6.05,
+   "end": 6.41
+  },
+  {
+   "text": "zinc...",
+   "start": 6.41,
+   "end": 6.77
+  },
+  {
+   "text": "and B2.",
+   "start": 7.08,
+   "end": 7.47
+  },
+  {
+   "text": "Carrot juice is number three.",
+   "start": 8.05,
+   "end": 9.36
+  },
+  {
+   "text": "One cup...",
+   "start": 9.79,
+   "end": 10.25
+  },
+  {
+   "text": "two and a half days.",
+   "start": 10.69,
+   "end": 11.67
+  },
+  {
+   "text": "Omega-3 builds the cells that catch light.",
+   "start": 12.14,
+   "end": 14.52
+  },
+  {
+   "text": "Salmon...",
+   "start": 14.98,
+   "end": 15.49
+  },
+  {
+   "text": "a week's worth.",
+   "start": 15.86,
+   "end": 16.48
+  },
+  {
+   "text": "Now the lens...",
+   "start": 17.05,
+   "end": 17.91
+  },
+  {
+   "text": "it stores vitamin C.",
+   "start": 18.2,
+   "end": 19.47
+  },
+  {
+   "text": "One cup of guava...",
+   "start": 19.88,
+   "end": 20.86
+  },
+  {
+   "text": "four days.",
+   "start": 21.12,
+   "end": 21.8
+  },
+  {
+   "text": "And the optic nerve runs on B12.",
+   "start": 22.18,
+   "end": 24.25
+  },
+  {
+   "text": "Six parts of the eye...",
+   "start": 24.7,
+   "end": 25.9
+  },
+  {
+   "text": "each with its own needs.",
+   "start": 26.17,
+   "end": 27.49
+  },
+  {
+   "text": "Body Atlas.",
+   "start": 27.94,
+   "end": 28.79
+  },
+  {
+   "text": "Free...",
+   "start": 29.09,
+   "end": 29.44
+  },
+  {
+   "text": "offline...",
+   "start": 29.75,
+   "end": 30.35
+  },
+  {
+   "text": "no account.",
+   "start": 30.54,
+   "end": 31.19
+  }
+ ],
+ "checks": [
+  {
+   "phrase": 0,
+   "text": "Carrots for your eyes?",
+   "expected": 3,
+   "heard": 3,
+   "ok": true
+  },
+  {
+   "phrase": 1,
+   "text": "That's half the story.",
+   "expected": 5,
+   "heard": 4,
+   "ok": true
+  },
+  {
+   "phrase": 2,
+   "text": "Tap the retina...",
+   "expected": 1,
+   "heard": 2,
+   "ok": true
+  },
+  {
+   "phrase": 3,
+   "text": "It needs vitamin A...",
+   "expected": 1,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 4,
+   "text": "omega-3...",
+   "expected": 0,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 5,
+   "text": "zinc...",
+   "expected": 1,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 6,
+   "text": "and B2.",
+   "expected": 0,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 7,
+   "text": "Carrot juice is number three.",
+   "expected": 2,
+   "heard": 4,
+   "ok": true
+  },
+  {
+   "phrase": 8,
+   "text": "One cup...",
+   "expected": 0,
+   "heard": 0,
+   "ok": true
+  },
+  {
+   "phrase": 9,
+   "text": "two and a half days.",
+   "expected": 2,
+   "heard": 3,
+   "ok": true
+  },
+  {
+   "phrase": 10,
+   "text": "Omega-3 builds the cells that catch light.",
+   "expected": 5,
+   "heard": 6,
+   "ok": true
+  },
+  {
+   "phrase": 11,
+   "text": "Salmon...",
+   "expected": 1,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 12,
+   "text": "a week's worth.",
+   "expected": 2,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 13,
+   "text": "Now the lens...",
+   "expected": 2,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 14,
+   "text": "it stores vitamin C.",
+   "expected": 2,
+   "heard": 3,
+   "ok": true
+  },
+  {
+   "phrase": 15,
+   "text": "One cup of guava...",
+   "expected": 1,
+   "heard": 0,
+   "ok": true
+  },
+  {
+   "phrase": 16,
+   "text": "four days.",
+   "expected": 2,
+   "heard": 2,
+   "ok": true
+  },
+  {
+   "phrase": 17,
+   "text": "And the optic nerve runs on B12.",
+   "expected": 2,
+   "heard": 3,
+   "ok": true
+  },
+  {
+   "phrase": 18,
+   "text": "Six parts of the eye...",
+   "expected": 5,
+   "heard": 3,
+   "ok": true
+  },
+  {
+   "phrase": 19,
+   "text": "each with its own needs.",
+   "expected": 4,
+   "heard": 2,
+   "ok": true
+  },
+  {
+   "phrase": 20,
+   "text": "Body Atlas.",
+   "expected": 1,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 21,
+   "text": "Free...",
+   "expected": 1,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 22,
+   "text": "offline...",
+   "expected": 2,
+   "heard": 1,
+   "ok": true
+  },
+  {
+   "phrase": 23,
+   "text": "no account.",
+   "expected": 0,
+   "heard": 1,
+   "ok": true
+  }
+ ],
+ "estimatedCuts": false
+}

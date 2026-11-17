@@ -7,13 +7,15 @@ premium, but with something moving every moment so viewers stay.
 ## Frame
 
 - 1080 × 1920, 30 fps. Background: pressed paper `#f2f1ec`.
-- **The plate**: a 9:16 card, 820 × 1458 at (130, 356), white, 2 px ink outline, 10 px corners,
+- **The plate**: a 9:16 card, 820 × 1458 at (130, 282), white, 2 px ink outline, 10 px corners,
   with registration marks just outside its corners. The footage lives here at its own 9:16
   shape. The owner chose this over a square window with paper around it ("so much empty space").
 - **The header** above the plate: a kicker `PL. II · EXERCISES` (Jost 600, 24 px, uppercase,
   letter-spaced, section colour) and a title (Source Serif 4 SemiBold, 54 px, one line), centred
-  on x = 540. Plate numbers count up per title automatically.
-- **Safe area for text**: x 90–920, y 220–1500. The platforms cover the rest (top bar, right-hand
+  on x = 540. Plate numbers count up per title automatically. The header starts at y 150
+  (`HEADER_TOP` in `runtime/engine.js`) and the plate 132 px under it. Move both together by
+  changing that one number; never leave a tall band of bare paper above the header (lesson 24).
+- **Safe area for text**: x 90–920, y 140–1500. The platforms cover the rest (top bar, right-hand
   buttons, caption and music bar at the bottom). Pictures and footage may run past it; text may not.
 - **Centring**: the safe area is lopsided (90 px left, 160 px right), so centre things on the
   frame, x = 540, with 160 px on both sides. Never centre in the safe area (lesson 5).
@@ -64,5 +66,5 @@ people, flashes, shakes, hollow outline text, text straight on footage.
   4.5:1 (3:1 for 30 px and up).
 - Numbers come from the app (`kit`), never from screenshots or memory. Growing counts are rounded
   down with a plus (1,251 → "1,200+"; 866 → "800+"). Fixed facts are exact (85 muscles).
-- The end card: Body Atlas, "train & nutrition", Free · Offline · No account (each word as it is
+- The end card: Body Atlas, "train & nutrition", the count tiles (always the numbers, lesson 25), Free · Offline · No account (each word as it is
   said), and "Free on Google Play". Never "App Store" until the iOS app exists.

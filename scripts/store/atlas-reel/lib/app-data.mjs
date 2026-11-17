@@ -63,9 +63,9 @@ const load = async (name) => {
 
 /** Everything a reel spec may ask about. Each function returns plain data (numbers, names). */
 export async function appData() {
-  const [foods, nutrients, organInfo, organs, muscles, ranking, exercises, targets] = await Promise.all([
+  const [foods, nutrients, organInfo, organs, muscles, ranking, exercises, targets, progressions] = await Promise.all([
     load('foods'), load('nutrients'), load('organInfo'), load('organs'), load('muscles'),
-    load('exerciseRanking'), load('exercises'), load('dailyTargets'),
+    load('exerciseRanking'), load('exercises'), load('dailyTargets'), load('progressions'),
   ]);
   const nutrientDef = (key) => {
     const def = nutrients.NUTRIENTS_BY_KEY?.[key] ?? nutrients.NUTRIENTS.find((n) => n.key === key);
@@ -83,6 +83,10 @@ export async function appData() {
       organParts: organs.ORGAN_PARTS.length,
       // the nutrients the app lists in its sections (src/data/nutrients.ts `listed`)
       nutrients: nutrients.NUTRIENTS.filter((n) => n.listed).length,
+      // read from the source text: these modules pull in app-only code
+      languages: (readFileSync(join(ROOT, 'src', 'i18n', 'index.ts'), 'utf8').match(/export const LANGUAGES[^=]*=\s*\[([^\]]*)\]/)?.[1].match(/'[a-z]+'/g) ?? []).length,
+      // colour themes: every THEMES entry with a palette (Automatic has none)
+      themes: (readFileSync(join(ROOT, 'src', 'theme.ts'), 'utf8').match(/\{ id: '[a-z]+', name: '[^']+', videos: \d+, palette: (?!null)[a-z]+ \}/g) ?? []).length,
     },
     nutrient(key) {
       const def = nutrientDef(key);
@@ -135,6 +139,12 @@ export async function appData() {
     exerciseCount(subMuscleIds) {
       return exercises.countExercises(subMuscleIds);
     },
-    raw: { foods, nutrients, organInfo, organs, muscles, ranking, exercises, targets },
+    /** An easier → harder ladder from the exercise page's Progress tab (progressions.LADDERS), easiest first. */
+    ladder(id) {
+      const l = progressions.LADDERS.find((x) => x.id === id);
+      if (!l) throw new Error(`No ladder "${id}" (have: ${progressions.LADDERS.map((x) => x.id).join(', ')})`);
+      return { id, title: l.title, moveOn: l.moveOn, steps: l.steps.map((exId) => ({ id: exId, name: exercises.getExercise(exId)?.name ?? exId.replace(/_/g, ' '), start: `${exId}-start.webp`, end: `${exId}-end.webp` })) };
+    },
+    raw: { foods, nutrients, organInfo, organs, muscles, ranking, exercises, targets, progressions },
   };
 }

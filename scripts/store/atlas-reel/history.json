@@ -35,5 +35,72 @@
       "title:words"
     ],
     "file": "assets/store/motion/export/whole-app-20s.mp4"
+  },
+  {
+    "id": "whole-atlas-web",
+    "date": "2026-11-16",
+    "concept": "First-person tour for Reddit/web: chapters PL. I–VII with a sliding chapter strip and muted-friendly subtitles; quads grid of reps + easier→harder ladder, heart needs, magnesium tiles, 800+/59 counters, #42 banana, phone clips for Train/Eat/Journal/themes, count-tiles end card.",
+    "duration": 55.2,
+    "fingerprint": [
+      "chapters:default",
+      "counter:ring",
+      "counter:roll",
+      "end:tiles",
+      "enter:cut",
+      "enter:dissolve",
+      "enter:iris",
+      "enter:scan",
+      "enter:wipe",
+      "key:default",
+      "panel:bars:tiles:unfold",
+      "panel:ladder:default:slide",
+      "panel:picks:grid:rise",
+      "subs:default",
+      "title:rise",
+      "title:wipe",
+      "title:words"
+    ],
+    "file": "assets/store/motion/export/whole-atlas-web.mp4"
+  },
+  {
+    "id": "eye-carrots",
+    "date": "2026-11-16",
+    "concept": "Myth vs the app: carrot juice is only #3 for vitamin A. Iris tour retina → lens → optic nerve, need chips on their words, lapping day-rings, a quote card from the app's own note, wide-tick count of eye parts, count-tiles end card.",
+    "duration": 32.37,
+    "fingerprint": [
+      "counter:roll",
+      "counter:ticks",
+      "end:tiles",
+      "enter:dissolve",
+      "enter:iris",
+      "key:default",
+      "panel:fact:default:unfold",
+      "panel:laps:default:rise",
+      "panel:laps:default:slide",
+      "title:rise",
+      "title:wipe",
+      "title:words"
+    ],
+    "file": "assets/store/motion/export/eye-carrots.mp4"
+  },
+  {
+    "id": "eye-carrots-b",
+    "date": "2026-11-16",
+    "concept": "Myth vs the app: carrot juice is only #3 for vitamin A. Iris tour retina → lens → optic nerve, need chips on their words, lapping day-rings, a quote card from the app's own note, wide-tick count of eye parts, count-tiles end card.",
+    "duration": 31.68,
+    "fingerprint": [
+      "counter:ticks",
+      "end:tiles",
+      "enter:dissolve",
+      "enter:iris",
+      "key:default",
+      "panel:fact:default:unfold",
+      "panel:laps:default:rise",
+      "panel:laps:default:slide",
+      "title:rise",
+      "title:wipe",
+      "title:words"
+    ],
+    "file": "assets/store/motion/export/eye-carrots-b.mp4"
   }
 ]

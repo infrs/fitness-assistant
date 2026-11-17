@@ -79,9 +79,12 @@ with the next word). The first title at 0 is fully visible on frame 1.
 
 `{ type: 'counter', variant, at, until, value: kit.count('muscles'), label: 'muscles\nyou can tap', tone, place: 'left' | 'right', countAt, countDur }`
 
-- `ticks`: big number + a row of ticks lighting up (one per unit up to 120, else 100).
+- `ticks`: big number + a row of ticks lighting up (one per unit up to 120, else 100). Up to 12
+  units draw as wide segments (6 parts of the eye).
 - `ring`: a ring filling around the number.
 - `roll`: odometer digits rolling into place, suffix last.
+- `prefix: '#'` puts a sign before the number: a rank ("#3"). A rank is not a `kit.count`, so give
+  `value: { value, source: 'app data: …' }` to say where it comes from.
 
 ## key (a part named on the 3D)
 
@@ -93,6 +96,15 @@ with the next word). The first title at 0 is fully visible on frame 1.
   the dot up to it.
 - `needs: { label: 'It needs', items: [{ key, text }], highlight: { index, at } }` stacks chips
   under the name. The highlighted chip fills with colour, a hand-off to the next scene.
+  - `items[i].at`: the chip pops in on its own spoken word (else they stagger in after `at`).
+  - `highlight` may be a list, `[{ index: 0, at }, { index: 1, at }]`: each chip lights in turn.
+  - Name chips the way the voice says them ("Omega-3", not "Omega-3 EPA + DHA"); a short stack
+    leaves room for the part beside it.
+- **Room for the part.** While a panel is up, the strip above it is only ~450–600 px tall, too
+  short to stack four chips over the part. Put the chips on one side and push the part to the
+  other: give the shot a `cam` whose x is off to the chips' side (the frame's edge keeps it
+  centred until a panel arrives), and give the panel `roomZoom` (~1.35) and a lower `top`. Check
+  it in `stills`: the lint can't see footage under a chip (eye reel, 2026-11-16).
 
 ## panel (rises inside the plate; the camera makes room)
 
@@ -110,13 +122,26 @@ with the next word). The first title at 0 is fully visible on frame 1.
   - `tiles`: a 3 × 2 grid of counting tiles.
   - With `daily`, the header names the top food and a ring fills to its share of a day.
   - Timing adapts to the panel's length; give it about 2 s or more (checked).
+- **laps**: one food's share of a day as a ring that keeps lapping past 100 % (each lap one day,
+  laps alternate green and ink, "≈ 2½ days" under it). `daily` is required.
+  - With rows, `{ kind: 'laps', kicker, rows: foodsFor(key, { count: 3 }), focus: <index>, daily, ringAt }`:
+    the ranked list on the left with the food framed in its place, the ring on the right. Good for
+    "not the #1, but…" (carrot juice is #3).
+  - Without rows, `{ kind: 'laps', kicker, food: <a foodsFor row>, daily, ringAt }`: a bigger ring
+    beside the food's name, serving and amount.
+  - The ring takes 0.5 s + 0.3 s per lap, at most 1.3 s; start it on the food's words and leave
+    0.7 s after it before the panel goes.
+- **fact**: `{ kind: 'fact', kicker, quote: kit.data.needsOf(part)[i].why, cite, quoteAt, wordGap, stat: { food, daily, label, at, daysAt } }`.
+  Quotes the app's own "why" note word by word, then one food answers it with a big counting
+  share of a day and "≈ N days". Use it when the voice paraphrases the note; the quote must be the
+  app's text, never a rewrite.
 
 ## end card (centred on x 540)
 
 `{ at, variant, tiles, medallion, nameAt, nameEnd, words, cta, ctaAt }`
 
 - `tiles`: icon, name, rule, three counting tiles (`tiles: 'counts'` = muscles / exercises / foods).
-- `quiet`: icon, a bigger name, more air.
+- `quiet`: retired. It had no numbers, and the owner wants the numbers on every end card (lesson 25; the check refuses it).
 - `medallion`: retired. It replaced the app icon with a 3D still, and the owner wants the logo
   on every end card (lesson 23; the check refuses it).
 
@@ -148,3 +173,45 @@ Variants are branches inside a part.
 
 Then use it in a reel, run `check`, look at stills, and add it to this file. The fingerprint
 (`type:variant`) is automatic, so the variety check knows about it.
+
+## Long tours and web cuts (whole-atlas-web, 2026-11-16)
+
+- **Chapters.** A title may carry `chapter: n`: its plate number is the chapter's ("PL. IV"), so
+  several titles share one; `chapter: 0` is the hook (kicker only, no number).
+- **chapters** beat: `{ type: 'chapters', at, until, total: 7, items: [{ at }, …] }`, a small
+  I … VII index above the header with a marker sliding to the current chapter. It sits above
+  y 140, so it needs a web cut's `safe` (below). End it before the end card.
+- **subs** beat: `{ type: 'subs', lines: [{ at, until, words: [{ w, at }] }] }`, the spoken line
+  under the plate, each word turning ink as it is said, for players that start muted (Reddit,
+  websites). Build lines from `v.phrases` / `v.words` (whole-atlas-web.mjs joins short phrases
+  into lines of ≤ 46 characters). End it before the end card.
+- **`safe: { t, b }`** on the reel widens the text area for a web cut (no platform buttons
+  there), e.g. `{ t: 80, b: 1900 }`. TikTok/Reels/Shorts cuts keep the default.
+- **ladder** panel: `{ kind: 'ladder', kicker, steps: kit.data.ladder('single-leg-squat').steps, walkAt }`:
+  the app's easier → harder steps (Progress tab) in a row, a marker walking along, each step doing
+  one rep. Ladders: push-up, pull-up, dip, single-leg-squat, lunge, plank, … (`src/data/progressions.ts`).
+- **kit.count** also has `languages` (7) and `themes` (13 colour themes; Automatic not counted).
+
+## Phone screen clips
+
+Phone screens are 1080 × 2400, taller than the plate. Import each clip with a 9:16 window:
+`--crop 0,60,1080,1920` keeps the app's header and drops the status bar and the tab bar; a lower
+window (`--crop 0,280,1080,1920 --from 23 --to 28`) keeps a bottom button in view. Several
+windows of one recording are fine: import each as its own media. A phone take of the 3D needs a
+tight window clear of the side buttons and bottom toolbars (`166,250,748,1330` on 2026-11-16);
+check the corners in `stills`, the lint can't see app buttons in the footage.
+`import` now clears the probe's crop on the copy (it used to find a smaller "3D area" inside an
+already-cropped phone clip and the reel cropped it twice).
+
+## End card colour and A/B hooks (eye reel, 2026-11-16)
+
+- `end.tone: 'green'`: the icon (assets/store/motion/brand/app-icon-512-green.png), the dots
+  and the Google Play button turn atlas green, like the Eat tab, for a food/nutrition reel (the
+  owner asked for it on the eye reel). The count tiles keep their own colours: muscles and
+  exercises crimson, foods and nutrients green. Default is crimson.
+- **A/B hooks.** Record the B line on its own in ElevenLabs, time it with `voice`, then
+  `splice <A take> --take "2-6,8-24" --before <B line> --out voice-x-b.wav` puts it in front of
+  the rest of the take. Make the reel a builder with both hooks (`eyeReel(kit, 'carrots' | 'asking')`
+  in reels/eye-carrots.mjs) and a thin `<id>-b.mjs`; set `abOf: '<A id>'` on B so the variety
+  check doesn't refuse it for matching A. Word lookups with a fixed `{ after: 22 }` break when the
+  hook's length changes: tie them to another word (`{ after: w('four') }`).

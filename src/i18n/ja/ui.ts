@@ -907,8 +907,10 @@ export const UI: Record<string, string> = {
   'Heaviest set, {unit}': '最も重いセット（{unit}）',
   'Longest hold, seconds': '最長キープ（秒）',
   'Most reps in a set': '1セットの最多回数',
-  'The last {n} times of {total}.': '全{total}回のうち直近{n}回。',
   'Progress chart: {exercise}': '進歩のグラフ：{exercise}',
+  'Earlier times': '前の記録',
+  'Later times': '後の記録',
+  'All {n} times': '全{n}回',
   'Tick a set to start its chart.': 'セットにチェックを入れるとグラフが始まります。',
   'When it gets easy, look here: the harder versions to move on to, one step at a time where there are some, and other ways to make it harder.':
     '簡単になってきたらここを見てください。次に進むより難しいバージョン（あれば一段ずつ）と、負荷を上げるほかの方法がわかります。',

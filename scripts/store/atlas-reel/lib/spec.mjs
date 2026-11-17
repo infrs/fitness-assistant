@@ -16,6 +16,8 @@ const sharp = require('sharp');
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const REELS = join(HERE, '..', 'reels');
 const ICON = join(ROOT, 'assets', 'store', 'motion', 'brand', 'app-icon-512.png');
+// the same icon in the atlas green, for a food/nutrition reel's end card (end.tone: 'green')
+const ICON_GREEN = join(ROOT, 'assets', 'store', 'motion', 'brand', 'app-icon-512-green.png');
 const IMAGE = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 
 export const abs = (p) => (isAbsolute(p) ? p : join(ROOT, p));
@@ -65,7 +67,7 @@ export async function loadReel(id) {
 }
 
 async function resolve(id, raw, kit) {
-  const files = { '/brand/icon.png': ICON };
+  const files = { '/brand/icon.png': ICON, '/brand/icon-green.png': ICON_GREEN };
   const meta = { probes: {}, sources: [], kit, raw, mediaFiles: {} };
   const voice = raw.voice ? kit.voice(raw.voice) : null;
   if (voice) files['/voice'] = abs(raw.voice);
@@ -126,6 +128,7 @@ async function resolve(id, raw, kit) {
     if (b.type === 'panel') {
       const c = { ...b.content };
       out.top = b.top ?? (c.kind === 'bars' ? 430 : 560);
+      if (c.kind === 'ladder') c.steps = c.steps.map((it) => ({ ...it, startUrl: `/pictures/${it.start}`, endUrl: `/pictures/${it.end}` }));
       if (c.kind === 'picks') {
         c.items = c.items.map((it) => ({ ...it, startUrl: `/pictures/${it.start}`, endUrl: `/pictures/${it.end}` }));
         if (c.count && typeof c.count.value === 'object') c.count = { ...c.count, ...c.count.value, value: c.count.value.value };
@@ -157,13 +160,16 @@ async function resolve(id, raw, kit) {
       if (!m || m.type !== 'image') throw new Error('end.medallion needs an image media (a still of the 3D).');
       medallion = { url: m.url, width: m.width, height: m.height, x: e.medallion.x, y: e.medallion.y, size: e.medallion.size ?? 700 };
     }
-    end = { variant: 'tiles', cta: 'Free on Google Play', ...e, words, tiles, medallion, iconUrl: '/brand/icon.png' };
+    end = { variant: 'tiles', cta: 'Free on Google Play', ...e, words, tiles, medallion, iconUrl: e.tone === 'green' ? '/brand/icon-green.png' : '/brand/icon.png' };
   }
 
   const reel = {
     id, title: raw.title ?? id, concept: raw.concept ?? '', duration,
     voice: voice ? { url: '/voice', words: voice.words, phrases: voice.phrases, source: readVoice(abs(raw.voice)).source } : null,
     media, shots, titles, beats, end,
+    // a web/Reddit cut may widen the text area: { t, b } (no platform buttons over the frame there)
+    safe: raw.safe ?? null,
+    abOf: raw.abOf ?? null,
   };
   return { reel, files, meta };
 }

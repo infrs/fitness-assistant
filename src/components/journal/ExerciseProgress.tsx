@@ -1,5 +1,6 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { memo, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { formatNumber } from '../../data/format';
 import type { DayLog, LoggedSet } from '../../data/journal';
@@ -72,34 +73,81 @@ function setsText(session: Session, unit: WeightUnit): string {
 }
 
 /**
+ * Left to right in every language, as the drawing is (Arabic mirrors the app's layout). Phones only:
+ * the web build mirrors with the page's own direction and takes no such style.
+ */
+const LTR = Platform.OS === 'web' ? null : ({ direction: 'ltr' } as const);
+
+/** How far apart, in points, two dates under the chart must be not to run into each other. */
+const DATE_ROOM = 46;
+
+/**
+ * Which times get their date under the chart: the one picked always, then the last, the first and
+ * evenly between, each only where it has room beside those already placed, so none run together.
+ */
+function datedOf(count: number, picked: number, x: (i: number) => number): Set<number> {
+  const placed: number[] = [];
+  const tryPlace = (i: number) => {
+    if (i < 0 || i >= count || placed.includes(i)) return;
+    if (placed.every((j) => Math.abs(x(i) - x(j)) >= DATE_ROOM)) placed.push(i);
+  };
+  tryPlace(picked);
+  tryPlace(count - 1);
+  tryPlace(0);
+  const every = Math.max(1, Math.ceil(count / 5));
+  for (let i = every; i < count - 1; i += every) tryPlace(i);
+  return new Set(placed);
+}
+
+/**
  * How an exercise has gone over time: the heaviest weight each time as a line and the most reps in
  * a set as bars, under the dates. A tap on a time reads out its sets. `date`, when given, is the
- * day to start on (the journal's day); else the latest time. Draws nothing until it's been done.
+ * day to start on (the journal's day); else the latest time. It shows MOST times at once; the
+ * arrows go back further, to the first time, and All shows every time together.
  */
 export const ExerciseProgress = memo(function ExerciseProgress({ sessions: all, date }: { sessions: Session[]; date?: string }) {
   const palette = usePalette();
   const unit = useWeightUnit();
   const ink = inkOf(palette);
   const [width, setWidth] = useState(0);
-  // The latest MOST, or the MOST up to the day asked for, so an old day still shows its own.
-  const sessions = useMemo(() => {
-    const end = date ? all.findIndex((s) => s.date > date) : -1;
-    const upTo = end === -1 ? all.length : end;
-    return all.slice(Math.max(0, upTo - MOST), upTo);
+  // Where the window of times ends (not included), as an index into all of them: at the day asked
+  // for, so an old day still shows its own, else at the latest.
+  const startEnd = useMemo(() => {
+    const after = date ? all.findIndex((s) => s.date > date) : -1;
+    return after === -1 ? all.length : after;
   }, [all, date]);
-  const startAt = date ? sessions.findIndex((s) => s.date === date) : -1;
-  const [picked, setPicked] = useState(startAt >= 0 ? startAt : sessions.length - 1);
+  const [end, setEnd] = useState(startEnd);
+  const [showAll, setShowAll] = useState(false);
+  // The time picked, as an index into all of them, so it stays put as the window moves.
+  const [pickedAt, setPickedAt] = useState(() => {
+    const at = date ? all.findIndex((s) => s.date === date) : -1;
+    return at >= 0 ? at : startEnd - 1;
+  });
+  const windowEnd = Math.min(all.length, Math.max(1, end));
+  const from = showAll ? 0 : Math.max(0, windowEnd - MOST);
+  const to = showAll ? all.length : windowEnd;
+  const sessions = all.slice(from, to);
   if (!sessions.length) return null;
-  const pick = sessions[Math.min(picked, sessions.length - 1)];
+  const picked = Math.min(sessions.length - 1, Math.max(0, pickedAt - from));
+  const pick = sessions[picked];
   const seconds = sessions.some((s) => s.seconds);
   const weighted = sessions.some((s) => s.topKg !== null);
+  const older = !showAll && from > 0;
+  const newer = !showAll && to < all.length;
+  // A move keeps the picked time if it's still shown, else picks the window's latest.
+  const moveTo = (nextEnd: number) => {
+    const clamped = Math.min(all.length, Math.max(Math.min(MOST, all.length), nextEnd));
+    setEnd(clamped);
+    if (pickedAt < clamped - MOST || pickedAt >= clamped) setPickedAt(clamped - 1);
+  };
 
   // How it moved from the first time drawn to the last: weight if there is any, else reps.
   const first = sessions[0];
   const last = sessions[sessions.length - 1];
   const since = shortDay(dateOf(first.date));
   let summary: string;
-  if (sessions.length === 1) summary = t('Done once so far. Log it again to see it change.');
+  if (all.length === 1) summary = t('Done once so far. Log it again to see it change.');
+  else if (sessions.length === 1) summary = dayTitle(dateOf(first.date));
   else if (weighted && first.topKg !== null && last.topKg !== null && last.topKg !== first.topKg) {
     const change = last.topKg - first.topKg;
     summary = t(change > 0 ? 'Heaviest up {amount} since {date}' : 'Heaviest down {amount} since {date}', { amount: weightText(Math.abs(change), unit), date: since });
@@ -128,11 +176,14 @@ export const ExerciseProgress = memo(function ExerciseProgress({ sessions: all, 
   const repsTop = Math.max(1, ...sessions.map((s) => s.bestReps));
   const repsBase = (weighted ? WEIGHT_HEIGHT + GAP : 0) + REPS_HEIGHT;
   const chartHeight = repsBase + DATES_HEIGHT;
-  // At most five dates under the chart: the first, the last, and evenly between.
-  const every = Math.ceil(sessions.length / 5);
-  const dated = (i: number) => i === sessions.length - 1 || (i % every === 0 && sessions.length - 1 - i >= every / 2);
+  const dated = plot > 0 ? datedOf(sessions.length, picked, x) : new Set<number>();
   const points = sessions.flatMap((s, i) => (s.topKg === null ? [] : [{ i, x: x(i), y: weightY(shownWeight(s.topKg, unit)) }]));
-  const bar = Math.max(4, Math.min(22, slot * 0.56));
+  // Thin bars, and small dots, when every time is shown together.
+  const bar = Math.max(2, Math.min(22, slot * 0.56));
+  const dot = slot < 10 ? 2 : 3.5;
+  // A tap anywhere over the chart picks the time under it: one touch area, however many times.
+  const pickAt = (locationX: number) => setPickedAt(from + Math.min(sessions.length - 1, Math.max(0, Math.floor(locationX / Math.max(1, slot)))));
+  const range = sessions.length > 1 ? `${shortDay(dateOf(first.date))} – ${shortDay(dateOf(last.date))}` : shortDay(dateOf(first.date));
 
   return (
     <View style={styles.box}>
@@ -145,10 +196,11 @@ export const ExerciseProgress = memo(function ExerciseProgress({ sessions: all, 
         {weighted && <Key color={ink} line label={t('Heaviest set, {unit}', { unit: unitLabel(unit) })} />}
         <Key color={ink} label={seconds ? t('Longest hold, seconds') : t('Most reps in a set')} />
       </View>
-      {/* Left to right in every language, as the drawing is, so each column to tap is over its own time. */}
-      <View style={{ height: chartHeight, direction: 'ltr' }} onLayout={(e) => e.nativeEvent.layout.width > 0 && setWidth(e.nativeEvent.layout.width)}>
+      {/* Left to right in every language, as the drawing is, so a tap picks the time under it. */}
+      <View style={[{ height: chartHeight }, LTR]} onLayout={(e) => e.nativeEvent.layout.width > 0 && setWidth(e.nativeEvent.layout.width)}>
         {plot > 0 && (
           <Svg width={width} height={chartHeight}>
+            <Rect x={x(picked) - slot / 2} y={0} width={slot} height={chartHeight} fill={palette.text} opacity={0.06} />
             {weighted && (
               <>
                 <Line x1={0} x2={plot} y1={weightY(top)} y2={weightY(top)} stroke={palette.border} strokeWidth={1} />
@@ -161,7 +213,7 @@ export const ExerciseProgress = memo(function ExerciseProgress({ sessions: all, 
                 </SvgText>
                 {points.length > 1 && <Polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={ink} strokeWidth={2} strokeLinejoin="round" />}
                 {points.map((p) => (
-                  <Circle key={p.i} cx={p.x} cy={p.y} r={p.i === picked ? 5 : 3.5} fill={p.i === picked ? ink : palette.card} stroke={ink} strokeWidth={2} />
+                  <Circle key={p.i} cx={p.x} cy={p.y} r={p.i === picked ? 5 : dot} fill={p.i === picked ? ink : palette.card} stroke={ink} strokeWidth={2} />
                 ))}
               </>
             )}
@@ -174,7 +226,7 @@ export const ExerciseProgress = memo(function ExerciseProgress({ sessions: all, 
               return <Rect key={i} x={x(i) - bar / 2} y={repsBase - h} width={bar} height={h} rx={Math.min(3, bar / 3)} fill={ink} opacity={i === picked ? 1 : 0.4} />;
             })}
             {sessions.map((s, i) =>
-              dated(i) || i === picked ? (
+              dated.has(i) ? (
                 <SvgText
                   key={i}
                   x={Math.min(plot - 2, Math.max(2, x(i)))}
@@ -182,7 +234,7 @@ export const ExerciseProgress = memo(function ExerciseProgress({ sessions: all, 
                   fontSize={11}
                   fontFamily={i === picked ? PICKED_FONT : SCALE_FONT}
                   fill={i === picked ? palette.text : palette.textMuted}
-                  textAnchor={i === 0 && x(i) < 22 ? 'start' : i === sessions.length - 1 && plot - x(i) < 22 ? 'end' : 'middle'}
+                  textAnchor={x(i) < 22 ? 'start' : plot - x(i) < 22 ? 'end' : 'middle'}
                 >
                   {shortDay(dateOf(s.date))}
                 </SvgText>
@@ -190,26 +242,57 @@ export const ExerciseProgress = memo(function ExerciseProgress({ sessions: all, 
             )}
           </Svg>
         )}
-        {/* A column to tap for each time, over the chart. */}
-        <View style={styles.columns}>
-          {sessions.map((s, i) => (
-            <Pressable
-              key={s.date}
-              accessibilityRole="button"
-              accessibilityState={{ selected: i === picked }}
-              accessibilityLabel={`${dayTitle(dateOf(s.date))}: ${setsText(s, unit)}`}
-              onPress={() => setPicked(i)}
-              style={[{ flex: 1 }, i === picked && { backgroundColor: `${palette.text}0F` }]}
-            />
-          ))}
-        </View>
+        <Pressable
+          accessibilityRole="adjustable"
+          accessibilityLabel={`${dayTitle(dateOf(pick.date))}: ${setsText(pick, unit)}`}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={(e) => setPickedAt(from + Math.min(sessions.length - 1, Math.max(0, picked + (e.nativeEvent.actionName === 'increment' ? 1 : -1))))}
+          onPress={(e) => pickAt(e.nativeEvent.locationX)}
+          style={styles.touch}
+        />
       </View>
-      {all.length > sessions.length && (
-        <Text style={[styles.note, { color: palette.textMuted }]}>{t('The last {n} times of {total}.', { n: sessions.length, total: all.length })}</Text>
+      {/* Further back, to the first time, or every time at once. */}
+      {all.length > MOST && (
+        <View style={[styles.history, LTR]}>
+          <HistoryButton icon="chevron-back" label={t('Earlier times')} disabled={!older} onPress={() => moveTo(windowEnd - MOST)} />
+          <Text style={[styles.range, { color: palette.textMuted }]} numberOfLines={1}>
+            {showAll ? t('All {n} times', { n: all.length }) : `${range} · ${t('{n} of {total}', { n: sessions.length, total: all.length })}`}
+          </Text>
+          <HistoryButton icon="chevron-forward" label={t('Later times')} disabled={!newer} onPress={() => moveTo(windowEnd + MOST)} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: showAll }}
+            onPress={() => setShowAll((on) => !on)}
+            style={({ pressed }) => [
+              styles.allButton,
+              { borderColor: showAll ? ink : palette.border, backgroundColor: showAll ? palette.exerciseSoft : pressed ? palette.cardPressed : palette.card },
+            ]}
+          >
+            <Text style={[styles.allLabel, { color: showAll ? ink : palette.text }]}>{t('All')}</Text>
+          </Pressable>
+        </View>
       )}
     </View>
   );
 });
+
+/** An arrow to the earlier or later times. */
+function HistoryButton({ icon, label, disabled, onPress }: { icon: 'chevron-back' | 'chevron-forward'; label: string; disabled: boolean; onPress: () => void }) {
+  const palette = usePalette();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      hitSlop={4}
+      style={({ pressed }) => [styles.arrow, { borderColor: palette.border, backgroundColor: pressed ? palette.cardPressed : palette.card, opacity: disabled ? 0.35 : 1 }]}
+    >
+      <Ionicons name={icon} size={18} color={palette.text} />
+    </Pressable>
+  );
+}
 
 /** What a mark on the chart stands for: a line with a dot, or a bar. */
 function Key({ color, label, line = false }: { color: string; label: string; line?: boolean }) {
@@ -241,5 +324,12 @@ const styles = StyleSheet.create({
   keyBar: { width: 8, height: 12, borderRadius: 2, opacity: 0.7 },
   keyLabel: { ...CAPTION, fontSize: 12, lineHeight: 16 },
   note: { fontSize: 12, lineHeight: 16 },
-  columns: { position: 'absolute', top: 0, bottom: 0, left: 0, right: SCALE_WIDTH, flexDirection: 'row' },
+  // Over the drawing, but not its scale: where a tap falls says which time it's on.
+  touch: { position: 'absolute', top: 0, bottom: 0, left: 0, right: SCALE_WIDTH },
+  // Left to right like the chart, so the earlier times' arrow is on the side they're drawn on.
+  history: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  arrow: { width: 40, height: 40, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  range: { flex: 1, fontSize: 12, lineHeight: 16, textAlign: 'center', fontVariant: ['tabular-nums'] },
+  allButton: { height: 40, minWidth: 48, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  allLabel: { fontSize: 14, fontWeight: '600' },
 });

@@ -52,6 +52,11 @@ an old one.
 - **3D recordings** of the web app in a desktop browser (white theme): `import` crops them to the
   3D area and probes them. These are the footage for the plate. The probe's crimson PICK tiles
   are the moments a part turns black.
+- **Phone recordings of the 3D** (eye reel, 2026-11-16): `import` keeps the app's side buttons,
+  toolbar and bottom sheet. Re-import with `--crop x,y,w,h` (source pixels, 9:16) around the 3D
+  only, then trim what's left with the media's `crop` in the reel. Picks the probe misses (a lens
+  darkening behind the cornea, a thin nerve) need `frames` around each tap; write them down as
+  constants in the reel file with how you found them.
 - **Phone recordings** of the app's UI: good for a calm Train / Eat / Journal moment inside the
   plate. Never full-screen with punch-ins or quick cuts (lesson 6).
 - **Screenshots** (`assets/store/motion/screens`): fine for UI moments, but numbers in them go
@@ -71,6 +76,9 @@ When footage is missing, ask the owner for a specific shot list rather than maki
   as spoken ("twelve hundred"). Give the exact script to `voice`.
 - **Timestamps.** Ask for the "with timestamps" download if they can get it: word times become
   exact.
-- **Sound check.** It must pass for every phrase.
+- **Sound check.** It must pass for every phrase. If many phrases "hear 0" s-sounds in a row
+  while the speech stretches match the phrases one to one, the file may just be dull up top: the
+  check now scales its threshold to the file (2026-11-16). Prove the timing before trusting it:
+  per-phrase hiss should track the script better than a script shifted by one phrase.
 - **Shorter cuts.** Use `splice` with whole phrases. A cut inside a phrase (like "Tap any muscle"
   out of "…on this 3D body") snaps to the quietest moment; tell the owner to listen to it.

@@ -53,7 +53,7 @@ catches it (contact sheet, stills). Add new entries at the end with the date.
     passed and only the contact sheet showed it. Rule: always look at the contact sheet and a few
     stills before showing anyone. lint: `hidden` (text covered by anything).
 16. **Text a few pixels past the safe line** (a count ending at x 922; names under y 1500,
-    2026-11-15). Rule: panel content is 756 px wide; keep text inside x 90–920, y 220–1500.
+    2026-11-15). Rule: panel content is 756 px wide; keep text inside x 90–920, y 140–1500 (the top was 220 until 2026-11-16, lesson 24).
     lint: `safe-area`.
 17. **Charts still growing when their panel left**; the ring never finished (2026-11-15). People
     need time to read. Rule: content finishes at least 0.7 s before its panel leaves; panels with
@@ -73,3 +73,13 @@ catches it (contact sheet, stills). Add new entries at the end with the date.
     the app icon; the medallion variant is retired. check: `end-logo`.
 22. **3D sped up to 1.4–1.5×** to fit a short voice: its camera moves felt rushed (2026-11-10).
     Rule: ≤ 1.25×; for a short cut, show fewer moments instead. check: `speed`.
+24. **Too much empty paper above the video** (eye reel, 2026-11-16). The header started at y 224
+    and the plate at 356, leaving ~220 px of bare paper on top. The owner asked for the video
+    higher, "for every future reel". Rule: the header starts at y 150 and the plate 132 px under it
+    (plate y 282), so the paper above and below the plate is about even; text may go up to y 140.
+    engine: `HEADER_TOP` and `PLATE` in `runtime/engine.js` (every reel uses them); lint:
+    `safe-area` with the new top.
+25. **The end card had no numbers** (eye reel, 2026-11-16). I used the logo-only `quiet` card;
+    the owner had already said to always have the numbers. The count tiles (muscles, exercises,
+    foods, nutrients, all from the app) are the proof of what the app holds. Rule: every end card
+    is `variant: 'tiles', tiles: 'counts'`. check: `end-numbers`.

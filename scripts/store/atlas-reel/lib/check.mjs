@@ -125,14 +125,16 @@ export function checkSpec({ reel, meta }) {
   }
   if (!reel.end) add('error', 'no-end', 'no end card');
   else {
-    if (reel.end.variant === 'medallion') add('error', 'end-logo', 'the end card must show the app icon (the owner rejected a 3D still in its place); use tiles or quiet');
+    if (reel.end.variant === 'medallion') add('error', 'end-logo', 'the end card must show the app icon (the owner rejected a 3D still in its place); use tiles');
+    // the owner: "always have the numbers" (2026-11-16, lesson 25)
+    if (reel.end.variant !== 'tiles' || !reel.end.tiles?.length) add('error', 'end-numbers', `the end card must show the app's numbers: use end: { variant: 'tiles', tiles: 'counts' } (this one is "${reel.end.variant}" with ${reel.end.tiles?.length ?? 0} tiles)`);
     const lastScene = Math.max(...reel.shots.map((s) => s.start), ...reel.titles.map((tt) => tt.at));
     if (reel.end.at <= lastScene) add('error', 'end-early', `the end card comes at ${reel.end.at.toFixed(2)} s, before the scene at ${lastScene.toFixed(2)} s (a word said twice? use word(x, { after }))`);
   }
 
   // variety against the last reels
   const fp = fingerprint(reel);
-  const recent = readHistory().filter((h) => h.id !== reel.id).slice(-3);
+  const recent = readHistory().filter((h) => h.id !== reel.id && h.id !== reel.abOf).slice(-3);
   for (const h of recent) {
     const sim = jaccard(fp, h.fingerprint);
     if (sim >= 0.75) add('error', 'repeats', `uses nearly the same moves as "${h.id}" (${Math.round(sim * 100)}% alike); pick other variants`);

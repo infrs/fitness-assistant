@@ -9,7 +9,6 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
-  withRepeat,
   withSequence,
   withTiming,
   type SharedValue,
@@ -30,6 +29,11 @@ interface Sheet {
   drag: GestureResponderHandlers;
   onHeaderHeight: (height: number) => void;
 }
+
+/** The handle's breaths: the first a moment after the body comes into view, then every few seconds, a few in all. */
+const BECKON_FIRST_MS = 1800;
+const BECKON_EVERY_MS = 3000;
+const BECKON_BREATHS = 4;
 
 const SheetContext = createContext<Sheet | null>(null);
 
@@ -139,31 +143,40 @@ export function BodySheet({
     progress.set(withDelay(1400, withSequence(lift(), withDelay(2600, lift()))));
   }, [nudging, progress]);
 
-  // The handle beckons while the sheet is down: a breath every few seconds. Only while the body
-  // is the tab in view (a focus effect, so the panel isn't drawn again as tabs and pages come and
-  // go): elsewhere it had the phone draw every frame for nothing.
+  // The handle beckons while the sheet is down: a breath every few seconds, a few times each time
+  // the body comes into view. Only while the body is the tab in view (a focus effect, so the panel
+  // isn't drawn again as tabs and pages come and go): elsewhere it had the phone draw every frame
+  // for nothing. The pause between breaths is a timer, not an animation: held by a delay in a
+  // repeating animation, the handle was set again on every frame of the pause, so the whole screen,
+  // the 3D body with it, was drawn again 60 times a second for as long as the body was open, and the
+  // phone warmed up and slowed down over a few minutes.
   const beckon = useSharedValue(0);
   const beckoning = hint && !open;
   useFocusEffect(
     useCallback(() => {
-    if (!beckoning) {
-      cancelAnimation(beckon);
-      beckon.set(withTiming(0, { duration: 200 }));
-      return;
-    }
-    beckon.set(
-      withRepeat(
-        withSequence(
-          withDelay(1800, withTiming(1, { duration: 520, easing: Easing.inOut(Easing.quad) })),
-          withTiming(0, { duration: 680, easing: Easing.inOut(Easing.quad) }),
-        ),
-        -1,
-      ),
-    );
-    return () => {
-      cancelAnimation(beckon);
-      beckon.set(0);
-    };
+      if (!beckoning) {
+        cancelAnimation(beckon);
+        beckon.set(withTiming(0, { duration: 200 }));
+        return;
+      }
+      let breaths = 0;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const breathe = () => {
+        beckon.set(
+          withSequence(
+            withTiming(1, { duration: 520, easing: Easing.inOut(Easing.quad) }),
+            withTiming(0, { duration: 680, easing: Easing.inOut(Easing.quad) }),
+          ),
+        );
+        breaths += 1;
+        if (breaths < BECKON_BREATHS) timer = setTimeout(breathe, BECKON_EVERY_MS);
+      };
+      timer = setTimeout(breathe, BECKON_FIRST_MS);
+      return () => {
+        clearTimeout(timer);
+        cancelAnimation(beckon);
+        beckon.set(0);
+      };
     }, [beckoning, beckon]),
   );
 

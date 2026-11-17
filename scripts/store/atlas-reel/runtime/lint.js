@@ -39,6 +39,8 @@ const label = (node) => (node.textContent || '').trim().slice(0, 40);
 
 export function lintFrame(ctx) {
   const stage = ctx.stage;
+  // a reel for Reddit or websites may use more of the frame (no platform buttons there): spec.safe
+  const SAFE_ = { ...SAFE, ...(ctx.spec.safe ?? {}) };
   const out = [];
   const add = (level, rule, msg, node) => out.push({ level, rule, msg, text: node ? label(node) : undefined });
   const texts = [...stage.querySelectorAll('[data-text]')]
@@ -50,7 +52,7 @@ export function lintFrame(ctx) {
     const comp = node.closest('[data-comp]');
     const clip = comp && getComputedStyle(node).clipPath !== 'none';
     const moving = !!node.closest('[data-settling]');
-    if (!clip && !moving && (r.left < SAFE.l - 1 || r.right > SAFE.r + 1 || r.top < SAFE.t - 1 || r.bottom > SAFE.b + 1)) {
+    if (!clip && !moving && (r.left < SAFE_.l - 1 || r.right > SAFE_.r + 1 || r.top < SAFE_.t - 1 || r.bottom > SAFE_.b + 1)) {
       add('error', 'safe-area', `text outside the safe area (${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)})`, node);
     }
     if (node.dataset.oneline) {
@@ -104,7 +106,8 @@ export function lintFrame(ctx) {
   // a labelled part must not be hidden under a panel or card
   for (const d of ctx.dots ?? []) {
     const hit = document.elementsFromPoint(d.x, d.y);
-    const cover = hit.find((n) => n.closest?.('[data-cover]'));
+    // a panel that has faded out (opacity ~0) but not yet left the page covers nothing
+    const cover = hit.find((n) => n.closest?.('[data-cover]') && opacityOf(n, stage) > 0.05);
     const plate = hit.findIndex((n) => n.closest?.('[data-plate]') && !n.closest?.('[data-cover]'));
     if (cover && (plate === -1 || hit.indexOf(cover) < plate)) out.push({ level: 'error', rule: 'subject-covered', msg: `the labelled part (${d.id}) is under a panel or card` });
   }

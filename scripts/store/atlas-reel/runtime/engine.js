@@ -14,9 +14,13 @@ import { lintFrame } from './lint.js';
 export const W = 1080;
 export const H = 1920;
 /** Where the platforms leave text alone: 90 px left, 160 px right, 220 px top, 420 px bottom. */
-export const SAFE = { l: 90, r: 920, t: 220, b: 1500 };
+// The owner found 220 px of bare paper above the header too much (2026-11-16, "make the video a
+// bit higher … for every future reel"): the header now starts at 150 and the plate follows it.
+export const SAFE = { l: 90, r: 920, t: 140, b: 1500 };
+/** Top of the header (plate number + title); the plate sits 132 px under it. */
+export const HEADER_TOP = 150;
 /** The 9:16 plate. Centred on the frame (x 540), so its margins are equal. */
-export const PLATE = { x: 130, y: 356, w: 820, h: 1458 };
+export const PLATE = { x: 130, y: HEADER_TOP + 132, w: 820, h: 1458 };
 export const COLORS = {
   paper: '#f2f1ec', white: '#ffffff', ink: '#1a1a18', hairline: '#e3e1da', muted: '#5e5d57',
   crimson: '#9e1b32', green: '#1f6b45', sepia: '#6b4e1f', crimsonWash: '#f6e7ea', greenWash: '#e4f0e9',
@@ -131,6 +135,9 @@ function buildPlate(ctx) {
     s.wrap = el('div', { position: 'absolute', left: '0', top: '0', width: `${P.w}px`, height: `${P.h}px`, overflow: 'hidden', zIndex: String(i + 1), display: 'none' }, media, { 'data-footage': '1' });
     const tag = m.type === 'image' ? 'img' : 'video';
     s.node = el(tag, { position: 'absolute', left: '0', top: '0', width: `${m.width}px`, height: `${m.height}px`, transformOrigin: '0 0', maxWidth: 'none' }, s.wrap, { src: m.url, alt: '' });
+    // never show what the crop cut away (an app toolbar), even where a panel lets the camera sit
+    // low and the plate would otherwise reach past the crop's edge (eye reel, 2026-11-16)
+    if (m.crop) s.node.style.clipPath = `inset(${crop.y}px ${m.width - crop.x - crop.w}px ${m.height - crop.y - crop.h}px ${crop.x}px)`;
     if (tag === 'video') {
       s.node.muted = true;
       s.node.playsInline = true;

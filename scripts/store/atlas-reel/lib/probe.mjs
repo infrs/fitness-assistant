@@ -198,7 +198,9 @@ export async function gridFrames(file, times, { name = basename(file).replace(/\
       g += `<rect width="230" height="56" fill="#ff0"/><text x="10" y="42" font-size="38" font-family="Arial" font-weight="bold">${name} ${t}s</text>`;
       const out = join(WORK, `${name}-grid-${t}.jpg`);
       mkdirSync(WORK, { recursive: true });
-      await sharp(img).composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">${g}</svg>`) }]).resize(540).jpeg({ quality: 78 }).toFile(out);
+      // sharp resizes before it composites in one pipeline, so lay the grid on first, then shrink
+      const gridded = await sharp(img).composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">${g}</svg>`) }]).png().toBuffer();
+      await sharp(gridded).resize(540).jpeg({ quality: 78 }).toFile(out);
       outs.push(out);
     }
     return outs;

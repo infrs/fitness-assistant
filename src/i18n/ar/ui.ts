@@ -905,8 +905,10 @@ export const UI: Record<string, string> = {
   'Heaviest set, {unit}': 'أثقل مجموعة، {unit}',
   'Longest hold, seconds': 'أطول ثبات، بالثواني',
   'Most reps in a set': 'أكثر التكرارات في مجموعة',
-  'The last {n} times of {total}.': 'آخر {n} مرات من {total}.',
   'Progress chart: {exercise}': 'مخطط التقدّم: {exercise}',
+  'Earlier times': 'مرات أقدم',
+  'Later times': 'مرات أحدث',
+  'All {n} times': 'كل المرات ({n})',
   'Tick a set to start its chart.': 'سجّل مجموعة ليبدأ مخططه.',
   'When it gets easy, look here: the harder versions to move on to, one step at a time where there are some, and other ways to make it harder.':
     'حين يصبح سهلًا، انظر هنا: نسخ أصعب تنتقل إليها خطوة بخطوة إن وُجدت، وطرق أخرى لجعله أصعب.',
